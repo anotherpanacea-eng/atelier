@@ -11,6 +11,7 @@ from scipy import ndimage as ndi
 
 from atelier.builders.scene_regions import _integer, _scene_array, _selected_parts, _visible_parts
 from atelier.mediums.linework import F4, REF_W, load_profile, render_pen
+from atelier.mediums.pen_svg import PenPaths, svg_destination
 
 
 def _interface_chains(labels, *, internal_only=False):
@@ -198,8 +199,13 @@ def _scaled_profile(profile, width):
     return result
 
 
-def draw_from_scene(scene, profile, out_path, *, parts, seed=1, override=None):
-    """Write a native-size RGB PNG from named regions of a dab-free Scene."""
+def draw_from_scene(scene, profile, out_path, *, parts, seed=1, override=None, svg_path=None):
+    """Write a native-size PNG and optional pen SVG from a dab-free Scene."""
+    path = Path(out_path)
+    if svg_path is not None:
+        if override is not None:
+            raise ValueError("SVG export is incompatible with the contour_only override")
+        svg_path = svg_destination(svg_path, profile, path)
     names = _selected_parts(parts)
     if not _integer(seed) or seed < 0:
         raise ValueError("seed must be a nonnegative integer")
@@ -214,13 +220,15 @@ def draw_from_scene(scene, profile, out_path, *, parts, seed=1, override=None):
     study = SceneStudy(scene, names)
     pen_profile = _scaled_profile(profile, study.W)
     mask = study.part_masks[override["part"]] if override is not None else None
+    paths = PenPaths(study.W, study.H) if svg_path is not None else None
     pixels, marks, _ = render_pen(study, pen_profile, study.W, study.H,
-                                  np.random.default_rng(seed), {}, contour_only=mask)
+                                  np.random.default_rng(seed), {}, contour_only=mask, paths=paths)
     if not np.isfinite(pixels).all():
         raise ValueError("pen profile produced nonfinite image pixels")
     suppressed = {kind: marks.pop(f"{kind} pixels suppressed", 0) for kind in ("wash", "hatch")}
-    path = Path(out_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray((pixels * 255 + 0.5).astype(np.uint8)).save(path, format="PNG")
+    if paths is not None:
+        paths.save(svg_path)
     return {"size": [study.W, study.H], "seed": seed, "parts": names, "override": override,
             "marks": marks, "suppressed_pixels": suppressed}
