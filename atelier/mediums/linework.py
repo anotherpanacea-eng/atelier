@@ -4345,7 +4345,8 @@ def spline(x, y, spacing=2.0):
     return resample(out[:, 0], out[:, 1], spacing)
 
 
-def render_pen(S, P, W, H, rng, direction):
+def render_pen(S, P, W, H, rng, direction, *, contour_only=None):
+    """Draw the pen study, optionally reserving a mask from wash and hatch."""
     sc = W / S.W
     s = W / REF_W
     t = {}
@@ -4357,6 +4358,9 @@ def render_pen(S, P, W, H, rng, direction):
     # 1. wash first (it is under the line, and paler than it)
     t0 = time.time()
     dens = ink_wash(S, W, H, sc, height, rng, P["wash"], quiet)
+    if contour_only is not None:
+        counts["wash pixels suppressed"] = int(np.count_nonzero(dens[contour_only]))
+        dens[contour_only] = 0
     img = paper * np.exp(-dens[..., None] * np.asarray(P["wash"]["absorb"], F4))
     t["wash"] = time.time() - t0
     # 2. hatching, lighter ink, in layers by darkness
@@ -4388,6 +4392,9 @@ def render_pen(S, P, W, H, rng, direction):
         c = lay.get()
         c = np.clip(c * (0.9 + 0.1 * noise((H, W), 3 * s, rng)), 0, 1)
         c = np.where(c < 0.6, c * tooth_skip, c) * k
+        if contour_only is not None and lay is hl:
+            counts["hatch pixels suppressed"] = int(np.count_nonzero(c[contour_only]))
+            c[contour_only] = 0
         img = img * (1 - c[..., None] * (1 - ink))
     # 4. red chalk: the correction, made after the drawing was finished
     kl = Layer(W, H)

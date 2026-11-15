@@ -88,3 +88,63 @@ The picture-reading mediums also have command lines:
 Reproducibility: every random choice comes from a seeded `numpy` generator, so a case reproduces its
 md5 on the same numpy / scipy / Pillow versions. A different library version may move pixels; rerun
 with `--update` after checking the contact sheet.
+
+## Direct Scene to pen
+
+The additive Scene entry point uses named visible parts and their authored hatch directions. The
+image-to-pen entry point remains available for image interpretation. For example:
+
+```python
+from atelier.harness.scenes import head_study
+from atelier.mediums.scene_pen import draw_from_scene
+
+scene = head_study(480, 640)
+report = draw_from_scene(
+    scene, "pen", "head-pen.png",
+    parts=("torso", "collar", "neck", "hair", "face", "features"),
+    override={"part": "torso", "method": "contour_only"},
+    seed=1,
+)
+```
+
+Select the names to draw from `scene.parts`; unselected parts become ground. A name can cover a
+single ID or several IDs, with no contour between IDs belonging to the same selected name.
+Selected names must be visible and must not overlap. A shared boundary is planned once, even when
+the two parts have identical values. `contour_only` removes wash and hatch within one selected
+part while retaining contour ink; outside that visible mask the direct result is unchanged.
+Reported hatch strokes count planned paths before suppression; `suppressed_pixels` reports the
+nonzero wash and hatch coverage removed.
+
+This first slice accepts pen profiles only and renders at the Scene's native size (at least 32 pixels
+per dimension). It reads Lab lightness directly, uses `hatch` (or `form` if `hatch` is absent), and
+does not reinterpret `firm`, `press` or stroke-size classes. Scenes with explicit `dabs` are rejected;
+those marks need a later adapter that respects visibility. Imported Scenes with `src_ids` also need
+the `src_to_scene_ids` mapping now captured by the harness importer, so later overpainting hides
+old source parts correctly. Their part names continue to refer to source IDs.
+
+Profile geometry scales with width from the 800-pixel reference. Small sampling/filter constants
+and procedural wash distances retain native-pixel behavior. Mask holes and boundaries are preserved
+in planning; ink width, contour smoothing, restatement, edge fade and lift can alter their visible
+appearance. A one-pixel opening is not a guaranteed blank gap in the final drawing.
+
+Generate the comparison and its reproducibility metadata:
+
+```sh
+python -m atelier.harness.compare_pen --out out/scene_pen --seed 1
+python -m unittest discover -s tests
+```
+
+![Layout, inferred pen, direct pen and a named-region override, with matching crops](docs/scene_pen_comparison.png)
+
+The two regions in this fixture share Lab L=25, but have different authored hatch directions. The
+image-derived pen infers relative tone and shapes; direct pen uses absolute Lab tone and selected
+part boundaries. Consequently this comparison demonstrates both structural and tonal differences.
+The final column applies `contour_only` to the right part. The command writes four source PNGs,
+the labeled sheet, and `comparison.json` with versions, seed, part selection, reports and crop boxes.
+See the [spec](docs/specs/scene-pen.md) and [independent spec review](docs/specs/scene-pen-review.md).
+
+## Adding builders
+
+Keep the existing plates reproducible. New builders, including improved hand alternatives, belong
+in new files under `atelier/builders/`; preserve the original builders and their regression
+expectations. The shared hand builder remains unchanged by the Scene-to-pen slice.
