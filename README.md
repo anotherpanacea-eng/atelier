@@ -205,3 +205,22 @@ Run `python -m atelier.harness.compare_burin --out out/scene_burin` for a
 tracing. The Scene version cuts a seam between two equal-tone regions and
 uses distinct hatch directions on either side. See the
 [spec](docs/specs/scene-burin.md) for the exact mask and profile contract.
+
+## Comparing renders
+
+A verification run writes `run.json` with the exact raster hashes, case
+outcomes, and Python, NumPy, SciPy and Pillow versions used. A baseline with
+unknown reference runtime has a null reference runtime in this report.
+`--update` records the current runtime alongside each explicitly accepted hash.
+The existing hashes predate this metadata.
+
+An unmatched filter, missing verification baseline, or invalid selected
+baseline hash exits with status 2 before creating output. A completed render
+with changes exits with status 1 and still writes its images and report.
+
+Compare two PNGs at the same resolution, with the same crop in both columns:
+
+    python -m atelier.harness.compare baseline.png candidate.png --crop 128 240 200 180 --out out/comparison.png
+
+Without a crop, the comparison uses the center half of each image. The
+changed-pixel count measures decoded RGB bytes at full resolution.
