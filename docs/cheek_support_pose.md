@@ -14,7 +14,8 @@ Choose `support="touch"` for a light fingertip touch, or `"rest"` to
 lean the head into the palm. Both modes use the right hand and share
 an authored side glance. The resting pose compresses the lower cheek,
 lets the thumb pass behind the jaw, and lines the forearm up under the
-wrist. Depth is a projected illustration. The elbow sits below the crop.
+wrist. A jacket sleeve covers the forearm to a cuff below the wrist.
+Depth is a projected illustration. The elbow sits below the crop.
 
 Use a face width from .29 to .45 and jaw taper from .12 to .45.
 The builder fits its portrait frame uniformly to integer dimensions of

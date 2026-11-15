@@ -16,7 +16,10 @@ def svg_destination(path, profile, *protected):
     """Reject aliases of other outputs and existing inputs before rendering."""
     path = Path(path)
     if not isinstance(profile, dict):
-        profile = Path(fspath(profile))
+        try:
+            profile = Path(fspath(profile))
+        except TypeError as exc:
+            raise ValueError("profile must be a dictionary, path, or bundled name") from exc
         if not profile.exists():
             profile = Path(PROFILES) / (str(profile) + ".json")
         protected = (*protected, profile)

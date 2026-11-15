@@ -44,7 +44,8 @@ class HarnessVerificationTests(unittest.TestCase):
             with patch.multiple(run, EXPECTED=str(expected), SCENES={"stub": lambda *_: SceneStub()},
                                 MEDIUMS={"pen": make_render}), patch.object(
                                     run.scene_kit, "layout_image", return_value=Image.new("RGB", (12, 8))
-                                ), contextlib.redirect_stdout(io.StringIO()):
+                                ), patch.object(run.platform, "system", return_value="Windows"), \
+                    contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(run.main(["--update", "--out", str(out)]), 0)
                 refs = json.loads(expected.read_text())
                 report = json.loads((out / "run.json").read_text())
@@ -54,6 +55,17 @@ class HarnessVerificationTests(unittest.TestCase):
                 self.assertEqual(run.main(["--out", str(out)]), 0)
                 report = json.loads((out / "run.json").read_text())
                 self.assertEqual(report["cases"]["stub__pen"]["reference_runtime"], report["runtime"])
+
+    def test_baseline_file_is_per_platform_only_off_windows(self):
+        with tempfile.TemporaryDirectory() as folder:
+            expected = Path(folder) / "expected.json"
+            darwin = Path(folder) / "expected.darwin.json"
+            with patch.object(run, "EXPECTED", str(expected)):
+                self.assertEqual(run.expected_paths("Windows"), (str(expected), str(expected)))
+                self.assertEqual(run.expected_paths("Darwin"), (str(expected), str(darwin)))
+                darwin.write_text("{}")
+                self.assertEqual(run.expected_paths("Darwin"), (str(darwin), str(darwin)))
+                self.assertEqual(run.expected_paths("Windows"), (str(expected), str(expected)))
 
     def test_comparison_counts_changed_pixels_and_rejects_mismatched_coordinates(self):
         with tempfile.TemporaryDirectory() as folder:

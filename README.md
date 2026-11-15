@@ -79,6 +79,11 @@ or, without installing, put the clone on `PYTHONPATH`.
 
 PNGs go to `harness_out/` (ignored by git; `--out DIR` to change). Run one heavy render at a time.
 
+`expected.json` was made on Windows, which stays byte-exact against it. Other platforms can differ
+by tiny float differences, so they may keep their own baselines: on macOS or Linux the harness reads
+`atelier/harness/expected.darwin.json` or `expected.linux.json` when that file exists, and falls back
+to `expected.json` otherwise. `--update` there writes the platform's own file, never `expected.json`.
+
 The picture-reading mediums also have command lines:
 
     py -3.12 -m atelier.mediums.photopaint SRC.png oil_photo OUT.png [W H] [--seed N]
