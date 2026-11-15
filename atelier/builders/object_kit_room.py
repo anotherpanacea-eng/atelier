@@ -57,7 +57,7 @@ def _cam(eye, target, vfov):
     return Camera(eye, target, vfov=vfov)
 
 
-def single(name):
+def single(name, *, light=LIGHT):
     """(items, camera, room meshes) for one object alone in the neutral room."""
     back = 1.6
     if name == "coat_stand":
@@ -74,12 +74,12 @@ def single(name):
     eye_g = np.array([.1, .52, .5])
     if name == "glass":
         top = .32
-        return ([plinth((0, .95)), drinking_glass((0, top, .95), eye=eye_g)],
+        return ([plinth((0, .95)), drinking_glass((0, top, .95), eye=eye_g, light=light)],
                 _cam(eye_g, (0, top + .05, .95), 30), neutral_room(back))
     if name == "bottle":
         top = .32
         eye_b = np.array([.05, .5, .62])
-        return ([plinth((0, .95)), pill_bottle((-.01, top, .95), 8.0, eye=eye_b)],
+        return ([plinth((0, .95)), pill_bottle((-.01, top, .95), 8.0, eye=eye_b, light=light)],
                 _cam(eye_b, (.005, top + .02, .95), 26), neutral_room(back))
     raise ValueError(f"unknown object {name!r}")
 
@@ -88,14 +88,14 @@ NAMES = ("coat_stand", "chair", "small_table", "radiator", "shoes", "glass", "bo
 
 
 def object_scene(name, width, height, *, light=LIGHT):
-    items, cam, extra = single(name)
+    items, cam, extra = single(name, light=light)
     return render_items(cam, items, width, height, light=light, extra=extra)
 
 
 INTERIOR_CAMERA = Camera((.12, 1.32, -1.05), (-.08, .72, 1.4), vfov=50)
 
 
-def interior_items(camera=INTERIOR_CAMERA, back=2.2):
+def interior_items(camera=INTERIOR_CAMERA, back=2.2, *, light=LIGHT):
     table = small_table((.4, 1.3), size=(.46, .62, .38), yaw=-8.0)
     top = table.info["height"]
     eye = camera.eye
@@ -104,12 +104,12 @@ def interior_items(camera=INTERIOR_CAMERA, back=2.2):
         coat_stand((-.92, 0, 1.9)),
         chair_with_drape((-.32, 0, 1.62), yaw=-16.0),
         table,
-        drinking_glass((.32, top, 1.25), eye=eye),
-        pill_bottle((.48, top, 1.21), 14.0, eye=eye),
+        drinking_glass((.32, top, 1.25), eye=eye, light=light),
+        pill_bottle((.48, top, 1.21), 14.0, eye=eye, light=light),
         shoes((-.2, 1.02), (.12, .86)),
     ]
 
 
 def interior_scene(width, height, *, camera=INTERIOR_CAMERA, light=LIGHT, back=2.2):
-    return render_items(camera, interior_items(camera, back), width, height, light=light,
+    return render_items(camera, interior_items(camera, back, light=light), width, height, light=light,
                         extra=neutral_room(back))

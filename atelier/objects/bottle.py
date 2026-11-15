@@ -56,7 +56,7 @@ def pill_bottle(at=(0.0, 0.0, 0.0), yaw=0.0, *, r=.019, body=.062, shoulder=.011
     cap_r = .97 * r
 
     def flutes(th):
-        return 1 + .035 * np.cos(30 * th) ** 2 - .035
+        return 1 - .0175 * (1 - np.cos(30 * th))
 
     cap_prof = [(c0, cap_r), (c0 + cap_len - .003, cap_r), (c0 + cap_len - .0008, cap_r * .96), (c0 + cap_len, cap_r * .9)]
     lathe(cap, base, a, cap_prof, cap_col, n=60, ref=up, top=cap_col, bottom=cap_col, radius_fn=flutes)

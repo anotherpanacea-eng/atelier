@@ -10,10 +10,9 @@ the two edges round it are circle arcs at constant height. Nothing is ever writt
 quads painted into the Scene after the depth pass, lit by the same light, hidden by nearer things.
 """
 import numpy as np
-from PIL import Image, ImageDraw
 
 from atelier.mediums.pastel import rgb2lab
-from atelier.objects.camera import _linear, _srgb, _unit, _vector3
+from atelier.objects.camera import _linear, _primary, _srgb, _unit, _vector3
 from atelier.objects.geometry import Parts, frame, unit
 
 
@@ -58,21 +57,12 @@ def paint_quads(scene, name, quads, color, light, *, tangents=None, size=3, firm
     scene.nid += 1
     nid = scene.nid
     painted = np.zeros((H, W), bool)
-    quads = np.asarray(quads, dtype=float)
+    quads = np.asarray(quads, dtype=float).reshape(-1, 4, 3)
+    triangles = quads[:, ((0, 1, 2), (0, 2, 3)), :].reshape(-1, 3, 3)
+    patch_depth, faces = _primary(camera, triangles, camera.rays(W, H), W, H)
+    visible = np.isfinite(patch_depth) & (patch_depth <= depth + tol)
     for k, q in enumerate(quads):
-        xy, z = camera.project(q, W, H)
-        if not np.isfinite(xy).all():
-            continue
-        x0, y0 = np.floor(xy.min(0)).astype(int) - 1
-        x1, y1 = np.ceil(xy.max(0)).astype(int) + 2
-        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, W), min(y1, H)
-        if x1 <= x0 or y1 <= y0:
-            continue
-        im = Image.new("L", (x1 - x0, y1 - y0), 0)
-        ImageDraw.Draw(im).polygon([(float(a - x0), float(b - y0)) for a, b in xy], fill=255)
-        m = np.asarray(im) > 0
-        win = np.s_[y0:y1, x0:x1]
-        m &= depth[win] >= float(z.min()) - tol
+        m = visible & (faces // 2 == k)
         if not m.any():
             continue
         n = np.cross(q[1] - q[0], q[2] - q[0])
@@ -84,13 +74,13 @@ def paint_quads(scene, name, quads, color, light, *, tangents=None, size=3, firm
         tg = (q[1] - q[0]) if tangents is None else np.asarray(tangents[k], dtype=float)
         a, b = camera.project(np.stack([q.mean(0), q.mean(0) + .01 * tg / max(np.linalg.norm(tg), 1e-12)]), W, H)[0]
         ang = float(np.arctan2(b[1] - a[1], b[0] - a[0]))
-        scene.want[win][m] = lab
-        scene.ids[win][m] = nid
-        scene.form[win][m] = ang
-        scene.hatch[win][m] = ang
-        scene.size[win][m] = size
-        scene.firm[win][m] = firm
-        painted[win] |= m
+        scene.want[m] = lab
+        scene.ids[m] = nid
+        scene.form[m] = ang
+        scene.hatch[m] = ang
+        scene.size[m] = size
+        scene.firm[m] = firm
+        painted |= m
     if painted.any() and hasattr(scene, "parts"):
         scene.parts[name] = nid
     return painted

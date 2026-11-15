@@ -241,6 +241,22 @@ def paint(scene, paths, light, triangles=None, *, core=.35, size=3):
             if got is None:
                 continue
             win, cov, ang = got
+            # Clip the whole streak, including its width and the gaps between authored
+            # points, against opaque geometry. Point visibility alone misses thin occluders.
+            yy, xx = np.nonzero(cov)
+            pixels = np.stack([xx + win[1].start, yy + win[0].start], -1)
+            a, d = xy[:-1], np.diff(xy, axis=0)
+            u = np.clip(((pixels[:, None] - a) * d).sum(-1)
+                        / np.maximum((d * d).sum(-1), 1e-12), 0, 1)
+            distance = ((pixels[:, None] - (a + u[..., None] * d)) ** 2).sum(-1)
+            distance[:, ~(ok[:-1] & ok[1:])] = np.inf
+            nearest = distance.argmin(1)
+            t = u[np.arange(len(pixels)), nearest]
+            # Reciprocal depth is linear along the projected segment.
+            safe_z = np.maximum(z, camera.near)
+            pixel_z = 1 / ((1 - t) / safe_z[nearest] + t / safe_z[nearest + 1])
+            cov[yy, xx] *= (np.isfinite(distance[np.arange(len(pixels)), nearest])
+                           & (pixel_z <= depth[win][yy, xx] + .004 + .004 * pixel_z))
             want = scene.want[win]
             want += cov[..., None] * (target - want)
             solid = cov > core
