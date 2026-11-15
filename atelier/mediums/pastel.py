@@ -662,10 +662,49 @@ def paint(src_path, profile, out_path=None, seed=1, area=None, keep=False):
     P = load_profile(profile)
     rng = np.random.default_rng(seed)
     src = load_source(src_path, area or P["sheet"]["area"], P["sheet"]["max_side"])
+    return _paint_source(src, P, out_path, seed, rng, t0, os.path.basename(src_path), keep)
+
+
+def _axis(angle):
+    return (angle + np.pi / 2) % np.pi - np.pi / 2
+
+
+def _authored_passages(src, labels, form):
+    """Measurements for already-labeled visible Scene passages."""
+    lr = labels.ravel()
+    a = form.ravel()
+    areas = np.bincount(lr)
+    lab = rgb2lab(src)
+    means = np.stack([np.bincount(lr, weights=lab[..., c].ravel()) / areas for c in range(3)], -1)
+    x = np.bincount(lr, weights=np.cos(2*a))
+    y = np.bincount(lr, weights=np.sin(2*a))
+    angle = _axis(0.5 * np.arctan2(y, x))
+    empty = np.hypot(x, y) < 1e-6 * areas
+    if empty.any():
+        first = np.full(len(areas), lr.size, dtype=np.intp)
+        np.minimum.at(first, lr, np.arange(lr.size))
+        angle[empty] = a[first[empty]]
+    neighbors = [set() for _ in areas]
+    for left, right in ((labels[:, :-1], labels[:, 1:]), (labels[:-1], labels[1:])):
+        different = left != right
+        pairs = np.stack((left[different], right[different]), axis=-1)
+        for i, j in np.unique(pairs, axis=0):
+            neighbors[i].add(int(j))
+            neighbors[j].add(int(i))
+    return means, areas, angle, neighbors
+
+
+def _paint_source(src, P, out_path, seed, rng, t0, source, keep, *, authored=None):
     H, W = src.shape[:2]
     u = (W * H) ** 0.5 / 1500.0
-    labels, q, Ls, means, areas = segment(src, P["read"], u)
-    ang, why, adj = directions(src, Ls, q, means, P["direction"], u)
+    form = None
+    if authored is None:
+        labels, q, Ls, means, areas = segment(src, P["read"], u)
+        ang, why, adj = directions(src, Ls, q, means, P["direction"], u)
+    else:
+        labels, form = authored
+        means, areas, ang, adj = _authored_passages(src, labels, form)
+        why = ["authored"] * len(areas)
     n = len(ang)
     C = P["colour"]
     wide = C.get("model") == "wide"  # round 2: the wide box, a thing's own hue, partners and accents
@@ -736,11 +775,12 @@ def paint(src_path, profile, out_path=None, seed=1, area=None, keep=False):
                 x = np.array([xx[m] + bboxes[r][1].start], np.float64)
                 y = np.array([yy[m] + bboxes[r][0].start], np.float64)
             m = len(x)
-            a_ = ang[r] + np.deg2rad(layer["angle_jitter"]) * rng.standard_normal(m)
+            yi, xi = np.round(y).astype(np.int64).clip(0, H - 1), np.round(x).astype(np.int64).clip(0, W - 1)
+            base_angle = ang[r] if form is None else ang[r] + _axis(form[yi, xi] - ang[r])
+            a_ = base_angle + np.deg2rad(layer["angle_jitter"]) * rng.standard_normal(m)
             half = 0.5 * ln * rng.uniform(layer["length_lo"], layer["length_hi"], m)
             ha, hb = reach(labels, r, x, y, a_, half)
             over = layer["overrun"] * u
-            yi, xi = np.round(y).astype(np.int64).clip(0, H - 1), np.round(x).astype(np.int64).clip(0, W - 1)
             if vivid:
                 # one colour to a place; a stroke differs from it by a small turn of hue (the same
                 # turn over a whole passage) and by a small step of value (stroke by stroke)
@@ -852,14 +892,16 @@ def paint(src_path, profile, out_path=None, seed=1, area=None, keep=False):
     img = np.clip(sheet.rgb * (1 + P["paper"]["relief"] * (sheet.g - 0.5))[..., None], 0, 1)
     if out_path:
         os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-        Image.fromarray((img * 255 + 0.5).astype(np.uint8)).save(out_path)
-    st = {"artist": P["name"], "source": os.path.basename(src_path), "out": out_path, "size": [W, H], "seed": seed,
+        Image.fromarray((img * 255 + 0.5).astype(np.uint8)).save(out_path, format="PNG" if authored is not None else None)
+    st = {"artist": P["name"], "source": source, "out": out_path, "size": [W, H], "seed": seed,
           "regions": n, "direction_by": {k: why.count(k) for k in ("grain", "length", "habit")},
           "marks": counts, "sticks_in_box": len(box_lab), "sticks_used": int((used > 0).sum()),
           "bare_paper_pct": round(float(sheet.bare.mean()) * 100, 1), "crowded_cells": crowded, "edge_dabs_left_out": dropped,
           "stage_seconds": {"read": round(t_read, 1), "strokes": round(t_strokes, 1),
                             "dabs+save": round(time.time() - t0 - t_read - t_strokes, 1)},
           "seconds": round(time.time() - t0, 1)}
+    if authored is not None:
+        st["direction_by"]["authored"] = n
     if keep:
         st["_"] = {"img": img, "src": src, "labels": labels, "ang": ang, "why": why, "adj": adj, "areas": areas,
                    "tooth": sheet.g, "bare": sheet.bare, "box_lab": box_lab, "used_by_region": used_by_region,

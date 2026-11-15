@@ -175,3 +175,19 @@ image-derived oil with authored directions, with and without feature priority.
 The [comparison](docs/scene_oil_comparison.png) shows stronger focus maps at
 the eyes and mouth and a subtler effect in the final marks. The [spec](docs/specs/scene-oil.md)
 describes the priority, scaling and visibility rules.
+
+## Authored passages in photo pastel
+
+`atelier.mediums.scene_pastel.paint_from_scene` uses the photo-pastel palette
+and stroke passes with authored visible regions. Call it with a region-only
+Scene, the `pastel_photo` profile, an output path, and selected names such as
+`parts=("face", "features")` on a head study. Each named group keeps its own
+stroke lattice. Individual layer strokes follow the local form field.
+The photo-pastel detail pass still reads the color image for accents, and
+pigment can cross the sampled centerline boundary.
+
+Run `python -m atelier.harness.compare_pastel --out out/scene_pastel` to
+reproduce the [comparison](docs/scene_pastel_comparison.png). Both pastels
+use the same palette and seed. The Scene version can change stroke
+direction at the center seam even though both passages share a color.
+See the [spec](docs/specs/scene-pastel.md) for grouping and angle semantics.
