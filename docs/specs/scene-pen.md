@@ -131,7 +131,8 @@ Tests must verify behavior, not just that fields exist:
 4. Invalid part/method/profile-medium/shape/NaN/empty selection and dabs fail before
    a PNG is written. Check supported non-square dimensions at two resolutions.
 5. The existing image-to-pen render matches a pre-change render in this same
-   environment, using at least the head study. Do not update historical hashes
+   environment, using all 24 existing harness cases after the owner reinforced
+   exact regression requirements. Keep old builders untouched. Do not update historical hashes
    merely to match this machine; they already differ here for image pen.
 6. Run the comparison command end to end, inspect full images and crop, and verify
    four labeled columns correspond to the actual outputs and metadata. Visual
