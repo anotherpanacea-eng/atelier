@@ -101,9 +101,10 @@ def _from_masks(S, rgb, ids, ang, size_of):
     """Fill a scene from a lit RGB picture and an id map (one scene id per id value)."""
     lab = rgb2lab(np.clip(rgb, 0, 1))
     S.src_ids = ids
+    S.src_to_scene_ids = {}
     for i in np.unique(ids):
         m = ids == i
-        S.mask(m, lab, ang=0, size=size_of.get(int(i), 2), hatch=60)
+        S.src_to_scene_ids[int(i)] = S.mask(m, lab, ang=0, size=size_of.get(int(i), 2), hatch=60)
         S.form[m] = ang[m]
         S.hatch[m] = np.where(size_of.get(int(i), 2) >= 3, ang[m], np.deg2rad(60))
     return S

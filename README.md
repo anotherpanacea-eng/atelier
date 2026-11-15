@@ -88,3 +88,139 @@ The picture-reading mediums also have command lines:
 Reproducibility: every random choice comes from a seeded `numpy` generator, so a case reproduces its
 md5 on the same numpy / scipy / Pillow versions. A different library version may move pixels; rerun
 with `--update` after checking the contact sheet.
+
+## Direct Scene to pen
+
+The additive Scene entry point uses named visible parts and their authored hatch directions. The
+image-to-pen entry point remains available for image interpretation. For example:
+
+```python
+from atelier.harness.scenes import head_study
+from atelier.mediums.scene_pen import draw_from_scene
+
+scene = head_study(480, 640)
+report = draw_from_scene(
+    scene, "pen", "head-pen.png",
+    parts=("torso", "collar", "neck", "hair", "face", "features"),
+    override={"part": "torso", "method": "contour_only"},
+    seed=1,
+)
+```
+
+Select the names to draw from `scene.parts`; unselected parts become ground. A name can cover a
+single ID or several IDs, with no contour between IDs belonging to the same selected name.
+Selected names must be visible and must not overlap. A shared boundary is planned once, even when
+the two parts have identical values. `contour_only` removes wash and hatch within one selected
+part while retaining contour ink; outside that visible mask the direct result is unchanged.
+Reported hatch strokes count planned paths before suppression; `suppressed_pixels` reports the
+nonzero wash and hatch coverage removed.
+
+This first slice accepts pen profiles only and renders at the Scene's native size (at least 32 pixels
+per dimension). It reads Lab lightness directly, uses `hatch` (or `form` if `hatch` is absent), and
+does not reinterpret `firm`, `press` or stroke-size classes. Scenes with explicit `dabs` are rejected;
+those marks need a later adapter that respects visibility. Imported Scenes with `src_ids` also need
+the `src_to_scene_ids` mapping now captured by the harness importer, so later overpainting hides
+old source parts correctly. Their part names continue to refer to source IDs.
+
+Profile geometry scales with width from the 800-pixel reference. Small sampling/filter constants
+and procedural wash distances retain native-pixel behavior. Mask holes and boundaries are preserved
+in planning; ink width, contour smoothing, restatement, edge fade and lift can alter their visible
+appearance. A one-pixel opening is not a guaranteed blank gap in the final drawing.
+
+Generate the comparison and its reproducibility metadata:
+
+```sh
+python -m atelier.harness.compare_pen --out out/scene_pen --seed 1
+python -m unittest discover -s tests
+```
+
+![Layout, inferred pen, direct pen and a named-region override, with matching crops](docs/scene_pen_comparison.png)
+
+The two regions in this fixture share Lab L=25, but have different authored hatch directions. The
+image-derived pen infers relative tone and shapes; direct pen uses absolute Lab tone and selected
+part boundaries. Consequently this comparison demonstrates both structural and tonal differences.
+The final column applies `contour_only` to the right part. The command writes four source PNGs,
+the labeled sheet, and `comparison.json` with versions, seed, part selection, reports and crop boxes.
+See the [spec](docs/specs/scene-pen.md) and [independent spec review](docs/specs/scene-pen-review.md).
+
+## Adding builders
+
+Keep the existing plates reproducible. New builders, including improved hand alternatives, belong
+in new files under `atelier/builders/`; preserve the original builders and their regression
+expectations. The shared hand builder remains unchanged by the Scene-to-pen slice.
+
+## Direct Scene to oil
+
+Use the painter's existing oil profile with Scene data and named visible parts:
+
+```python
+from atelier.harness.scenes import head_study
+from atelier.mediums.scene_oil import paint_from_scene
+
+report = paint_from_scene(
+    head_study(240, 320), "oil_photo", "portrait.png",
+    parts=("torso", "collar", "neck", "hair", "face", "features"),
+    focus=("features",), study_path="study.png",
+)
+```
+
+The selected parts supply brush directions. The optional focus boosts edge
+retention and finishing priority. The rest of the image uses inferred brush
+directions, and paint can cross region edges. The output follows the native
+Scene dimensions and accepts region-only Scenes. Explicit dabs await a
+visibility-aware adapter.
+
+Run `python -m atelier.harness.compare_oil --out out/scene_oil` to compare
+image-derived oil with authored directions, with and without feature priority.
+The [comparison](docs/scene_oil_comparison.png) shows stronger focus maps at
+the eyes and mouth and a subtler effect in the final marks. The [spec](docs/specs/scene-oil.md)
+describes the priority, scaling and visibility rules.
+
+## Authored passages in photo pastel
+
+`atelier.mediums.scene_pastel.paint_from_scene` uses the photo-pastel palette
+and stroke passes with authored visible regions. Call it with a region-only
+Scene, the `pastel_photo` profile, an output path, and selected names such as
+`parts=("face", "features")` on a head study. Each named group keeps its own
+stroke lattice. Individual layer strokes follow the local form field.
+The photo-pastel detail pass still reads the color image for accents, and
+pigment can cross the sampled centerline boundary.
+
+Run `python -m atelier.harness.compare_pastel --out out/scene_pastel` to
+reproduce the [comparison](docs/scene_pastel_comparison.png). Both pastels
+use the same palette and seed. The Scene version can change stroke
+direction at the center seam even though both passages share a color.
+See the [spec](docs/specs/scene-pastel.md) for grouping and angle semantics.
+
+## Authored forms in burin
+
+`atelier.mediums.scene_burin.draw_from_scene(scene, out_path, parts=...)`
+uses Atelier's bundled burin profile with selected visible Scene regions.
+It plans the outside rim and shared inner interfaces separately and uses
+the Scene hatch field for modeling. Small mask gaps can still be crossed
+by a sampled mark. The plate margins can clip an entire subject.
+
+Run `python -m atelier.harness.compare_burin --out out/scene_burin` for a
+[side-by-side comparison](docs/scene_burin_comparison.png) with image
+tracing. The Scene version cuts a seam between two equal-tone regions and
+uses distinct hatch directions on either side. See the
+[spec](docs/specs/scene-burin.md) for the exact mask and profile contract.
+
+## Comparing renders
+
+A verification run writes `run.json` with the exact raster hashes, case
+outcomes, and Python, NumPy, SciPy and Pillow versions used. A baseline with
+unknown reference runtime has a null reference runtime in this report.
+`--update` records the current runtime alongside each explicitly accepted hash.
+The existing hashes predate this metadata.
+
+An unmatched filter, missing verification baseline, or invalid selected
+baseline hash exits with status 2 before creating output. A completed render
+with changes exits with status 1 and still writes its images and report.
+
+Compare two PNGs at the same resolution, with the same crop in both columns:
+
+    python -m atelier.harness.compare baseline.png candidate.png --crop 128 240 200 180 --out out/comparison.png
+
+Without a crop, the comparison uses the center half of each image. The
+changed-pixel count measures decoded RGB bytes at full resolution.

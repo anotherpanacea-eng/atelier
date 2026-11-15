@@ -25,6 +25,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
+from atelier.mediums.pen_svg import PenPaths, svg_destination
 from atelier.mediums.photopaint import load_profile, load_source, edge_tangent_flow, _ss, _luma, _blur
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -120,6 +121,19 @@ class Layer:
 
     def get(self):
         return np.asarray(self.im.reduce(self.ss), F4) / 255.0
+
+
+class _PenLayer(Layer):
+    """A raster layer that also captures the pen's actual stroke centerlines."""
+
+    def __init__(self, W, H, paths, group):
+        super().__init__(W, H)
+        self.paths = paths
+        self.group = group
+
+    def stroke(self, x, y, w, v=255):
+        super().stroke(x, y, w, v)
+        self.paths.record(self.group, x, y, w, v)
 
 
 def taper(n, a, b, power=1.0):
@@ -4345,7 +4359,8 @@ def spline(x, y, spacing=2.0):
     return resample(out[:, 0], out[:, 1], spacing)
 
 
-def render_pen(S, P, W, H, rng, direction):
+def render_pen(S, P, W, H, rng, direction, *, contour_only=None, paths=None):
+    """Draw the pen study, optionally reserving space or recording centerlines."""
     sc = W / S.W
     s = W / REF_W
     t = {}
@@ -4357,11 +4372,14 @@ def render_pen(S, P, W, H, rng, direction):
     # 1. wash first (it is under the line, and paler than it)
     t0 = time.time()
     dens = ink_wash(S, W, H, sc, height, rng, P["wash"], quiet)
+    if contour_only is not None:
+        counts["wash pixels suppressed"] = int(np.count_nonzero(dens[contour_only]))
+        dens[contour_only] = 0
     img = paper * np.exp(-dens[..., None] * np.asarray(P["wash"]["absorb"], F4))
     t["wash"] = time.time() - t0
     # 2. hatching, lighter ink, in layers by darkness
     t0 = time.time()
-    hl = Layer(W, H)
+    hl = _PenLayer(W, H, paths, "hatch") if paths is not None and P["hatch"]["ink"] > 0 else Layer(W, H)
     n = 0
     for hp in P["hatch"]["layers"]:
         theta = hatch_field(S, hp["habit"], hp["follow"], hp.get("across", False))
@@ -4378,7 +4396,7 @@ def render_pen(S, P, W, H, rng, direction):
     t["hatch"] = time.time() - t0
     # 3. contour
     t0 = time.time()
-    cl = Layer(W, H)
+    cl = _PenLayer(W, H, paths, "contour") if paths is not None else Layer(W, H)
     counts["contour strokes"] = pen_contours(cl, S, sc, rng, P["line"], quiet)
     t["contour"] = time.time() - t0
     t0 = time.time()
@@ -4388,6 +4406,9 @@ def render_pen(S, P, W, H, rng, direction):
         c = lay.get()
         c = np.clip(c * (0.9 + 0.1 * noise((H, W), 3 * s, rng)), 0, 1)
         c = np.where(c < 0.6, c * tooth_skip, c) * k
+        if contour_only is not None and lay is hl:
+            counts["hatch pixels suppressed"] = int(np.count_nonzero(c[contour_only]))
+            c[contour_only] = 0
         img = img * (1 - c[..., None] * (1 - ink))
     # 4. red chalk: the correction, made after the drawing was finished
     kl = Layer(W, H)
@@ -4563,7 +4584,7 @@ def traced_contours(lay, T, S, P, W, H, s, infield, quiet, sc):
     return n
 
 
-def render_burin(S, P, W, H, rng, direction):
+def render_burin(S, P, W, H, rng, direction, *, authored=False):
     sc = W / S.W
     s = W / REF_W
     t = {}
@@ -4731,7 +4752,8 @@ def render_burin(S, P, W, H, rng, direction):
         shade = np.clip(0.5 + 0.5 * (ox * 0.5 + oy * 0.87), 0, 1)
         w = cp["outline"] * s * (cp["outline_min"] + (1 - cp["outline_min"]) * shade) * ok
         n += burin_line(lay, x, y, w, dict(bp, stipple=False, swell_smooth=5.0), s)
-    Fin = ndi.binary_erosion(S.F, iterations=int(cp["inset"]))
+    inset = int(cp["inset"])
+    Fin = S.F if authored and inset == 0 else ndi.binary_erosion(S.F, iterations=inset)
     for ch in ([] if T is not None else S.chains):
         x, y = smooth_chain(ch, cp["smooth"])
         m = ndi.gaussian_filter1d(S.mag[ch[:, 0].astype(int), ch[:, 1].astype(int)], 5.0, mode="nearest")
@@ -4840,12 +4862,20 @@ def render_burin(S, P, W, H, rng, direction):
 RENDERERS = {"pen": render_pen, "burin": render_burin}
 
 
-def draw_from_image(src_path, profile, out_path, size=(1600, 2400), seed=1, direction=None, study_path=None):
+def draw_from_image(src_path, profile, out_path, size=(1600, 2400), seed=1, direction=None, study_path=None,
+                    *, svg_path=None):
     """Draw the source as the profile's artist would. direction: this picture's own
-    instructions (quiet_below, chalk / red marks, leaders), in fractions of the sheet."""
+    instructions (quiet_below, chalk / red marks, leaders), in fractions of the sheet.
+    svg_path optionally writes pen centerlines alongside the raster image."""
     t00 = time.time()
     P = load_profile(profile)
     W, H = size
+    paths = None
+    if svg_path is not None:
+        if P["medium"] != "pen":
+            raise ValueError("SVG export requires the pen medium")
+        svg_path = svg_destination(svg_path, profile, out_path, study_path or None, src_path)
+        paths = PenPaths(W, H)
     rng = np.random.default_rng(seed)
     sw = int(REF_W)
     src = load_source(src_path, (sw, int(round(sw * H / W))))
@@ -4889,13 +4919,18 @@ def draw_from_image(src_path, profile, out_path, size=(1600, 2400), seed=1, dire
     if study_path and tt is None:
         os.makedirs(os.path.dirname(study_path) or ".", exist_ok=True)
         S.picture().save(study_path)
-    img, counts, t = RENDERERS[P["medium"]](S, P, W, H, rng, direction or {})
+    if paths is None:
+        img, counts, t = RENDERERS[P["medium"]](S, P, W, H, rng, direction or {})
+    else:
+        img, counts, t = render_pen(S, P, W, H, rng, direction or {}, paths=paths)
     t = dict({"study": ts}, **({"trace": tt} if tt is not None else {}), **t)
     if study_path and tt is not None:
         os.makedirs(os.path.dirname(study_path) or ".", exist_ok=True)
         S.T.picture(getattr(S, "marks", None)).save(study_path)
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     Image.fromarray((img * 255 + 0.5).astype(np.uint8)).save(out_path)
+    if paths is not None:
+        paths.save(svg_path)
     return {"artist": P["name"], "source": os.path.basename(src_path), "out": out_path, "size": [W, H],
             "seed": seed, "marks": counts, "chains": len(S.chains),
             "stage_seconds": {k: round(v, 1) for k, v in t.items()}, "seconds": round(time.time() - t00, 1)}
