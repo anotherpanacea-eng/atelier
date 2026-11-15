@@ -351,7 +351,16 @@ def _bilateral(guide, img, sigma_s, sigma_r):
     return res[i0, yy, xx] * (1 - fr) + res[i0 + 1, yy, xx] * fr
 
 
-def interpret(src, prof, palette, quiet=None, darken=None):
+def _pool_focus(mask, width, height):
+    """Each occupied paint pixel contributes to its reduced study bin."""
+    ys, xs = np.nonzero(mask)
+    H, W = mask.shape
+    pooled = np.zeros((height, width), bool)
+    pooled[(2*ys + 1)*height // (2*H), (2*xs + 1)*width // (2*W)] = True
+    return pooled
+
+
+def interpret(src, prof, palette, quiet=None, darken=None, *, focus_mask=None):
     """Turn the source (H,W,3 sRGB) into the painter's study.
 
     Returns a dict with
@@ -507,7 +516,10 @@ def interpret(src, prof, palette, quiet=None, darken=None):
         guide = np.clip(both[..., 3], 0, 1) ** E["dark_merge"]
     #    ... but not the edges of the subject: where importance is high the merging is
     #    held back, so a dark thing against a dark ground keeps its shape
-    hold = (S["keep_edges"] * imp)[..., None]
+    priority = imp
+    if focus_mask is not None:
+        priority = np.where(_pool_focus(focus_mask, w, h), 1, imp)
+    hold = (S["keep_edges"] * priority)[..., None]
     if has_viv:
         hold = np.maximum(hold, viv[..., None])
     both = both + (np.concatenate([col, v2[..., None]], -1) - both) * hold
@@ -690,10 +702,10 @@ def interpret(src, prof, palette, quiet=None, darken=None):
     #    a textured surround gets enough attention for the middle brushes to state it
     if BG.get("texture", 0.0) > 0:
         dens = np.maximum(dens, BG.get("texture_finish", 0.25) * np.clip(tex_e / BG.get("texture_full", 0.06), 0, 1))
-    finish = np.clip(dens * (1.0 + S["boost"] * imp), 0, 1) * (F["outside_pool"] + (1 - F["outside_pool"]) * pool)
+    finish = np.clip(dens * (1.0 + S["boost"] * priority), 0, 1) * (F["outside_pool"] + (1 - F["outside_pool"]) * pool)
 
     if has_viv:
-        finish, imp = np.maximum(finish, viv), np.maximum(imp, viv)
+        finish, priority = np.maximum(finish, viv), np.maximum(priority, viv)
 
     # 8. the highlights of a vivid thing (round 12): small, much lighter than the body they sit
     #    on and bleached of its colour (a specular is the colour of the light). Each is
@@ -735,10 +747,12 @@ def interpret(src, prof, palette, quiet=None, darken=None):
     vb_ = _luma(body)
     dk_ = vb_ <= np.percentile(vb_, 45)
     key = body[dk_].mean(0)
-    study, body, finish, pool, imp, halo = up(study), up(body), up(finish), up(pool), up(imp), up(halo)
+    study, body, finish, pool, imp, halo = up(study), up(body), up(finish), up(pool), up(priority), up(halo)
     viv = up(viv) if has_viv else None
     sheet = up(_blur(sheet.astype(np.float32), 0.5 * fl)) if sheet is not None else None
     core = _resize(core.astype(np.float32), W, H) > 0.5
+    if focus_mask is not None:
+        finish[focus_mask] = imp[focus_mask] = 1
     if quiet is not None:
         finish = finish * (1.0 - quiet)
         imp = imp * (1.0 - quiet)
@@ -843,6 +857,10 @@ class Painter:
                 th, a = self._fields[key], self.st["sheet_angle"]
                 self._fields[key] = (0.5 * np.arctan2((1 - wg) * np.sin(2 * th) + wg * np.sin(2 * a),
                                                       (1 - wg) * np.cos(2 * th) + wg * np.cos(2 * a))).astype(np.float32)
+            authored = self.st.get("authored_flow")
+            if authored is not None:
+                selected, form = authored
+                self._fields[key][selected] = form[selected]
         return self._fields[key]
 
     def handling(self, v):
@@ -1553,17 +1571,28 @@ def paint_from_image(src_path, profile, out_path, size=(800, 1200), seed=1, mask
     ss = float(prof["surface"].get("supersample", 1.0))
     if ss > 1.0:
         src = load_source(src_path, (int(round(W0 * ss)), int(round(H0 * ss))))
+    return _paint_source(src, prof, out_path, (W0, H0), seed,
+                         os.path.basename(src_path), t_all, masks=masks,
+                         study_path=study_path, trace_dir=trace_dir)
+
+
+def _paint_source(src, prof, out_path, output_size, seed, source, started, *,
+                  masks=None, study_path=None, trace_dir=None, focus_mask=None,
+                  authored_flow=None, output_format=None):
+    W0, H0 = output_size
     H, W = src.shape[:2]
     pal = Palette(prof)
     quiet, darken = build_mask(masks, W, H) if masks else (None, None)
     t0 = time.time()
-    st = interpret(src, prof, pal, quiet, darken)
+    st = interpret(src, prof, pal, quiet, darken, focus_mask=focus_mask)
     t_interp = time.time() - t0
     if study_path:
         for a_, sfx in ((st["study"], ""), (st["finish"], "_finish"), (st["importance"], "_importance")):
             Image.fromarray((a_ * 255 + 0.5).astype(np.uint8)).resize((W0, H0), Image.LANCZOS).save(
                 re.sub(r"(\.\w+)$", sfx + r"\1", study_path))
     st["quiet"] = quiet
+    if authored_flow is not None:
+        st["authored_flow"] = authored_flow
     p = Painter(st, prof, pal, seed, src, trace_dir=trace_dir)
     c = p.paint()
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
@@ -1571,14 +1600,14 @@ def paint_from_image(src_path, profile, out_path, size=(800, 1200), seed=1, mask
     im = Image.fromarray(c.render(gloss=sf["gloss"], grain_relief=sf["grain_relief"]))
     if (W, H) != (W0, H0):
         im = im.resize((W0, H0), Image.LANCZOS)
-    im.save(out_path)
+    im.save(out_path, format=output_format)
     val = np.asarray(Image.open(out_path).convert("L"), float) / 255.0
     used = np.argsort(-pal.used)[:8]
     fy, fx = np.unravel_index(int(np.argmax(_blur(st["finish"] * st["pool"], 4 * st["floor"]))), (H, W))
     fy, fx = int(fy * H0 / H), int(fx * W0 / W)
     return dict(
-        source=os.path.basename(src_path), out=out_path, profile=prof["name"], size=[W0, H0], painted_size=[W, H], seed=seed,
-        seconds=round(time.time() - t_all, 1), interpret_seconds=round(t_interp, 1),
+        source=source, out=out_path, profile=prof["name"], size=[W0, H0], painted_size=[W, H], seed=seed,
+        seconds=round(time.time() - started, 1), interpret_seconds=round(t_interp, 1),
         strokes=int(c.n_strokes), strokes_after_ground=int(c.n_strokes - p.n_ground),
         stroke_budget=p.budget, min_brush_px=round(st["floor"], 1), stages=p.log,
         refused={k: v["refused"] for k, v in c.budgets.items()},
