@@ -36,7 +36,7 @@ def render_pair(pose, curl, spread):
     original = BACKGROUND
     for mask, tone in parts:
         original = _paint(original, mask, tone)
-    articulated = build_hand(WIDTH, HEIGHT, x, y, SCALE, pose=pose, yaw=YAW, forearm=FOREARM)
+    articulated = build_hand(WIDTH, HEIGHT, x, y, SCALE, pose=pose, side="left", yaw=YAW, forearm=FOREARM)
     newer = _paint(BACKGROUND, articulated["coverage"], articulated["tone"])
     return tuple(Image.fromarray(np.round(panel).astype(np.uint8)) for panel in (original, newer))
 
@@ -63,7 +63,7 @@ def comparison():
         if pose == "point":
             caption += " (global-curl proxy)"
         draw.text((gap, y + 4), caption, fill=ink, font=label_font)
-        draw.text((right, y + 4), f"{pose.capitalize()}   yaw {YAW}°", fill=ink, font=label_font)
+        draw.text((right, y + 4), f"{pose.capitalize()}   left hand, yaw {YAW}°", fill=ink, font=label_font)
         sheet.paste(old, (gap, y + label_h))
         sheet.paste(new, (right, y + label_h))
         y += HEIGHT + label_h

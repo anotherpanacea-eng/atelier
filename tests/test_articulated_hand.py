@@ -20,6 +20,11 @@ class ArticulatedHandTests(unittest.TestCase):
             r = np.asarray(right["joints"][digit])
             np.testing.assert_allclose(left["joints"][digit], r * (-1, 1, 1) + (160, 0, 0))
 
+    def test_neutral_palms_use_anatomical_handedness(self):
+        for side, sign in (("right", 1), ("left", -1)):
+            joints = build_hand(100, 100, 50, 65, 25, side=side)["joints"]
+            self.assertGreater(sign * (joints["thumb"][-1][0] - joints["wrist"][0]), 0)
+
     def test_pose_geometry_yaw_and_roll(self):
         options = dict(width=150, height=155, x=70, y=105, scale=40, forearm=0)
         open_hand = build_hand(**options)["joints"]
@@ -52,8 +57,8 @@ class ArticulatedHandTests(unittest.TestCase):
     def test_clipped_volume_and_bounds(self):
         # All joint centers are left of this crop, but the palm and arm
         # still enter it. Rendering in the crop must preserve the samples.
-        full = build_hand(180, 160, 53.25, 98.75, 33, pose="grip", yaw=8)
-        cut = build_hand(70, 135, -12.75, 88.75, 33, pose="grip", yaw=8)
+        full = build_hand(180, 160, 53.25, 98.75, 33, pose="grip", side="left", yaw=8)
+        cut = build_hand(70, 135, -12.75, 88.75, 33, pose="grip", side="left", yaw=8)
         self.assertTrue(all(x < 0 for name, chain in cut["joints"].items() if name != "wrist"
                             for x, _, _ in chain))
         self.assertGreater(cut["coverage"].sum(), 0)
@@ -87,7 +92,7 @@ class ArticulatedHandTests(unittest.TestCase):
         for mask, tone in original:
             canvas = canvas * (1-mask[..., None]) + (low + tone*(high-low))*mask[..., None]
         np.testing.assert_array_equal(sheet[74:342, 14:334], np.round(canvas))
-        new = build_hand(320, 268, 163, 178, 75, pose="point", yaw=15, forearm=.70)
+        new = build_hand(320, 268, 163, 178, 75, pose="point", side="left", yaw=15, forearm=.70)
         alpha = new["coverage"][..., None]
         canvas = bg*(1-alpha) + (low + new["tone"][..., None]*(high-low))*alpha
         np.testing.assert_array_equal(sheet[662:930, 348:668], np.round(canvas))

@@ -43,7 +43,7 @@ def _transform(side, angle, yaw):
     cy, sy = np.cos(np.deg2rad(yaw)), np.sin(np.deg2rad(yaw))
     roll = np.array(((c, -s, 0), (s, c, 0), (0, 0, 1)))
     turn = np.array(((cy, 0, sy), (0, 1, 0), (-sy, 0, cy)))
-    mirror = np.diag((-1 if side == "left" else 1, 1, 1))
+    mirror = np.diag((-1 if side == "right" else 1, 1, 1))
     return roll @ turn @ mirror
 
 
@@ -175,7 +175,8 @@ def build_hand(width, height, x, y, scale, *, pose="open", side="right",
     """Return coverage, tone, and projected joints of a posed hand.
 
     (x, y) is the wrist in pixels, scale is pixels per model unit, and angle
-    and yaw are in degrees. Light uses screen axes with +z toward the viewer.
+    and yaw are in degrees. In the neutral palm view, the right thumb appears
+    at screen right. Light uses screen axes with +z toward the viewer.
     Each digit gives its base, two joints, and tip center as (x, y, z) triples.
     """
     if any(not isinstance(d, Integral) or isinstance(d, bool) or d <= 0 for d in (width, height)):

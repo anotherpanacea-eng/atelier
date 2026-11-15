@@ -23,7 +23,7 @@ The wrist anchor is (x, y), scale is pixels per local unit (palm approximately
 one unit wide), angle is clockwise degrees in screen space, side mirrors the model
 about its wrist before yaw and roll, and yaw is a rotation about the model's
 vertical axis before roll (degrees, -45 to 45). The right hand at zero angles
-faces palm forward, thumb at screen left. Positive yaw takes +x away from the
+faces palm forward, thumb at screen right. Positive yaw takes +x away from the
 viewer. +z points toward the viewer, and the light is in screen coordinates
 (x right, y down, z forward). Validate positive integer resolution, finite
 real coordinates and angles, positive scale, valid pose and side, forearm length
@@ -71,7 +71,7 @@ before any roll. Match nominal palm widths (old .86 local units, new nominal
 width stated in the builder), nominal exposed forearm length from the wrist,
 angle, panel dimensions, background and tone-to-palette transfer. Composite
 legacy fractional masks back to front over the common background. Frame all
-parts without cropping. Use new yaw 15° across rows and label each legacy
+parts without cropping. Use the new left hand at yaw 15° across rows and label each legacy
 curl/spread pair. The point row uses a global-curl proxy because the old API
 cannot extend the index independently. Yaw causes some apparent width change. Track the generated plate as
 `docs/hand_comparison.png` and document the render and
