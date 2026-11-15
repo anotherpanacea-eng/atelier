@@ -27,7 +27,8 @@ class CheekSupportTests(unittest.TestCase):
                     face = np.isin(scene.ids, (scene.parts["face"], scene.parts["features"]))
                     head, anchors = cheek_support._head(x, y, identity, support, 3)
                     depth, _, wrist, elbow, _ = cheek_support._arm(x, y, support, anchors)
-                    gap = depth - head["depth"]
+                    with np.errstate(invalid="ignore"):          # -inf behind the head on both sides
+                        gap = depth - head["depth"]
                     near = (gap >= 0) & (gap < 4) & head["face_mask"] & hand
                     cheek, jaw = [(abs(x-u) < 20) & (abs(y-v) < 10) for u, v, _ in anchors]
                     join = np.hypot(x-wrist[0], y-wrist[1]) < 18

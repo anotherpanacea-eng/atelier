@@ -133,7 +133,7 @@ def _head(x, y, identity, support, seed):
         anchors[:, 2] -= 5*_soft_spot(anchors[:, 0]+2, anchors[:, 1],
                                     pressure[1][0], pressure[1][1]+4, 18, 10)
         anchors[1, 2] += 4
-    head["depth"] = np.where(face, z, np.where(head["hair_front"] > .5, 2, -4))
+    head["depth"] = np.where(face, z, np.where(head["hair_front"] > .5, 2, -np.inf))   # nothing behind the head hides the arm
     head["face_mask"] = face
     return head, anchors
 
