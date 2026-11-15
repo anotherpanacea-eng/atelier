@@ -159,6 +159,9 @@ class PenSVGTests(unittest.TestCase):
                 linework.draw_from_image(self.source, profile, out, study_path=study, svg_path=protected)
         with self.assertRaisesRegex(ValueError, "svg_path must differ"):
             scene_pen.draw_from_scene(self.scene, "pen", out, parts=PARTS, svg_path=out)
+        for svg_path in (None, svg):
+            with self.subTest(svg_path=svg_path), self.assertRaisesRegex(ValueError, "dictionary, path, or bundled"):
+                scene_pen.draw_from_scene(self.scene, 123, out, parts=PARTS, svg_path=svg_path)
         self.assertEqual(out.read_bytes(), b"out")
         self.assertEqual(study.read_bytes(), b"study")
         self.assertEqual(self.source.read_bytes(), source_contents)
