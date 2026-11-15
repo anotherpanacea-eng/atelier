@@ -26,10 +26,18 @@ vertical axis before roll (degrees, -45 to 45). The right hand at zero angles
 faces palm forward, thumb at screen left. Positive yaw takes +x away from the
 viewer. +z points toward the viewer, and the light is in screen coordinates
 (x right, y down, z forward). Validate positive integer resolution, finite
-real coordinates and angles, positive scale, valid pose and side, nonnegative
-forearm length in local units and a finite nonzero 3-component light (normalize before shading without
+real coordinates and angles, positive scale, valid pose and side, forearm length
+from 0 to 10 local units, and a finite nonzero 3-component light (normalize before shading without
 overflow or underflow). Reject unrepresentable projections before raster indexing. A hand fully outside
 the frame returns empty image fields with its projected joints. No RNG.
+
+For example, render the left pointing hand on a 320 × 268 canvas:
+
+```python
+from atelier.builders.articulated_hand import build_hand
+
+hand = build_hand(320, 268, 163, 178, 75, pose="point", side="left", yaw=-15)
+```
 
 ## Construction
 
