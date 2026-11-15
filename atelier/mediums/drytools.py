@@ -30,6 +30,7 @@ A plate is drawn with three to five dry tools, chosen by rule from what the scen
 
 scene_kit.py and pastel.py are imported, not edited.
 """
+from collections.abc import Mapping, Sequence
 import os
 import sys
 import json
@@ -40,6 +41,7 @@ from PIL import Image
 
 from atelier.mediums.pastel import load_profile, rgb2lab, lab2rgb, Sheet, stick_box3, slow_field
 from atelier.builders.scene_kit import reach_ids, layout_image, measures, details_sheet, lch
+from atelier.builders.scene_regions import _selected_parts, _visible_parts
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -160,6 +162,8 @@ class ToolSheet(Sheet):
 
     def glim(self, cx, cy, ang, hl, w, col, phase):
         """The invented stick: a pressed core, and its dust in the valleys round it."""
+        halo = False
+        before = self.count["glim"]
         r = 2.4 * max(hl, 0.5 * w) + 6
         x0, x1 = max(int(cx - 3 * r), 0), min(int(cx + 3 * r) + 1, self.W)
         y0, y1 = max(int(cy - 3 * r), 0), min(int(cy + 3 * r) + 1, self.H)
@@ -168,7 +172,11 @@ class ToolSheet(Sheet):
             d2 = (np.arange(x0, x1)[None, :] - cx) ** 2 + (np.arange(y0, y1)[:, None] - cy) ** 2
             a = 0.5 * np.exp(-d2 / (2 * r * r)) * np.clip(1.25 - 1.5 * self.g[sl], 0, 1) * (1 - 0.3 * self.wax[sl])
             self.rgb[sl] += a[..., None] * (col - self.rgb[sl])
+            halo = bool(a.any())
         self.mark("glim", cx, cy, ang, hl, hl, w, col, 1.0, 0.0, phase, 1.0, lift=0.0, blunt=8)
+        if halo and self.count["glim"] == before:
+            self.count["glim"] += 1
+            self.n += 1
 
     def smudge(self, mask, sigma, k=0.8):
         """Rub with a finger or a stump inside `mask`: the marks run together; nothing crosses its edge."""
@@ -339,7 +347,36 @@ def assignment(tools):
 
 
 # ----------------------------------------------------------------------------- her hand, with the tools
-def render(S, plan, profile="pastel_scene", out_path=None, seed=1, paper=None, kinds=None, tune=None):
+def _force_tools(force):
+    if force is None:
+        return None
+    if not isinstance(force, Sequence) or isinstance(force, (str, bytes)) or not len(force):
+        raise ValueError("force requires a nonempty sequence of tool names")
+    tools = list(force)
+    if any(not isinstance(t, str) or t not in TOOLS for t in tools) or len(set(tools)) != len(tools):
+        raise ValueError("force requires distinct known tools")
+    if all(TOOLS[t]["palette"] == "none" for t in tools):
+        raise ValueError("force requires a depositing tool")
+    return tools
+
+
+def _named_override(S, profile, override, allowed):
+    if override is None:
+        return None, None
+    if not isinstance(override, Mapping) or set(override) != {"part", "pass", "tool"}:
+        raise ValueError("override requires part, pass, and tool")
+    part, layer, tool = (override[k] for k in ("part", "pass", "tool"))
+    names = _selected_parts([part])
+    if not isinstance(layer, str) or sum(p["name"] == layer for p in profile["layers"]) != 1:
+        raise ValueError("override pass must name exactly one profile layer")
+    if not isinstance(tool, str) or tool not in TOOLS or (allowed is not None and tool not in allowed):
+        raise ValueError("override tool must be known and allowed by force")
+    masks, _ = _visible_parts(S, names, S.ids)
+    return dict(override), masks[part]
+
+
+def render(S, plan, profile="pastel_scene", out_path=None, seed=1, paper=None, kinds=None, tune=None, *,
+           force=None, override=None):
     """As scene_kit.render; each stroke is made by the tool the plan gives its place.
     tune: {"smudge": px, "smudge_k": 0..1, "night_keep": (strokes, broken)} to adjust a plate."""
     t0 = time.time()
@@ -355,10 +392,17 @@ def render(S, plan, profile="pastel_scene", out_path=None, seed=1, paper=None, k
     box_rgb = lab2rgb(box_lab)
     mw = np.array(C["match_weight"])
     used = np.zeros(len(box_lab), np.int64)
-    tools = plan["tools"]
+    allowed = _force_tools(force)
+    tools = list(plan["tools"]) if allowed is None else allowed
+    override, override_mask = _named_override(S, P, override, allowed)
     A, D = assignment(tools)
     if "night_keep" in tune and "charcoal" in tools:
         A["night"] = [A["night"][0], ("soft_pastel", tune["night_keep"][0], 0.9), ("soft_pastel", tune["night_keep"][1], 0.95)]
+    if allowed is not None:
+        fallback = next(t for t in allowed if TOOLS[t]["palette"] != "none")
+        A = {kind: [(t if t in allowed else fallback, keep, press) for t, keep, press in passes]
+             for kind, passes in A.items()}
+        D = {kind: t if t in allowed else fallback for kind, t in D.items()}
     if kinds is None:
         kinds = classify(S, getattr(S, "hints", None))
 
@@ -393,7 +437,12 @@ def render(S, plan, profile="pastel_scene", out_path=None, seed=1, paper=None, k
             tl, kp, pr = A[kname][min(li, 2)]
             tool_of[ki], keep_of[ki], press_of[ki] = ORDER.index(tl), kp, pr
         X, Y, AN, HA, HB, WD, COL, PR, CV, PH, RR, TL, OP, LV = ([] for _ in range(14))
-        for ti in np.unique(tool_of):
+        candidates = tool_of
+        use_override = override is not None and layer["name"] == override["pass"]
+        if use_override:
+            override_tool = ORDER.index(override["tool"])
+            candidates = np.append(tool_of, override_tool)
+        for ti in np.unique(candidates):
             tname = ORDER[ti]
             T = TOOLS[tname]
             for ci, cl in enumerate(P["classes"]):
@@ -405,7 +454,11 @@ def render(S, plan, profile="pastel_scene", out_path=None, seed=1, paper=None, k
                 y = (gy + 0.5 + layer["jitter"] * rng.uniform(-1, 1, gy.shape)).ravel() * cell
                 xi, yi = np.round(x).astype(np.int64), np.round(y).astype(np.int64)
                 ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H)
-                ok[ok] = (S.size[yi[ok], xi[ok]] == ci) & (tool_of[kinds[yi[ok], xi[ok]]] == ti)
+                yi_ok, xi_ok = yi[ok], xi[ok]
+                selected_tool = tool_of[kinds[yi_ok, xi_ok]]
+                if use_override:
+                    selected_tool = np.where(override_mask[yi_ok, xi_ok], override_tool, selected_tool)
+                ok[ok] = (S.size[yi_ok, xi_ok] == ci) & (selected_tool == ti)
                 ok[ok] = rng.random(int(ok.sum())) < keep_of[kinds[yi[ok], xi[ok]]]
                 if hatching and layer["name"] == "broken":
                     ok[ok] = rng.random(int(ok.sum())) < np.clip(1 - Hd["bunch"] * (0.5 + 0.5 * hand[3][yi[ok], xi[ok]]) * (ci < 3), 0, 1)
@@ -490,7 +543,10 @@ def render(S, plan, profile="pastel_scene", out_path=None, seed=1, paper=None, k
                     sheet.mark("colour_pencil", d[i, 1], d[i, 2], ang, d[i, 4], d[i, 4], max(d[i, 5] * 0.8, 1.8), box_rgb[st[i]], 1.5, 0.0,
                                rng.uniform(0, 4096), min(d[i, 9] * 1.5, 1.0), lift=0.0, blunt=6)
             else:
-                sheet.mark(tl, d[i, 1], d[i, 2], ang, d[i, 4], d[i, 4], d[i, 5], box_rgb[st[i]], pr / TOOLS[tl]["press"], 0.0, ph, d[i, 9],
+                color = box_rgb[st[i]]
+                if tl == "graphite" and allowed is not None:
+                    color = lab2rgb(np.array([np.clip(d[i, 6], 22, 78), 0, -2.0]))
+                sheet.mark(tl, d[i, 1], d[i, 2], ang, d[i, 4], d[i, 4], d[i, 5], color, pr / TOOLS[tl]["press"], 0.0, ph, d[i, 9],
                            lift=0.1, blunt=Dt["blunt"])
         np.add.at(used, st, 1)
     counts["dabs"] = len(dabs)
@@ -498,8 +554,10 @@ def render(S, plan, profile="pastel_scene", out_path=None, seed=1, paper=None, k
     if out_path:
         os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
         Image.fromarray((img * 255 + 0.5).astype(np.uint8)).save(out_path)
+    marks_by_tool = {k: v for k, v in sheet.count.items() if v}
     return {"artist": P["name"], "size": [W, H], "seed": seed, "marks": counts,
-            "marks_by_tool": {k: v for k, v in sheet.count.items() if v},
+            "marks_by_tool": marks_by_tool, "tools_used": list(marks_by_tool),
+            "tools_requested": tools, "override": override,
             "sticks_in_box": len(box_lab), "sticks_used": int((used > 0).sum()),
             "bare_paper_pct": round(float(sheet.bare.mean()) * 100, 1), "seconds": round(time.time() - t0, 1)}, img
 
@@ -509,7 +567,8 @@ def kinds_image(kinds):
     return Image.fromarray(pal[kinds])
 
 
-def run(build, name, seed, crops, paper=None, profile="pastel_scene", brief=(), tune=None, argv=None, force=None):
+def run(build, name, seed, crops, paper=None, profile="pastel_scene", brief=(), tune=None, argv=None, force=None, *,
+        override=None):
     """py -3.12 scene_NN.py [out_dir] [--seed N] [--layout-only] [--tag vN_what] [--pastel]
     --pastel: soft pastel only (the plan is still recorded). force: a list of tools instead of the chooser's."""
     a = list(sys.argv[1:] if argv is None else argv)
@@ -523,6 +582,9 @@ def run(build, name, seed, crops, paper=None, profile="pastel_scene", brief=(), 
                 tag = a[i + 1]
             del a[i:i + 2]
     lay_only, pastel_only = "--layout-only" in a, "--pastel" in a
+    if pastel_only and force is not None:
+        raise ValueError("--pastel and force cannot be combined")
+    force = _force_tools(["soft_pastel"] if pastel_only else force)
     a = [v for v in a if not v.startswith("--")]
     out = a[0] if a else os.path.join("out", name)
     os.makedirs(out, exist_ok=True)
@@ -538,12 +600,8 @@ def run(build, name, seed, crops, paper=None, profile="pastel_scene", brief=(), 
     if lay_only:
         kinds_image(kinds).save(os.path.join(out, "kinds.png"))
         return
-    use = dict(plan)
-    if pastel_only:
-        use["tools"] = ["soft_pastel"]
-    elif force:
-        use["tools"] = list(force)
-    st, img = render(S, use, profile, os.path.join(out, "final.png"), seed=1, paper=paper, kinds=kinds, tune=tune)
+    st, img = render(S, plan, profile, os.path.join(out, "final.png"), seed=1,
+                     paper=paper, kinds=kinds, tune=tune, force=force, override=override)
     img8 = (img * 255 + 0.5).astype(np.uint8)
     details_sheet(img8, crops, os.path.join(out, "details.png"))
     if tag:
@@ -551,7 +609,6 @@ def run(build, name, seed, crops, paper=None, profile="pastel_scene", brief=(), 
         Image.fromarray(img8).save(os.path.join(out, "versions", tag + ".jpg"), quality=90)
     st["scene_seed"] = seed
     st["build_seconds"] = round(tb, 1)
-    st["tools_used"] = use["tools"]
     st["chooser"] = plan
     st["layout"] = measures(np.asarray(lay, np.float64) / 255)
     st["sheet"] = measures(img)
