@@ -13,7 +13,7 @@ from atelier.builders.scene_regions import _integer, _scene_array, _selected_par
 from atelier.mediums.linework import F4, REF_W, load_profile, render_pen
 
 
-def _interface_chains(labels):
+def _interface_chains(labels, *, internal_only=False):
     """Trace each unlike-label neighbor interface once, splitting at junctions."""
     neighbors = {}
 
@@ -23,10 +23,16 @@ def _interface_chains(labels):
 
     # Integer graph vertices are the pixel corners. Shift them to the pen's
     # pixel-center coordinates when emitting the chains.
-    ys, xs = np.nonzero(labels[1:, :] != labels[:-1, :])
+    def interfaces(a, b):
+        edges = a != b
+        if internal_only:
+            edges &= (a != 0) & (b != 0)
+        return np.nonzero(edges)
+
+    ys, xs = interfaces(labels[1:, :], labels[:-1, :])
     for y, x in zip(ys.tolist(), xs.tolist()):
         link((y + 1, x), (y + 1, x + 1))
-    ys, xs = np.nonzero(labels[:, 1:] != labels[:, :-1])
+    ys, xs = interfaces(labels[:, 1:], labels[:, :-1])
     for y, x in zip(ys.tolist(), xs.tolist()):
         link((y, x + 1), (y + 1, x + 1))
 
@@ -58,11 +64,11 @@ def _interface_chains(labels):
 class SceneStudy:
     """The pen's study fields, taken directly from visible authored regions."""
 
-    def __init__(self, scene, parts):
+    def __init__(self, scene, parts, *, internal_only=False):
         if any(not _integer(d) or d < 32 for d in (scene.W, scene.H)):
             raise ValueError("scene width and height must be integers of at least 32 pixels")
         if getattr(scene, "dabs", ()):
-            raise ValueError("scene dabs are unsupported; use a region-only Scene for pen")
+            raise ValueError("scene dabs are unsupported; use a region-only Scene")
         self.W, self.H = int(scene.W), int(scene.H)
         shape = (self.H, self.W)
         want = _scene_array(scene, "want", (*shape, 3))
@@ -84,7 +90,7 @@ class SceneStudy:
         hi = (self.W - 1 - self.F[:, ::-1].argmax(1))[:, None]
         self.span = (rows_with_parts[:, None] & (columns >= lo) & (columns <= hi)).astype(F4)
         self.flow = np.remainder(angles, np.pi, dtype=np.result_type(angles, np.float64)).astype(F4)
-        self.chains = _interface_chains(self.labels)
+        self.chains = _interface_chains(self.labels, internal_only=internal_only)
         self.mag = np.ones(shape, F4)  # contour samples have authored confidence
 
 

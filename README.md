@@ -175,3 +175,17 @@ image-derived oil with authored directions, with and without feature priority.
 The [comparison](docs/scene_oil_comparison.png) shows stronger focus maps at
 the eyes and mouth and a subtler effect in the final marks. The [spec](docs/specs/scene-oil.md)
 describes the priority, scaling and visibility rules.
+
+## Authored forms in burin
+
+`atelier.mediums.scene_burin.draw_from_scene(scene, out_path, parts=...)`
+uses Atelier's bundled burin profile with selected visible Scene regions.
+It plans the outside rim and shared inner interfaces separately and uses
+the Scene hatch field for modeling. Small mask gaps can still be crossed
+by a sampled mark. The plate margins can clip an entire subject.
+
+Run `python -m atelier.harness.compare_burin --out out/scene_burin` for a
+[side-by-side comparison](docs/scene_burin_comparison.png) with image
+tracing. The Scene version cuts a seam between two equal-tone regions and
+uses distinct hatch directions on either side. See the
+[spec](docs/specs/scene-burin.md) for the exact mask and profile contract.
