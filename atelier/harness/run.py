@@ -1,6 +1,6 @@
 """
 run.py -- the regression harness: every neutral test scene (scenes.py) through every medium,
-checked against the md5s in expected.json.
+checked against the md5s in expected.json. See run.json for runtime and case results.
 
   py -3.12 -m atelier.harness.run                    render all, compare, exit 1 on any change
   py -3.12 -m atelier.harness.run --update           render all and rewrite expected.json
@@ -11,13 +11,16 @@ checked against the md5s in expected.json.
 The md5 is of the rendered pixels (8-bit RGB, row-major), not of the PNG file, so a change in
 PNG encoding does not count as a change in the picture. Renders run one at a time.
 """
+import argparse
 import os
+import platform
 import sys
 import json
 import time
 import hashlib
 import numpy as np
-from PIL import Image
+import scipy
+from PIL import Image, __version__ as pillow_version
 
 from atelier.harness.scenes import SCENES
 from atelier.builders import scene_kit
@@ -74,32 +77,58 @@ def contact(paths, path, cw=240):
 
 
 def main(argv=None):
-    a = list(sys.argv[1:] if argv is None else argv)
+    parser = argparse.ArgumentParser(description="Render and verify Atelier's legacy plates.")
+    parser.add_argument("--only", default="", help="case-name substring")
+    parser.add_argument("--out", default="harness_out", help="output directory")
+    parser.add_argument("--sheet", help="optional contact sheet")
+    parser.add_argument("--update", action="store_true", help="accept the selected renders")
+    args = parser.parse_args(argv)
 
-    def opt(flag, default=None):
-        if flag in a:
-            i = a.index(flag)
-            v = a[i + 1]
-            del a[i:i + 2]
-            return v
-        return default
-    only, out_dir, sheet = opt("--only", ""), opt("--out", "harness_out"), opt("--sheet")
-    update = "--update" in a
-    os.makedirs(out_dir, exist_ok=True)
-    expected = json.load(open(EXPECTED)) if os.path.exists(EXPECTED) else {}
-    got, bad, timings, paths = {}, [], {}, []
-    for sn, build in SCENES.items():
-        S = build(W, H)
-        S.settle()
-        src = os.path.join(out_dir, sn + "__layout.png")
-        scene_kit.layout_image(S).save(src)
-        if not only or only in sn:
-            paths.append(src)
-        for mn, fn in MEDIUMS.items():
-            case = sn + "__" + mn
-            if only and only not in case:
+    selected = {sn: [(mn, fn) for mn, fn in MEDIUMS.items() if args.only in f"{sn}__{mn}"]
+                for sn in SCENES}
+    cases = [f"{sn}__{mn}" for sn, media in selected.items() for mn, _ in media]
+    if not cases:
+        print(f"No harness cases match {args.only!r}.", file=sys.stderr)
+        return 2
+
+    try:
+        with open(EXPECTED, encoding="utf-8") as f:
+            expected = json.load(f)
+    except FileNotFoundError:
+        expected = {}
+    except (OSError, ValueError) as exc:
+        print(f"Cannot read expected hashes: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(expected, dict):
+        print("Expected hashes must be a map of case names.", file=sys.stderr)
+        return 2
+    for case in cases:
+        if case not in expected:
+            if args.update:
                 continue
-            out = os.path.join(out_dir, case + ".png")
+            print(f"No baseline for {case}.", file=sys.stderr)
+            return 2
+        entry = expected[case]
+        digest = entry.get("md5") if isinstance(entry, dict) else None
+        if not isinstance(digest, str) or len(digest) != 32 or any(ch not in "0123456789abcdef" for ch in digest):
+            print(f"Invalid baseline hash for {case}.", file=sys.stderr)
+            return 2
+
+    runtime = {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__,
+               "Pillow": pillow_version, "platform": platform.platform()}
+    os.makedirs(args.out, exist_ok=True)
+    got, bad, timings, paths, results = {}, [], {}, [], {}
+    for sn, media in selected.items():
+        if not media:
+            continue
+        S = SCENES[sn](W, H)
+        S.settle()
+        src = os.path.join(args.out, sn + "__layout.png")
+        scene_kit.layout_image(S).save(src)
+        paths.append(src)
+        for mn, fn in media:
+            case = sn + "__" + mn
+            out = os.path.join(args.out, case + ".png")
             t0 = time.time()
             fn(S, src, out)
             dt = round(time.time() - t0, 1)
@@ -107,17 +136,23 @@ def main(argv=None):
             got[case] = {"md5": md5, "shape": shape}
             timings[case] = dt
             paths.append(out)
-            want = expected.get(case, {}).get("md5")
+            baseline = expected.get(case, {})
+            want = baseline.get("md5")
             status = "new" if want is None else ("ok" if want == md5 else "CHANGED")
             if status == "CHANGED":
                 bad.append(case)
+            results[case] = {**got[case], "reference_md5": want,
+                             "reference_runtime": baseline.get("runtime"), "status": status}
             print("%-28s %-8s %6.1fs  %s" % (case, status, dt, md5), flush=True)
-    if sheet:
-        contact(paths, sheet)
-    with open(os.path.join(out_dir, "timings.json"), "w") as f:
+    if args.sheet:
+        contact(paths, args.sheet)
+    with open(os.path.join(args.out, "timings.json"), "w") as f:
         json.dump(timings, f, indent=1)
-    if update:
-        expected.update(got)
+    with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
+        json.dump({"runtime": runtime, "update": args.update, "cases": results}, f, indent=2)
+        f.write("\n")
+    if args.update:
+        expected.update({case: {**entry, "runtime": runtime} for case, entry in got.items()})
         with open(EXPECTED, "w") as f:
             json.dump(expected, f, indent=1, sort_keys=True)
             f.write("\n")

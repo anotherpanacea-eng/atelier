@@ -88,3 +88,22 @@ The picture-reading mediums also have command lines:
 Reproducibility: every random choice comes from a seeded `numpy` generator, so a case reproduces its
 md5 on the same numpy / scipy / Pillow versions. A different library version may move pixels; rerun
 with `--update` after checking the contact sheet.
+
+## Comparing renders
+
+A verification run writes `run.json` with the exact raster hashes, case
+outcomes, and Python, NumPy, SciPy and Pillow versions used. A baseline with
+unknown reference runtime has a null reference runtime in this report.
+`--update` records the current runtime alongside each explicitly accepted hash.
+The existing hashes predate this metadata.
+
+An unmatched filter, missing verification baseline, or invalid selected
+baseline hash exits with status 2 before creating output. A completed render
+with changes exits with status 1 and still writes its images and report.
+
+Compare two PNGs at the same resolution, with the same crop in both columns:
+
+    python -m atelier.harness.compare baseline.png candidate.png --crop 128 240 200 180 --out out/comparison.png
+
+Without a crop, the comparison uses the center half of each image. The
+changed-pixel count measures decoded RGB bytes at full resolution.
