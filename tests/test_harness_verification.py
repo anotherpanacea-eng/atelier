@@ -65,6 +65,8 @@ class HarnessVerificationTests(unittest.TestCase):
             sheet, count = compare.compare(base, candidate, (3, 4, 3, 3))
             self.assertEqual(count, 1)
             self.assertGreater(sheet.height, sheet.width // 2)
+            narrow, _ = compare.compare(base, candidate, (4, 0, 1, 8))
+            self.assertLess(narrow.height, 1_000)
             with self.assertRaisesRegex(ValueError, "within"):
                 compare.compare(base, candidate, (11, 0, 2, 2))
             im.crop((0, 0, 10, 8)).save(candidate)

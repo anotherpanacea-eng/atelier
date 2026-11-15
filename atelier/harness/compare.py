@@ -7,6 +7,11 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 
+def _fit(width, height, max_width, max_height):
+    scale = min(max_width / width, max_height / height)
+    return max(1, round(width * scale)), max(1, round(height * scale))
+
+
 def compare(baseline, candidate, crop=None):
     """Return the full renders, matched detail crops, and an exact pixel count."""
     images = []
@@ -25,18 +30,19 @@ def compare(baseline, candidate, crop=None):
     changed = int(np.count_nonzero(np.any(np.asarray(before) != np.asarray(after), axis=-1)))
 
     gap, column = 16, max(240, min(width, 550))
-    full_h = max(1, round(column * height / width))
-    detail_h = max(1, round(column * h / w))
+    full_w, full_h = _fit(width, height, column, 720)
+    detail_w, detail_h = _fit(w, h, column, 480)
     sheet = Image.new("RGB", (2*column + 3*gap, full_h + detail_h + 105), "#f6f3ea")
     draw = ImageDraw.Draw(sheet)
     draw.text((gap, 10), f"{changed:,} changed pixels / {width*height:,}", fill="#383028")
     for i, (label, image) in enumerate(zip(("Baseline", "Candidate"), images)):
         left = gap + i*(column + gap)
         draw.text((left, 32), label, fill="#383028")
-        sheet.paste(image.resize((column, full_h), Image.Resampling.LANCZOS), (left, 50))
+        sheet.paste(image.resize((full_w, full_h), Image.Resampling.LANCZOS),
+                    (left + (column - full_w) // 2, 50))
         draw.text((left, full_h + 61), f"Crop x={x}, y={y}, width={w}, height={h}", fill="#383028")
-        detail = image.crop((x, y, x+w, y+h)).resize((column, detail_h), Image.Resampling.LANCZOS)
-        sheet.paste(detail, (left, full_h + 80))
+        detail = image.crop((x, y, x+w, y+h)).resize((detail_w, detail_h), Image.Resampling.LANCZOS)
+        sheet.paste(detail, (left + (column - detail_w) // 2, full_h + 80))
     return sheet, changed
 
 
@@ -52,7 +58,7 @@ def main(argv=None):
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(args.out)
+    sheet.save(args.out, format="PNG")
     print(f"{args.out}: {changed:,} changed pixels")
 
 
