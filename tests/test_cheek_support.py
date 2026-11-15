@@ -93,6 +93,11 @@ class CheekSupportTests(unittest.TestCase):
         outside = (head["rim"] > .5) & ~head["face_mask"] & ~arm
         self.assertTrue(np.any(outside & (head["hair"] > .5)))
         self.assertTrue(np.all(scene.ids[outside] == scene.parts["features"]))
+        # The sleeve covers the forearm up to a cuff; only the lower forearm is bare.
+        elbow, wrist = (np.array(scene.cheek_landmarks[k]) for k in ("elbow", "wrist"))
+        for t, part in ((.4, "jacket"), (.85, "right_forearm")):
+            px, py = np.round(elbow + t*(wrist - elbow)).astype(int)
+            self.assertEqual(scene.ids[py, px], scene.parts[part])
 
     def test_invalid_inputs_and_small_size(self):
         for identity in (object(), replace(Identity(), face_w=.28), replace(Identity(), jaw=.46)):

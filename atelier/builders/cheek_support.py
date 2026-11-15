@@ -19,6 +19,7 @@ PARTS = ("ground", "jacket", "neck", "face", "hair", "features", "right_forearm"
 # The three values are screen x/y and depth on the drawn template surface.
 ANCHORS = {"touch": ((168, 222, 28.6), (181, 250, 26.1)),
            "rest": ((157.5, 244, 28.7), (177.5, 273, 21.5))}
+SLEEVE = .6  # the cuff's fraction of the way from elbow to wrist
 DIGITS = ("index", "middle", "ring", "little", "thumb")
 FINGERS = {
     "touch": (
@@ -246,6 +247,10 @@ def build_cheek_pose(width, height, identity, *, support="rest", seed=3):
     paint("right_forearm", visible & before_wrist, arm_tone, skin_low, skin_high,
           np.arctan2(axis[1], axis[0]), 2)
     paint("right_hand", visible & ~before_wrist, arm_tone, skin_low, skin_high, 1.02, 3)
+    # The jacket sleeve covers the forearm from the elbow to a cuff below the wrist.
+    sleeve_depth, sleeve_tone = _shaft(x, y, elbow, elbow + SLEEVE*(wrist - elbow), 36, 26, LIGHT)
+    paint("jacket", sleeve_depth > head["depth"], .1 + .3*sleeve_tone, (40, 43, 42), (147, 151, 136),
+          np.arctan2(axis[1], axis[0]), 1)
     scene.hatch[:] = scene.form
     scene.want[:] = rgb2lab(rgb)
 
