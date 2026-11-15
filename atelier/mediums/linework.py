@@ -4570,7 +4570,7 @@ def traced_contours(lay, T, S, P, W, H, s, infield, quiet, sc):
     return n
 
 
-def render_burin(S, P, W, H, rng, direction):
+def render_burin(S, P, W, H, rng, direction, *, authored=False):
     sc = W / S.W
     s = W / REF_W
     t = {}
@@ -4738,7 +4738,8 @@ def render_burin(S, P, W, H, rng, direction):
         shade = np.clip(0.5 + 0.5 * (ox * 0.5 + oy * 0.87), 0, 1)
         w = cp["outline"] * s * (cp["outline_min"] + (1 - cp["outline_min"]) * shade) * ok
         n += burin_line(lay, x, y, w, dict(bp, stipple=False, swell_smooth=5.0), s)
-    Fin = ndi.binary_erosion(S.F, iterations=int(cp["inset"]))
+    inset = int(cp["inset"])
+    Fin = S.F if authored and inset == 0 else ndi.binary_erosion(S.F, iterations=inset)
     for ch in ([] if T is not None else S.chains):
         x, y = smooth_chain(ch, cp["smooth"])
         m = ndi.gaussian_filter1d(S.mag[ch[:, 0].astype(int), ch[:, 1].astype(int)], 5.0, mode="nearest")
