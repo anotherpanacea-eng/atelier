@@ -1,6 +1,7 @@
 """A projected clothed figure with reusable identity and authored arm poses."""
 
 from dataclasses import dataclass
+from math import isfinite
 from numbers import Integral, Real
 
 import numpy as np
@@ -12,6 +13,8 @@ from atelier.mediums.pastel import rgb2lab
 
 
 DESIGN = (360, 480)
+FACE_Z, FRONT_HAIR_Z = 45, 46
+NECK_Z, BACK_HAIR_Z = 39, 1
 SKIN = np.array((.89, .62, .47))
 LIGHT = np.array((-.49, -.40, .77))
 LIGHT /= np.linalg.norm(LIGHT)
@@ -65,16 +68,25 @@ def pointing_pose():
 def _validate_arm(arm):
     if not isinstance(arm, Arm):
         raise ValueError("each arm must be an Arm")
-    points = np.asarray([arm.shoulder, arm.elbow, arm.wrist], dtype=float)
-    if points.shape != (3,3) or not np.all(np.isfinite(points) & (np.abs(points) <= 10000)):
+    points = np.asarray([arm.shoulder, arm.elbow, arm.wrist], dtype=object)
+    if points.shape != (3, 3) or any(
+        isinstance(v, bool) or not isinstance(v, Real) or not -10000 <= v <= 10000
+        for v in points.flat
+    ):
         raise ValueError("joint triples must be finite and within 10,000 design units")
+    points = points.astype(float)
     if (np.linalg.norm(np.diff(points[:, :2], axis=0), axis=1) < 1e-6).any():
         raise ValueError("projected arm segments require distinct endpoints")
     if arm.hand not in ("open","relaxed","point","grip"):
         raise ValueError("unknown hand gesture")
-    if not isinstance(arm.yaw, Real) or not -45 <= arm.yaw <= 45:
+    if isinstance(arm.yaw, bool) or not isinstance(arm.yaw, Real) or not -45 <= arm.yaw <= 45:
         raise ValueError("hand yaw must be in [-45,45]")
-    if not isinstance(arm.roll, Real) or not np.isfinite(arm.roll):
+    try:
+        roll_is_finite = (isinstance(arm.roll, Real) and not isinstance(arm.roll, bool)
+                          and isfinite(arm.roll))
+    except OverflowError:
+        roll_is_finite = False
+    if not roll_is_finite:
         raise ValueError("hand roll must be finite")
     return points
 
@@ -170,7 +182,10 @@ def build_figure(width, height, identity, pose, *, seed=3):
         coords = {}
         for name, p in zip(("shoulder","elbow","wrist"),pts):
             coords[name] = (*map(float,p[:2]*scale+offset),float(p[2]*scale))
-        coords["digits"] = {name: values for name,values in hand["joints"].items() if name != "wrist"}
+        coords["digits"] = {
+            name: tuple((dx, dy, dz + coords["wrist"][2]) for dx, dy, dz in joints)
+            for name, joints in hand["joints"].items() if name != "wrist"
+        }
         landmarks[side] = coords
 
     center = np.asarray((179,104))*scale+offset
@@ -179,6 +194,7 @@ def build_figure(width, height, identity, pose, *, seed=3):
                    face_w=identity.face_w, jaw=identity.jaw, eye_w=identity.eye_w,
                    eye_tilt=identity.eye_tilt,bridge=identity.bridge)
     hair = head["hair"] > .5
+    front_hair = hair & (head["hair_front"] > .5)
     face = (head["face"] > .5) & ~hair
     neckline = np.abs(x-179) < np.interp(y,(139,163,193),(24,26,0))
     neck = (np.maximum(head["neck"],head["collar"]) > .5) & neckline & ~hair & ~face
@@ -186,10 +202,12 @@ def build_figure(width, height, identity, pose, *, seed=3):
                                     ("white","iris","pupil","lid","brow","lips","mline","rim")]) > .5)
     features &= face
     tone = head["tone"]
-    paint("neck",neck,66,_color(SKIN,.36+.64*tone),1.3,2)
-    paint("face",face & ~features,72,_color(SKIN,.34+.66*tone),1.15,3)
-    paint("features",features,72,_color(SKIN,.10+.88*tone),0,3)
-    paint("hair",hair,73,_color((1,.86,.75),tone),head["hair_ang"],2)
+    paint("neck", neck, NECK_Z, _color(SKIN, .36 + .64*tone), 1.3, 2)
+    paint("face", face & ~features, FACE_Z, _color(SKIN, .34 + .66*tone), 1.15, 3)
+    paint("features", features, FACE_Z, _color(SKIN, .10 + .88*tone), 0, 3)
+    hair_color = _color((1, .86, .75), tone)
+    paint("hair", hair & ~front_hair, BACK_HAIR_Z, hair_color, head["hair_ang"], 2)
+    paint("hair", front_hair, FRONT_HAIR_Z, hair_color, head["hair_ang"], 2)
     landmarks["face"] = {key: head["lm"][key] for key in ("eyes","nose","mouth","chin")}
     scene.hatch[:] = scene.form
     scene.want[:] = rgb2lab(rgb)

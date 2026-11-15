@@ -23,10 +23,13 @@ def compare(out):
     detail_y = top + height + 39
     sheet = Image.new("RGB", (2 * width + 3 * gap, detail_y + 167), "#f3eee2")
     draw = ImageDraw.Draw(sheet)
-    title = ImageFont.load_default(size=23)
-    label = ImageFont.load_default(size=15)
+    try:
+        title_font = ImageFont.load_default(size=23)
+        label = ImageFont.load_default(size=15)
+    except TypeError:  # Older Pillow exposes only the unscaled default font.
+        title_font = label = ImageFont.load_default()
     ink = "#292b2a"
-    draw.text((gap, 13), "Same sitter, two gestures", fill=ink, font=title)
+    draw.text((gap, 13), "Same sitter, two gestures", fill=ink, font=title_font)
     for i, (stem, title, pose, side, gesture) in enumerate(studies):
         x = gap + i * (width + gap)
         scene = posable_figure.build_figure(width, height, identity, pose)
@@ -40,7 +43,6 @@ def compare(out):
         for dx, box, caption in ((0, face, "Matched face"), (width // 2, gesture, f"{side.title()} hand")):
             draw.text((x + dx, detail_y - 23), caption, fill=ink, font=label)
             detail = layout.crop(box)
-            detail.thumbnail((145, 145))
             ratio = 145 / max(detail.size)
             detail = detail.resize(tuple(round(n * ratio) for n in detail.size),
                                    Image.Resampling.LANCZOS)

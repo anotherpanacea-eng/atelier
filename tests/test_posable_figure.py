@@ -47,7 +47,8 @@ class PosableFigureTests(unittest.TestCase):
                                       features & (head["face"] > .5) & ~hair)
         self.assertTrue(np.any(rim & (scene.ids == scene.parts["features"])))
         self.assertTrue(np.any(lens & (scene.ids == scene.parts["face"])))
-        self.assertTrue(np.all(scene.ids[hair] == scene.parts["hair"]))
+        front = head["hair_front"] > .5
+        self.assertTrue(np.all(scene.ids[hair & front] == scene.parts["hair"]))
 
     def test_hand_calls_follow_anatomical_wrists(self):
         with patch.object(figure, "build_hand", wraps=figure.build_hand) as build_hand:
@@ -87,6 +88,38 @@ class PosableFigureTests(unittest.TestCase):
                                 (40, 40, "right_arm")):
             scene = crossing(zr, zl)
             self.assertEqual(scene.ids[245, 180], scene.parts[visible])
+
+    def test_hand_occlusion_respects_face_and_back_hair_depth(self):
+        identity = replace(self.identity, hair="loose")
+
+        def render(wrist_x, z):
+            arm = figure.Arm((120, 179, z), (wrist_x - 24, 221, z),
+                             (wrist_x, 174, z), "open")
+            return figure.build_figure(360, 480, identity, replace(self.raised, right=arm))
+
+        back, front = render(175, 12), render(175, figure.FACE_Z)
+        hand = front.ids == front.parts["right_hand"]
+        self.assertGreater(np.count_nonzero(hand & (back.ids == back.parts["face"])), 20)
+        arm = figure.Arm((120, 179, 12), (224, 165, 12), (230, 118, 12), "open")
+        hair_pose = figure.build_figure(360, 480, identity, replace(self.raised, right=arm))
+        baseline = figure.build_figure(360, 480, identity, self.raised)
+        head = sitter2(360, 480, 179, 104, 106, hair="loose", collar="open",
+                       light=tuple(figure.LIGHT), seed=3, face_w=identity.face_w,
+                       jaw=identity.jaw, eye_w=identity.eye_w, eye_tilt=identity.eye_tilt,
+                       bridge=identity.bridge)
+        back_hair = (baseline.ids == baseline.parts["hair"]) & (head["hair_front"] <= .5)
+        self.assertTrue(np.any((hair_pose.ids == hair_pose.parts["right_hand"]) & back_hair))
+
+    def test_digit_depth_shares_the_wrist_origin(self):
+        def render(z):
+            arm = replace(self.raised.right, wrist=(72, 179, z))
+            return figure.build_figure(360, 480, self.identity,
+                                       replace(self.raised, right=arm)).figure_landmarks["right"]
+
+        a, b = render(20), render(40)
+        for digit in a["digits"]:
+            np.testing.assert_allclose(np.asarray(b["digits"][digit]) - a["digits"][digit],
+                                       np.tile((0, 0, 20), (4, 1)), atol=1e-10)
 
     def test_authored_elbow_and_wrist_change_visible_footprints(self):
         adjusted = replace(self.raised, right=replace(self.raised.right, elbow=(92, 239, 23),

@@ -30,7 +30,7 @@ separate arms and hands and a background. Named IDs remain native and
 nid is at least the largest ID. Expose numeric screen data in
 `figure_landmarks`: right/left shoulder, elbow, wrist and the digit
 landmarks, plus eyes, nose, mouth and chin, with pixel x/y. Joint triples
-keep scaled z. No callable or mutation of the provided inputs.
+keep scaled z; digits include the scaled wrist z offset. No callable or mutation of the provided inputs.
 
 ## Composition
 
@@ -45,7 +45,8 @@ atan2(wrist_y-elbow_y,wrist_x-elbow_x) plus 90 and the roll adjustment.
 Judge connected raster joins at reference size on unobstructed wrists.
 
 Limit head2 to visible head parts. Its torso is not the figure's body.
-Use head tone once and separate visible face/hair/neck IDs. Make eyes,
+Use head tone once and separate visible face/hair/neck IDs. Keep rear
+hair behind the torso and document the face, neck and hair depths. Make eyes,
 lids, brows, lip lines and opaque glasses rims addressable as features
 where not hidden by hair. Do not assign the transparent lens as an
 opaque feature. Subpixel features may fail the hard mask cutoff.
