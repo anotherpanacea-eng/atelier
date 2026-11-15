@@ -193,14 +193,15 @@ def build_figure(width, height, identity, pose, *, seed=3):
                    collar="open",light=tuple(LIGHT),seed=int(seed),
                    face_w=identity.face_w, jaw=identity.jaw, eye_w=identity.eye_w,
                    eye_tilt=identity.eye_tilt,bridge=identity.bridge)
-    hair = head["hair"] > .5
+    rim = head["rim"] > .5  # drawn over the hair, so visible rim is always a feature
+    hair = (head["hair"] > .5) & ~rim
     front_hair = hair & (head["hair_front"] > .5)
     face = (head["face"] > .5) & ~hair
     neckline = np.abs(x-179) < np.interp(y,(139,163,193),(24,26,0))
     neck = (np.maximum(head["neck"],head["collar"]) > .5) & neckline & ~hair & ~face
     features = (np.maximum.reduce([head[key] for key in
                                     ("white","iris","pupil","lid","brow","lips","mline","rim")]) > .5)
-    features &= face
+    features = (features & face) | rim
     tone = head["tone"]
     paint("neck", neck, NECK_Z, _color(SKIN, .36 + .64*tone), 1.3, 2)
     paint("face", face & ~features, FACE_Z, _color(SKIN, .34 + .66*tone), 1.15, 3)

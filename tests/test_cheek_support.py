@@ -89,6 +89,10 @@ class CheekSupportTests(unittest.TestCase):
         rim = (head["rim"] > .5) & (scene.ids == scene.parts["features"])
         self.assertTrue(iris.any())
         self.assertTrue(rim.any())
+        arm = np.isin(scene.ids, (scene.parts["right_forearm"], scene.parts["right_hand"]))
+        outside = (head["rim"] > .5) & ~head["face_mask"] & ~arm
+        self.assertTrue(np.any(outside & (head["hair"] > .5)))
+        self.assertTrue(np.all(scene.ids[outside] == scene.parts["features"]))
 
     def test_invalid_inputs_and_small_size(self):
         for identity in (object(), replace(Identity(), face_w=.28), replace(Identity(), jaw=.46)):

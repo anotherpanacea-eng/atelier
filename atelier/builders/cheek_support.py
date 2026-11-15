@@ -218,9 +218,10 @@ def build_cheek_pose(width, height, identity, *, support="rest", seed=3):
     tone = head["tone"]
     skin_low, skin_high = (69, 53, 47), (229, 201, 173)
     face = head["face_mask"]
+    rim = head["rim"] > .5  # drawn over the hair, so visible rim is always a feature
     features = (np.maximum.reduce([head[key] for key in
-                                    ("lid", "iris", "brow", "lips", "mline", "white", "rim")]) > .5) & face
-    hair = (head["hair"] > .5) & ~face
+                                    ("lid", "iris", "brow", "lips", "mline", "white", "rim")]) > .5) & face | rim
+    hair = (head["hair"] > .5) & ~face & ~rim
     neck = (head["neck"] > .5) & ~face & ~hair
     face_tone = tone + .55*(~features)*(_smooth_field(tone, face, 2.5*scale) - tone)
     visible = (depth > head["depth"]) & inside

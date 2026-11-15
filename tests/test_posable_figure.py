@@ -44,11 +44,13 @@ class PosableFigureTests(unittest.TestCase):
         features = np.maximum.reduce([head[k] for k in ("white", "iris", "pupil", "lid",
                                                        "brow", "lips", "mline", "rim")]) > .5
         np.testing.assert_array_equal(scene.ids == scene.parts["features"],
-                                      features & (head["face"] > .5) & ~hair)
-        self.assertTrue(np.any(rim & (scene.ids == scene.parts["features"])))
+                                      (features & (head["face"] > .5) & ~hair) | rim)
+        outside = rim & ~(head["face"] > .5)
+        self.assertTrue(np.any(outside & hair))
+        self.assertTrue(np.all(scene.ids[outside] == scene.parts["features"]))
         self.assertTrue(np.any(lens & (scene.ids == scene.parts["face"])))
         front = head["hair_front"] > .5
-        self.assertTrue(np.all(scene.ids[hair & front] == scene.parts["hair"]))
+        self.assertTrue(np.all(scene.ids[hair & front & ~rim] == scene.parts["hair"]))
 
     def test_hand_calls_follow_anatomical_wrists(self):
         with patch.object(figure, "build_hand", wraps=figure.build_hand) as build_hand:
