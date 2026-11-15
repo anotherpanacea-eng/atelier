@@ -3,13 +3,16 @@ run.py -- the regression harness: every neutral test scene (scenes.py) through e
 checked against the md5s in expected.json. See run.json for runtime and case results.
 
   py -3.12 -m atelier.harness.run                    render all, compare, exit 1 on any change
-  py -3.12 -m atelier.harness.run --update           render all and rewrite expected.json
+  py -3.12 -m atelier.harness.run --update           render all and rewrite the baseline file
   py -3.12 -m atelier.harness.run --only lamp_room   only the cases whose name contains this text
   py -3.12 -m atelier.harness.run --out DIR          where the PNGs go (default: harness_out/)
   py -3.12 -m atelier.harness.run --sheet PATH       also write a contact sheet of the results
 
 The md5 is of the rendered pixels (8-bit RGB, row-major), not of the PNG file, so a change in
 PNG encoding does not count as a change in the picture. Renders run one at a time.
+
+expected.json is the Windows reference. Another platform (platform.system(), lower case) reads
+expected.<platform>.json instead when that file exists, and --update writes there.
 """
 import argparse
 import os
@@ -29,6 +32,15 @@ from atelier.mediums import drytools, photopaint, pastel, linework
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXPECTED = os.path.join(HERE, "expected.json")
 W, H = 480, 640
+
+
+def expected_paths(system=None):
+    """The (read, write) baseline files for this platform."""
+    system = (system or platform.system()).lower()
+    if system == "windows":
+        return EXPECTED, EXPECTED
+    own = os.path.splitext(EXPECTED)[0] + f".{system}.json"
+    return (own if os.path.exists(own) else EXPECTED), own
 
 
 def _pixels_md5(path):
@@ -91,8 +103,9 @@ def main(argv=None):
         print(f"No harness cases match {args.only!r}.", file=sys.stderr)
         return 2
 
+    read_path, write_path = expected_paths()
     try:
-        with open(EXPECTED, encoding="utf-8") as f:
+        with open(read_path, encoding="utf-8") as f:
             expected = json.load(f)
     except FileNotFoundError:
         expected = {}
@@ -153,10 +166,10 @@ def main(argv=None):
         f.write("\n")
     if args.update:
         expected.update({case: {**entry, "runtime": runtime} for case, entry in got.items()})
-        with open(EXPECTED, "w") as f:
+        with open(write_path, "w") as f:
             json.dump(expected, f, indent=1, sort_keys=True)
             f.write("\n")
-        print("expected.json updated (%d cases)" % len(expected))
+        print("%s updated (%d cases)" % (os.path.basename(write_path), len(expected)))
         return 0
     if bad:
         print("CHANGED: " + ", ".join(bad))
