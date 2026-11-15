@@ -148,3 +148,30 @@ See the [spec](docs/specs/scene-pen.md) and [independent spec review](docs/specs
 Keep the existing plates reproducible. New builders, including improved hand alternatives, belong
 in new files under `atelier/builders/`; preserve the original builders and their regression
 expectations. The shared hand builder remains unchanged by the Scene-to-pen slice.
+
+## Direct Scene to oil
+
+Use the painter's existing oil profile with Scene data and named visible parts:
+
+```python
+from atelier.harness.scenes import head_study
+from atelier.mediums.scene_oil import paint_from_scene
+
+report = paint_from_scene(
+    head_study(240, 320), "oil_photo", "portrait.png",
+    parts=("torso", "collar", "neck", "hair", "face", "features"),
+    focus=("features",), study_path="study.png",
+)
+```
+
+The selected parts supply brush directions. The optional focus boosts edge
+retention and finishing priority. The rest of the image uses inferred brush
+directions, and paint can cross region edges. The output follows the native
+Scene dimensions and accepts region-only Scenes. Explicit dabs await a
+visibility-aware adapter.
+
+Run `python -m atelier.harness.compare_oil --out out/scene_oil` to compare
+image-derived oil with authored directions, with and without feature priority.
+The [comparison](docs/scene_oil_comparison.png) shows stronger focus maps at
+the eyes and mouth and a subtler effect in the final marks. The [spec](docs/specs/scene-oil.md)
+describes the priority, scaling and visibility rules.
