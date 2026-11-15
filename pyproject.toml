@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atelier"
+version = "0.1.0"
+description = "Procedural picture-making: builders (what is in a picture), mediums (how marks go down) and a regression harness."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "Pillow"]
+
+[tool.setuptools.packages.find]
+include = ["atelier*"]
+
+[tool.setuptools.package-data]
+atelier = ["profiles/*.json", "harness/expected.json", "objects/README.md"]

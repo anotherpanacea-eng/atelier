@@ -1,0 +1,214 @@
+// Pastel hand for scenes built with builders/scene_kit.py; read by scene_kit.render and drytools.render.
+// Test fixture of atelier-kit. JSON with whole-line // comments allowed; the meaning of each
+// block is documented in the module that reads it.
+{
+ "name": "kit pastel (scene)",
+ "medium": "pastel",
+ "paper": {
+  "color": [
+   0.86,
+   0.5,
+   0.47
+  ],
+  "grit": 1.0,
+  "slow": 5.0,
+  "slow_part": 0.9,
+  "soft": 0.1,
+  "relief": 0.05
+ },
+ "colour": {
+  "stick_L": [
+   8,
+   12,
+   16,
+   20,
+   24,
+   28,
+   32,
+   36,
+   40,
+   44,
+   48,
+   52,
+   56,
+   60,
+   64,
+   68,
+   72,
+   76,
+   80,
+   84,
+   88,
+   92,
+   95
+  ],
+  "stick_hues": [
+   5,
+   25,
+   45,
+   65,
+   85,
+   105,
+   125,
+   145,
+   165,
+   185,
+   205,
+   225,
+   245,
+   265,
+   285,
+   305,
+   325,
+   345
+  ],
+  "stick_strength": [
+   1.0,
+   0.62,
+   0.3
+  ],
+  "stick_chroma": 92,
+  "stick_gamut": 0.95,
+  "stick_min_chroma": 6,
+  "match_weight": [
+   4.0,
+   1.0,
+   1.0
+  ],
+  "passage": 90
+ },
+ "classes": [
+  {
+   "length": 84,
+   "width": 5.4
+  },
+  {
+   "length": 58,
+   "width": 5.0
+  },
+  {
+   "length": 36,
+   "width": 4.6
+  },
+  {
+   "length": 20,
+   "width": 3.0
+  }
+ ],
+ "layers": [
+  {
+   "name": "lay-in",
+   "angle": "form",
+   "len": 1.5,
+   "wid": 2.8,
+   "cell": 5.0,
+   "value_shift": -3,
+   "jitter": 0.5,
+   "angle_jitter": 5,
+   "length_lo": 0.7,
+   "length_hi": 1.2,
+   "overrun": 2.0,
+   "curve": 0.04,
+   "press_lo": 0.95,
+   "press_hi": 1.05,
+   "lift": 0.06,
+   "streak": 0.06,
+   "opacity": 1.0,
+   "turn": 10,
+   "turns": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "value_step": 0,
+   "steps": [
+    0,
+    1,
+    0
+   ],
+   "chroma": 1.0,
+   "mingle": 0.1,
+   "blunt": 6
+  },
+  {
+   "name": "strokes",
+   "angle": "hatch",
+   "len": 1.0,
+   "wid": 1.0,
+   "cell": 1.45,
+   "jitter": 0.5,
+   "angle_jitter": 4,
+   "length_lo": 0.65,
+   "length_hi": 1.25,
+   "overrun": 1.0,
+   "curve": 0.06,
+   "press_lo": 0.55,
+   "press_hi": 0.84,
+   "lift": 0.25,
+   "streak": 0.18,
+   "opacity": 0.96,
+   "turn": 10,
+   "turns": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "value_step": 3,
+   "steps": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "chroma": 1.06,
+   "mingle": 0.15,
+   "blunt": 4
+  },
+  {
+   "name": "broken",
+   "angle": "hatch",
+   "len": 0.8,
+   "wid": 0.75,
+   "cell": 0.55,
+   "jitter": 0.5,
+   "angle_jitter": 5,
+   "length_lo": 0.5,
+   "length_hi": 1.2,
+   "overrun": 0.0,
+   "curve": 0.06,
+   "press_lo": 0.5,
+   "press_hi": 0.72,
+   "lift": 0.25,
+   "streak": 0.18,
+   "opacity": 0.94,
+   "turn": 14,
+   "turns": [
+    0.35,
+    0.3,
+    0.35
+   ],
+   "value_step": 4,
+   "steps": [
+    0.4,
+    0.2,
+    0.4
+   ],
+   "chroma": 1.08,
+   "mingle": 0.2,
+   "blunt": 4
+  }
+ ],
+ "hand": {
+  "wander": 9,
+  "press": 0.16,
+  "length": 0.35,
+  "bunch": 0.6,
+  "passage": 150
+ },
+ "dabs": {
+  "press": 0.95,
+  "light_press": 1.12,
+  "opacity": 0.97,
+  "angle_jitter": 4,
+  "blunt": 8
+ }
+}

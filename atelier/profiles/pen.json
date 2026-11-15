@@ -1,0 +1,138 @@
+// Pen, wash and chalk hand for linework.draw_from_image() (medium 'pen').
+// Test fixture of atelier-kit. JSON with whole-line // comments allowed; the meaning of each
+// block is documented in the module that reads it.
+{
+ "name": "kit pen",
+ "medium": "pen",
+ "study": {
+  "white_pct": 99.8,
+  "gamma": 0.6,
+  "gain": 1.9,
+  "levels": 6,
+  "band_soft": 0.5,
+  "figure_blur": 2.0,
+  "figure_lo": 0.085,
+  "figure_hi": 0.2,
+  "figure_close": 3,
+  "figure_open": 3,
+  "figure_fill_lo": 0.045,
+  "figure_fill_reach": 12,
+  "figure_smooth": 3.0,
+  "figure_min_area": 1500,
+  "edge_sigma": 1.8,
+  "edge_lo": 0.1,
+  "edge_hi": 0.25,
+  "chain_min": 14,
+  "flow_sigma": 6
+ },
+ "paper": {
+  "color": [
+   0.925,
+   0.895,
+   0.825
+  ],
+  "tooth": 0.75,
+  "fibres": 2600,
+  "laid": 0.05,
+  "relief": 0.05
+ },
+ "ink": {
+  "color": [
+   0.13,
+   0.1,
+   0.085
+  ],
+  "skip": 0.35
+ },
+ "line": {
+  "width": 1.8,
+  "smooth": 4.0,
+  "sure": 0.55,
+  "lift": 0.3,
+  "wobble": 0.35,
+  "restate": 0.3,
+  "restate_ink": 0.6,
+  "edge_fade": 0.1
+ },
+ "hatch": {
+  "ink": 0.78,
+  "width": 1.25,
+  "length": 26,
+  "gap": 3,
+  "skip": 0.06,
+  "angle_jitter": 3.5,
+  "wobble": 0.5,
+  "ink_lo": 0.65,
+  "layers": [
+   {
+    "where": "figure",
+    "darker_than": 0.57,
+    "habit": -52,
+    "follow": 0.35,
+    "spacing": 4.6,
+    "length": 34
+   },
+   {
+    "where": "figure",
+    "darker_than": 0.74,
+    "habit": -52,
+    "follow": 0.35,
+    "spacing": 3.4,
+    "length": 24
+   },
+   {
+    "where": "figure",
+    "darker_than": 0.9,
+    "habit": 24,
+    "follow": 0.2,
+    "spacing": 4.4,
+    "length": 16
+   }
+  ]
+ },
+ "wash": {
+  "reach": 34,
+  "reserve": 0.92,
+  "absorb": [
+   1.0,
+   1.04,
+   1.1
+  ],
+  "rim": 0.55,
+  "rim_width": 2.2,
+  "streak": 0.1,
+  "granulate": 0.1,
+  "blooms": 1,
+  "shadow_at": 0.7,
+  "shadow_strength": 0.14,
+  "passes": [
+   {
+    "level": 0.42,
+    "soft": 0.06,
+    "ragged": 0.06,
+    "strength": 0.15,
+    "follow": 0.2
+   },
+   {
+    "level": 0.62,
+    "soft": 0.04,
+    "ragged": 0.06,
+    "strength": 0.17,
+    "follow": 0.4
+   }
+  ]
+ },
+ "chalk": {
+  "color": [
+   0.68,
+   0.25,
+   0.16
+  ],
+  "width": 3.6,
+  "grain": 3.0,
+  "bite": 0.4,
+  "opacity": 0.82,
+  "smudge": 0.1,
+  "restate_jitter": 1.2
+ }
+}

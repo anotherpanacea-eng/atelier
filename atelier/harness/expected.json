@@ -1,0 +1,194 @@
+{
+ "bowl_cloth__burin": {
+  "md5": "81d4b3e8617ad0ce932fb933f169a27c",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "bowl_cloth__drytools": {
+  "md5": "641802e9f7bd0ef413d558d55454f6da",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "bowl_cloth__oil": {
+  "md5": "74787931eb9a30c083b7222c2f3b49b2",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "bowl_cloth__pastel": {
+  "md5": "8d536a511e09224ec8b6f49e1c894f18",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "bowl_cloth__pastel_photo": {
+  "md5": "67c3427d5dfad6dee7d794518572c1a3",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "bowl_cloth__pen": {
+  "md5": "13614d265cab0b4c4fe4f68f636d7fd2",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "figure_room__burin": {
+  "md5": "baa9adf477370ba81311e8b8fdaa7031",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "figure_room__drytools": {
+  "md5": "7cddaea4f7e22db6842954d18cb23263",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "figure_room__oil": {
+  "md5": "5f8818467a745d1f09215062166825b9",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "figure_room__pastel": {
+  "md5": "7ca0728c494e1a1d60aec0d86c666b8c",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "figure_room__pastel_photo": {
+  "md5": "6258152401047e8853db9bb1938e7633",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "figure_room__pen": {
+  "md5": "870750a64a0c7f23a3460c90987dc534",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "head_study__burin": {
+  "md5": "34d7eedbe27c41d669c3569a5ae1d2b0",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "head_study__drytools": {
+  "md5": "e3780e3489656e4c883eb91868e5120c",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "head_study__oil": {
+  "md5": "b9c440460e451442f9c0eed54fa865c8",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "head_study__pastel": {
+  "md5": "967c3a2789910c4e0dc4856b19b6fc92",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "head_study__pastel_photo": {
+  "md5": "86c1e6b3144dfab234963d648648a91d",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "head_study__pen": {
+  "md5": "e6bca581756ed8b1300439d3f6647687",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "lamp_room__burin": {
+  "md5": "fd9c49eb1dbca4cee5a748028ef77dfb",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "lamp_room__drytools": {
+  "md5": "132e6cf9cbb49660e2bfff53a60ad078",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "lamp_room__oil": {
+  "md5": "03d06aaced8c6234a4ae942aff74ece2",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "lamp_room__pastel": {
+  "md5": "7b2e9757b76488a3c977e12c58e8b1ec",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "lamp_room__pastel_photo": {
+  "md5": "99e8ee1d654bc127fbc95c9ed19da0d3",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ },
+ "lamp_room__pen": {
+  "md5": "c9bd98789f81fdf1a688eae6b0f400e8",
+  "shape": [
+   640,
+   480,
+   3
+  ]
+ }
+}

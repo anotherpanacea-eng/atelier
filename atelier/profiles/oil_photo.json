@@ -1,0 +1,541 @@
+// Oil painter for photopaint.paint_from_image(); every mark is an engine.Canvas stroke.
+// Test fixture of atelier-kit. JSON with whole-line // comments allowed; the meaning of each
+// block is documented in the module that reads it.
+{
+ "name": "kit oil (photo)",
+ "ground": [
+  0.4,
+  0.33,
+  0.25
+ ],
+ "imprimatura": [
+  0.25,
+  0.17,
+  0.11
+ ],
+ "weave": 3.0,
+ "pigments": {
+  "flake white": [
+   0.95,
+   0.93,
+   0.86
+  ],
+  "naples yellow": [
+   0.9,
+   0.75,
+   0.43
+  ],
+  "yellow ochre": [
+   0.7,
+   0.5,
+   0.19
+  ],
+  "raw sienna": [
+   0.52,
+   0.31,
+   0.105
+  ],
+  "burnt sienna": [
+   0.43,
+   0.18,
+   0.08
+  ],
+  "raw umber": [
+   0.22,
+   0.17,
+   0.1
+  ],
+  "burnt umber": [
+   0.2,
+   0.12,
+   0.075
+  ],
+  "ivory black": [
+   0.035,
+   0.032,
+   0.036
+  ],
+  "french ultramarine": [
+   0.07,
+   0.08,
+   0.32
+  ],
+  "alizarin crimson": [
+   0.3,
+   0.03,
+   0.07
+  ],
+  "cadmium red light": [
+   0.8,
+   0.16,
+   0.08
+  ],
+  "viridian": [
+   0.03,
+   0.3,
+   0.22
+  ]
+ },
+ "white": "flake white",
+ "max_share": {
+  "ivory black": 0.67,
+  "french ultramarine": 0.5,
+  "viridian": 0.34,
+  "cadmium red light": 0.67
+ },
+ "reluctance": {
+  "french ultramarine": 0.05,
+  "viridian": 0.05,
+  "cadmium red light": 0.08,
+  "alizarin crimson": 0.02
+ },
+ "white_steps": [
+  0.0,
+  0.03,
+  0.06,
+  0.1,
+  0.15,
+  0.21,
+  0.28,
+  0.36,
+  0.45,
+  0.54,
+  0.63,
+  0.72,
+  0.8,
+  0.87,
+  0.93,
+  0.975
+ ],
+ "value_weight": 1.7,
+ "colour": {
+  "saturation": 0.64,
+  "shadow_saturation": 0.45,
+  "shadow_to_umber": 0.55,
+  "warmth": 0.16,
+  "pull": 0.3,
+  "lamp": [
+   1.0,
+   0.72,
+   0.38
+  ],
+  "footprint_alpha": 0.9,
+  "study_piles": 0.25,
+  "broken": 0.55
+ },
+ "values": {
+  "tenebrism": 0.2,
+  "habit": [
+   [
+    0.0,
+    0.025
+   ],
+   [
+    0.55,
+    0.11
+   ],
+   [
+    0.8,
+    0.3
+   ],
+   [
+    0.93,
+    0.58
+   ],
+   [
+    1.0,
+    0.9
+   ]
+  ],
+  "max_slope": 3.0,
+  "light_pool": 0.15,
+  "pool_radius": 0.14,
+  "pool_full": 0.3,
+  "flat_light_rank": 0.85,
+  "masses": [
+   0.03,
+   0.1,
+   0.2,
+   0.31,
+   0.42,
+   0.53,
+   0.64,
+   0.76,
+   0.88
+  ],
+  "mass_softness": 0.9,
+  "mass_softness_light": 0.5,
+  "open_darks": {
+   "gamma": 0.72,
+   "below": 0.4
+  },
+  "white_reserve": {
+   "share": 0.012,
+   "headroom": 0.08
+  }
+ },
+ "background": {
+  "own_key": 0.8,
+  "ground_share": 0.8,
+  "texture": 0.8,
+  "texture_scale": 1.5,
+  "texture_finish": 0.25,
+  "texture_full": 0.06,
+  "discord": {
+   "from": 12,
+   "to": 20,
+   "min_chroma": 0.03
+  }
+ },
+ "vivid": {
+  "from": 0.62,
+  "to": 0.75,
+  "reach": 3.0,
+  "shape_floor": 0.25,
+  "own_values": 0.65,
+  "brush": 0.6,
+  "width": 5,
+  "share": 0.25,
+  "threshold": 0.06,
+  "length": [
+   2,
+   6
+  ],
+  "rounds": 3,
+  "dry": 0.4,
+  "clean": 0.4,
+  "blend": 0.05,
+  "blend_width": 9,
+  "handling": {
+   "splay": 0.1,
+   "ridge": 0.25,
+   "dryness": -0.4
+  },
+  "tubes": {
+   "cadmium yellow deep": [
+    0.97,
+    0.64,
+    0.05
+   ],
+   "transparent red oxide": [
+    0.34,
+    0.1,
+    0.015
+   ]
+  },
+  "speculars": 10,
+  "spec_area": 0.4,
+  "spec_scale": 1.5,
+  "spec_contrast": 0.12,
+  "spec_bleach": 0.08,
+  "spec_value": 0.45,
+  "spec_min": 0.3,
+  "spec_white": 0.0,
+  "rigger": {
+   "lines": 16,
+   "length": [
+    7,
+    30
+   ],
+   "min_strength": 0.02,
+   "dark": 0.6,
+   "light": 1.12
+  },
+  "ground": {
+   "light": 0.36,
+   "min_share": 0.15,
+   "turn": 1.4,
+   "turn_scale": 12,
+   "edge_width": 1.0,
+   "edge_lift": 0.07,
+   "edge_cut": 0.3,
+   "follow": 0.8,
+   "edge_brush": 10,
+   "length": [
+    4,
+    40
+   ],
+   "corner": 30,
+   "contrast": 0.1
+  }
+ },
+ "edges": {
+  "loss_threshold": 0.07,
+  "dark_merge": 1.3,
+  "merge_reach": 2.0,
+  "shape_floor": 0.7,
+  "stop_value": 0.045,
+  "stop_hue": 50,
+  "stop_value_rel": 1.4,
+  "lost_slack": 2.0,
+  "width_fit": 1.15
+ },
+ "finish": {
+  "light_from": 0.16,
+  "light_to": 0.5,
+  "density_percentile": 93,
+  "density_min": 0.12,
+  "light_share": 0.3,
+  "edge_reach": 3.0,
+  "outside_pool": 0.55,
+  "dark_contrast": 0.1,
+  "dark_error": 2.0,
+  "dark_error_below": 0.35,
+  "tolerance": 1.3
+ },
+ "subject": {
+  "scale": 5.0,
+  "colour_weight": 0.8,
+  "unlit": 0.35,
+  "percentile": 96,
+  "dark_contrast": 0.1,
+  "boost": 1.2,
+  "keep_edges": 0.85,
+  "floor": 0.75
+ },
+ "form": {
+  "keep": 0.85,
+  "from": 0.22,
+  "to": 0.45,
+  "scale": 2.5,
+  "edge": 0.12,
+  "gain": 1.3,
+  "gain_scale": 12
+ },
+ "light_sources": {
+  "max_lights": 2,
+  "min_value": 0.94,
+  "percentile": 99.5,
+  "min_area": 0.5,
+  "max_area": 0.012,
+  "surround": 0.15,
+  "radii": [
+   1.0,
+   2.5,
+   6.0
+  ],
+  "weights": [
+   0.5,
+   0.3,
+   0.2
+  ],
+  "bloom": 0.14,
+  "tint": [
+   1.0,
+   0.42,
+   0.12
+  ],
+  "tint_share": 0.7,
+  "headroom": 0.08,
+  "scumble": 0.12,
+  "scumble_passes": 4,
+  "scumble_width": 30,
+  "scumble_from": 0.06,
+  "scumble_share": 0.06,
+  "core_strokes": 14,
+  "core_length": [
+   2,
+   5
+  ]
+ },
+ "stroke_ends": {
+  "reach": 0.75,
+  "taper": [
+   0.3,
+   0.5
+  ]
+ },
+ "brush_floor": 8,
+ "habit_angle": -32,
+ "habit_wander": 22,
+ "habit_hold": 0.1,
+ "follow": 0.85,
+ "turn": 0.55,
+ "stroke_budget": 3200,
+ "ground_passes": 2,
+ "lay_in": {
+  "below": 0.24,
+  "width": 58,
+  "share": 0.14,
+  "thin": 0.3,
+  "blur": 0.35,
+  "length": [
+   3,
+   7
+  ]
+ },
+ "layers": [
+  {
+   "name": "big masses",
+   "width": 62,
+   "share": 0.09,
+   "min_finish": 0.0,
+   "threshold": 0.085,
+   "length": [
+    2,
+    6
+   ],
+   "shape": "flat"
+  },
+  {
+   "name": "masses",
+   "width": 36,
+   "share": 0.14,
+   "min_finish": 0.06,
+   "threshold": 0.085,
+   "length": [
+    2,
+    7
+   ],
+   "shape": "flat"
+  },
+  {
+   "name": "forms",
+   "width": 20,
+   "share": 0.2,
+   "min_finish": 0.18,
+   "threshold": 0.085,
+   "length": [
+    2,
+    7
+   ],
+   "shape": "filbert"
+  },
+  {
+   "name": "small forms",
+   "width": 12,
+   "share": 0.17,
+   "min_finish": 0.35,
+   "threshold": 0.09,
+   "length": [
+    2,
+    6
+   ],
+   "shape": "filbert",
+   "dry": 0.25
+  },
+  {
+   "name": "drawing",
+   "width": 8,
+   "share": 0.11,
+   "min_finish": 0.55,
+   "threshold": 0.11,
+   "length": [
+    2,
+    6
+   ],
+   "shape": "filbert",
+   "dry": 0.35
+  }
+ ],
+ "lost_edges": {
+  "width": 30,
+  "share": 0.05,
+  "max_finish": 0.3
+ },
+ "lights": {
+  "above": 0.58,
+  "widths": [
+   14,
+   9
+  ],
+  "min_finish": [
+   0.2,
+   0.4
+  ],
+  "share": 0.08,
+  "threshold": 0.07,
+  "lift": 1.08,
+  "length": [
+   1.5,
+   5
+  ]
+ },
+ "restate": {
+  "width": 8,
+  "share": 0.07,
+  "threshold": 0.11,
+  "min_finish": 0.4,
+  "length": [
+   1.5,
+   5
+  ]
+ },
+ "half_offset": {
+  "width": 8,
+  "share": 0.05,
+  "threshold": 0.11,
+  "min_finish": 0.5,
+  "length": [
+   1.5,
+   4
+  ]
+ },
+ "glaze": {
+  "colour": [
+   0.66,
+   0.5,
+   0.38
+  ],
+  "strength": 0.22,
+  "below": 0.2,
+  "max_finish": 0.25,
+  "width": 54,
+  "share": 0.03
+ },
+ "accents": {
+  "lights": 12,
+  "darks": 5,
+  "width": 9
+ },
+ "rigger": {
+  "lines": 14,
+  "width": 3.2,
+  "scale": 0.3,
+  "length": [
+   5,
+   30
+  ],
+  "min_strength": 0.03,
+  "min_contrast": 0.07,
+  "dark": 0.45,
+  "light": 1.3,
+  "dark_contrast": 0.15
+ },
+ "handling": {
+  "dark": {
+   "load": 0.92,
+   "pressure": 0.85,
+   "pickup": 0.45,
+   "thin": 0.2,
+   "ridge": 0.25,
+   "reach": 9,
+   "dryness": -0.15,
+   "drag": 0.25,
+   "splay": 0.5
+  },
+  "light": {
+   "load": 1.25,
+   "pressure": 1.0,
+   "pickup": 0.22,
+   "thin": 0.0,
+   "ridge": 0.85,
+   "reach": 6,
+   "dryness": 0.0,
+   "drag": 0.15,
+   "splay": 0.6
+  },
+  "dark_at": 0.04,
+  "light_at": 0.42,
+  "load_jitter": 0.12,
+  "width_jitter": 0.14
+ },
+ "surface": {
+  "relax": 0.5,
+  "gloss": 0.012,
+  "grain_relief": 0.7,
+  "press_smooth": 2.5,
+  "press_gate": 8,
+  "supersample": 1.5
+ }
+}

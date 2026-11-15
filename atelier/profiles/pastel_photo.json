@@ -1,0 +1,345 @@
+// Pastel hand for pastel.paint(), which reads an image (any RGB picture, e.g. a scene layout).
+// Test fixture of atelier-kit. JSON with whole-line // comments allowed; the meaning of each
+// block is documented in the module that reads it.
+{
+ "name": "kit pastel (photo)",
+ "medium": "pastel",
+ "sheet": {
+  "area": 2400000,
+  "max_side": 2400
+ },
+ "paper": {
+  "color": [
+   0.86,
+   0.5,
+   0.47
+  ],
+  "grit": 1.0,
+  "slow": 5.0,
+  "slow_part": 0.9,
+  "soft": 0.1,
+  "relief": 0.05
+ },
+ "read": {
+  "read_pixels": 160000,
+  "smooth_size": 5,
+  "smooth_passes": 2,
+  "bin_L": 9,
+  "bin_ab": 12,
+  "min_area": 380,
+  "merge": 9.0
+ },
+ "direction": {
+  "grain_sigma": 1.5,
+  "edge_margin": 2,
+  "grain_min_px": 60,
+  "grain_coherence": 0.3,
+  "grain_energy": 4e-06,
+  "long": 2.6,
+  "habit": [
+   -58,
+   28,
+   -14
+  ]
+ },
+ "colour": {
+  "model": "vivid",
+  "black_pct": 1.0,
+  "white_pct": 99.5,
+  "L_lo": 22,
+  "L_hi": 95,
+  "gamma": 0.78,
+  "keep": 0.85,
+  "keep_dark": 0.5,
+  "sat": 1.4,
+  "local": 4.0,
+  "local_contrast": 0.7,
+  "local_contrast_sigma": 45,
+  "dark_detail": 1.5,
+  "dark_detail_sigma": 14,
+  "dark_detail_below": 0.45,
+  "dark_detail_most": 0.07,
+  "sat_floor": 25,
+  "grey_below": 0.15,
+  "coloured_above": 0.5,
+  "own_chroma_max": 78,
+  "ramp": [
+   [
+    22,
+    292,
+    36
+   ],
+   [
+    32,
+    288,
+    42
+   ],
+   [
+    43,
+    312,
+    42
+   ],
+   [
+    53,
+    350,
+    46
+   ],
+   [
+    63,
+    385,
+    52
+   ],
+   [
+    73,
+    405,
+    48
+   ],
+   [
+    82,
+    425,
+    38
+   ],
+   [
+    89,
+    438,
+    26
+   ],
+   [
+    95,
+    446,
+    14
+   ]
+  ],
+  "swing": 18,
+  "swing_below": 46,
+  "swing_fade": 10,
+  "swing_passage": 160,
+  "cool_from": 46,
+  "cool_to": 84,
+  "cool_fade": 10,
+  "cool_share": 0.35,
+  "cool_soft": 0.08,
+  "cool_edge": 0.3,
+  "cool_grey": 0.45,
+  "cool_hue": 205,
+  "cool_chroma": 34,
+  "cool_passage": 130,
+  "edge_blur": 3,
+  "edge_light_L": 62,
+  "edge_dark_L": 44,
+  "edge_warm": 0.8,
+  "edge_own": 0.5,
+  "edge_warm_hue": 28,
+  "edge_warm_chroma": 52,
+  "edge_warm_L": 72,
+  "edge_warm_width": 10,
+  "edge_cool": 0.7,
+  "edge_cool_hue": 212,
+  "edge_cool_chroma": 40,
+  "edge_cool_lift": 9,
+  "edge_cool_width": 28,
+  "passage": 70,
+  "stick_L": [
+   22,
+   26,
+   30,
+   34,
+   38,
+   42,
+   47,
+   52,
+   58,
+   64,
+   70,
+   76,
+   82,
+   88,
+   92,
+   95
+  ],
+  "stick_hues": [
+   5,
+   25,
+   45,
+   65,
+   85,
+   105,
+   125,
+   145,
+   165,
+   185,
+   205,
+   225,
+   245,
+   265,
+   285,
+   305,
+   325,
+   345
+  ],
+  "stick_strength": [
+   1.0,
+   0.62,
+   0.3
+  ],
+  "stick_chroma": 74,
+  "stick_gamut": 0.95,
+  "stick_min_chroma": 8,
+  "match_weight": [
+   4.0,
+   1.0,
+   1.0
+  ]
+ },
+ "layers": [
+  {
+   "name": "lay-in",
+   "width": 17,
+   "length": 90,
+   "min_length": 10,
+   "min_width": 5,
+   "fit": 0.9,
+   "fit_width": 0.35,
+   "step": 0.5,
+   "pitch": 0.65,
+   "jitter": 0.3,
+   "density": 1.0,
+   "always": true,
+   "angle_jitter": 5,
+   "length_lo": 0.7,
+   "length_hi": 1.2,
+   "overrun": 2.0,
+   "curve": 0.04,
+   "press_lo": 1.0,
+   "press_hi": 1.08,
+   "lift": 0.06,
+   "streak": 0.06,
+   "opacity": 1.0,
+   "turn": 14,
+   "turns": [
+    0.25,
+    0.5,
+    0.25
+   ],
+   "value_step": 0,
+   "steps": [
+    0,
+    1,
+    0
+   ],
+   "chroma": 1.0,
+   "mingle": 0.1,
+   "flat": 0.3,
+   "blunt": 6
+  },
+  {
+   "name": "strokes",
+   "width": 6.0,
+   "length": 62,
+   "min_length": 7,
+   "min_width": 3.2,
+   "fit": 0.7,
+   "fit_width": 0.25,
+   "step": 0.62,
+   "pitch": 1.05,
+   "jitter": 0.35,
+   "density": 1.0,
+   "always": true,
+   "angle_jitter": 4,
+   "length_lo": 0.65,
+   "length_hi": 1.25,
+   "overrun": 1.0,
+   "curve": 0.06,
+   "press_lo": 0.62,
+   "press_hi": 0.88,
+   "opacity": 0.96,
+   "turn": 18,
+   "turns": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "value_step": 4,
+   "steps": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "chroma": 1.08,
+   "mingle": 0.15,
+   "flat": 0.0,
+   "blunt": 4
+  },
+  {
+   "name": "broken",
+   "width": 4.6,
+   "length": 50,
+   "min_length": 7,
+   "min_width": 3.0,
+   "fit": 0.7,
+   "fit_width": 0.25,
+   "step": 0.75,
+   "pitch": 1.5,
+   "jitter": 0.45,
+   "density": 0.55,
+   "always": false,
+   "angle_jitter": 5,
+   "length_lo": 0.5,
+   "length_hi": 1.2,
+   "overrun": 0.0,
+   "curve": 0.06,
+   "press_lo": 0.5,
+   "press_hi": 0.72,
+   "opacity": 0.94,
+   "turn": 22,
+   "turns": [
+    0.35,
+    0.3,
+    0.35
+   ],
+   "value_step": 6,
+   "steps": [
+    0.4,
+    0.2,
+    0.4
+   ],
+   "chroma": 1.1,
+   "mingle": 0.2,
+   "flat": 0.0,
+   "blunt": 4
+  }
+ ],
+ "dabs": {
+  "blur": 1.1,
+  "half_widths": [
+   3.0,
+   6.0
+  ],
+  "contrast": 0.075,
+  "cell": 10,
+  "crowd_window": 5,
+  "crowd": 0.45,
+  "crowd_block": 3,
+  "max": 1100,
+  "length": 17,
+  "width": 4.6,
+  "press": 0.95,
+  "opacity": 0.97,
+  "angle_jitter": 4,
+  "lighter": 5,
+  "darker": 4,
+  "sat": 1.15,
+  "keep": 0.8,
+  "keep_dark": 0.5,
+  "edge_margin": 9,
+  "see": "her values",
+  "spark_from": 22,
+  "spark_below": 52,
+  "spark_own": 0.3,
+  "spark_hue": 80,
+  "spark_chroma": 55,
+  "spark_lift": 8,
+  "shade_above": 58,
+  "shade_most": 22
+ }
+}
