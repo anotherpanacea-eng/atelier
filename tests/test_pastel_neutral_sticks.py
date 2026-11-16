@@ -45,7 +45,10 @@ class NeutralSticksBoxTests(unittest.TestCase):
     def test_bad_settings_are_refused(self):
         C = pastel.load_profile("pastel_scene")["colour"]
         for bad in ({"neutral_sticks": "yes"}, {"neutral_sticks": 1}, {"neutral_sticks": True, "neutral_L": []},
-                    {"neutral_sticks": True, "neutral_L": [50, 120]}, {"neutral_sticks": True, "neutral_L": [float("nan")]}):
+                    {"neutral_sticks": True, "neutral_L": [50, 120]}, {"neutral_sticks": True, "neutral_L": [float("nan")]},
+                    {"neutral_sticks": True, "neutral_L": True}, {"neutral_sticks": True, "neutral_L": 50},
+                    {"neutral_sticks": True, "neutral_L": "50"}, {"neutral_sticks": True, "neutral_L": [True, False]},
+                    {"neutral_sticks": True, "neutral_L": [[10, 20]]}, {"neutral_sticks": True, "neutral_L": ["50"]}):
             with self.assertRaises(ValueError):
                 pastel.stick_box3(dict(C, **bad))
 

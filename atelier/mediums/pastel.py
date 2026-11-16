@@ -318,8 +318,12 @@ def neutral_sticks(C):
         raise ValueError("colour.neutral_sticks must be true or false")
     if not on:
         return np.zeros((0, 3), np.float64)
-    ladder = np.asarray(C.get("neutral_L", C["stick_L"]), np.float64).ravel()
-    if ladder.size == 0 or not np.isfinite(ladder).all() or (ladder < 0).any() or (ladder > 100).any():
+    ladder = C.get("neutral_L", C["stick_L"])
+    if (not isinstance(ladder, (list, tuple)) or not ladder
+            or any(isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, float, np.integer, np.floating)) for v in ladder)):
+        raise ValueError("colour.neutral_L must be a non-empty list of values in 0..100")
+    ladder = np.array(ladder, np.float64)
+    if not np.isfinite(ladder).all() or (ladder < 0).any() or (ladder > 100).any():
         raise ValueError("colour.neutral_L must be a non-empty list of values in 0..100")
     ladder = np.unique(ladder)
     return np.stack([ladder, np.zeros_like(ladder), np.zeros_like(ladder)], -1)
