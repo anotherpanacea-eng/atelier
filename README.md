@@ -197,6 +197,29 @@ use the same palette and seed. The Scene version can change stroke
 direction at the center seam even though both passages share a color.
 See the [spec](docs/specs/scene-pastel.md) for grouping and angle semantics.
 
+## Neutral sticks in pastel
+
+The pastel box has no grey sticks by default: its weakest sticks have chroma 6 (`stick_min_chroma`),
+so a grey scene drawn in scene pastel comes out tinted, teal or brown by value. Set
+`"neutral_sticks": true` in a pastel profile's `colour` block to add one grey stick (Lab a = b = 0)
+at each value of `stick_L`, or of `neutral_L` if given (a list of values in 0..100). Every stroke
+still takes the nearest stick, so a grey target gets a grey stick and a coloured one (a red accent)
+keeps its coloured stick. The grey sticks go after the coloured ones; with the setting off or absent
+the box, and every render, is exactly as before.
+
+    P = pastel.load_profile("pastel_scene")
+    P["colour"]["neutral_sticks"] = True
+    scene_kit.render(scene, P, "out.png", seed=1, paper=(0.5, 0.5, 0.5))
+
+The card is separate: the default coral card still shows in the tooth, so for a fully grey sheet
+also pass a grey `paper`. The setting adds the same sticks to the picture-to-pastel boxes
+(`pastel.paint`, `scene_pastel`), but their colour models give a grey thing the key's colour, so
+there the grey sticks are taken only where the wanted colour is itself near grey.
+
+Run `python -m atelier.harness.compare_pastel_neutral --out out/pastel_neutral` to reproduce the
+[comparison](docs/pastel_neutral_sticks.png): the object-kit room with every colour set to grey but
+the coat (one red), drawn with the default box, with grey sticks, and with grey sticks on a grey card.
+
 ## Authored forms in burin
 
 `atelier.mediums.scene_burin.draw_from_scene(scene, out_path, parts=...)`
