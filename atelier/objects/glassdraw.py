@@ -130,10 +130,18 @@ def paint_glass(scene, name, base, axis, profile, *, light, fill_h=None, drink_L
 
 def light_toward(scene, point, light):
     """The unit direction a value-drawn glass at `point` should take its light from: toward the
-    lamp that lights it most (scene.lamps, set by render_items), else the key light."""
+    lamp that lights it most (scene.lamps, set by render_items; falloff times the lamp colour's
+    luminance), else the key light. A lamp that gives no light there is never chosen."""
     lamps = getattr(scene, "lamps", ())
     if lamps:
+        from atelier.objects.camera import _linear
         from atelier.objects.lighting import falloff
-        best = max(lamps, key=lambda lp: float(falloff(lp, np.asarray(point, dtype=float)[None])[0]))
-        return best.direction_from(point)
+
+        def strength(lp):
+            lum = float(_linear(np.asarray(lp.color)) @ np.array([.2126, .7152, .0722]))
+            return lum * float(falloff(lp, np.asarray(point, dtype=float)[None])[0])
+
+        best = max(lamps, key=strength)
+        if strength(best) > 0:
+            return best.direction_from(point)
     return _unit(_vector3(light, "light"), "light")

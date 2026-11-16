@@ -242,6 +242,7 @@ def paint(scene, paths, light, triangles=None, *, core=.35, size=3, lamps=(), ke
     camera, depth = scene.projection.camera, scene.projection.depth
     H, W = depth.shape
     out = {}
+    lamps = tuple(lamps)
     for path in paths:
         light_on = strength(path, camera.eye, light)
         xy, z = camera.project(path.points, W, H)

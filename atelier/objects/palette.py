@@ -120,25 +120,31 @@ def _in_gamut(L, C, h):
     return np.all((rgb >= -1e-6) & (rgb <= 1 + 1e-6), -1)
 
 
-def max_chroma(L, h, top=160.0, steps=16, grid=.5):
+def max_chroma(L, h, top=160.0, steps=16, grid=.1, chunk=2048):
     """The end of the in-gamut chroma run that starts at grey, at lightness L and hue h (radians).
 
-    Every chroma from 0 up to the result is inside sRGB. (Near white the in-gamut chromas at a
-    hue can split into separate runs, so a plain bisection over [0, top] can land past a gap.)
-    A scan in `grid` steps finds the first chroma outside, then bisection refines it."""
+    Every chroma from 0 up to the result is inside sRGB, to the `grid` step. (Near white the
+    in-gamut chromas at a hue can split into separate runs, so a plain bisection over [0, top]
+    can land past a gap.) A scan in `grid` steps, `chunk` pixels at a time, finds the first
+    chroma outside, then bisection refines it."""
     L = np.asarray(L, dtype=float)
-    h = np.broadcast_to(h, L.shape)
+    h = np.broadcast_to(np.asarray(h, dtype=float), L.shape)
+    flat_L, flat_h = L.ravel(), h.ravel()
     cs = np.arange(0.0, top + grid, grid)
-    shape = L.shape + cs.shape
-    ok = _in_gamut(np.broadcast_to(L[..., None], shape), np.broadcast_to(cs, shape), np.broadcast_to(h[..., None], shape))
-    first_bad = np.where(ok.all(-1), len(cs), np.argmin(ok, -1))
-    lo = np.where(first_bad > 0, cs[np.maximum(first_bad - 1, 0)], 0.0)
-    hi = np.where(first_bad < len(cs), cs[np.minimum(first_bad, len(cs) - 1)], top)
+    lo, hi = np.zeros(flat_L.shape), np.full(flat_L.shape, top)
+    for a in range(0, len(flat_L), chunk):
+        b = min(a + chunk, len(flat_L))
+        shape = (b - a, len(cs))
+        ok = _in_gamut(np.broadcast_to(flat_L[a:b, None], shape), np.broadcast_to(cs, shape),
+                       np.broadcast_to(flat_h[a:b, None], shape))
+        first_bad = np.where(ok.all(-1), len(cs), np.argmin(ok, -1))
+        lo[a:b] = np.where(first_bad > 0, cs[np.maximum(first_bad - 1, 0)], 0.0)
+        hi[a:b] = np.where(first_bad < len(cs), cs[np.minimum(first_bad, len(cs) - 1)], top)
     for _ in range(steps):
         mid = (lo + hi) / 2
-        ok = _in_gamut(L, mid, h)
-        lo, hi = np.where(ok, mid, lo), np.where(ok, hi, mid)
-    return lo
+        good = _in_gamut(flat_L, mid, flat_h)
+        lo, hi = np.where(good, mid, lo), np.where(good, hi, mid)
+    return lo.reshape(L.shape)
 
 
 def lock_hue(scene, part, *, hue=None, chroma=None, keep=.9, min_L=None):
