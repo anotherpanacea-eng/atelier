@@ -306,6 +306,29 @@ def harmonise(lab, C, tr, u=None):
     return np.stack([L, k * C["sat"] * lab[..., 1] + (1 - k) * ra, k * C["sat"] * lab[..., 2] + (1 - k) * rb], -1)
 
 
+NEUTRAL = -1  # the family of a grey stick in box_fam
+
+
+def neutral_sticks(C):
+    """The grey sticks (a = b = 0), one per value of the ladder `neutral_L` (default: `stick_L`),
+    if the colour block asks for them with "neutral_sticks": true. Lab, n x 3 (n = 0 when off).
+    They go at the end of the box, so a box without them is the box as it always was."""
+    on = C.get("neutral_sticks", False)
+    if not isinstance(on, (bool, np.bool_)):
+        raise ValueError("colour.neutral_sticks must be true or false")
+    if not on:
+        return np.zeros((0, 3), np.float64)
+    ladder = C.get("neutral_L", C["stick_L"])
+    if (not isinstance(ladder, (list, tuple)) or not ladder
+            or any(isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, float, np.integer, np.floating)) for v in ladder)):
+        raise ValueError("colour.neutral_L must be a non-empty list of values in 0..100")
+    ladder = np.array(ladder, np.float64)
+    if not np.isfinite(ladder).all() or (ladder < 0).any() or (ladder > 100).any():
+        raise ValueError("colour.neutral_L must be a non-empty list of values in 0..100")
+    ladder = np.unique(ladder)
+    return np.stack([ladder, np.zeros_like(ladder), np.zeros_like(ladder)], -1)
+
+
 def stick_box(C):
     """Her box: the ramp at fixed values in three temperatures, plus a few accents. Lab, n x 3."""
     ramp = np.array(C["ramp"], np.float64)
@@ -316,7 +339,7 @@ def stick_box(C):
         box.append([L, a + C["cooler"][0], b + C["cooler"][1]])
         box.append([L, a + C["warmer"][0], b + C["warmer"][1]])
     box += C["accents"]
-    return np.array(box, np.float64)
+    return np.concatenate([np.array(box, np.float64).reshape(-1, 3), neutral_sticks(C)])
 
 
 # ----------------------------------------------------------------------------- colour, round 2
@@ -353,7 +376,9 @@ def stick_box2(C):
                 if k * top >= C["stick_min_chroma"]:
                     box.append([L, k * top * np.cos(h), k * top * np.sin(h)])
                     fam.append(i)
-    return np.array(box, np.float64), np.array(fam, np.int64)
+    grey = neutral_sticks(C)
+    return (np.concatenate([np.array(box, np.float64).reshape(-1, 3), grey]),
+            np.array(fam + [NEUTRAL] * len(grey), np.int64))
 
 
 def colour2(lab, C, tr, u=None):
@@ -429,7 +454,9 @@ def stick_box3(C):
                 if k * top >= C["stick_min_chroma"]:
                     box.append([L, k * top * np.cos(h), k * top * np.sin(h)])
                     fam.append(int(hd % 360 // 30))
-    return np.array(box, np.float64), np.array(fam, np.int64)
+    grey = neutral_sticks(C)
+    return (np.concatenate([np.array(box, np.float64).reshape(-1, 3), grey]),
+            np.array(fam + [NEUTRAL] * len(grey), np.int64))
 
 
 def wrap(d):
