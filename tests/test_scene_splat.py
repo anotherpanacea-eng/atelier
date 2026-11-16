@@ -95,8 +95,41 @@ class Degenerate(unittest.TestCase):
         self.assertLess(pole @ wall, .99)
         S = SP.surfels(b, "pointillist", seed=1, spacing=.1)
         self.assertTrue(np.isfinite(S["tangent"]).all())
+        np.testing.assert_allclose(np.linalg.norm(S["tangent"], axis=1), 1, atol=1e-9)
+        np.testing.assert_allclose(np.einsum("ij,ij->i", S["tangent"], S["normal"]), 0, atol=1e-9)
         img = SP.render_splat(b, "pointillist", seed=1, spacing=.1)
         self.assertEqual(img.shape, (h, w, 3))
+
+    def test_fallback_normal_is_unit(self):
+        depth = np.full((40, 50), np.inf)
+        depth[5, 5] = 1e-6
+        cam = Camera((0, 0, 0), (0, 0, 1), vfov=40, near=1e-7)
+        _, n, dx, dy, _, _ = SP._geometry(cam, depth, np.where(np.isfinite(depth), 1, 0))
+        self.assertAlmostEqual(float(np.linalg.norm(n[5, 5])), 1.0, places=9)
+        t = SP._form_dir(None, n, dx, dy)
+        self.assertAlmostEqual(float(t[5, 5] @ n[5, 5]), 0.0, places=9)
+
+    def test_recovery_finds_a_farther_donor_at_the_right_depth(self):
+        # One row of one part: the target at depth 2, twenty nearer donors at depth 5, and one
+        # far donor at depth 2. Only the far one is within the depth tolerance.
+        w = 40
+        depth = np.full((1, w), 5.0)
+        depth[0, 0] = depth[0, w - 1] = 2.0
+        ids = np.ones((1, w), np.int64)
+        good = np.zeros((1, w), bool)
+        good[0, 1:21] = good[0, w - 1] = True
+        need = np.zeros((1, w), bool)
+        need[0, 0] = True
+        n = np.zeros((1, w, 3))
+        n[0, 1:21] = (0, 0, -1)
+        n[0, w - 1] = (.6, 0, -.8)
+        n2, _, _, filled = SP._recover(n, n.copy(), n.copy(), good, need, ids, depth)
+        self.assertTrue(filled[0, 0])
+        np.testing.assert_allclose(n2[0, 0], (.6, 0, -.8))
+        # A target with no donor at its depth is left for the view-facing fallback.
+        depth[0, w - 1] = 9.0
+        _, _, _, filled = SP._recover(n, n.copy(), n.copy(), good, need, ids, depth)
+        self.assertFalse(filled[0, 0])
 
     def test_empty_view_is_the_ground(self):
         depth = np.full((30, 40), np.inf)
@@ -133,6 +166,43 @@ class Lighting(unittest.TestCase):
             self.assertEqual((p.night, p.lamp), (0.0, None))
         self.assertEqual(SP.PRESETS["pointillist"].pixel, 0)
         self.assertEqual(SP.Preset().pixel, 0)
+
+    def test_surfels_carry_the_scene_colour(self):
+        # Without tone jitter each disc has exactly the Scene's lit colour under it, chroma included.
+        S = SP.surfels(self.lit, "pointillist", seed=1, tone_jitter=0)
+        rgb = np.clip(lab2rgb(self.lit.want), 0, 1)
+        self.assertTrue(np.array_equal(S["rgb"], rgb))
+        xi = np.clip(S["xy"][:, 0].astype(int), 0, W - 1)
+        yi = np.clip(S["xy"][:, 1].astype(int), 0, H - 1)
+        self.assertTrue(np.array_equal(S["color"], rgb[yi, xi]))
+        chroma = lambda a: float(np.abs(a - a.mean(axis=-1, keepdims=True)).mean())
+        out = SP.render_splat(self.lit, "pointillist", seed=1) / 255
+        self.assertAlmostEqual(chroma(out) / chroma(rgb), 1, delta=.15)
+
+    def test_pixel_zero_or_none_is_no_grid(self):
+        a = SP.render_splat(self.lit, "mosaic", seed=1, pixel=0)
+        self.assertTrue(np.array_equal(a, SP.render_splat(self.lit, "mosaic", seed=1, pixel=None)))
+        self.assertFalse(np.array_equal(a, SP.render_splat(self.lit, "mosaic", seed=1)))
+        self.assertTrue(np.array_equal(SP.render_splat(self.lit, "pointillist", seed=1),
+                                       SP.render_splat(self.lit, "pointillist", seed=1, pixel=0)))
+
+    def test_lamp_has_a_fixed_intensity(self):
+        cam = Camera((0, 0, 0), (0, 0, 1))
+        lamp = SP.lamp_position(cam)
+        np.testing.assert_allclose(lamp, cam.eye + .35 * cam.up - .25 * cam.right)
+        p = SP.Preset(night=1.0, lamp=(0.0, 0.0, 0.0))
+
+        def lit(dists):
+            pos = np.array([(0, 0, d) for d in dists], float)
+            S = {"color": np.full((len(dists), 3), .5), "pos": pos, "camera": cam,
+                 "normal": np.tile((0.0, 0.0, -1.0), (len(dists), 1))}
+            return SP._relight(S, p)[:, 0]
+
+        got = lit([3.0, 6.0])
+        np.testing.assert_allclose(got, .5 * (.05 + .8 * np.clip(11.0 / np.array([9.0, 36.0]), 0, 2.5)))
+        # No renormalising to the other surfels: a far extra disc changes nothing.
+        np.testing.assert_allclose(lit([3.0, 6.0, 40.0])[:2], got)
+        self.assertEqual(SP.PRESETS["cctv"].lamp_power, 11.0)
 
     def test_light_level_ratio_survives(self):
         src = luminance(lab2rgb(self.lit.want)) / luminance(lab2rgb(self.dark.want))

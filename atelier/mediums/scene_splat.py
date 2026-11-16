@@ -22,6 +22,7 @@ import time
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+from scipy.spatial import cKDTree
 
 from atelier.mediums.pastel import lab2rgb, rgb2lab
 
@@ -121,6 +122,7 @@ def _geometry(cam, depth, ids):
     valid = np.isfinite(depth)
     rays = cam.rays(W, H)
     P = cam.eye + rays * np.where(valid, depth, 0)[..., None]
+    back = -rays / np.linalg.norm(rays, axis=-1, keepdims=True)    # unit, toward the eye
     f = _focal(cam, H)
     foot = np.where(valid, depth, 1) / f                    # metres per pixel at that depth
 
@@ -163,11 +165,11 @@ def _geometry(cam, depth, ids):
         fy = np.where((need & ~oky)[..., None], sy, dy)
         m = np.cross(fx, fy)
         lm = np.linalg.norm(m, axis=-1, keepdims=True)
-        m = np.where(lm > 1e-14, m / np.maximum(lm, 1e-14), -rays)
+        m = np.where(lm > 1e-14, m / np.maximum(lm, 1e-14), back)
         n = np.where(need[..., None], m, n)
         dx = np.where(need[..., None], fx, dx)
         dy = np.where(need[..., None], fy, dy)
-    toward = np.where(valid[..., None], cam.eye - P, -rays)
+    toward = np.where(valid[..., None], cam.eye - P, back)
     n = np.where((np.einsum("...i,...i->...", n, toward) < 0)[..., None], -n, n)
     return P, n, dx, dy, foot, valid
 
@@ -179,17 +181,25 @@ def _recover(n, dx, dy, good, need, ids, depth, depth_tol=.1):
     filled = np.zeros(need.shape, bool)
     for pid in np.unique(ids[need]):
         part = ids == pid
-        src = good & part
-        if not src.any():
+        gy, gx = np.nonzero(good & part)
+        if not len(gy):
             continue
-        rows, cols = np.nonzero(part)
-        y0, y1, x0, x1 = rows.min(), rows.max() + 1, cols.min(), cols.max() + 1
-        iy, ix = ndimage.distance_transform_edt(~src[y0:y1, x0:x1], return_distances=False, return_indices=True)
-        ty, tx = np.nonzero(need[y0:y1, x0:x1] & part[y0:y1, x0:x1])
-        sy, sx = iy[ty, tx] + y0, ix[ty, tx] + x0
-        ty, tx = ty + y0, tx + x0
-        ok = np.abs(depth[sy, sx] - depth[ty, tx]) <= depth_tol * depth[ty, tx]
-        ty, tx, sy, sx = ty[ok], tx[ok], sy[ok], sx[ok]
+        ty, tx = np.nonzero(need & part)
+        dg, dt = depth[gy, gx], depth[ty, tx]
+        # The nearest few donors first; the first of them at a compatible depth wins.
+        k = min(16, len(gy))
+        _, j = cKDTree(np.stack([gy, gx], 1)).query(np.stack([ty, tx], 1), k=k)
+        j = np.asarray(j).reshape(len(ty), k)
+        ok = np.abs(dg[j] - dt[:, None]) <= depth_tol * dt[:, None]
+        pick = np.where(ok.any(1), j[np.arange(len(ty)), ok.argmax(1)], -1)
+        # Otherwise the nearest of all donors at a compatible depth, if any (an exact search).
+        if k < len(gy):
+            for i in np.flatnonzero(pick < 0):
+                cand = np.flatnonzero(np.abs(dg - dt[i]) <= depth_tol * dt[i])
+                if len(cand):
+                    pick[i] = cand[np.argmin((gy[cand] - ty[i]) ** 2 + (gx[cand] - tx[i]) ** 2)]
+        sel = pick >= 0
+        ty, tx, sy, sx = ty[sel], tx[sel], gy[pick[sel]], gx[pick[sel]]
         n[ty, tx], dx[ty, tx], dy[ty, tx] = n[sy, sx], dx[sy, sx], dy[sy, sx]
         filled[ty, tx] = True
     return n, dx, dy, filled
