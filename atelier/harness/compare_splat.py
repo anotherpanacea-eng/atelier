@@ -2,7 +2,10 @@
 
     py -3.12 -m atelier.harness.compare_splat --out out/splat
 
-Every picture is in greys except the coat, the one red accent. The pastel reference is painted
+Every picture is in greys except the coat, the one red accent. A last row draws the room under two
+of the kit's lighting states in pointillist (the kit's light at its default, and the same light from
+behind the back wall, which leaves the room in shadow), to show that the splat keeps the scene's own
+light. The pastel reference is painted
 from a greyed copy of the Scene, and the tints its stick box brings are removed outside the coat.
 Renders run one at a time. Writes splat_comparison.png, splat_comparison.json (seed, timings) and
 the single pictures into --out; docs/splat_comparison.png keeps a copy of the sheet.
@@ -29,6 +32,13 @@ ACCENT = ("coat",)
 TITLES = {"pointillist": "splat, pointillist (small discs, no grid)",
           "mosaic": "splat, mosaic (coarse pixel grid)",
           "cctv": "splat, cctv (night lamp, pixelated, degraded)"}
+# The kit's light is a direction (render_scene normalises it), so its lighting states are directions:
+# the default key light, and one from behind the back wall that puts the whole room in shadow.
+LIGHTS = (("key light on (kit default)", R.LIGHT), ("key light behind the wall: room in shadow", (.3, .2, 1.0)))
+
+
+def mean_luminance(rgb):
+    return float((np.asarray(rgb, float) / 255 @ (.2126, .7152, .0722)).mean())
 
 
 def _grey_scene(scene, accent=ACCENT):
@@ -68,6 +78,18 @@ def comparison(out, seed=1, pastel=True):
         ref = Image.fromarray((lab2rgb(lab) * 255 + .5).astype(np.uint8))
         ref.save(out / "interior_pastel_grey.png")
         tiles.append(("reference: scene pastel of the same room (tints removed outside the coat)", ref))
+    lights = {}
+    for label, light in LIGHTS:
+        lit = scene if light == R.LIGHT else R.interior_scene(*ROOM, light=light)
+        src = (np.clip(lab2rgb(lit.want), 0, 1) * 255 + .5).astype(np.uint8)
+        arr = render_splat(lit, "pointillist", seed, accent=ACCENT)
+        lights[label] = {"light": list(light), "scene_luminance": round(mean_luminance(src), 4),
+                         "splat_luminance": round(mean_luminance(arr), 4)}
+        print(label, lights[label], flush=True)
+        tiles.append((f"pointillist, {label}: mean luminance {lights[label]['splat_luminance']:.2f}"
+                      f" (scene {lights[label]['scene_luminance']:.2f})", Image.fromarray(arr)))
+    if len(tiles) % 2:
+        tiles.insert(len(tiles) - len(LIGHTS), None)
 
     cols = 2
     rows = -(-len(tiles) // cols)
@@ -77,7 +99,10 @@ def comparison(out, seed=1, pastel=True):
     draw = ImageDraw.Draw(sheet)
     draw.text((GAP, 12), "Object-kit interior as surfels: sampled from the depth buffer, projected as anisotropic "
               "Gaussian splats (long along the form), blended far to near. Greys, one red accent.", fill=INK)
-    for k, (title, im) in enumerate(tiles):
+    for k, tile in enumerate(tiles):
+        if tile is None:
+            continue
+        title, im = tile
         x = GAP + (k % cols) * (ROOM[0] + GAP)
         y = head + (k // cols) * (ROOM[1] + 22 + GAP)
         draw.text((x, y), title, fill=INK)
@@ -85,7 +110,7 @@ def comparison(out, seed=1, pastel=True):
     path = out / "splat_comparison.png"
     sheet.save(path, optimize=True)
     (out / "splat_comparison.json").write_text(json.dumps({"seed": seed, "size": ROOM, "accent": ACCENT,
-                                                           "timings": timings}, indent=2))
+                                                           "timings": timings, "lights": lights}, indent=2))
     return path
 
 

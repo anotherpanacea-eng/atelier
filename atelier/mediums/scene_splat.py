@@ -44,10 +44,11 @@ class Preset:
     edge: float = .35          # 0: soft Gaussian; toward 1: a firmer edge
     tilt_comp: float = .5      # partial compensation of foreshortening, so grazing planes still tile
     edge_keep: float = .12     # smallest fraction of the long radius kept at a part's outline
-    pixel: int = 0             # screen-space block size (0: none)
+    pixel: int = 0             # screen-space block size (0 or None: no grid)
     pixel_mode: str = "mean"   # "mean" (block average) or "nearest"
-    night: float = 0.0         # 0: the scene's own light; 1: low light from a lamp at the camera
-    lamp: tuple | None = None  # world position of a point lamp; None with night>0 puts it at the camera
+    night: float = 0.0         # 0: the scene's own light only; 1: that light times a lamp at the camera
+    lamp: tuple | None = None  # world position of a point lamp; None with night>0 puts it beside the lens
+    lamp_power: float = 11.0   # the lamp's fixed intensity: unit light at sqrt(lamp_power) metres
     degrade: bool = False      # sensor noise, channel offset, crushed blacks, compression blocks, scanlines
     ground: float = .55        # the toned ground under the discs: blurred scene colour times this
 
@@ -71,8 +72,10 @@ def _buffers(scene):
         if "lab" in b:
             rgb = lab2rgb(np.asarray(b["lab"], float))
         else:
-            rgb = np.asarray(b["color"], float)
-            if rgb.max() > 1.0:
+            raw = np.asarray(b["color"])
+            rgb = raw.astype(float)
+            # Integers are 0..255. Floats are [0,1], or 0..255 when anything is above 1.
+            if np.issubdtype(raw.dtype, np.integer) or rgb.max(initial=0.0) > 1.0:
                 rgb = rgb / 255.0
         ids = np.asarray(b.get("ids", np.where(np.isfinite(depth), 1, 0)), np.int64)
         form = b.get("form")
@@ -111,10 +114,13 @@ def _focal(cam, H):
 
 
 def _geometry(cam, depth, ids):
-    """World points, unit normals toward the eye, the pixel derivatives of position, and a validity mask."""
+    """World points, unit normals toward the eye, the pixel derivatives of position, and a validity mask.
+
+    Every valid pixel gets a finite unit normal and finite derivatives, however thin its part."""
     H, W = depth.shape
     valid = np.isfinite(depth)
-    P = cam.eye + cam.rays(W, H) * np.where(valid, depth, 0)[..., None]
+    rays = cam.rays(W, H)
+    P = cam.eye + rays * np.where(valid, depth, 0)[..., None]
     f = _focal(cam, H)
     foot = np.where(valid, depth, 1) / f                    # metres per pixel at that depth
 
@@ -142,15 +148,51 @@ def _geometry(cam, depth, ids):
     ln = np.linalg.norm(n, axis=-1)
     good = valid & okx & oky & (ln > 1e-14)
     n = n / np.maximum(ln, 1e-14)[..., None]
-    toward = cam.eye - P
+    # Pixels without a usable normal (one-pixel slivers, thin poles, isolated pixels) take it from the
+    # nearest good pixel of the same part at about the same depth, never from another part.
+    need = valid & ~good
+    if need.any():
+        n, dx, dy, filled = _recover(n, dx, dy, good, need, ids, depth)
+        need &= ~filled
+    if need.any():
+        # Nothing to borrow: a missing derivative is the screen step at that depth (the surface
+        # faces the view along that axis), and the normal comes from the derivatives so completed.
+        sx = cam.right[None, None] * foot[..., None]
+        sy = -cam.up[None, None] * foot[..., None]
+        fx = np.where((need & ~okx)[..., None], sx, dx)
+        fy = np.where((need & ~oky)[..., None], sy, dy)
+        m = np.cross(fx, fy)
+        lm = np.linalg.norm(m, axis=-1, keepdims=True)
+        m = np.where(lm > 1e-14, m / np.maximum(lm, 1e-14), -rays)
+        n = np.where(need[..., None], m, n)
+        dx = np.where(need[..., None], fx, dx)
+        dy = np.where(need[..., None], fy, dy)
+    toward = np.where(valid[..., None], cam.eye - P, -rays)
     n = np.where((np.einsum("...i,...i->...", n, toward) < 0)[..., None], -n, n)
-    # Fill pixels without a usable normal (one-pixel slivers) from the nearest good pixel.
-    if (~good & valid).any() and good.any():
-        idx = ndimage.distance_transform_edt(~good, return_distances=False, return_indices=True)
-        n = n[idx[0], idx[1]]
-        dx = dx[idx[0], idx[1]]
-        dy = dy[idx[0], idx[1]]
     return P, n, dx, dy, foot, valid
+
+
+def _recover(n, dx, dy, good, need, ids, depth, depth_tol=.1):
+    """Copy normal and derivatives into `need` pixels from the nearest `good` pixel of the same part
+    whose depth is within depth_tol (a fraction of the depth). Returns n, dx, dy and the filled mask."""
+    n, dx, dy = n.copy(), dx.copy(), dy.copy()
+    filled = np.zeros(need.shape, bool)
+    for pid in np.unique(ids[need]):
+        part = ids == pid
+        src = good & part
+        if not src.any():
+            continue
+        rows, cols = np.nonzero(part)
+        y0, y1, x0, x1 = rows.min(), rows.max() + 1, cols.min(), cols.max() + 1
+        iy, ix = ndimage.distance_transform_edt(~src[y0:y1, x0:x1], return_distances=False, return_indices=True)
+        ty, tx = np.nonzero(need[y0:y1, x0:x1] & part[y0:y1, x0:x1])
+        sy, sx = iy[ty, tx] + y0, ix[ty, tx] + x0
+        ty, tx = ty + y0, tx + x0
+        ok = np.abs(depth[sy, sx] - depth[ty, tx]) <= depth_tol * depth[ty, tx]
+        ty, tx, sy, sx = ty[ok], tx[ok], sy[ok], sx[ok]
+        n[ty, tx], dx[ty, tx], dy[ty, tx] = n[sy, sx], dx[sy, sx], dy[sy, sx]
+        filled[ty, tx] = True
+    return n, dx, dy, filled
 
 
 def _curvature(n, ids, valid):
@@ -177,10 +219,12 @@ def _form_dir(form, n, dx, dy):
     t = np.cos(form)[..., None] * dx + np.sin(form)[..., None] * dy
     t = t - np.einsum("...i,...i->...", t, n)[..., None] * n
     lt = np.linalg.norm(t, axis=-1, keepdims=True)
-    fallback = np.cross(n, (0.0, 1.0, 0.0))
-    fallback = np.where(np.linalg.norm(fallback, axis=-1, keepdims=True) < 1e-6, np.cross(n, (1.0, 0, 0)), fallback)
-    t = np.where(lt > 1e-12, t / np.maximum(lt, 1e-12), fallback / np.linalg.norm(fallback, axis=-1, keepdims=True))
-    return t
+    # Fallback: a unit vector in the surface plane, from the world axis least along the normal.
+    axis = np.where((np.abs(n[..., 1]) < .9)[..., None], (0.0, 1.0, 0.0), (1.0, 0.0, 0.0))
+    fallback = np.cross(n, axis)
+    lf = np.linalg.norm(fallback, axis=-1, keepdims=True)
+    fallback = np.where(lf > 1e-12, fallback / np.maximum(lf, 1e-12), (1.0, 0.0, 0.0))
+    return np.where(lt > 1e-12, t / np.maximum(lt, 1e-12), fallback)
 
 
 def _edge_distance(ids):
@@ -210,6 +254,8 @@ def _sample(size_px, valid, spacing, rng):
         keep = valid[yi, xi] & (level[yi, xi] == L)
         xs.append(gx[keep])
         ys.append(gy[keep])
+    if not xs:                      # nothing visible: no samples
+        return np.zeros(0), np.zeros(0)
     return np.concatenate(xs), np.concatenate(ys)
 
 
@@ -244,12 +290,13 @@ def surfels(scene, preset="pointillist", seed=1, accent=None, **overrides):
     bb = np.cross(nn, tt)
     # Screen size -> world radius at that depth; partial compensation of foreshortening.
     view = cam.eye - P[yi, xi]
-    view /= np.linalg.norm(view, axis=-1, keepdims=True)
+    view /= np.maximum(np.linalg.norm(view, axis=-1, keepdims=True), 1e-12)
     cos = np.clip(np.abs(np.einsum("ij,ij->i", nn, view)), .08, 1)
     jit = np.exp(rng.normal(0, p.size_jitter, len(x)))
     across = p.cover * spacing * size[yi, xi] * jit * foot[yi, xi] / cos ** p.tilt_comp
     along = across * p.elong * np.sqrt(shrink[yi, xi])
-    # Colour: the scene's colour under the sample, with a little tone jitter.
+    # Colour: the scene's lit colour under the sample as it is (nothing renormalised), with a little
+    # tone jitter, so a dim scene stays dim and a bright one bright.
     col = rgb[yi, xi].copy()
     tone = 1 + rng.normal(0, p.tone_jitter, len(x))
     return {
@@ -261,18 +308,28 @@ def surfels(scene, preset="pointillist", seed=1, accent=None, **overrides):
 
 
 # ----------------------------------------------------------------------------- lighting
+def lamp_position(cam, lamp=None):
+    """The night lamp's world position: `lamp`, or beside the lens, .35 m above and .25 m to the
+    left of the eye, so its shading is not quite flat and faces turned up and left catch more of it."""
+    if lamp is not None:
+        return np.asarray(lamp, float)
+    return cam.eye + .35 * cam.up - .25 * cam.right
+
+
 def _relight(S, p):
-    """Night: the scene's light falls to a low ambient and a point lamp (at the camera by default) adds lambert light."""
+    """The scene's own lit colour, unchanged unless night > 0 or a lamp is given.
+
+    Then that colour is multiplied by a low ambient plus a lambert point lamp of fixed intensity
+    (lamp_power / d^2, d in metres, capped at 2.5). The lamp works on top of the scene's light rather
+    than renormalising it, so a dimmer scene still comes out dimmer."""
     col = S["color"]
-    if p.night <= 0 and p.lamp is None:
+    if (p.night <= 0 and p.lamp is None) or not len(col):
         return col
-    cam = S["camera"]
-    lamp = np.asarray(p.lamp if p.lamp is not None else cam.eye + .35 * cam.up - .25 * cam.right, float)
+    lamp = lamp_position(S["camera"], p.lamp)
     to = lamp - S["pos"]
-    d = np.linalg.norm(to, axis=-1)
+    d = np.maximum(np.linalg.norm(to, axis=-1), 1e-6)
     lam = np.clip(np.einsum("ij,ij->i", S["normal"], to / d[:, None]), 0, 1)
-    dref = np.median(d)
-    fall = np.clip((dref / d) ** 2, 0, 2.5)
+    fall = np.clip(p.lamp_power / d ** 2, 0, 2.5)
     lit = col * (.05 + .8 * lam * fall)[:, None]
     k = p.night if p.night > 0 else 1.0
     return np.clip((1 - k) * col + k * lit, 0, 1)
@@ -359,8 +416,8 @@ def _degrade(small, rng):
     small = small + shot + read
     # Faint fixed horizontal banding of the read-out.
     small = small + rng.normal(0, .008, (h, 1, 1))
-    # The red channel lags by one pixel.
-    small[..., 0] = np.roll(small[..., 0], 1, axis=1)
+    # The red channel lags by one pixel (no wrap: the first column repeats).
+    small[..., 0] = _shift_right(small[..., 0])
     # Crushed blacks and a lifted, flat top.
     small = np.clip((small - .06) / .85, 0, 1) ** 1.1
     small = .015 + .92 * small
@@ -371,6 +428,17 @@ def _degrade(small, rng):
     with Image.open(buf) as im:
         small = np.asarray(im.convert("RGB"), float) / 255
     return small
+
+
+def _shift_right(a, k=1):
+    """Shift a 2D array k columns to the right, filling the first k columns with the first column."""
+    out = a.copy()
+    k = min(int(k), a.shape[1])
+    if k <= 0 or a.shape[1] == 0:
+        return out
+    out[:, k:] = a[:, :a.shape[1] - k]
+    out[:, :k] = a[:, :1]
+    return out
 
 
 def _scanlines(img):
@@ -399,7 +467,8 @@ def render_splat(scene, preset="pointillist", seed=1, accent=None, *, stats=None
              (an `atelier.objects.camera.Camera`), and optionally "ids", "form" (screen angle of
              the surface's form direction, radians, image y down) and "parts" (name -> id).
     preset   "pointillist", "mosaic", "cctv" or a `Preset`; keyword overrides change single fields
-             (e.g. pixel=6, night=.5, lamp=(0, 1.5, 0)).
+             (e.g. pixel=6, pixel=0 for no grid, night=.5, lamp=(0, 1.5, 0)). The scene's own
+             lighting is kept as it is; of the presets only cctv (night=1) adds a lamp.
     seed     the one random seed.
     accent   part names that keep their colour; every other part is turned to grey. None keeps all colour.
     stats    an optional dict that receives the surfel count and timings.
@@ -412,10 +481,10 @@ def render_splat(scene, preset="pointillist", seed=1, accent=None, *, stats=None
     colors = _relight(S, p)
     H, W = S["shape"]
     # The toned ground: the scene's colour, heavily blurred and dimmed, so any gap reads as shadow
-    # between marks rather than a hole.
+    # between marks rather than a hole. Under the night lamp it dims further, toward that lamp's ambient.
     base = S["rgb"]
     if p.night > 0:
-        base = base * .25
+        base = base * (1 - .75 * min(p.night, 1.0))
     ground = ndimage.gaussian_filter(base, (6, 6, 0)) * p.ground
     canvas = _rasterise(S, colors, p, ground)
     t2 = time.time()
