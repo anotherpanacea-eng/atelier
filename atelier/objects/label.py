@@ -69,7 +69,13 @@ def paint_quads(scene, name, quads, color, light, *, tangents=None, size=3, firm
         n = n / max(np.linalg.norm(n), 1e-12)
         if n @ (camera.eye - q.mean(0)) < 0:
             n = -n
-        shade = .32 + .68 * max(0.0, float(n @ L))
+        lighting = getattr(scene, "lighting", None)
+        if lighting is None:
+            shade = .32 + .68 * max(0.0, float(n @ L))
+        else:                         # render_items' ambient, key and lamps (no shadows on a thin patch)
+            from atelier.objects.lighting import shade_lamps
+            shade = (lighting["ambient"] + lighting["key"] * max(0.0, float(n @ L))
+                     + shade_lamps(lighting["lamps"], q.mean(0)[None], n[None], [])[0])
         lab = rgb2lab(_srgb(base * shade))
         tg = (q[1] - q[0]) if tangents is None else np.asarray(tangents[k], dtype=float)
         a, b = camera.project(np.stack([q.mean(0), q.mean(0) + .01 * tg / max(np.linalg.norm(tg), 1e-12)]), W, H)[0]

@@ -82,6 +82,40 @@ def strength(path, eye, light):
     return s
 
 
+def strength_toward(path, eye, L):
+    """As `strength`, with a per-point unit light direction L (n, 3), for a lamp."""
+    V = np.asarray(eye, dtype=float) - path.points
+    V = V / np.linalg.norm(V, axis=1, keepdims=True)
+    H = V + L
+    H = H / np.maximum(np.linalg.norm(H, axis=1, keepdims=True), 1e-12)
+    n = path.normals
+    facing = np.einsum("ij,ij->i", n, L)
+    spec = np.clip(np.einsum("ij,ij->i", n, H), 0, 1) ** path.shine
+    s = spec * _sstep(facing, 0.0, 0.25) * (facing > 0)
+    if path.gain is not None:
+        s = s * path.gain
+    return s
+
+
+def _lamp_strength(path, eye, lamps, casters):
+    """Highlight strength from lamps: each lamp's specular term times min(1, its falloff) times
+    the fraction of the lamp the point sees. casters = {lamp index: opaque triangles}."""
+    from atelier.objects.lighting import falloff, visibility
+    total = np.zeros(len(path.points))
+    for k, lamp in enumerate(lamps):
+        to = np.asarray(lamp.position) - path.points
+        L = to / np.maximum(np.linalg.norm(to, axis=1, keepdims=True), 1e-12)
+        from atelier.objects.camera import _linear
+        lum = float(_linear(np.asarray(lamp.color)) @ np.array([.2126, .7152, .0722]))
+        s = strength_toward(path, eye, L) * np.minimum(1.0, lum * falloff(lamp, path.points))
+        lit = np.flatnonzero(s > 0)
+        tris = casters.get(k) if casters else None
+        if lit.size and tris is not None and len(tris):
+            s[lit] *= visibility(lamp, path.points[lit] + path.normals[lit] * 2e-4, tris)
+        total += s
+    return total
+
+
 @dataclass
 class Streak:
     """One broken piece of a highlight, in picture space: xy (k, 2), half-widths and opacities."""
@@ -197,15 +231,18 @@ def coverage(streak, shape):
     return np.s_[y0:y1, x0:x1], cov.reshape(yy.shape), ang.reshape(yy.shape)
 
 
-def paint(scene, paths, light, triangles=None, *, core=.35, size=3):
+def paint(scene, paths, light, triangles=None, *, core=.35, size=3, lamps=(), key=1.0, casters=None):
     """Draw highlight paths into a Scene made by render_scene. Returns {name: list of Streaks}.
 
     triangles = the opaque triangles (for cast shadows on the path); scene.projection gives
-    the camera and the depth buffer that hides points behind nearer things.
+    the camera and the depth buffer that hides points behind nearer things. With lamps
+    (atelier.objects.lighting.Lamp), the path also catches each lamp's light; key scales the
+    directional light's share, and casters = {lamp index: triangles} gives each lamp's shadows.
     """
     camera, depth = scene.projection.camera, scene.projection.depth
     H, W = depth.shape
     out = {}
+    lamps = tuple(lamps)
     for path in paths:
         light_on = strength(path, camera.eye, light)
         xy, z = camera.project(path.points, W, H)
@@ -228,6 +265,11 @@ def paint(scene, paths, light, triangles=None, *, core=.35, size=3):
             L = _unit(_vector3(light, "light"), "light")
             lifted = path.points[lit_idx] + path.normals[lit_idx] * 2e-4
             light_on[lit_idx[_shadowed(lifted, L, triangles)]] = 0.0
+        if lamps or key != 1.0:
+            light_on = key * light_on
+            if lamps:
+                lamp_on = _lamp_strength(path, camera.eye, lamps, casters)
+                light_on = np.clip(light_on + np.where(seen, lamp_on, 0.0), 0, 1)
         focal = H / (2 * np.tan(np.deg2rad(camera.vfov) / 2))
         width_px = .5 * path.width * focal / np.maximum(np.nan_to_num(z, nan=1.0), camera.near)
         rng = np.random.default_rng(path.seed)

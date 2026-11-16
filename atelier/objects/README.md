@@ -54,3 +54,45 @@ highlight.
 `atelier.builders.object_kit_room` holds the neutral test rooms (each object alone, and
 an interior with all of them). `python -m atelier.harness.compare_object_kit --out DIR`
 regenerates `docs/object_kit_comparison.png` (flat layout, scene pastel, scene oil).
+
+## Lamps, glass by value, a neutral palette and framing
+
+Everything here is opt-in. With none of it, renders are byte-for-byte what they were.
+
+- **Lamps** (`atelier.objects.lighting`). `Lamp(position, color=(1, 1, 1), power=1.0, radius=.05,
+  shadows=True, samples=4, ignore=())` is a round point light. It lights a face by
+  `power / (d**2 + radius**2) * max(0, n . l)`, in units of the key light at full strength.
+  Shadows are ray tests from each pixel to `samples` fixed points on the lamp, against the
+  same opaque triangles as the depth buffer. `ignore` names meshes that throw no shadow
+  from this lamp. Pass `render_items(..., lamps=[...], ambient=.32, key=.68, glow={mesh: k},
+  even=0)`. `key` scales the directional key light, and `key=0` turns it off. `glow` makes a
+  mesh such as a shade light up with its own colour. Highlight paths catch the lamps too.
+- **Even walls.** `even=N` (pixels) low-passes the light on each size-0 mesh (walls and floors)
+  within its own visible area. With a few shadow samples, a soft penumbra on a large flat
+  surface breaks into stepped rings, which read as blotches. `even` melts those rings and
+  keeps the slow falloff. The pastel passage fields and the oil profile's texture and mass
+  settings were measured on a lamp-lit wall too. Neither changed its low-frequency unevenness,
+  so neither was given a knob.
+- **Glass by value** (`atelier.objects.glassdraw`). `drinking_glass(..., style="value")` and
+  `glass_bottle(at, r, body, shoulder, neck, neck_r, lip, fill, cap=None)` paint the glass after
+  the depth pass from the background already there: dark edges, a dark rim and base, a lighter
+  middle band that carries the background, a bright streak toward the light (or the brightest
+  lamp), a sheen where a shoulder turns the light to the eye, and a crisp liquid line. The
+  glass throws no shadow. `style="pane"` stays the default.
+- **Neutral palette** (`atelier.objects.palette`). `NEUTRAL` holds true greys from black to white
+  (Lab a = b = 0) and an empty accent slot. `neutralize(items, NEUTRAL.with_accent(RED),
+  accent="drape", room={"wall": "wall"})` recolours meshes by value onto the greys, and the
+  named part onto the accent. `grade_neutral(scene, keep=("drape",))` removes any cast that is
+  left. `lock_hue(scene, "drape", hue=None, chroma=None, keep=.9, min_L=None)` keeps the
+  accent on its own hue, at no less than `keep` of its chroma (gamut-limited), after shading
+  and grading. You can also pass it as `render_items(..., hue_lock={"drape": {}})`.
+- **Framing** (`atelier.objects.framing`). `frame_report(camera, items, W, H, margin=.02)` gives
+  each item's projected bounds and the sides cut by the margin box. `out_of_frame(...)` lists
+  the cut items. `fit_camera(...)` returns the narrowest wider field of view, from the same
+  eye and target, that fits them all.
+
+`R.lamp_interior_scene(W, H)` and `R.lamp_still_life_scene(W, H)` in
+`atelier.builders.object_kit_room` use all of it. `python -m atelier.harness.compare_object_lamps
+--out DIR` regenerates `docs/object_kit_lamps.png` (flat layouts, before and after).
+
+![Default object kit interior and close-ups, then the lamp-lit neutral version](../../docs/object_kit_lamps.png)
