@@ -113,3 +113,83 @@ def interior_items(camera=INTERIOR_CAMERA, back=2.2, *, light=LIGHT):
 def interior_scene(width, height, *, camera=INTERIOR_CAMERA, light=LIGHT, back=2.2):
     return render_items(camera, interior_items(camera, back, light=light), width, height, light=light,
                         extra=neutral_room(back))
+
+
+# ----------------------------------------------------------------------------- a lamp-lit neutral interior
+def floor_lamp(at=(0.0, 0.0), *, height=1.45, shade_r=(.20, .13), shade_h=.26, col=(.2, .2, .2),
+               shade_col=(.92, .92, .92), name="floor_lamp"):
+    """A standing lamp: a round foot, a pole and an open shade (no top or bottom), so a light at
+    info["bulb"] throws a pool down, a little light up, and the shade's shadow round the room.
+    Meshes: `name` (foot and pole), `name_shade`."""
+    from atelier.objects.geometry import lathe, tube
+    x, z = at
+    stand = Parts()
+    lathe(stand, (x, 0, z), (0, 1, 0), [(0, .14), (.02, .14), (.03, .03)], col, n=32, top=col)
+    tube(stand, [(x, .02, z), (x, height - shade_h * .4, z)], .011, col, n=10)
+    shade = Parts()
+    lathe(shade, (x, height - shade_h, z), (0, 1, 0), [(0, shade_r[0]), (shade_h, shade_r[1])], shade_col, n=40)
+    bulb = np.array([x, height - shade_h * .45, z])
+    return Item([stand.mesh(name, size=3), shade.mesh(name + "_shade")], info={"bulb": bulb})
+
+
+LAMP_CAMERA = Camera((.18, 1.3, -1.05), (-.1, .7, 1.4), vfov=56)
+
+
+def lamp_interior(camera=LAMP_CAMERA, back=2.2, *, accent="drape", palette=None, lamp_at=(.82, 1.5),
+                  power=1.3):
+    """The interior again, neutral and lit by one standing lamp, with the glass and a bottle drawn
+    by value and one red accent part. Returns (items, room meshes, lamps, glow)."""
+    from atelier.objects import palette as P
+    from atelier.objects.glass import drinking_glass, glass_bottle
+    from atelier.objects.lighting import Lamp
+    pal = (palette or P.NEUTRAL)
+    if accent is not None and pal.accent is None:
+        pal = pal.with_accent(P.RED)
+    stand = floor_lamp(lamp_at)
+    lamp = Lamp(tuple(stand.info["bulb"]), power=power, radius=.05, samples=8)
+    table = small_table((.4, 1.3), size=(.46, .62, .38), yaw=-8.0)
+    top = table.info["height"]
+    items = [
+        radiator((.55, 0, back), .9, (1, 0, 0), (0, 0, -1)),
+        coat_stand((-.92, 0, 1.9)),
+        chair_with_drape((-.32, 0, 1.62), yaw=-16.0),
+        table,
+        drinking_glass((.30, top, 1.24), style="value", fill=.5),
+        glass_bottle((.50, top, 1.30), r=.03, body=.13, shoulder=.04, neck=.065, fill=.35),
+        shoes((-.2, 1.02), (.12, .86)),
+        stand,
+    ]
+    items = P.neutralize(items, pal, accent=accent)
+    room_meshes = P.neutralize(neutral_room(back), pal, room={"floor": "floor", "wall": "wall"})
+    return items, room_meshes, [lamp], {"floor_lamp_shade": .9}
+
+
+def lamp_interior_scene(width, height, *, camera=LAMP_CAMERA, back=2.2, accent="drape", ambient=.16, key=.08,
+                        even=6.0, palette=None):
+    """The lamp-lit neutral interior as a Scene: rendered with the lamp, graded neutral outside the
+    accent, the accent's hue locked."""
+    from atelier.objects import palette as P
+    items, room_meshes, lamps, glow = lamp_interior(camera, back, accent=accent, palette=palette)
+    scene = render_items(camera, items, width, height, extra=room_meshes, lamps=lamps, ambient=ambient, key=key,
+                         glow=glow, even=even)
+    P.grade_neutral(scene, keep=(accent,) if accent else ())
+    if accent:
+        P.lock_hue(scene, accent, hue=float(np.degrees(np.arctan2(46.0, 62.0))), chroma=62.0, keep=.85)
+    return scene
+
+
+def lamp_still_life_scene(width, height, *, even=4.0):
+    """A close view of a value-drawn glass and bottle on a plinth, neutral, lit by one lamp to
+    the left (no accent)."""
+    from atelier.objects import palette as P
+    from atelier.objects.glass import drinking_glass, glass_bottle
+    from atelier.objects.lighting import Lamp
+    top = .32
+    items = P.neutralize([plinth((0, .95), size=(.5, .32, .3)),
+                          drinking_glass((-.06, top, .93), style="value", fill=.5),
+                          glass_bottle((.08, top, .98), r=.03, body=.13, shoulder=.04, neck=.065, fill=.35)])
+    room_meshes = P.neutralize(neutral_room(1.6), room={"floor": "floor", "wall": "wall"})
+    cam = Camera((.05, .55, .35), (.01, top + .1, .95), vfov=30)
+    lamp = Lamp((-.5, .9, .7), power=.5, radius=.05, samples=8)
+    scene = render_items(cam, items, width, height, extra=room_meshes, lamps=[lamp], ambient=.22, key=.08, even=even)
+    return P.grade_neutral(scene)

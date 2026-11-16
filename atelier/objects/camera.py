@@ -209,8 +209,42 @@ def _srgb(linear):
     return np.where(linear <= .0031308, linear * 12.92, 1.055 * linear ** (1 / 2.4) - .055)
 
 
-def render_scene(camera, meshes, width, height, *, light=(-.45, .8, -.35), pane=None):
-    """Compose named opaque geometry and an optional transparent filter into a Scene."""
+def _even(factor, visible, selected, meshes, sigma):
+    """Low-pass the per-pixel light factor over each size-0 mesh's own visible pixels."""
+    from scipy import ndimage as ndi
+    out = factor.copy()
+    owner = np.concatenate([np.full(len(m.triangles), k) for k, m in enumerate(meshes)])[selected]
+    for k, m in enumerate(meshes):
+        if m.size != 0:
+            continue
+        own = owner == k
+        if not own.any():
+            continue
+        mask = np.zeros(visible.shape)
+        mask[visible] = own
+        weight = ndi.gaussian_filter(mask, sigma)
+        for c in range(factor.shape[1]):
+            full = np.zeros(visible.shape)
+            full[visible] = np.where(own, factor[:, c], 0.0)
+            smooth = ndi.gaussian_filter(full, sigma) / np.maximum(weight, 1e-9)
+            out[own, c] = smooth[visible][own]
+    return out
+
+
+def render_scene(camera, meshes, width, height, *, light=(-.45, .8, -.35), pane=None,
+                 lamps=(), ambient=.32, key=.68, glow=None, even=0.0):
+    """Compose named opaque geometry and an optional transparent filter into a Scene.
+
+    Light on a face: ambient + key * (directional light, with cast shadows) + every lamp
+    (atelier.objects.lighting.Lamp: inverse-square falloff, soft radius, cast shadows).
+    glow = {mesh name: strength} adds the mesh's own colour times strength, unshadowed
+    (a lit shade). even (pixels, default 0) evens out large flat surfaces (meshes of stroke size
+    0: walls, floors): the light on each is low-passed over that many pixels within its own
+    visible area, which melts the stepped rings a few shadow samples leave in a soft penumbra
+    and any other patchiness in the light, while keeping its slow falloff. With the defaults
+    (no lamps, ambient .32, key .68, no glow, even 0) the result is the original directional
+    render, unchanged."""
+    legacy = not lamps and not glow and ambient == .32 and key == .68 and not even
     rays = camera.rays(width, height)
     light = _unit(_vector3(light, "light"), "light")
     meshes = tuple(meshes)
@@ -230,9 +264,20 @@ def render_scene(camera, meshes, width, height, *, light=(-.45, .8, -.35), pane=
         diffuse = np.clip(normals @ light, 0, 1)
         cast = diffuse > 0
         points = camera.eye + rays[visible] * depth[visible, None]
-        diffuse[cast] *= ~_shadowed(points[cast], light, triangles)
+        if legacy or key:
+            diffuse[cast] *= ~_shadowed(points[cast], light, triangles)
         colors = np.concatenate([m.color for m in meshes])[selected]
-        rgb[visible] = _linear(colors) * (.32 + .68 * diffuse[:, None])
+        if legacy:
+            rgb[visible] = _linear(colors) * (.32 + .68 * diffuse[:, None])
+        else:
+            from atelier.objects.lighting import shade_lamps
+            factor = ambient + key * diffuse[:, None] + shade_lamps(lamps, points, normals, meshes)
+            if even:
+                factor = _even(factor, visible, selected, meshes, float(even))
+            rgb[visible] = _linear(colors) * factor
+            for name, strength in (glow or {}).items():
+                own = np.concatenate([np.full(len(m.triangles), m.name == name) for m in meshes])[selected]
+                rgb[visible] += own[:, None] * strength * _linear(colors)
 
         scene.ids[visible] = np.concatenate([np.full(len(m.triangles), scene.parts[m.name]) for m in meshes])[selected]
         scene.firm[visible] = np.concatenate([np.full(len(m.triangles), m.firm) for m in meshes])[selected]
