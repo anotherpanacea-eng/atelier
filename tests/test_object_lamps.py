@@ -54,6 +54,21 @@ class Lamps(unittest.TestCase):
         self.assertEqual(digest(a), digest(b))
 
 
+    def test_lamps_may_be_any_iterable_and_a_black_lamp_adds_no_glint(self):
+        items, cam, room = R.single("glass")
+        lamp = Lamp((0, .8, .6), samples=1)
+        a = render_items(cam, items, 96, 96, extra=room, lamps=iter([lamp]))
+        b = render_items(cam, items, 96, 96, extra=room, lamps=[lamp])
+        self.assertEqual(digest(a), digest(b))
+        dark = render_items(cam, items, 96, 96, extra=room, lamps=[Lamp((0, .8, .6), color=(0, 0, 0))], key=0)
+        self.assertTrue(all(not v for v in dark.highlights.values()))
+
+    def test_patches_follow_the_lighting_settings(self):
+        items, cam, room = R.single("glass")
+        s = render_items(cam, items, 96, 96, extra=room, ambient=0, key=0)
+        self.assertEqual(float(s.want[s.ids == s.parts["glass_rim"], 0].max()), 0.0)
+
+
 class Glass(unittest.TestCase):
     def test_value_glass_has_dark_edges_light_middle_and_a_liquid_line(self):
         s = R.lamp_still_life_scene(240, 180)
@@ -112,6 +127,13 @@ class Palette(unittest.TestCase):
         self.assertTrue((np.hypot(lab[:, 1], lab[:, 2]) >= floor - 1e-6).all())
         self.assertGreater(np.median(np.hypot(lab[:, 1], lab[:, 2])), .8 * chroma)
         self.assertLess(np.hypot(s.want[~m, 1], s.want[~m, 2]).max(), 40)   # only the accent is touched
+
+
+    def test_max_chroma_is_a_run_from_grey(self):
+        h = np.deg2rad(104.0)
+        c = P.max_chroma(np.array([97.0]), h)[0]
+        cs = np.linspace(0, c, 300)
+        self.assertTrue(P._in_gamut(np.full(300, 97.0), cs, np.full(300, h)).all())
 
 
 class Framing(unittest.TestCase):

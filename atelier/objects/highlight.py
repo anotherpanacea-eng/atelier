@@ -105,7 +105,9 @@ def _lamp_strength(path, eye, lamps, casters):
     for k, lamp in enumerate(lamps):
         to = np.asarray(lamp.position) - path.points
         L = to / np.maximum(np.linalg.norm(to, axis=1, keepdims=True), 1e-12)
-        s = strength_toward(path, eye, L) * np.minimum(1.0, falloff(lamp, path.points))
+        from atelier.objects.camera import _linear
+        lum = float(_linear(np.asarray(lamp.color)) @ np.array([.2126, .7152, .0722]))
+        s = strength_toward(path, eye, L) * np.minimum(1.0, lum * falloff(lamp, path.points))
         lit = np.flatnonzero(s > 0)
         tris = casters.get(k) if casters else None
         if lit.size and tris is not None and len(tris):

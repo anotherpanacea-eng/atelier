@@ -55,6 +55,7 @@ def render_items(camera, items, width, height, *, light=LIGHT, extra=(), lamps=(
     atelier.objects.palette.lock_hue on those parts last (options: hue, chroma, keep, min_L;
     an empty dict takes the part's own hue and chroma). With none of these given the result is
     the original render, unchanged."""
+    lamps = tuple(lamps)
     total = collect(items)
     meshes = list(extra) + total.meshes
     pane = None
@@ -67,7 +68,9 @@ def render_items(camera, items, width, height, *, light=LIGHT, extra=(), lamps=(
         scene = render_scene(camera, meshes, width, height, light=light, pane=pane, lamps=tuple(lamps),
                              ambient=ambient, key=key, glow=glow, even=even)
     triangles = np.concatenate([m.vertices[m.triangles] for m in meshes]) if meshes else None
-    scene.lamps = tuple(lamps)
+    scene.lamps = lamps
+    if not legacy:
+        scene.lighting = {"ambient": ambient, "key": key, "lamps": lamps}
     for patch in total.patches:
         patch(scene, light)
     if legacy:

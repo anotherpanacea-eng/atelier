@@ -120,11 +120,20 @@ def _in_gamut(L, C, h):
     return np.all((rgb >= -1e-6) & (rgb <= 1 + 1e-6), -1)
 
 
-def max_chroma(L, h, top=160.0, steps=24):
-    """The largest chroma in sRGB at lightness L and hue h (radians), by bisection."""
+def max_chroma(L, h, top=160.0, steps=16, grid=.5):
+    """The end of the in-gamut chroma run that starts at grey, at lightness L and hue h (radians).
+
+    Every chroma from 0 up to the result is inside sRGB. (Near white the in-gamut chromas at a
+    hue can split into separate runs, so a plain bisection over [0, top] can land past a gap.)
+    A scan in `grid` steps finds the first chroma outside, then bisection refines it."""
     L = np.asarray(L, dtype=float)
-    lo, hi = np.zeros_like(L), np.full_like(L, top)
     h = np.broadcast_to(h, L.shape)
+    cs = np.arange(0.0, top + grid, grid)
+    shape = L.shape + cs.shape
+    ok = _in_gamut(np.broadcast_to(L[..., None], shape), np.broadcast_to(cs, shape), np.broadcast_to(h[..., None], shape))
+    first_bad = np.where(ok.all(-1), len(cs), np.argmin(ok, -1))
+    lo = np.where(first_bad > 0, cs[np.maximum(first_bad - 1, 0)], 0.0)
+    hi = np.where(first_bad < len(cs), cs[np.minimum(first_bad, len(cs) - 1)], top)
     for _ in range(steps):
         mid = (lo + hi) / 2
         ok = _in_gamut(L, mid, h)
