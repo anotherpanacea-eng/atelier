@@ -122,11 +122,14 @@ def shirt_on_chair(chair_item, *, col=SHIRT, lining=SHIRT_IN, button_col=BUTTON,
     post = F.half_w - .0175
 
     def top_height(u):
-        tent = .0185 * np.exp(-((np.abs(u) - post) / .017) ** 2)       # clears the post tips (+.015)
+        # the post tips stand .015 above the rail: the yoke clears their whole cross-section
+        # (the arc over each tip is as round as the arc over the rail, so it must rise a full `clear`)
+        tent = .028 * smoothstep(.0175 + .014, .0175 + .002, np.abs(np.abs(u) - post))
         between = .008 + .0 * u
         # past the rail's ends nothing holds the cloth up: the shoulders slide off and drop
         x = np.maximum(np.abs(u) - F.half_w - .006, 0.0)     # (the coarsest quads still clear the rail)
         fall = -(2.2 * x * smoothstep(0.0, .02, x) + 16.0 * x * x)
+        fall = -.1 * np.tanh(-fall / .1)                 # a wide shirt's shoulders drop no further
         return np.maximum(between, tent) + fall
 
     hem_ph = rng.uniform(0, 2 * np.pi)
