@@ -122,6 +122,16 @@ class Monotype(unittest.TestCase):
             MT.render_monotype(self.scene, paper=(300, 0, 0))
         with self.assertRaises(ValueError):
             MT.render_monotype(self.scene, seed=-1)
+        for bad in (dict(roller_width=0), dict(film=0), dict(density=0), dict(transfer=0), dict(margin=.4),
+                    dict(paper=(40, 40, 40), ink=(40, 40, 40)), dict(paper=(0, 0, 0))):
+            with self.assertRaises(ValueError, msg=bad):
+                MT.render_monotype(self.scene, **bad)
+
+    def test_pure_black_ink_keeps_the_values(self):
+        a = lum(MT.render_monotype(self.scene, "monotype", seed=1, margin=0, ink=(0, 0, 0), paper=NEUTRAL))
+        ids = self.scene["ids"]
+        self.assertGreater(a[ids == 1].mean(), a[ids == 2].mean() + 60)
+        self.assertLess(a[ids == 2].mean(), 30)
 
     def test_kit_scene(self):
         scene = R.lamp_still_life_scene(W, H)

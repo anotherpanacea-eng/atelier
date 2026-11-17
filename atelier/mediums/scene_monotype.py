@@ -317,7 +317,7 @@ def _film_for(light, p, tone):
     Ls = Li + light * (Lp - Li)
     fy = (Ls + 16) / 116
     Y = np.where(fy > 6 / 29, fy ** 3, 3 * (6 / 29) ** 2 * (fy - 4 / 29))
-    Yi, Yp = _Y(Li), _Y(Lp)
+    Yi, Yp = max(_Y(Li), 1e-4), max(_Y(Lp), 1e-4)   # the same floor as the press's colour model
     D = np.clip(np.log(np.maximum(Y, 1e-6) / Yp) / np.log(Yi / Yp), 0, 1)
     a = p.density * p.film * p.transfer
     norm = 1 - np.exp(-a)
@@ -460,10 +460,12 @@ class _Plate:
         for _ in range(p.blooms):
             if tb.max() <= 0:
                 break
-            y, x = np.unravel_index(int(np.argmax(tb)), tb.shape)
-            r = rng.uniform(*p.bloom_r) * k * (.6 + .5 * tb[y, x])
-            y = y + rng.normal(0, .25 * r)
-            x = x + rng.normal(0, .25 * r)
+            cy, cx = np.unravel_index(int(np.argmax(tb)), tb.shape)
+            r = rng.uniform(*p.bloom_r) * k * (.6 + .5 * tb[cy, cx])
+            r2 = int(1.6 * r) + 1
+            tb[max(cy - r2, 0):cy + r2, max(cx - r2, 0):cx + r2] = 0
+            y = float(np.clip(cy + rng.normal(0, .25 * r), 0, self.H - 1))
+            x = float(np.clip(cx + rng.normal(0, .25 * r), 0, self.W - 1))
             R = int(1.5 * r) + 2
             y0, y1 = int(max(y - R, 0)), int(min(y + R, self.H))
             x0, x1 = int(max(x - R, 0)), int(min(x + R, self.W))
@@ -481,8 +483,6 @@ class _Plate:
             # The dissolved ink gathers at the edge as a dark tide line.
             tide = .18 * np.exp(-((q - 1) / .06) ** 2) * (.5 + .5 * np.tanh(_noise(rng, yy.shape, 1 * k)))
             self.lift(y0, y1, x0, x1, frac, add=tide * self.ink[y0:y1, x0:x1] * .5)
-            r2 = int(1.6 * r)
-            tb[max(int(y) - r2, 0):int(y) + r2, max(int(x) - r2, 0):int(x) + r2] = 0
             self.count("bloom")
 
     def fingers(self):
@@ -637,11 +637,21 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
         raise ValueError(f"unknown preset {preset!r}; one of {sorted(PRESETS)} or a Preset")
     if overrides:
         p = replace(p, **overrides)
+    if not 0 <= p.margin <= .25:
+        raise ValueError("margin must be between 0 and .25")
+    for name in ("roller_width", "roller_turn", "film", "density", "transfer", "dmax"):
+        v = getattr(p, name)
+        if not np.isfinite(v) or v <= 0:
+            raise ValueError(f"{name} must be a positive number")
+    if p.dmax > 1:
+        raise ValueError("dmax must be at most 1")
     if p.process not in ("monotype", "mezzotint"):
         raise ValueError("process must be 'monotype' or 'mezzotint'")
-    if not isinstance(seed, (int, np.integer)) or seed < 0:
+    if isinstance(seed, bool) or not isinstance(seed, (int, np.integer)) or seed < 0:
         raise ValueError("seed must be a nonnegative integer")
     paper_c, ink_c = _rgb_param(paper, "paper"), _rgb_param(ink, "ink")
+    if _Lstar(paper_c) < _Lstar(ink_c) + 10:
+        raise ValueError("the paper must be clearly lighter than the ink (by at least 10 L*)")
     L, ids, form, parts = _read(scene)
     H, W = L.shape
     k = W / REF_WIDTH
