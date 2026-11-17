@@ -43,6 +43,9 @@ buffer, then paints patches and highlights with the same light. No builder emits
 | `shoe` | `shoe(at, yaw, tipped=...)` | a court shoe lofted from 15 stations, lined, upright or on its side, with a rim light |
 | `glass` | `drinking_glass(at)` | pane walls, thick base, drink, painted rim, rim and side highlight paths |
 | `bottle` | `pill_bottle(at, yaw)` | a bottle on its side: flat base, shoulder, neck, fluted cap, wrapped label, pill solids |
+| `shirt` | `shirt_on_chair(chair_item)` | a shirt over a chair back: buttoned placket, collar, cuffs, one sleeve inside out (see `docs/garments.md`) |
+| `glove` | `glove(at, yaw, turned=.5)` | a glove lying flat, its wrist turned back over the palm |
+| `slip` | `slip(at, yaw, strap_break=None)` | a silk slip on a floor with ribbon straps; one strap can break into frayed ends |
 
 Two shared primitives replace single marks. `highlight.HighlightPath` is a curve on a
 surface with its normals; its strength comes from the light and eye and is zero on the
