@@ -56,7 +56,7 @@ rgb = render_monotype(scene, "monotype", seed=1, openings="window")
 
 - **Monotype**: pixels near finger lifts (no whorls unless tagged), and near scratches that
   crossed an accent part or small marks or were shorter than 18 px (cut). Scenes with light above
-  L\* 100 get the new tone scale. On the two lamp scenes at 580 x 435, about 3.5 % and 3.8 % of
+  L\* 100 get the new tone scale. On the two lamp scenes at 580 x 435, about 3.5 % and 3.2 % of
   pixels change, all at finger spots and dropped scratches (most of their scratches were ticks a
   few pixels long). Neither scene has light above paper white.
 - **Mezzotint**: every print changes (the ground model, item 5). The plan is the same.
