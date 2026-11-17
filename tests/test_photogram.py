@@ -216,5 +216,35 @@ class ReviewRegressionTests(unittest.TestCase):
         self.assertLess(cover[int(hy * 2), int(hx * 2)], .05)
 
 
+class ReviewRoundTwoTests(unittest.TestCase):
+    def test_forearm_end_inside_box(self):
+        P = Plate(200, 300, ppm=2)
+        h = hand(P, (100, 120), 0, forearm=110)
+        rows = np.where(h.full("cover").any(axis=1))[0] / P.ppm
+        self.assertGreater(rows.max(), 120 + 110 + 25)     # rounded end, radius ~34 mm
+
+    def test_lift_map_outside_outline_is_ignored(self):
+        P = Plate(80, 40, ppm=3)
+        m = np.zeros(P.shape, np.float32)
+        m[:, :P.W // 2] = 1
+        a = expose(P, [Exposure([from_mask(P, m, lift=30.0, name="a")])], dust=0, scatter=0, creep=0, falloff=0)
+        b = expose(P, [Exposure([from_mask(P, m, lift=30.0 * m, name="a")])], dust=0, scatter=0, creep=0, falloff=0)
+        np.testing.assert_allclose(a, b, atol=1e-5)
+
+    def test_tremor_independent_of_order(self):
+        P = Plate(150, 120, ppm=2)
+        h1 = hand(P, (50, 118), 0, length=.6, name="one")
+        h2 = hand(P, (110, 118), 0, length=.6, name="two")
+        a = expose(P, [Exposure([h1, h2])], dust=0)
+        b = expose(P, [Exposure([], 0.0), Exposure([h2, h1])], dust=0)
+        np.testing.assert_allclose(a, b, atol=1e-5)
+
+    def test_lace_parts_within_cover(self):
+        P = Plate(100, 60, ppm=2)
+        lace = lace_strip(P, (30, 10), (60, 10), 30)
+        for name in ("cloth", "ground"):
+            self.assertTrue(np.all(lace.part(name) <= lace.full("cover") + 1e-6))
+
+
 if __name__ == "__main__":
     unittest.main()

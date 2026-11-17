@@ -23,6 +23,7 @@ Everything is deterministic for a given seed.
 from __future__ import annotations
 
 import math
+import zlib
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -152,9 +153,11 @@ def _shape_transmission(shape, source, seed):
     sl = (slice(sy0 - y0, sy1 - y0), slice(sx0 - x0, sx1 - x0))
     att[sl] = shape.attenuation
     lift[sl] = shape.lift
-    if (lift == 0).any():   # extend the lift beyond the shape's own box edges
-        inside = np.zeros(att.shape, bool)
-        inside[sl] = True
+    # outside the object the edge height is the height of the nearest covered pixel, so the
+    # penumbra is symmetric about the edge whatever the lift map holds outside the outline
+    inside = np.zeros(att.shape, bool)
+    inside[sl] = shape.cover > 0.5
+    if inside.any() and not inside.all():
         _, (iy, ix) = ndi.distance_transform_edt(~inside, return_indices=True)
         lift = lift[iy, ix]
     blurred = penumbra(att, np.maximum(lift * source, 0.05) * ppm)
@@ -386,7 +389,7 @@ def expose(plate, exposures, *, source=0.08, scatter=0.03, creep=0.22, falloff=0
                 raise ValueError(f"shape {sh.name!r} belongs to another plate")
             key = id(sh)
             if key not in cache:
-                cache[key] = _shape_transmission(sh, source, seed * 7919 + 17 * len(cache) + 1)
+                cache[key] = _shape_transmission(sh, source, (seed * 7919 + zlib.crc32(sh.name.encode('utf-8'))) % (2 ** 32))
             (y0, y1, x0, x1), tr = cache[key]
             trs.append((sh, (y0, y1, x0, x1), tr))
             t[y0:y1, x0:x1] *= tr

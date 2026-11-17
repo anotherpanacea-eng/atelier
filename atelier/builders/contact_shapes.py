@@ -295,7 +295,7 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
     # ---- bounding box
     world_pts = [W(u, v) for ch in chains.values() for (u, v, _) in ch]
     world_pts += [W(0, -forearm), W(-40, 0), W(40, 0), W(-40, -forearm), W(40, -forearm)]
-    box = plate.box_around(world_pts, pad_mm=20 * S)
+    box = plate.box_around(world_pts, pad_mm=40 * S)   # covers the widest radius (forearm end)
     joints = {k: [(*W(u, v), float(z * S)) for (u, v, z) in ch] for k, ch in chains.items()}
     joints["wrist"] = (wx, wy, 0.0)
     if box is None:
@@ -512,7 +512,7 @@ def lace_strip(plate, start, end, width, *, wave=4.0, seed=0, name="lace"):
     rip = 0.5 + 0.5 * np.sin(s / L * 2 * math.pi * 2.3 + rng.uniform(0, 6)) * \
         np.cos(s / L * 2 * math.pi * 0.9 + rng.uniform(0, 6))
     lift = (0.12 + wave * rip ** 2 * (0.35 + 0.65 * np.clip(t / w, 0, 1))).astype(F)
-    parts = {"cloth": cloth.astype(F), "ground": (ground > 0.05).astype(F)}
+    parts = {"cloth": cloth.astype(F) * cover, "ground": (ground > 0.05).astype(F) * cover}
     return ContactShape(plate, box, cover, T, lift, lift * 0.8, parts, name=name)
 
 
