@@ -70,7 +70,7 @@ rgb = render_monotype(scene, "monotype", seed=1, openings="window")
 [monotype_followups.png](monotype_followups.png). It has no text. Rows, top to bottom, each
 before then after:
 
-1. The draped cloth enlarged three times: a la poupee, then the tint brushed on after printing.
+1. The draped cloth enlarged six times: a la poupee, then the tint brushed on after printing.
 2. A row of small bright marks on the floor, enlarged: the stick scratching them, then leaving them.
 3. A hand on a dark table, enlarged: whorls on every finger lift, then only on the hand.
 4. The lamp still life: the first pull, the ghost pull, and the bottle wiped a second time at a

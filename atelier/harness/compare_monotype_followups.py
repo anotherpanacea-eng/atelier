@@ -11,10 +11,11 @@ text; docs/monotype_followups.md describes it row by row:
    enlarged.
 3. Finger lifts with whorl ridges everywhere and with whorls only on the part tagged as skin (a
    hand on a dark table), enlarged.
-4. The lamp still life: first pull, ghost pull, and a second wipe of the bottle at a second position.
-5. The mezzotint ground at 1600 px, shown 1:1: the previous rocker model and the velvet one, in the
+4. The lamp still life: first pull and ghost pull.
+5. The standing lamp, enlarged: wiped once, and wiped again at a second position (caught moving).
+6. The mezzotint ground at 1600 px, shown 1:1: the previous rocker model and the velvet one, in the
    full ground and in the half-tones.
-6. The lamp interior with a window brighter than paper white on the back wall: the tone scale set
+7. The lamp interior with a window brighter than paper white on the back wall: the tone scale set
    by the window, and set by the room with the window rolled off.
 
 Renders run one at a time. Writes monotype_followups.png, monotype_followups.json (timings, marks)
@@ -82,22 +83,15 @@ def _hand_scene(W, H):
     return {"want": lab, "ids": ids, "form": np.full((H, W), np.pi / 4), "parts": {"hand": 1, "table": 2}}
 
 
-def _still_life(width, height, bottle_x=.08):
-    """The lamp still life (as object_kit_room.lamp_still_life_scene) with the bottle at bottle_x."""
+def _lamp_interior(width, height, lamp_at):
+    """The lamp-lit interior (as object_kit_room.lamp_interior_scene, without the accent's hue lock)
+    with the standing lamp at lamp_at."""
     from atelier.objects import palette as P
-    from atelier.objects.camera import Camera
-    from atelier.objects.glass import drinking_glass, glass_bottle
     from atelier.objects.kit import render_items
-    from atelier.objects.lighting import Lamp
-    top = .32
-    items = P.neutralize([R.plinth((0, .95), size=(.5, .32, .3)),
-                          drinking_glass((-.06, top, .93), style="value", fill=.5),
-                          glass_bottle((bottle_x, top, .98), r=.03, body=.13, shoulder=.04, neck=.065, fill=.35)])
-    room_meshes = P.neutralize(R.neutral_room(1.6), room={"floor": "floor", "wall": "wall"})
-    cam = Camera((.05, .55, .35), (.01, top + .1, .95), vfov=30)
-    lamp = Lamp((-.5, .9, .7), power=.5, radius=.05, samples=8)
-    scene = render_items(cam, items, width, height, extra=room_meshes, lamps=[lamp], ambient=.22, key=.08, even=4.0)
-    return P.grade_neutral(scene)
+    items, room_meshes, lamps, glow = R.lamp_interior(R.LAMP_CAMERA, 2.2, accent="drape", lamp_at=lamp_at)
+    scene = render_items(R.LAMP_CAMERA, items, width, height, extra=room_meshes, lamps=lamps, ambient=.16, key=.08,
+                         glow=glow, even=6.0)
+    return P.grade_neutral(scene, keep=("drape",))
 
 
 def _with_window(scene):
@@ -131,15 +125,15 @@ def comparison(out, seed=1):
         print(name, st, flush=True)
         return im
 
-    def zoom(im, box):
-        return im.crop(box).resize(((box[2] - box[0]) * ZOOM, (box[3] - box[1]) * ZOOM), Image.LANCZOS)
+    def zoom(im, box, z=ZOOM):
+        return im.crop(box).resize(((box[2] - box[0]) * z, (box[3] - box[1]) * z), Image.LANCZOS)
 
     # 1. tint after printing
     interior = R.lamp_interior_scene(W, H)
     box = _bbox(interior.ids == interior.parts["drape"], 14, W, H)
     a = render("tint_before_poupee", interior, accent=("drape", RED))
     b = render("tint_after", interior, accent=("drape", RED), accent_mode="tint")
-    rows.append([zoom(a, box), zoom(b, box)])
+    rows.append([zoom(a, box, 6), zoom(b, box, 6)])
 
     # 2. scratches and small marks
     marked, marks = _with_marks(R.lamp_interior_scene(W, H))
@@ -150,25 +144,30 @@ def comparison(out, seed=1):
 
     # 3. whorls only on skin
     hand = _hand_scene(W, H)
-    box = (int(.25 * W), int(.35 * H), int(.25 * W) + 190, int(.35 * H) + 142)
+    box = (60, 140, 300, 320)
     a = render("whorl_before", hand, skin_parts=("hand", "table"), margin=0, fingers=160)
     b = render("whorl_after", hand, skin_parts="hand", margin=0, fingers=160)
     rows.append([zoom(a, box), zoom(b, box)])
 
-    # 4. ghost pull and second wipe
-    still = _still_life(W, H)
-    moved = _still_life(W, H, bottle_x=.15)
-    rows.append([render("still_first_pull", still), render("still_ghost_pull", still, ghost=True),
-                 render("still_second_wipe", still, second_wipe=(moved, "bottle", .55))])
+    # 4. ghost pull
+    still = R.lamp_still_life_scene(W, H)
+    rows.append([render("still_first_pull", still), render("still_ghost_pull", still, ghost=True)])
 
-    # 5. the mezzotint ground at 1600 px, 1:1
+    # 5. second wipe: the standing lamp caught moving (wiped again, lighter, at a second place)
+    firm, moved = _lamp_interior(W, H, (.82, 1.5)), _lamp_interior(W, H, (.66, 1.5))
+    box = (300, 30, 500, 180)
+    a = render("lamp_one_wipe", firm)
+    b = render("lamp_second_wipe", firm, second_wipe=(moved, "floor_lamp", .6))
+    rows.append([a.crop(box).resize((600, 450), Image.LANCZOS), b.crop(box).resize((600, 450), Image.LANCZOS)])
+
+    # 6. the mezzotint ground at 1600 px, 1:1
     big = R.lamp_interior_scene(1600, 1200)
     a = render("velvet_before_1600", big, "mezzotint", **LEGACY_ROCKER)
     b = render("velvet_after_1600", big, "mezzotint")
     ground, half = (130, 860, 530, 1160), (950, 330, 1350, 630)
     rows.append([a.crop(ground), b.crop(ground), a.crop(half), b.crop(half)])
 
-    # 6. a window brighter than paper
+    # 7. a window brighter than paper
     window = _with_window(R.lamp_interior_scene(W, H))
     rows.append([render("opening_before", window, white=0), render("opening_after", window)])
 
