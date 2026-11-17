@@ -103,7 +103,11 @@ def _hand_model(side, wrist, elbow, arm):
     pads = [(world(center), transform @ np.diag(1 / (HAND_SCALE * np.asarray(radii))**2)
              @ transform.T)
             for center, radii in PALM]
-    return joints, pads, np.deg2rad(angle - 90)
+    # The index's distal dorsal normal: a nail is only drawn when it faces us.
+    heading, bends = GESTURES[arm.hand][0]
+    h, b = np.deg2rad((heading, bends[-1]))
+    dorsal = transform @ np.array((np.sin(h)*np.sin(b), -np.cos(h)*np.sin(b), -np.cos(b)))
+    return joints, pads, np.deg2rad(angle - 90), float(dorsal[2])
 
 
 def _radii(name):
@@ -130,7 +134,7 @@ def _webs(joints):
 
 
 
-def _render_hand(x, y, joints, pads, wrist, arm):
+def _render_hand(x, y, joints, pads, wrist, arm, nail_facing=1.):
     depth, shade = _sphere(x, y, wrist, WRIST_RADIUS)
     for center, metric in pads:
         _over(depth, shade, _ellipsoid(x, y, center, metric, LIGHT))
@@ -145,7 +149,7 @@ def _render_hand(x, y, joints, pads, wrist, arm):
         delta = chain[-1, :2] - chain[-2, :2]
         directions[near] = np.arctan2(delta[1], delta[0])
     nail = np.zeros(x.shape, bool)
-    if arm.hand in ("point", "grip"):
+    if arm.hand in ("point", "grip") and nail_facing > .15:
         # The index nail belongs to the upper, visible distal phalanx.
         # Its rim cannot overpaint a closer finger or a foreshortened tip.
         distal = joints["index"][-2:]
@@ -266,7 +270,7 @@ def build_plate_figure(width, height, identity, pose, *, seed=3):
     landmarks = {}
     for side, (shoulder, elbow, wrist) in arms.items():
         opts = getattr(pose, side)
-        joints, pads, hand_angle = _hand_model(side, wrist, elbow, opts)
+        joints, pads, hand_angle, nail_facing = _hand_model(side, wrist, elbow, opts)
         all_points = np.vstack((shoulder, elbow, wrist, *joints.values()))
         lo, hi = all_points[:, :2].min(axis=0)-28, all_points[:, :2].max(axis=0)+28
         x0, x1 = np.searchsorted(x[0], (lo[0], hi[0]))
@@ -285,7 +289,7 @@ def build_plate_figure(width, height, identity, pose, *, seed=3):
         # Assign a single owner at the shared wrist cap, using the hand
         # axis. Blend tone across the join without changing surface depth.
         palm, palm_tone, fingers, finger_tone, finger_flow, nail = _render_hand(
-            ax, ay, joints, pads, wrist, opts)
+            ax, ay, joints, pads, wrist, opts, nail_facing)
         distal = (ax-wrist[0])*np.cos(hand_angle) + (ay-wrist[1])*np.sin(hand_angle)
         hand_front = (palm > arm_depth) | ((palm == arm_depth) & (distal >= 0))
         arm_depth = np.where(hand_front, -np.inf, arm_depth)

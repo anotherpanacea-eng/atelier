@@ -94,7 +94,7 @@ class PlateAnatomyTests(unittest.TestCase):
         region = np.s_[257:348, 125:214]
         x, y = scene.xx[region], scene.yy[region]
         _, elbow, wrist = posable_figure._validate_arm(pose.right)
-        joints, pads, _ = plate_anatomy._hand_model("right", wrist, elbow, pose.right)
+        joints, pads, _, _ = plate_anatomy._hand_model("right", wrist, elbow, pose.right)
         mirror = np.array((1, 1, -1))
         back_palm, _, back_digits, *_ = plate_anatomy._render_hand(
             x, y, {name: chain*mirror for name, chain in joints.items()},
@@ -132,6 +132,18 @@ class PlateAnatomyTests(unittest.TestCase):
                     with Image.open(path) as png:
                         results.append(np.array(png))
                 self.assertGreater(np.count_nonzero(results[0] != results[1]), 100)
+
+
+class NailFacingTests(unittest.TestCase):
+    def test_index_nail_only_on_the_side_facing_the_viewer(self):
+        # In the default pointing pose the left index shows its pad, not its
+        # back, so it must carry no nail; the right index faces the viewer.
+        scene = plate_anatomy.build_plate_figure(360, 480, posable_figure.Identity(),
+                                                 posable_figure.pointing_pose())
+        left = np.count_nonzero(scene.ids == scene.parts["left_nail"])
+        right = np.count_nonzero(scene.ids == scene.parts["right_nail"])
+        self.assertEqual(left, 0)
+        self.assertGreater(right, 0)
 
 
 if __name__ == "__main__":
