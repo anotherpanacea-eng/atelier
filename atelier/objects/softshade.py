@@ -81,10 +81,10 @@ def soft_render(camera, items, width, height, *, light=LIGHT, extra=(), lamps=()
                 glow=None, even=0.0, hue_lock=None, soften=1.5):
     """`render_items` with every mesh that carries `vertex_normals` shaded smoothly (see the module
     notes); soften as in `reshade`. With no such mesh the result is exactly `render_items`'s."""
-    lamps = tuple(lamps)
+    lamps, items, extra = tuple(lamps), list(items), list(extra)
     scene = render_items(camera, items, width, height, light=light, extra=extra, lamps=lamps, ambient=ambient,
                          key=key, glow=glow, even=even)
-    meshes = list(extra) + collect(items).meshes
+    meshes = extra + collect(items).meshes
     reshade(scene, camera, meshes, light=light, lamps=lamps, ambient=ambient, key=key, glow=glow, soften=soften)
     if hue_lock:
         from atelier.objects.palette import lock_hue
@@ -175,7 +175,8 @@ def reshade(scene, camera, meshes, *, light=LIGHT, lamps=(), ambient=.32, key=.6
                     todo &= ~readable
                 if todo.any():
                     casters = [m for m in meshes if m.name not in lamp.ignore]
-                    ctris = np.concatenate([m.vertices[m.triangles] for m in casters])
+                    ctris = (np.concatenate([m.vertices[m.triangles] for m in casters]) if casters
+                             else np.empty((0, 3, 3)))
                     vis[todo] = visibility(lamp, pts[todo], ctris)
                 if soften > 0:
                     vis = _soften(vis, ys, xs, scene.ids[ys, xs], (H, W), soften)

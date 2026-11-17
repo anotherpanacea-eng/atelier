@@ -114,6 +114,16 @@ class Shape(unittest.TestCase):
         self.assertAlmostEqual(f.max(), .01, delta=1e-3)
         self.assertLess(f.min(), -.001)
 
+    def test_pillow_top_and_bottom_meet_at_the_seam(self):
+        p = mesh(bed(res=RES, pillows=[Pillow(0.0)], width=1.0), "pillow_0")
+        v = p.vertices
+        half = len(v) // 2
+        top, bottom = v[:half], v[half:]
+        # the highest point of the bottom surface's rim is level with the top surface's rim
+        ring_t = top[np.abs(top[:, 0]) > .3]
+        ring_b = bottom[np.abs(bottom[:, 0]) > .3]
+        self.assertLess(abs(ring_t[:, 1].min() - ring_b[:, 1].max()), .01)
+
     def test_two_beds_keep_their_own_names(self):
         a = bed(res=RES, name="left")
         self.assertTrue(all(m.name.startswith("left_") for m in a.meshes))
@@ -167,6 +177,13 @@ class SoftShade(unittest.TestCase):
         softshade.reshade(scene, self.cam, list(self.room) + item.meshes, lamps=[self.lamp], ambient=.1,
                           key=0, soften=0, readback=False)
         np.testing.assert_allclose(one.want, scene.want, atol=.5)
+
+    def test_generators_and_lamps_that_ignore_everything(self):
+        item = bed((0, 0, 2.6), 180, res=.06)
+        lamp = Lamp((-1.0, .9, .4), power=.5, samples=1, ignore=tuple(m.name for m in item.meshes) + ("floor", "wall"))
+        a = soft_render(self.cam, iter([item]), 40, 30, extra=iter(self.room), lamps=[lamp], ambient=.1, key=.2)
+        b = soft_render(self.cam, [item], 40, 30, extra=self.room, lamps=[lamp], ambient=.1, key=.2)
+        self.assertEqual(digest(a), digest(b))
 
     def test_vertex_normals_weld_a_smooth_tube(self):
         from atelier.objects.geometry import Parts, tube

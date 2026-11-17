@@ -741,10 +741,11 @@ def _pillow_top_at(pillows, x, z, H, sheet_field):
     return H + float(np.mean(sheet_field(np.array([x]), np.array([z]))))
 
 
-def _pillow_heights(p, X, Z, ground, rng, creases=None):
-    """Top and bottom heights of pillow p at its own-frame points X, Z."""
+def _pillow_heights(p, X, Z, ground, rng, creases=None, st=None):
+    """Top and bottom heights of pillow p at its own-frame points X, Z. st = the grid's own (s, t)
+    in [-1, 1] when X, Z are a pinched planform, so the loft closes exactly at the seam."""
     a, b = p.size[0] / 2, p.size[1] / 2
-    s, t = X / a, Z / b
+    s, t = (X / a, Z / b) if st is None else st
     e = _pillow_e(s, t)
     seam = ground + p.loft * .34
     top = seam + p.loft * .66 * e * p.plump
@@ -786,7 +787,7 @@ def _pillow(p, ground, colr, *, res, rng):
             creases.append(Crease(start, (dx + (r0 + reach) * np.cos(ang), dz + (r0 + reach) * np.sin(ang)),
                                   width=rng.uniform(.01, .018), height=depth * rng.uniform(.06, .11)
                                   * (1 if k % 3 else -1)))
-    top, bottom = _pillow_heights(p, X, Z, ground, rng, creases)
+    top, bottom = _pillow_heights(p, X, Z, ground, rng, creases, st=(S, T))
     # puff: a little unevenness in the stuffing and a scallop along the seam
     puff = _swell(X, Z, rng, 8, (-a, a, -b, b), .005, size=(.08, .2))
     e = _pillow_e(S, T)
