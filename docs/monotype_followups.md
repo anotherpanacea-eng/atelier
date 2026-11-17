@@ -67,17 +67,18 @@ rgb = render_monotype(scene, "monotype", seed=1, openings="window")
 ## Comparison sheet
 
 `py -3.12 -m atelier.harness.compare_monotype_followups --out out/monotype_followups` writes
-[monotype_followups.png](monotype_followups.png). It has no text. Rows, top to bottom, each
-before then after:
+the sheet into `--out`; [monotype_followups.png](monotype_followups.png) here is a copy. It has
+no text. Rows, top to bottom, each before then after:
 
 1. The draped cloth enlarged six times: a la poupee, then the tint brushed on after printing.
 2. A row of small bright marks on the floor, enlarged: the stick scratching them, then leaving them.
-3. A hand on a dark table, enlarged: whorls on every finger lift, then only on the hand.
-4. The lamp still life: the first pull, the ghost pull, and the bottle wiped a second time at a
-   second position (caught moving).
-5. The lamp interior's mezzotint at 1600 x 1200, cropped 1:1: the full ground before and after,
+3. Small lights on a dark table and the fingertips of a hand, enlarged: whorls on every finger
+   lift, then only on the hand.
+4. The lamp still life: the first pull, then the ghost pull.
+5. The standing lamp, enlarged: wiped once, then wiped again at a second position (caught moving).
+6. The lamp interior's mezzotint at 1600 x 1200, cropped 1:1: the full ground before and after,
    then the half-tones before and after.
-6. The lamp interior with a window brighter than paper: the window setting the scale (the room
+7. The lamp interior with a window brighter than paper: the window setting the scale (the room
    goes to mud), then the room setting it with the window rolled off.
 
 ![Before and after for each follow-up](monotype_followups.png)

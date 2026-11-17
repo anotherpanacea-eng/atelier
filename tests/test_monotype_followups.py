@@ -73,6 +73,19 @@ class Tint(unittest.TestCase):
                 self.assertTrue(np.array_equal(tint[far], plain[far]), (preset, mirror))
                 self.assertTrue(np.array_equal(pou[far], plain[far]), (preset, mirror))
 
+    def test_a_scratch_cut_at_the_accent_changes_nothing_far_away(self):
+        # A long thin light runs straight through the cloth: the stick is cut where it crosses the
+        # part, and the rest of the line is scratched exactly as without an accent.
+        sc = room()
+        yy, xx = np.mgrid[0:H, 0:W]
+        sc["want"][(np.abs(yy - 70) < .8) & (xx > 15) & (xx < 120), 0] = 70
+        part = sc["ids"] == 3
+        far = ~ndimage.binary_dilation(part, iterations=6)
+        plain = MT.render_monotype(sc, "monotype", **KW)
+        for mode in ("poupee", "tint"):
+            a = MT.render_monotype(sc, "monotype", accent=("cloth", (200, 20, 20)), accent_mode=mode, **KW)
+            self.assertTrue(np.array_equal(a[far], plain[far]), mode)
+
     def test_tint_lies_on_top_of_the_black(self):
         # A tint covers the print, so the part reads redder and more even than the poupee ink.
         sc = room()

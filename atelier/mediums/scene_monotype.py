@@ -648,31 +648,34 @@ class _Plate:
             nj = int(length // 3) + 3
             jit = np.interp(along, np.arange(nj) * 3.0, 1 + .25 * rng.standard_normal(nj))
             done = np.abs(across) < 2.5 * k + w
-            # The stick keeps off the accent part and off small marks: only the longest run of the path
-            # that stays clear of them is scratched, with its ends tapered there.
-            sa, sb = 0.0, length
+            # The stick keeps off the accent part and off small marks: the path is lifted only along its
+            # runs that stay clear of them, each tapered at its ends, so a cut changes nothing elsewhere.
+            runs = [(0.0, length)]
             if clear is not None:
                 pts = np.clip(path.astype(int), 0, [self.H - 1, self.W - 1])
                 ok_pts = ~clear[pts[:, 0], pts[:, 1]]
                 if not ok_pts.all():
                     sp = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(path, axis=0).T))])
-                    best, run0 = (0, 0), None           # the longest run of clear points [i, j)
+                    runs, run0 = [], None               # runs of clear points [i, j), at least 3 long
                     for j, good in enumerate(np.append(ok_pts, False)):
                         if good and run0 is None:
                             run0 = j
                         elif not good and run0 is not None:
-                            if j - run0 > best[1] - best[0]:
-                                best = (run0, j)
+                            if j - run0 >= 3:
+                                runs.append((sp[run0], sp[j - 1]))
                             run0 = None
-                    if best[1] - best[0] < 3:
-                        left[y0:y1, x0:x1][done] = 0
-                        continue
-                    sa, sb = sp[best[0]], sp[best[1] - 1]
-            if sb - sa < min_len:
-                # Too short for a line drawn with a stick: a dab or the edge of a small mark.
+            # Too short for a line drawn with a stick: a dab or the edge of a small mark.
+            runs = [(a_, b_) for a_, b_ in runs if b_ - a_ >= min_len]
+            if not runs:
                 left[y0:y1, x0:x1][done] = 0
                 continue
-            seg = np.minimum(along - sa, sb - along)
+            if len(runs) == 1:
+                sa, sb = runs[0]
+                seg = np.minimum(along - sa, sb - along)
+            else:
+                seg = np.full(along.shape, -np.inf)
+                for sa, sb in runs:
+                    seg = np.maximum(seg, np.minimum(along - sa, sb - along))
             wl = w * .5 * np.clip(jit, .5, 1.5) * np.clip(seg / (3 * w) + .4, .4, 1)
             line = np.clip((wl + .6 - np.abs(across)) / 1.2, 0, 1) * (seg >= -.5)
             frac = p.scratch_bite * line
@@ -925,7 +928,9 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
     skin = None
     skin_pre = _prefixes(skin_parts, "skin_parts")
     if skin_pre:
-        skin = ndimage.gaussian_filter(np.isin(idp, _part_ids(parts, skin_pre, "skin_parts")).astype(float), .7 * k)
+        sk = np.isin(idp, _part_ids(parts, skin_pre, "skin_parts"))
+        # Softened inside the part's edge, but never past it: no ridges on untagged parts.
+        skin = ndimage.gaussian_filter(sk.astype(float), .7 * k) * sk
     second = None
     if second_wipe is not None:
         try:
