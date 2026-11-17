@@ -123,9 +123,13 @@ class Monotype(unittest.TestCase):
         with self.assertRaises(ValueError):
             MT.render_monotype(self.scene, seed=-1)
         for bad in (dict(roller_width=0), dict(film=0), dict(density=0), dict(transfer=0), dict(margin=.4),
-                    dict(paper=(40, 40, 40), ink=(40, 40, 40)), dict(paper=(0, 0, 0))):
+                    dict(paper=(40, 40, 40), ink=(40, 40, 40)), dict(paper=(0, 0, 0)), dict(rag_w=(0, 0)), dict(corner_w=(5, 2))):
             with self.assertRaises(ValueError, msg=bad):
                 MT.render_monotype(self.scene, **bad)
+
+    def test_flat_integer_film(self):
+        a = MT.render_monotype(self.scene, "monotype", seed=1, film=1, roller_band=0, roller_lap=0)
+        self.assertEqual(a.shape, (H, W, 3))
 
     def test_pure_black_ink_keeps_the_values(self):
         a = lum(MT.render_monotype(self.scene, "monotype", seed=1, margin=0, ink=(0, 0, 0), paper=NEUTRAL))

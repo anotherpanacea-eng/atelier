@@ -195,7 +195,7 @@ def _fibres(rng, shape, k):
 def _roll_up(p, rng, shape, k):
     """The rolled film: brayer passes (top to bottom), laps, repeating bars and slow drift."""
     H, W = shape
-    film = np.full(shape, p.film)
+    film = np.full(shape, float(p.film))
     if p.roller_band or p.roller_lap:
         bw = p.roller_width * k
         x = np.arange(W, dtype=float)
@@ -341,7 +341,7 @@ class _Plate:
         shape = t.shape
         self.H, self.W = shape
         if p.process == "mezzotint":
-            self.ink = np.full(shape, p.film) * (1 + p.drift * _noise(rng, shape, 60 * k))
+            self.ink = np.full(shape, float(p.film)) * (1 + p.drift * _noise(rng, shape, 60 * k))
         else:
             self.ink = _roll_up(p, rng, shape, k)
         self.full = self.ink.copy()
@@ -643,6 +643,10 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
         v = getattr(p, name)
         if not np.isfinite(v) or v <= 0:
             raise ValueError(f"{name} must be a positive number")
+    for name in ("bloom_r", "rag_w", "corner_w", "finger_r"):
+        lo_, hi_ = getattr(p, name)
+        if not (np.isfinite(lo_) and np.isfinite(hi_) and 0 < lo_ <= hi_):
+            raise ValueError(f"{name} must be two positive sizes, smallest first")
     if p.dmax > 1:
         raise ValueError("dmax must be at most 1")
     if p.process not in ("monotype", "mezzotint"):
