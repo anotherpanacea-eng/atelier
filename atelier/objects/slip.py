@@ -77,6 +77,12 @@ class _Layout:
         v = np.asarray(v, dtype=float)
         return _half_width(v) * (1 + .09 * np.sin(v * 11 + self.gather[0]) + .05 * np.sin(v * 27 + self.gather[1]))
 
+    def top(self, u, v):
+        """Height of the top layer as the body draws it: `height`, eased to the floor at the edges."""
+        u, v = np.broadcast_arrays(np.asarray(u, dtype=float), np.asarray(v, dtype=float))
+        s = np.clip(u / self.width(v), -1, 1)
+        return self.height(u, v) * (1 - s * s) ** .175
+
     def point(self, u, v, h):
         c, d = self.centre(v)
         across = np.stack([-d[..., 1], d[..., 0]], -1)
@@ -139,11 +145,11 @@ def slip(at=(0.0, 0.0, 0.0), yaw=0.0, *, col=SILK, lining=SILK_IN, strap_col=Non
             continue
         s, v = s[ok], v[ok]
         u = s * lay.width(v)
-        h = lay.height(u, v)
+        h = lay.top(u, v)
         pts = lay.point(u, v, h + .0004)
         e = 1e-3
-        du = lay.point(u + e, v, lay.height(u + e, v)) - lay.point(u - e, v, lay.height(u - e, v))
-        dv = lay.point(u, v + e, lay.height(u, v + e)) - lay.point(u, v - e, lay.height(u, v - e))
+        du = lay.point(u + e, v, lay.top(u + e, v)) - lay.point(u - e, v, lay.top(u - e, v))
+        dv = lay.point(u, v + e, lay.top(u, v + e)) - lay.point(u, v - e, lay.top(u, v - e))
         nrm = unit(np.cross(dv, du))
         nrm = np.where(nrm[:, 1:2] < 0, -nrm, nrm)
         crests.append(pts)
@@ -175,8 +181,9 @@ def slip(at=(0.0, 0.0, 0.0), yaw=0.0, *, col=SILK, lining=SILK_IN, strap_col=Non
         if broken:
             L = ss[-1]
             cut = strap_break * L
-            a_end = int(np.searchsorted(ss, cut - gap / 2))
-            b_start = int(np.searchsorted(ss, cut + gap / 2))
+            # keep at least a few points in each piece, however near an end the strap parts
+            a_end = int(np.clip(np.searchsorted(ss, cut - gap / 2), 3, n - 6))
+            b_start = int(np.clip(np.searchsorted(ss, cut + gap / 2), a_end + 1, n - 3))
             pieces = [(0, a_end), (b_start, n)]
             ends = (line[a_end], line[b_start])
         for p0, p1 in pieces:

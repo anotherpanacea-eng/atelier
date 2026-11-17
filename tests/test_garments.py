@@ -20,6 +20,18 @@ def mesh(item, name):
     return next(m for m in item.meshes if m.name == name)
 
 
+def covered(m, p):
+    """Does any triangle of mesh m, seen from above, cover the floor point p?"""
+    t = m.vertices[m.triangles][:, :, [0, 2]]
+    q = np.asarray(p, dtype=float)[[0, 2]]
+
+    def cross(o, a, b):
+        return (a[:, 0] - o[:, 0]) * (b[1] - o[:, 1]) - (a[:, 1] - o[:, 1]) * (b[0] - o[:, 0])
+
+    d1, d2, d3 = cross(t[:, 0], t[:, 1], q), cross(t[:, 1], t[:, 2], q), cross(t[:, 2], t[:, 0], q)
+    return bool((((d1 >= 0) & (d2 >= 0) & (d3 >= 0)) | ((d1 <= 0) & (d2 <= 0) & (d3 <= 0))).any())
+
+
 def visible(scene, name):
     return int((scene.ids == scene.parts[name]).sum()) if name in scene.parts else 0
 
@@ -161,17 +173,21 @@ class Slip(unittest.TestCase):
             self.assertAlmostEqual(float(np.linalg.norm(a - b)), gap, delta=gap * .35)
             broken = mesh(s, "slip_strap")
             self.assertGreater(len(broken.triangles), len(whole.triangles))   # the loose threads
-            # nothing of the strap, its loose threads included, bridges the middle of the gap
-            mid = .5 * (a + b)
-            d = np.linalg.norm(broken.vertices[:, [0, 2]] - mid[[0, 2]], axis=1)
-            self.assertGreater(d.min(), gap * .03)
+            # no triangle of the strap, loose threads included, covers the middle of the gap
+            probes = [a + (b - a) * q for q in np.linspace(.4, .6, 5)]
+            self.assertFalse(any(covered(broken, p) for p in probes))
+        whole_s = slip(step=.02)
+        a, b = slip(step=.02, strap_break=.4, gap=.02).info["break"]
+        self.assertTrue(any(covered(mesh(whole_s, "slip_strap"), a + (b - a) * q) for q in np.linspace(.4, .6, 5)))
+        for at in (.01, .99):                                   # breaks near either end still build
+            self.assertIsNotNone(slip(step=.02, strap_break=at).info["break"])
         with self.assertRaises(ValueError):
             slip(strap_break=1.2)
 
 
 class OnePartAccent(unittest.TestCase):
     def test_one_part_takes_the_accent_and_keeps_its_hue(self):
-        g = glove((0.0, 0.0, .9), 20.0, turned=.5, step=.008)
+        g = glove((0.0, 0.0, .9), 20.0, turned=0.0, step=.008)
         pal = P.NEUTRAL.with_accent(P.RED)
         items = P.neutralize([g], pal, accent="glove_cuff")
         for m in items[0].meshes:
@@ -181,10 +197,18 @@ class OnePartAccent(unittest.TestCase):
                 self.assertTrue((chroma > 20).all())
             else:
                 self.assertTrue((chroma < 1).all(), m.name)
-        cam = Camera((.0, .34, .6), (.035, 0, .93), vfov=36)
-        scene = render_items(cam, items, 80, 80, extra=neutral_room(), hue_lock={"glove_cuff": {}})
-        mask = P.part_mask(scene, "glove_cuff")
-        self.assertFalse((mask & P.part_mask(scene, "glove_lining")).any())
+        cam = Camera((-.15, .3, .75), (.0, 0, .9), vfov=34)
+        room = P.neutralize(neutral_room(), pal, room={"floor": "floor", "wall": "wall"})
+        target = np.degrees(np.arctan2(P.rgb2lab(np.array(P.RED))[2], P.rgb2lab(np.array(P.RED))[1]))
+        scene = render_items(cam, items, 100, 100, extra=room, hue_lock={"glove_cuff": {"hue": float(target)}})
+        cuff = P.part_mask(scene, "glove_cuff")
+        self.assertGreater(cuff.sum(), 10)
+        lab = scene.want
+        chroma = np.hypot(lab[..., 1], lab[..., 2])
+        hue = np.degrees(np.arctan2(lab[..., 2], lab[..., 1]))
+        self.assertTrue((chroma[cuff] > 15).all())
+        self.assertLess(np.abs((hue[cuff] - target + 180) % 360 - 180).max(), 3.0)
+        self.assertLess(chroma[~cuff].max(), 1.0)                # everything else stays grey
 
 
 if __name__ == "__main__":

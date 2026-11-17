@@ -135,12 +135,14 @@ def button(parts, centre, normal, col, *, r=.0055, h=.0024, holes=4, sink=.0008,
             if i >= 4:                                # the dish faces up, toward the axis
                 out = a * 1.0 + .3 * unit(-(mid - axis_pt))
             _face(parts, q, shade[i], radial[j], out)
-    top = base + a * .745 * h
+    top = base + a * .74 * h
     if holes:
         hr = .11 * r
+        # the dish rises from .74 h at the centre to .82 h at .62 r: sit each hole on it, just proud
+        lift = (.74 + .08 * (.3 + .11) / .62) * h + 4e-5
         for k in range(holes):
             ang = np.pi / 4 + 2 * np.pi * k / holes
-            hc = top + a * 2e-5 + .3 * r * (np.cos(ang) * e1 + np.sin(ang) * e2)
+            hc = base + a * lift + .3 * r * (np.cos(ang) * e1 + np.sin(ang) * e2)
             pts = [hc + hr * (np.cos(t) * e1 + np.sin(t) * e2) for t in np.linspace(0, 2 * np.pi, 9)[:-1]]
             for m in range(len(pts)):
                 parts.tri(hc, pts[m], pts[(m + 1) % len(pts)], hole_col, e1, a)

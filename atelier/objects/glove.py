@@ -84,7 +84,8 @@ def glove(at=(0.0, 0.0, 0.0), yaw=0.0, *, turned=.5, col=LEATHER, lining=LEATHER
     nm = max(30, int((_CUFF + _PALM) / step))
     m = np.linspace(-_CUFF, _PALM - .004, nm + 1)
     if d > 0:                                            # rows close together round the fold
-        m = np.unique(np.concatenate([m, xf - np.linspace(0, np.pi * rho, 12)]))
+        roll = xf - np.linspace(0, np.pi * rho, 12)
+        m = np.unique(np.concatenate([m, roll[roll > -_CUFF]]))   # only material the glove has
     width = np.interp(m, [-_CUFF, -.03, 0, .05, _PALM], [.09, .082, .08, .094, .096])
     height = np.interp(m, [-_CUFF, 0, .05, _PALM - .015, _PALM], [.014, .016, .02, .018, .011])
     wrink = rng.uniform(0, 2 * np.pi, 6)
