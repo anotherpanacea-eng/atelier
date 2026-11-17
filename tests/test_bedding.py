@@ -135,6 +135,20 @@ class Shape(unittest.TestCase):
             Body(pose="front")
         with self.assertRaises(ValueError):
             bed(width=-1)
+        with self.assertRaises(ValueError):
+            bed(top=0)
+
+    def test_equal_turns_fold_straight_across(self):
+        v = mesh(bed(res=RES, turn=(.7, .7), diagonal=0, pillows=[]), "cover").vertices
+        for x in (-.4, 0.0, .4):
+            near = (np.abs(v[:, 0] - x) < .03) & (v[:, 2] < 1.0)
+            self.assertFalse(near.any(), x)
+
+    def test_corner_normals_never_point_through_their_faces(self):
+        m = mesh(bed(res=RES, turn=(.7, .7), diagonal=0), "cover")
+        corner = m.vertex_normals[m.triangles]
+        dots = np.einsum("tkj,tj->tk", corner, m.normals)
+        self.assertGreaterEqual(dots.min(), .19)
 
 
 class SoftShade(unittest.TestCase):

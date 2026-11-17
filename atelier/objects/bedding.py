@@ -285,6 +285,9 @@ def _grid_mesh(name, P, hint, col, tangent, size=2):
         n2 = np.where(swap[:, None], o, n)
         o2 = np.where(swap[:, None], n, o)
         keep = area > 1e-10
+        # a corner normal pointing through its own face (across a sharp roll) takes the face's
+        unit = fn * np.where(swap, -1.0, 1.0)[:, None] / np.maximum(area, 1e-30)[:, None]
+        m, n2, o2 = (np.where((np.einsum("ij,ij->i", c, unit) < .2)[:, None], unit, c) for c in (m, n2, o2))
         tris.append(np.stack([p, q2, r2], 1)[keep])
         norms.append(np.stack([m, n2, o2], 1)[keep])
         tcol.append(cols[keep])
@@ -376,6 +379,8 @@ def bed(at=(0.0, 0.0, 0.0), yaw=0.0, *, width=1.5, length=2.0, height=.56, mattr
         raise ValueError("bed dimensions must be positive")
     if height <= mattress or edge * 2 >= min(width, mattress * 2):
         raise ValueError("the mattress must fit under its top and its edge radius")
+    if not edge < top < length - edge:
+        raise ValueError("the cover's head edge (top) must lie on the mattress top")
     col = {**COLORS, **(colors or {})}
     W, L, H = width, length, height
     a, zh, zf = W / 2 - edge, edge, L - edge
@@ -599,9 +604,13 @@ def bed(at=(0.0, 0.0, 0.0), yaw=0.0, *, width=1.5, length=2.0, height=.56, mattr
             from the middle of the head edge; never quite straight."""
             uu = np.clip(u, -a, a)
             reach = a + .1
-            wl = (1 - diagonal) * _sstep(-uu, -.04, .42) + diagonal * np.clip((.1 - uu) / reach, 0, 1)
-            wr = (1 - diagonal) * _sstep(uu, -.04, .42) + diagonal * np.clip((.1 + uu) / reach, 0, 1)
-            amount = turn[0] * wl + turn[1] * wr
+            # straight across: blend the two turns inside the half turned further, so the less
+            # turned half keeps its own amount right up to the middle
+            w = min(.42, .6 * a)
+            t = _sstep(uu, -w, .04) if turn[0] >= turn[1] else _sstep(uu, -.04, w)
+            straight = turn[0] + (turn[1] - turn[0]) * t
+            corner = turn[0] * np.clip((.1 - uu) / reach, 0, 1) + turn[1] * np.clip((.1 + uu) / reach, 0, 1)
+            amount = (1 - diagonal) * straight + diagonal * corner
             wobble = .012 * np.sin(uu * 6.1 + wob[0]) + .006 * np.sin(uu * 13.7 + wob[1])
             return top + amount + wobble * _sstep(amount, 0, .1), amount
 
