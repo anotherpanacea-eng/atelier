@@ -113,7 +113,7 @@ def shirt_on_chair(chair_item, *, col=SHIRT, lining=SHIRT_IN, button_col=BUTTON,
         raise ValueError("the shirt must be at least .09 m wider than the chair's back to close round it")
     body, inner, collar_p, cuff_p, btn_p = Parts(), Parts(), Parts(), Parts(), Parts()
     half = width / 2
-    clear = .023
+    clear = .027                     # leaves room for the chords of the coarsest step and the lining
 
     # ---- the body's columns
     nu = max(16, int(round(width / step)))
@@ -122,7 +122,7 @@ def shirt_on_chair(chair_item, *, col=SHIRT, lining=SHIRT_IN, button_col=BUTTON,
 
     def top_height(u):
         tent = .016 * np.exp(-((np.abs(u) - post) / .016) ** 2)
-        between = .005 + .0 * u
+        between = .008 + .0 * u
         fall = -1.6 * np.maximum(np.abs(u) - F.half_w - .006, 0.0) ** 1.3     # past the rail's ends
         return np.maximum(between, tent) + fall
 

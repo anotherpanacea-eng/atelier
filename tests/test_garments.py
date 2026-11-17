@@ -87,7 +87,11 @@ class Shirt(unittest.TestCase):
     def test_hangs_over_the_rail_without_entering_it_and_rests_above_the_seat(self):
         F = _Frame(CHAIR)
         for name in ("shirt_body", "shirt_lining", "shirt_collar"):
-            p = F.local(mesh(self.shirt, name).vertices)
+            m = mesh(self.shirt, name)
+            tri = m.vertices[m.triangles]
+            # vertices, edge midpoints and centres: the faces themselves must stay out of the rail
+            pts = np.concatenate([m.vertices, (tri + np.roll(tri, 1, axis=1)).reshape(-1, 3) / 2, tri.mean(1)])
+            p = F.local(pts)
             in_rail = (np.abs(p[:, 0]) < F.half_w) & (p[:, 1] < -.001) & (p[:, 1] > -.07) & (np.abs(p[:, 2]) < .0125)
             self.assertFalse(in_rail.any(), name)
             over_seat = (np.abs(p[:, 0]) < F.seat_half - .02) & (p[:, 2] < F.back_z(p[:, 1]))
