@@ -297,11 +297,17 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
     rise = float(np.mean(knuckle_rise)) if knuckle_rise else 0.0
     # tented: the hand pivots up about its fingertip pads; height grows back toward the wrist
     tent_u = float(tent) / S          # local (unscaled) units, like the chain heights
+    # the pad-contact changes fade in over the first few mm of tent, so a sweep through 0 is smooth
+    tw = min(float(tent) / 5.0, 1.0)
     v_ref = float(np.mean([ch[-1][1] for ch in chains.values()]))
     if tent_u > 0:
         for fname, ch in chains.items():
+            # stand the finger on its tip: lower a curled chain until the pad meets the paper
+            r = _FINGERS[fname][4]
+            drop = tw * (ch[-1][2] - r[3])
             vt = ch[-1][1]
-            chains[fname] = [(u, v, z + tent_u * min(max((vt - v) / vt, 0.0), 1.0)) for u, v, z in ch]
+            chains[fname] = [(u, v, max(z - drop, ri) + tent_u * min(max((vt - v) / vt, 0.0), 1.0))
+                             for (u, v, z), ri in zip(ch, r)]
 
     tang = math.radians(32 + 34 * thumb)
     tpts = [(22.0, 16.0, 11.0)]
@@ -392,7 +398,7 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
             d, h = _capsule(X, Y, W(u0, v0), W(u1, v1), r0, r1)
             l0, l1 = lift_of(z0, radii[i]), lift_of(z1, radii[i + 1])
             if tent > 0 and i == 2:   # the flesh flattens smoothly onto the pad it stands on
-                l1 = max(z1 - radii[3], 0.0) * S + 0.1
+                l1 = l1 + tw * (max(z1 - radii[3], 0.0) * S + 0.1 - l1)
             g0, g1 = max(z0 - radii[i], 0) * S + 0.2, max(z1 - radii[i + 1], 0) * S + 0.2
             U.add(d, l0 + (l1 - l0) * h, g0 + (g1 - g0) * h, k=(2.5 if i == 0 else 2.0) * S,
                   parts=(fname, f"{fname}.{ph}"))
@@ -403,9 +409,11 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
         (u2, v2, _), (u3, v3, z3) = ch[2], ch[3]
         pu, pv = u2 + (u3 - u2) * 0.72, v2 + (v3 - v2) * 0.72
         # a tented hand bears its weight on the pads, which are pressed flat to the paper
-        pad_lift = max(z3 - radii[3], 0.0) * S + 0.1 if tent > 0 else lift_of(z3, radii[3])
+        pad_lift = lift_of(z3, radii[3])
+        if tent > 0:
+            pad_lift = pad_lift + tw * (max(z3 - radii[3], 0.0) * S + 0.1 - pad_lift)
         U.add(_ellipse(X, Y, W(pu, pv), radii[3] * 1.04 * S, radii[3] * 1.04 * S),
-              pad_lift, k=(5.0 if tent > 0 else 3.0) * S, parts=(fname, f"{fname}.distal"))
+              pad_lift, k=(3.0 + 2.0 * tw) * S, parts=(fname, f"{fname}.distal"))
 
     # ---- outline micro-irregularity: skin is not a vector curve
     ppm = plate.ppm
@@ -429,7 +437,8 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
     pivot = (wx, wy)
     if tent > 0:   # a tented hand sways about the pads it stands on
         tips = [W(ch[-1][0], ch[-1][1]) for f, ch in chains.items() if f != "thumb"]
-        pivot = (float(np.mean([t[0] for t in tips])), float(np.mean([t[1] for t in tips])))
+        px, py = float(np.mean([t[0] for t in tips])), float(np.mean([t[1] for t in tips]))
+        pivot = (wx + tw * (px - wx), wy + tw * (py - wy))
     return ContactShape(plate, box, cover, T, lift, gap, parts, name=name, pivot=pivot,
                         tremor=tremor, joints=joints)
 

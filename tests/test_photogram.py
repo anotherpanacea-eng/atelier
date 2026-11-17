@@ -297,6 +297,22 @@ class ReviewRoundThreeTests(unittest.TestCase):
         # it sways about the pads, not the wrist
         self.assertLess(h.pivot[1], 120)
 
+    def test_tented_curled_fingers_stand_on_pads(self):
+        P = Plate(300, 400, ppm=2)
+        for c in (.5, .8, 1.0):
+            h = hand(P, (150, 280), tent=20, curl=c, tremor=(0, 0), name="h")
+            for f in ("index", "middle", "ring", "little"):
+                tip_z = h.joints[f][-1][2]
+                self.assertLess(tip_z, 9.0, (c, f))     # tip axis at its own radius: on the paper
+
+    def test_tent_is_continuous_at_zero(self):
+        P = Plate(200, 280, ppm=2)
+        a = hand(P, (100, 220), tremor=(0, 0), name="h")
+        b = hand(P, (100, 220), tent=1e-6, tremor=(0, 0), name="h")
+        self.assertLess(float(np.abs(a.cover - b.cover).max()), 1e-3)
+        self.assertLess(float(np.abs(a.lift - b.lift).max()), 1e-3)
+        self.assertAlmostEqual(a.pivot[1], b.pivot[1], places=3)
+
     def test_tent_validation(self):
         P = Plate(60, 60, ppm=1)
         with self.assertRaises(ValueError):
