@@ -15,6 +15,7 @@ the paper's tooth decides how much chalk each stroke leaves.
 from collections.abc import Sequence
 from numbers import Integral
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image
@@ -436,8 +437,11 @@ def _accent_mask(scene, accent):
     for name in names:
         if not isinstance(name, str) or name not in parts:
             raise ValueError(f"unknown accent part {name!r}")
-    masks, _ = _visible_parts(scene, _selected_parts(names), scene.ids)
-    return np.logical_or.reduce(list(masks.values())), tuple(names)
+    _selected_parts(names)
+    mask = np.zeros(scene.ids.shape, bool)
+    for name in names:  # a union: overlapping names are fine
+        mask |= _visible_parts(scene, [name], scene.ids)[0][name]
+    return mask, tuple(names)
 
 
 def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
@@ -472,6 +476,12 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     sheet = ToolSheet(H, W, _PAPER_PROFILE, unit, paper_rng)
     drawn = _drawn_mask(scene)
     accent_mask &= drawn
+    # Draw against compact labels with the resolved ground as its own label 0,
+    # so clipping respects the ground even where source IDs share a native ID,
+    # and large IDs stay exact integers.
+    _, labels = np.unique(scene.ids, return_inverse=True)
+    labels = np.where(drawn, labels.reshape(scene.ids.shape) + 1, 0).astype(np.int64)
+    scene = SimpleNamespace(**{**vars(scene), "ids": labels, "W": W, "H": H})
     value = _values(scene, drawn, unit)
     warm = np.maximum(_warmth(scene, drawn, unit), accent_mask.astype(float))
     facing, light2 = _normals(scene, drawn, value, unit)

@@ -167,7 +167,8 @@ class ThreeChalkTests(unittest.TestCase):
                 before = self.rgb.copy()
                 super().mark(tool, cx, cy, *args, **kwargs)
                 changed = np.any(self.rgb != before, axis=-1)
-                regions.append(set(np.unique(scene.ids[changed]).tolist()) - {kwargs["r"]})
+                # Each mark touches one region only (the writer sees compact labels).
+                regions.append(len(np.unique(scene.ids[changed])) > 1)
 
         with patch.object(trois_crayons, "ToolSheet", RegionSheet):
             trois_crayons.render(scene, seed=3, accent="warm")
@@ -198,6 +199,43 @@ class ThreeChalkTests(unittest.TestCase):
         sparse.want[..., 0] = np.linspace(30, 80, 40)[:, None]
         stats, rgb = trois_crayons.render(sparse, seed=1)
         self.assertTrue(np.isfinite(rgb).all())
+
+
+    def test_shared_native_ground_overlapping_accents_and_huge_ids(self):
+        from atelier.builders.scene_kit import Scene
+
+        def two_regions(native=(11, 11)):
+            scene = Scene(64, 64)
+            scene.ids[:, :32], scene.ids[:, 32:] = native
+            scene.src_ids = np.zeros((64, 64), np.int64)
+            scene.src_ids[:, 32:] = 1
+            scene.src_to_scene_ids = {0: native[0], 1: native[1]}
+            scene.parts = {"ground": 0, "subject": 1}
+            scene.want[..., 0] = np.linspace(25, 80, 64)[:, None]
+            scene.want[..., 1:] = (18, 20)
+            return scene
+
+        scene = two_regions()
+        ground = scene.src_ids == 0
+        _, rgb = trois_crayons.render(scene, seed=1)
+        _, bare = trois_crayons.render(scene, seed=1, omit=("sanguine", "dark", "white"))
+        np.testing.assert_array_equal(rgb[ground], bare[ground])
+        self.assertFalse(np.array_equal(rgb[~ground], bare[~ground]))
+
+        scene.parts = {"ground": 0, "subject": 1, "detail": 1}
+        stats, _ = trois_crayons.render(scene, seed=1, accent=["subject", "detail"])
+        self.assertEqual(stats["accent_parts"], ["subject", "detail"])
+
+        small = Scene(48, 48)
+        small.ids[8:40, 8:40] = 11
+        small.want[..., 0] = np.linspace(25, 80, 48)[:, None]
+        huge = Scene(48, 48)
+        huge.ids = huge.ids.astype(np.int64)
+        huge.ids[8:40, 8:40] = 2**53 + 1
+        huge.want[..., 0] = small.want[..., 0]
+        a, _ = trois_crayons.render(small, seed=2)
+        b, _ = trois_crayons.render(huge, seed=2)
+        self.assertEqual(a["marks_by_kind"], b["marks_by_kind"])
 
 
 if __name__ == "__main__":
