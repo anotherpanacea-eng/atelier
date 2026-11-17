@@ -16,6 +16,7 @@ shivers during an exposure). The photogram medium (``atelier.mediums.photogram``
 from __future__ import annotations
 
 import math
+import zlib
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -123,7 +124,8 @@ def _ellipse(X, Y, c, rx, ry, ang_deg=0.0):
     v = -dx * sa + dy * ca
     k = np.hypot(u / rx, v / ry)
     g = np.hypot(u / rx ** 2, v / ry ** 2) + 1e-9
-    return (k * (k - 1) / g).astype(F)
+    d = k * (k - 1) / g
+    return np.where(k < 1e-6, -min(rx, ry), d).astype(F)     # the formula is 0/0 at the centre
 
 
 def _polygon(X, Y, pts):
@@ -177,6 +179,11 @@ def _fill_outside(field, inside):
         return field
     _, (iy, ix) = ndi.distance_transform_edt(~inside, return_indices=True)
     return field[iy, ix]
+
+
+def _stable_seed(*parts):
+    """A seed that is the same in every process (Python's str hash is salted per process)."""
+    return zlib.crc32("|".join(map(str, parts)).encode("utf-8"))
 
 
 def _noise(shape, sigma, seed, aniso=None):
@@ -367,7 +374,7 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
 
     # ---- outline micro-irregularity: skin is not a vector curve
     ppm = plate.ppm
-    wob = _noise(X.shape, 1.2 * ppm, hash((name, "wob")) % (2 ** 31)) * 0.06 * S
+    wob = _noise(X.shape, 1.2 * ppm, _stable_seed(name, "wob")) * 0.06 * S
     d = U.d + wob
     cover = _coverage(d, ppm)
     inside = d < 0
@@ -375,7 +382,7 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
     gap = _fill_outside(U.gap, inside)
     # contact pressure is never even: along the outline the flesh is pressed flat in some
     # places and rolls away from the paper in others, so edge softness wanders
-    pressure = _noise(X.shape, 14 * ppm, hash((name, "press")) % (2 ** 31))
+    pressure = _noise(X.shape, 14 * ppm, _stable_seed(name, "press"))
     lift = (lift * np.clip(1 + 0.45 * pressure, 0.35, 2.0)).astype(F)
     # flesh passes a little light where it is thin: near the outline and in narrow digits
     depth = np.clip(-d, 0, None)
@@ -497,6 +504,8 @@ def lace_strip(plate, start, end, width, *, wave=4.0, seed=0, name="lace"):
         0.95 * gimp, 0.92 * foot, foot_cloth, 0.9 * head, 0.85 * picot,
     ]).astype(F)
     att = np.clip(att * (1 + 0.05 * _noise(X.shape, 0.25 * ppm, seed + 1)), 0, 1)   # cotton slubs
+    s0 = (X - sx) * ax + (Y - sy) * ay
+    att = (att * _coverage(np.maximum(-s0, s0 - L), ppm)).astype(F)    # cut ends at start/end
     cover = (att > 0.01).astype(F)
     T = np.where(cover > 0, 1 - att, 1).astype(F)
     # the lace lifts gently off the paper in long ripples, more at the free scalloped edge

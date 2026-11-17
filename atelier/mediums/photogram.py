@@ -176,7 +176,8 @@ def _shape_transmission(shape, source, seed):
             xr, yr = gx - px - dx, gy - py - dy
             sx = c * xr + s * yr + px - x0
             sy = -s * xr + c * yr + py - y0
-            acc += ndi.map_coordinates(blurred, [sy, sx], order=1, mode="constant", cval=0.0)
+            # nearest: where the box was clipped by the plate edge the object carries on beyond it
+            acc += ndi.map_coordinates(blurred, [sy, sx], order=1, mode="nearest")
         blurred = acc / n
     return box, (1 - np.clip(blurred, 0, 1)).astype(F)
 
@@ -378,6 +379,7 @@ def expose(plate, exposures, *, source=0.08, scatter=0.03, creep=0.22, falloff=0
     cache = {}
     E = plate.zeros()
     for ei, ex in enumerate(exposures):
+        trs = []
         t = dust_t.copy()
         for sh in ex.shapes:
             if sh.plate is not plate:
@@ -386,17 +388,20 @@ def expose(plate, exposures, *, source=0.08, scatter=0.03, creep=0.22, falloff=0
             if key not in cache:
                 cache[key] = _shape_transmission(sh, source, seed * 7919 + 17 * len(cache) + 1)
             (y0, y1, x0, x1), tr = cache[key]
+            trs.append((sh, (y0, y1, x0, x1), tr))
             t[y0:y1, x0:x1] *= tr
-        # light creeping under lifted objects, from the open light nearby
-        if creep > 0:
+        # light creeping under each lifted object from the open light nearby; applied to that
+        # object's own transmission, so another object pressed flat still blocks it
+        if creep > 0 and trs:
             near = 0.5 * ndi.gaussian_filter(t, 3 * ppm) + 0.5 * ndi.gaussian_filter(t, 10 * ppm)
-            under = plate.zeros()
-            for sh in ex.shapes:
-                y0, y1, x0, x1 = sh.box
-                g = sh.gap / (sh.gap + 5.0)
-                region = under[y0:y1, x0:x1]
-                np.maximum(region, sh.cover * (1 - sh.transmittance) * g, out=region)
-            t = t + creep * under * near * (1 - t)
+            t = dust_t.copy()
+            for sh, (y0, y1, x0, x1), tr in trs:
+                tr = tr.copy()
+                sy0, sy1, sx0, sx1 = sh.box
+                sl = (slice(sy0 - y0, sy1 - y0), slice(sx0 - x0, sx1 - x0))
+                g = sh.gap / (sh.gap + 5.0) * sh.attenuation
+                tr[sl] += creep * g * near[sy0:sy1, sx0:sx1] * (1 - tr[sl])
+                t[y0:y1, x0:x1] *= tr
         E += ex.amount * t
     E *= lamp
     if scatter > 0:   # halation in the emulsion and scatter in the paper base: two scales

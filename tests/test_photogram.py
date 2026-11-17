@@ -186,5 +186,35 @@ class ObjectTests(unittest.TestCase):
         self.assertEqual(prt.rgb.shape, (P.H, P.W, 3))
 
 
+class ReviewRegressionTests(unittest.TestCase):
+    def test_hand_is_stable_across_processes(self):
+        import subprocess, sys
+        code = ("from atelier.builders.contact_shapes import Plate, hand;"
+                "h = hand(Plate(80, 90, ppm=2), (40, 85), length=.4, name='x');"
+                "print(round(float(h.lift.sum()), 3))")
+        outs = {subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                               check=True).stdout for _ in range(2)}
+        self.assertEqual(len(outs), 1)
+
+    def test_creep_does_not_pass_a_pressed_object(self):
+        P = Plate(60, 60, ppm=3)
+        flat = from_mask(P, _disc(P, (30, 30), 12), lift=0.0, name="flat")
+        raised = from_mask(P, _disc(P, (30, 30), 8), lift=20.0, gap=20.0, name="raised")
+        a = expose(P, [Exposure([flat])], dust=0, scatter=0, falloff=0)
+        b = expose(P, [Exposure([flat, raised])], dust=0, scatter=0, falloff=0)
+        self.assertLessEqual(float(b[90, 90]), float(a[90, 90]) + 1e-6)
+
+    def test_lace_stops_at_its_ends_and_bow_hole_is_open(self):
+        P = Plate(100, 60, ppm=2)
+        lace = lace_strip(P, (30, 10), (60, 10), 30)
+        xs = np.where(lace.full("cover").any(axis=0))[0] / P.ppm
+        self.assertGreaterEqual(xs.min(), 29.0)
+        self.assertLessEqual(xs.max(), 61.0)
+        k = key(Plate(100, 100, ppm=2), (50.75, 50.25), 0)
+        cover = k.full("cover")
+        hx, hy = 50.75 - 30.5 * 78 / 78, 50.25        # bow hole centre for angle 0, length 78
+        self.assertLess(cover[int(hy * 2), int(hx * 2)], .05)
+
+
 if __name__ == "__main__":
     unittest.main()
