@@ -1,0 +1,103 @@
+# Three-chalk medium (red, black and white chalk on toned paper)
+
+Candidate spec stacked on the full-plate figure branch (#21). The first
+`atelier.mediums.trois_crayons` lays broad, mottled chalk over whole forms.
+Rebuild it as the medium is made: toned paper as the middle value, hatching
+and stumped half-tones for shadow, white only on lit planes, and red for
+flesh with black reserved for darks and accents.
+
+## Goal
+
+A region-only Scene drawn on a toned sheet with exactly three chalk
+colours, convincing at 1:1 crop on a 1200 × 1600 plate. Tone comes from
+how much chalk sits on bare paper, not from choosing a stick colour for
+each value. Earlier attempts failed in two known ways: nearest-stick
+matching floods the mid-values red, and hatching alone at ~2 mm spacing
+cannot separate fingers. This design uses a continuous stumped
+half-tone to carry small forms, with fine hatching on top.
+
+## API
+
+`render(scene, out_path=None, *, seed=1, omit=(), accent=None)` keeps its
+signature and return value `(stats, rgb)`.
+
+- `omit` still suppresses named roles after all mark planning, so the
+  remaining calls are identical to the full plate.
+- New `accent`: `None` or a part name, or a sequence of part names, in
+  `scene.parts`. The accent region is drawn in sanguine pushed to a
+  stronger red. Unknown names raise `ValueError`.
+- `stats` keeps `size`, `seed` and `marks_by_role`, and adds
+  `marks_by_kind` (lay-in, hatch, cross, contour, accent) and
+  `accent_parts`.
+- Scene buffers (`ids`, `want`, `form`, `hatch`, `press`, `size`,
+  `firm`) are checked for shape, type and finiteness before drawing.
+- The three swatches in `SWATCHES` are the only pigments at the writer.
+  The accent adds one more fixed swatch, `WET_SANGUINE`, used only by
+  sanguine marks inside the accent region (red chalk dipped in water
+  gives a deeper red). It is written by the same conte tool.
+
+## Design
+
+All marks go through `ToolSheet.mark` with fixed swatches (sanguine via
+`conte`, dark via `charcoal`, white via `pastel_pencil`), so the paper's
+tooth decides where light pressure catches. Stumping uses region-masked
+blending on the same sheet.
+
+1. **Value plan.** Smooth `want` lightness, then normalise it with
+   robust percentiles of the drawn area. Paper takes the upper middle.
+   Below it, darkness `d` drives chalk. Above a high percentile, light
+   `l` drives white.
+2. **Normals.** Derive a screen normal from the Scene's depth
+   (`figure_depth`, or the camera `projection.depth`) when present. A
+   least-squares fit of value against the normal estimates the light
+   direction. White needs both a high value and a light-facing normal.
+   Edge loss uses the outward normal at silhouettes. Without depth, the
+   medium falls back to value alone.
+3. **Roles.** Warmth (Lab a, b) splits flesh from neutrals. Warm
+   half-tones and shadows take sanguine; neutral half-tones take light
+   black. Black takes the shadow core and the deepest darks on every
+   material.
+4. **Stumping.** A broad, low-pressure lay-in in the half-tones and
+   shadows is rubbed with a stump inside each region (no smudge crosses
+   a region edge). This continuous tone carries forms too small for
+   hatching.
+5. **Hatching.** Patches of 3–9 parallel strokes. Their direction is
+   the Scene's `hatch` angle, pulled partly toward one hand diagonal,
+   with the stroke length set by the Scene's `size` buffer. Strokes are
+   tapered, staggered and slightly curved. Spacing is about 2.4–4 px at
+   plate size. A second, crossing layer appears only where `d` is in
+   the deepest band.
+6. **Contours.** Short broken pulls along region boundaries, weighted
+   by occlusion (depth jump) and darkness. On the light side the edge
+   fades into the paper. Black accents sit where a contour meets a
+   deep shadow.
+7. **White.** Short hatching and small rubbed touches where `l > 0`.
+8. **Paper.** Mid-values get no chalk. The ground (part `ground` or ID
+   0) stays bare paper in figure scenes.
+9. **Accent.** In accent parts, sanguine replaces black outside the
+   deepest band, uses `WET_SANGUINE`, and is pressed and stumped harder.
+
+## Out of scope
+
+Builders and the figure geometry (owned by #21), new paper types or
+laid lines, colour pigments beyond the three chalks and the wet red,
+erasure and lifting, and animation or SVG output.
+
+## Acceptance
+
+- `py -3.12 -m atelier.harness.run` reports all 24 cases reproduce.
+- Tests: fixed swatches per role at the writer, omit ablation leaves the
+  other calls identical and the ground untouched, determinism by seed,
+  paper shows inside forms (a large share of figure pixels within a
+  small distance of the paper colour), white confined to the light
+  region, cross-hatching only in the deepest band, and the accent part
+  is redder than the same part without it. Mark widths at plate size
+  are under 2 px for hatching.
+- `python -m atelier.harness.compare_three_chalk --out DIR` renders the
+  #21 figure (pointing pose) and a lamp-lit still life with a glass and
+  a draped cloth at 1200 × 1600, and writes `docs/three-chalk.png`: the
+  old and new renders of the same hand crops at 1:1, plus still-life
+  crops. No faces and no text inside the image.
+- Judged by eye at 1:1: hatching follows form, paper shows, fingers
+  read, edges are lost on the light side, and white sits only on lit
+  planes.

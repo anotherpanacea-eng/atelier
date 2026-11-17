@@ -7,6 +7,7 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
+from atelier.builders.plate_anatomy import build_plate_figure
 from atelier.builders.posable_figure import Identity, build_figure, pointing_pose
 from atelier.mediums import trois_crayons
 from atelier.mediums.drytools import ToolSheet
@@ -57,6 +58,95 @@ class ThreeChalkTests(unittest.TestCase):
                     np.testing.assert_array_equal(ablated[ground], rgb[ground])
                     changed = np.max(np.abs(pixels(ablated).astype(int) - pixels(rgb)), axis=-1)
                     self.assertGreater(np.count_nonzero(changed[face_and_hand] >= 3), 10)
+
+
+    def test_default_plate_keeps_paper_white_light_and_fine_hatching(self):
+        scene = build_plate_figure(300, 400, Identity(), pointing_pose())
+        widths = defaultdict(list)
+
+        class WidthSheet(ToolSheet):
+            def mark(self, tool, cx, cy, ang, ha, hb, w, *args, **kwargs):
+                widths[tool].append(w)
+                return super().mark(tool, cx, cy, ang, ha, hb, w, *args, **kwargs)
+
+        with patch.object(trois_crayons, "ToolSheet", WidthSheet):
+            stats, rgb = trois_crayons.render(scene, seed=4)
+        ground = scene.ids == scene.parts["ground"]
+        figure = ~ground
+        paper = np.asarray(trois_crayons.PAPER)
+        # The toned sheet is the middle value: much of the figure stays near bare paper.
+        near_paper = np.max(np.abs(rgb - paper), axis=-1) < .06
+        self.assertGreater(near_paper[figure].mean(), .2)
+        # The ground stays bare (only the tooth's relief changes it).
+        self.assertLess(np.max(np.abs(rgb[ground] - paper)), .06)
+        # White sits only on the lightest places, never in the figure's shadows.
+        value = trois_crayons._values(scene, figure, (300 * 400 / (1200 * 1600)) ** .5)
+        whiter = (rgb.sum(-1) > paper.sum() + .25) & figure
+        self.assertTrue(whiter.any())
+        self.assertGreater(np.median(value[whiter]), np.percentile(value[figure], 75))
+        self.assertGreater(stats["marks_by_kind"]["cross"], 0)
+        self.assertGreater(stats["marks_by_kind"]["hatch"], stats["marks_by_kind"]["cross"])
+        # Hatching and contours are fine strokes at plate size.
+        self.assertLess(np.median(widths["conte"]), 2.0)
+
+    def test_cross_hatching_only_in_the_deepest_darks(self):
+        scene = build_plate_figure(300, 400, Identity(), pointing_pose())
+        plans = []
+        original = trois_crayons._draw
+
+        def keep_plan(sheet, plan, ctx, omitted):
+            plans.append((plan, ctx))
+            return original(sheet, plan, ctx, omitted)
+
+        with patch.object(trois_crayons, "_draw", keep_plan):
+            trois_crayons.render(scene, seed=2)
+        plan, ctx = plans[0]
+        crossed = 0
+        for step in plan.steps:
+            if step[0] == "marks" and step[2] == "cross":
+                m = step[3]
+                dark = trois_crayons._sample(ctx["dark"], m["x"], m["y"])
+                self.assertGreater(dark.min(), .74)
+                crossed += len(dark)
+        self.assertGreater(crossed, 0)
+
+    def test_accent_part_is_redder_and_unknown_accent_rejected(self):
+        scene = build_plate_figure(240, 320, Identity(), pointing_pose())
+        _, plain = trois_crayons.render(scene, seed=5)
+        stats, pushed = trois_crayons.render(scene, seed=5, accent="right_sleeve")
+        self.assertEqual(stats["accent_parts"], ["right_sleeve"])
+        sleeve = scene.ids == scene.parts["right_sleeve"]
+
+        def redness(rgb):
+            return float((rgb[..., 0] - rgb[..., 1:].mean(-1))[sleeve].mean())
+
+        self.assertGreater(redness(pushed), redness(plain) + .03)
+        with self.assertRaises(ValueError):
+            trois_crayons.render(scene, accent="nowhere")
+
+    def test_rejects_nonfinite_or_misshapen_scene_arrays(self):
+        for name, bad in (("press", np.nan), ("hatch", np.inf), ("form", np.nan),
+                          ("want", np.nan)):
+            with self.subTest(name=name):
+                scene = build_figure(64, 80, Identity(), pointing_pose())
+                getattr(scene, name)[3, 4] = bad
+                with TemporaryDirectory() as out:
+                    path = Path(out) / "x.png"
+                    with self.assertRaises(ValueError):
+                        trois_crayons.render(scene, path)
+                    self.assertFalse(path.exists())
+        scene = build_figure(64, 80, Identity(), pointing_pose())
+        scene.press = scene.press[:-1]
+        with self.assertRaises(ValueError):
+            trois_crayons.render(scene)
+
+    def test_same_seed_same_pixels(self):
+        scene = build_figure(96, 128, Identity(), pointing_pose())
+        _, a = trois_crayons.render(scene, seed=3)
+        _, b = trois_crayons.render(scene, seed=3)
+        _, c = trois_crayons.render(scene, seed=4)
+        np.testing.assert_array_equal(a, b)
+        self.assertFalse(np.array_equal(a, c))
 
 
 if __name__ == "__main__":
