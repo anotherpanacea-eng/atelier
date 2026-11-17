@@ -61,3 +61,10 @@ plus named `parts`, a `pivot` and a `tremor`.
   Developer unevenness shows in the mid-tones and hides in full blacks, as on real paper.
 - **Accent.** A transparent dye inside an inset of a part or mask: soft ragged edge, pooling,
   uneven passes, less pickup on dark areas.
+
+## Limits
+
+- A shape is rasterized only over the plate. Where it runs off the edge, its blur and tremor
+  extend the nearest edge values, which is close for things that leave the sheet roughly square
+  to the edge (a forearm) but not exact for a shape leaving at a steep diagonal.
+- After-print dye is invisible on dense black, as on a real print: tint light areas.

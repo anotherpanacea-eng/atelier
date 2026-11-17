@@ -173,6 +173,10 @@ class _Union:
             self.parts[p] = np.minimum(self.parts[p], d) if p in self.parts else d
 
 
+def _empty_parts(names):
+    return {n: np.zeros((1, 1), F) for n in names}
+
+
 def _fill_outside(field, inside):
     """Extend a field from inside a mask to every pixel (nearest inside value)."""
     if inside.all() or not inside.any():
@@ -298,9 +302,11 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
     box = plate.box_around(world_pts, pad_mm=40 * S)   # covers the widest radius (forearm end)
     joints = {k: [(*W(u, v), float(z * S)) for (u, v, z) in ch] for k, ch in chains.items()}
     joints["wrist"] = (wx, wy, 0.0)
-    if box is None:
-        return ContactShape(plate, None, None, 0.0, 0.0, name=name, pivot=(wx, wy),
-                            tremor=tremor, joints=joints)
+    if box is None:   # entirely off the plate: empty, but its parts still exist
+        names = ["palm", "thumb", "wrist", "forearm"] + [f"thumb.{p}" for p in ("metacarpal", "proximal", "distal")]
+        names += [n for f in _FINGERS for n in [f] + [f"{f}.{p}" for p in _PHALANGES]]
+        return ContactShape(plate, None, None, 0.0, 0.0, parts=_empty_parts(names), name=name,
+                            pivot=(wx, wy), tremor=tremor, joints=joints)
     X, Y = plate.grid(box)
     U = _Union(X.shape)
 
@@ -427,7 +433,7 @@ def lace_strip(plate, start, end, width, *, wave=4.0, seed=0, name="lace"):
                (ex - nx * 4, ey - ny * 4), (ex + nx * (width + 4), ey + ny * (width + 4))]
     box = plate.box_around(corners, pad_mm=4)
     if box is None:
-        return ContactShape(plate, None, None, 0.0, 0.0, name=name)
+        return ContactShape(plate, None, None, 0.0, 0.0, parts=_empty_parts(["cloth", "ground"]), name=name)
     X, Y = plate.grid(box)
     ppm = plate.ppm
     rng = np.random.default_rng(seed)
@@ -536,7 +542,7 @@ def key(plate, center, angle=0.0, *, length=78.0, name="key", tilt=1.5):
 
     box = plate.box_around([W(-46, -18), W(40, 18), W(-46, 18), W(40, -18)], pad_mm=6)
     if box is None:
-        return ContactShape(plate, None, None, 0.0, 0.0, name=name)
+        return ContactShape(plate, None, None, 0.0, 0.0, parts=_empty_parts(["bow", "shank", "bit"]), name=name)
     X, Y = plate.grid(box)
     U = _Union(X.shape)
     P = ((X - cx) * ux + (Y - cy) * uy) / S
@@ -591,7 +597,7 @@ def folded_sheet(plate, center, size, angle=0.0, *, fold=((0.52, 0.0), (1.0, 0.4
     R = 0.5 * math.hypot(w, h)
     box = plate.box_around([(cx - R, cy - R), (cx + R, cy + R)], pad_mm=6 + flap_lift)
     if box is None:
-        return ContactShape(plate, None, None, 0.0, 0.0, name=name)
+        return ContactShape(plate, None, None, 0.0, 0.0, parts=_empty_parts(["sheet", "flap"]), name=name)
     X, Y = plate.grid(box)
     ppm = plate.ppm
     p = (X - cx) * ux + (Y - cy) * uy        # sheet coords, origin at the centre

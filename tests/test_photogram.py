@@ -246,5 +246,26 @@ class ReviewRoundTwoTests(unittest.TestCase):
             self.assertTrue(np.all(lace.part(name) <= lace.full("cover") + 1e-6))
 
 
+class ReviewRoundThreeTests(unittest.TestCase):
+    def test_faint_mask_matches_translucent_mask(self):
+        P = Plate(80, 40, ppm=3)
+        m = np.zeros(P.shape, np.float32)
+        m[:, :P.W // 2] = 1
+        a = expose(P, [Exposure([from_mask(P, .4 * m, lift=20.0, name="a")])], dust=0, scatter=0, creep=0, falloff=0)
+        b = expose(P, [Exposure([from_mask(P, m, transmittance=.6, lift=20.0, name="a")])], dust=0, scatter=0, creep=0, falloff=0)
+        np.testing.assert_allclose(a, b, atol=1e-4)
+
+    def test_tiny_plate_one_stroke(self):
+        P = Plate(10, 10, ppm=2)
+        prt = print_photogram(P, [Exposure([], 1.0)], developer={"strokes": 1})
+        self.assertEqual(prt.rgb.shape, (P.H, P.W, 3))
+
+    def test_offplate_hand_keeps_parts(self):
+        P = Plate(60, 60, ppm=2)
+        h = hand(P, (900, 900), name="h")
+        prt = print_photogram(P, [Exposure([h])], seed=1)
+        np.testing.assert_array_equal(accent(prt, "h.palm"), prt.rgb)
+
+
 if __name__ == "__main__":
     unittest.main()

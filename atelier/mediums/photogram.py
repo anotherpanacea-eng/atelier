@@ -156,7 +156,7 @@ def _shape_transmission(shape, source, seed):
     # outside the object the edge height is the height of the nearest covered pixel, so the
     # penumbra is symmetric about the edge whatever the lift map holds outside the outline
     inside = np.zeros(att.shape, bool)
-    inside[sl] = shape.cover > 0.5
+    inside[sl] = shape.attenuation > 0.01
     if inside.any() and not inside.all():
         _, (iy, ix) = ndi.distance_transform_edt(~inside, return_indices=True)
         lift = lift[iy, ix]
@@ -271,6 +271,10 @@ def _developer(plate, rng, dev):
     patch = np.clip(0.55 + 0.6 * _noise(plate.shape, 18 * ppm, rng), 0.1, 1.3)
     streak = (streak * patch * dev.get("streak", 1.0)).astype(F)
     lo, hi = dev.get("margin", (7.0, 13.0))
+    # a small sheet cannot hold the full dry margin: keep at least a third of it wet
+    cap = min(plate.w, plate.h) / 3
+    lo, hi = min(lo, cap), min(hi, cap)
+    hi = max(hi, lo)
     n = max(1, int(dev.get("strokes", 5)))
     # brush laps across the sheet: each stroke is a band in `across`, its two ends ragged in `along`
     edges = np.linspace(lo, L_across - lo, n + 1)
@@ -295,7 +299,7 @@ def _developer(plate, rng, dev):
         if i == 0:
             a0 = edges[0] + rng.uniform(-1.0, 1.0)
         if i == n - 1:
-            a1 = edges[-1] + rng.uniform(-1.0, 1.0)
+            a1 = max(edges[-1] + rng.uniform(-1.0, 1.0), a0 + 1.0)
         wob_c = ndi.gaussian_filter1d(rng.standard_normal(n_along), n_along / 25, mode="wrap")
         wob_c = (wob_c / (wob_c.std() + 1e-9)) * 1.0
         wob_c = wob_c[None, :] if horiz else wob_c[:, None]
