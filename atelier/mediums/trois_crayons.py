@@ -1,18 +1,22 @@
 """Red, black and white chalk on toned paper, drawn the way the medium is made.
 
-The toned sheet is the middle value. Shadows and half-tones are laid in
-lightly and rubbed with a stump inside each form, then hatched in
-parallel strokes that follow the Scene's hatch directions, with crossing
-strokes only in the deepest darks. Red chalk (sanguine) models flesh and
-warm half-tones; black takes the shadow cores, the darks and the accents;
-white goes only where light falls. Contours are broken pulls that fade
-into the paper on the light side.
+The toned sheet is the middle value. Half-tones are laid in lightly and
+rubbed a little inside each form, then modelled with irregular strokes
+whose pressure swells and fades along their length. Red chalk (sanguine)
+models flesh and warm colour; black is saved for the turns of form (the
+core of a shadow just past the light) and for contact and occlusion,
+where one form presses on or hides another; reflected light inside a
+shadow stays open. White goes only where light falls. Contours are
+broken pulls on the shadow side only: an edge that meets the light is
+left to the paper.
 
 All pigment is laid by `ToolSheet.mark` with one fixed colour per role, so
-the paper's tooth decides how much chalk each stroke leaves.
+the paper's tooth decides how much chalk each stroke leaves. A Scene may
+carry `mark_hints`, a dict of weighted masks that strengthen the darks
+(contact, occlusion, crease ...) or lose edges and darks (lost, light ...).
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from numbers import Integral
 from pathlib import Path
 from types import SimpleNamespace
@@ -43,6 +47,9 @@ PAPER_VALUE = .64
 SHADE_FLOOR = .5
 # Hatching runs lower left to upper right unless the form turns it.
 HAND_DIAGONAL = np.deg2rad(-58.0)
+# Depth jumps (in multiples of the median surface slope per pixel) past which a
+# form is too far in front of another to cast a contact shadow on it.
+CONTACT_REACH = 400.
 # Stroke length (px at plate size) by the Scene's stroke size 0..3.
 _HATCH_LENGTH = np.array((30., 25., 19., 12.))
 _HATCH_SPACING = np.array((3.5, 3.2, 2.8, 2.25))
@@ -163,6 +170,106 @@ def _axial_blend(angle, toward, weight):
     return .5 * np.arctan2(y, x)
 
 
+# Names in `scene.mark_hints` that call for the darkest marks, and names that lose edges
+# and darks into the paper. Other names are ignored.
+HINT_DARK = frozenset(("contact", "occlusion", "weight", "pressure", "crease", "fold", "turn",
+                       "core", "shadow", "accent", "dark", "emphasis"))
+HINT_LOST = frozenset(("lost", "lost_edge", "light", "lit", "highlight", "soft"))
+
+
+def _hint_fields(scene, shape):
+    """(dark, lost) fields in 0..1 from the optional `scene.mark_hints`, or (None, None).
+
+    Each entry is a mask (bool or float weights) of the plate's shape, or a
+    `(mask, weight)` pair. Unrecognised names are ignored."""
+    hints = getattr(scene, "mark_hints", None)
+    if hints is None:
+        return None, None
+    if not isinstance(hints, Mapping):
+        raise ValueError("scene.mark_hints must be a dict of masks")
+    dark, lost = np.zeros(shape), np.zeros(shape)
+    for name, entry in hints.items():
+        key = str(name).lower()
+        target = dark if key in HINT_DARK else lost if key in HINT_LOST else None
+        if target is None:
+            continue
+        weight = 1.
+        if isinstance(entry, tuple) and len(entry) == 2:
+            entry, weight = entry
+        try:
+            arr = np.asarray(entry, float) * float(weight)
+        except (TypeError, ValueError):
+            raise ValueError(f"scene.mark_hints[{name!r}] must be a numeric mask") from None
+        if arr.shape != shape or not np.isfinite(arr).all():
+            raise ValueError(f"scene.mark_hints[{name!r}] must be a finite array of shape {shape}")
+        np.maximum(target, np.clip(arr, 0, 1), out=target)
+    return dark, lost
+
+
+def _shift(a, dy, dx):
+    """out[y, x] = a[y + dy, x + dx], with zeros (False) off the plate."""
+    out = np.zeros_like(a)
+    H, W = a.shape
+    ys, yd = (slice(dy, H), slice(0, H - dy)) if dy >= 0 else (slice(0, H + dy), slice(-dy, H))
+    xs, xd = (slice(dx, W), slice(0, W - dx)) if dx >= 0 else (slice(0, W + dx), slice(-dx, W))
+    out[yd, xd] = a[ys, xs]
+    return out
+
+
+def _structure(scene, drawn, facing, near, near_scale, unit):
+    """Where the darkest marks belong, and where a shadow is opened by reflected light.
+
+    `core` is the band just past the terminator, where a form turns from the light.
+    `contact` is occlusion: the farther side of a depth discontinuity (a form lying
+    on or in front of another), fading with distance, plus concave creases. Both are
+    0..1. `reflected` is the far side of a shadow, which stays lighter."""
+    core = np.exp(-((facing + .12) / .2) ** 2) * drawn
+    reflected = np.clip((-facing - .45) / .35, 0, 1) * drawn
+    contact = np.zeros(drawn.shape)
+    if near is not None:
+        fin = np.isfinite(near) & drawn
+        nz = np.where(fin, near, 0.)
+        ids = scene.ids
+        seeds = np.zeros(drawn.shape)
+        # A pixel whose neighbour (one or two steps off) is nearer by far more than the
+        # surface's own slope lies just behind an occluding edge, in its shadow, provided
+        # its own surface carries on smoothly on the other side: a silhouette's rim, where
+        # depth falls away within one form, is not the far side of anything. A form
+        # resting on or just before another casts a strong contact shadow; one far in
+        # front of it, little.
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            back = _shift(nz, -dy, -dx)
+            smooth = fin & _shift(fin, -dy, -dx) & (np.abs(nz - back) < 4 * near_scale)
+            for step in (1, 2):
+                jump = (_shift(nz, step * dy, step * dx) - nz) / (near_scale + 1e-12)
+                hit = smooth & _shift(fin, step * dy, step * dx) & (jump > 6 * step)
+                strength = np.clip((CONTACT_REACH - jump) / (.85 * CONTACT_REACH), 0, 1) ** 1.5
+                seeds = np.maximum(seeds, np.where(hit, strength, 0.))
+        if seeds.any():
+            reach = max(1.5, 6. * unit)
+            dist, (iy, ix) = ndi.distance_transform_edt(seeds == 0, return_indices=True)
+            # The shadow falls on the far form only.
+            contact = np.where(ids[iy, ix] == ids, seeds[iy, ix] * np.exp(-dist / reach), 0.)
+        # Concave creases: a place lying behind its surroundings (judged only where the
+        # surroundings are fully sampled, so a silhouette's rim is not taken for a crease).
+        # Each region is judged against itself, so a near neighbour is not a crease.
+        sigma = max(2., 9. * unit)
+        pad = int(3 * sigma) + 2
+        crease = np.zeros(drawn.shape)
+        for r in np.unique(ids[fin]):
+            ys, xs = np.nonzero((ids == r) & fin)
+            box = (slice(max(ys.min() - pad, 0), ys.max() + pad + 1),
+                   slice(max(xs.min() - pad, 0), xs.max() + pad + 1))
+            m = (ids[box] == r) & fin[box]
+            cover = ndi.gaussian_filter(m.astype(float), sigma)
+            around = ndi.gaussian_filter(nz[box] * m, sigma) / np.maximum(cover, 1e-6)
+            c = np.clip((around - nz[box]) / (near_scale * sigma * 1.2) - .25, 0, 1)
+            c *= np.clip((cover - .85) / .1, 0, 1)
+            crease[box] = np.where(m, c, crease[box])
+        contact = np.where(fin, np.maximum(contact, .75 * crease), 0.)
+    return core, np.clip(contact, 0, 1), reflected
+
+
 # --------------------------------------------------------------------------- planning marks
 class _Plan:
     """Marks and rubbing steps, planned in full before anything is drawn."""
@@ -215,7 +322,7 @@ def _lay_in(plan, ctx, role, density, rng, *, swatch=None, press=.62):
     dens = _sample(density, x, y)
     # Every place with tone gets its strokes; the tone sets their weight, not their number,
     # so the rubbed result is even rather than blotched.
-    keep = inside & _sample(ctx["drawn"], x, y) & (draw < np.clip(12 * dens, 0, 1))
+    keep = inside & _sample(ctx["drawn"], x, y) & (dens > .02 + .03 * draw)
     size = np.clip(_sample(ctx["size"], x, y), 0, 3).astype(int)
     angle = _sample(ctx["angle"], x, y) + jitter
     half = np.maximum(1., .5 * u * np.array((22., 19, 14, 8))[size] * lengths)
@@ -240,7 +347,7 @@ def _hatch(plan, ctx, role, density, rng, *, offset=0., spacing=1., weight=1., k
     m = len(x0)
     accept = rng.random(m)
     n_extra = rng.integers(0, 2, m)
-    patch_jit = rng.normal(0, .07, m)
+    patch_jit = rng.normal(0, .13, m)
     patch_len = rng.uniform(.9, 1.1, m)
     inside = (x0 < ctx["W"]) & (y0 < ctx["H"])
     x0, y0 = np.minimum(x0, ctx["W"] - 1), np.minimum(y0, ctx["H"] - 1)
@@ -255,12 +362,12 @@ def _hatch(plan, ctx, role, density, rng, *, offset=0., spacing=1., weight=1., k
     total = int(n_lines.sum())
     owner = np.repeat(np.arange(m), n_lines)
     index = np.arange(total) - np.repeat(np.cumsum(n_lines) - n_lines, n_lines)
-    across = (index - .5 * (n_lines[owner] - 1) + rng.normal(0, .12, total)) * gap[owner]
+    across = (index - .5 * (n_lines[owner] - 1) + rng.normal(0, .26, total)) * gap[owner]
     along = rng.normal(0, .16, total) * span[owner]
-    lens = span[owner] * rng.uniform(.6, 1.05, total)
-    tilt = rng.normal(0, .035, total)
-    curv = rng.normal(0, .0035, total) / max(u, .2)
-    press = rng.uniform(.82, 1.08, total)
+    lens = span[owner] * rng.uniform(.45, 1.1, total)
+    tilt = rng.normal(0, .06, total)
+    curv = rng.normal(0, .008, total) / max(u, .2)
+    press = rng.lognormal(0, .22, total)
     gate = rng.random(total)
     phase = rng.uniform(0, 4096, total)
     widths = rng.uniform(.85, 1.2, total)
@@ -270,12 +377,79 @@ def _hatch(plan, ctx, role, density, rng, *, offset=0., spacing=1., weight=1., k
     ok = keep[owner] & (x >= 0) & (y >= 0) & (x < ctx["W"]) & (y < ctx["H"])
     d = _sample(density, x, y)
     ok &= _sample(ctx["drawn"], x, y) & (gate < np.clip(1.5 * d, 0, 1))
-    pr = press * (.45 + .55 * np.clip(d, 0, 1)) * weight * np.clip(_sample(ctx["press"], x, y), .7, 1.25)
+    pr = (press * (.45 + .55 * np.clip(d, 0, 1)) * weight * np.clip(_sample(ctx["press"], x, y), .7, 1.25)
+          * _sample(ctx["grain"], x, y))
     op = np.clip(.45 + .55 * d, 0, 1)
     width = np.maximum(.9, u * 1.15 * widths)
     sw = None if swatch is None else swatch[y[ok].astype(np.intp), x[ok].astype(np.intp)]
     plan.marks(role, kind, x[ok], y[ok], (theta[owner] + tilt)[ok], np.maximum(1., .5 * lens[ok]),
                width[ok], pr[ok], op[ok], curv[ok], phase[ok], sw)
+
+
+def _strokes(plan, ctx, role, density, rng, *, cell=11., length=(11., 24.), group=(3, 6), gap=(2.2, 3.4),
+             weight=1., spread=.16, width=(1., 1.9), kind="stroke", swatch=None):
+    """Free chalk strokes in small loose groups, irregular in angle, length, bend and pressure.
+
+    Each seed lays a few roughly parallel strokes, as a hand does before it moves on.
+    Each stroke is three overlapping pulls along one curved path whose pressure rises
+    from a light touch, swells and lifts again by its own amounts. How many seeds take
+    and how hard they press both follow `density`."""
+    u = ctx["unit"]
+    H, W = ctx["H"], ctx["W"]
+    pts = _jittered_grid(H, W, max(1.5, cell * u), rng, jitter=.5)
+    gx, gy = pts.T
+    m = len(gx)
+    accept = rng.random(m)
+    spin = rng.normal(0, spread, m)
+    count = rng.integers(group[0], group[1] + 1, m)
+    spacing = u * rng.uniform(*gap, m)
+    inside = (gx < W) & (gy < H)
+    gx, gy = np.minimum(gx, W - 1), np.minimum(gy, H - 1)
+    dg = _sample(density, gx, gy)
+    take = inside & _sample(ctx["drawn"], gx, gy) & (accept < np.clip(1.6 * dg - .02, 0, 1))
+    gx, gy, spin, count, spacing = gx[take], gy[take], spin[take], count[take], spacing[take]
+    # A light tone is a few scattered strokes, not dense clumps of them.
+    count = np.maximum(1, np.round(count * np.clip(1.5 * dg[take], .25, 1))).astype(int)
+    theta_g = _sample(ctx["angle"], gx, gy) + spin
+    n = int(count.sum())
+    owner = np.repeat(np.arange(len(gx)), count)
+    index = np.arange(n) - np.repeat(np.cumsum(count) - count, count)
+    across = (index - .5 * (count[owner] - 1) + rng.normal(0, .2, n)) * spacing[owner]
+    half = u * rng.uniform(*length, n) * .5
+    along = rng.normal(0, .25, n) * half
+    theta = theta_g[owner] + rng.normal(0, .05, n)
+    c, s = np.cos(theta), np.sin(theta)
+    x0 = gx[owner] + along * c - across * s
+    y0 = gy[owner] + along * s + across * c
+    bend = rng.normal(0, .012, n) / max(u, .2)
+    mid = rng.lognormal(0, .3, n)
+    ends = np.column_stack((mid * rng.uniform(.25, .9, n), mid, mid * rng.uniform(.15, .8, n)))
+    wid = u * rng.uniform(*width, n)
+    phase = rng.uniform(0, 4096, n)
+    x0c, y0c = np.clip(x0, 0, W - 1), np.clip(y0, 0, H - 1)
+    d0 = _sample(density, x0c, y0c)
+    pfield = np.clip(_sample(ctx["press"], x0c, y0c), .7, 1.25) * _sample(ctx["grain"], x0c, y0c)
+    xs, ys, angs, halves, widths, presses, ops, curvs, phs = ([] for _ in range(9))
+    for k, t in enumerate((-2 / 3, 0., 2 / 3)):
+        a = t * half
+        side = bend * a * a
+        xs.append(x0 + a * c - side * s)
+        ys.append(y0 + a * s + side * c)
+        angs.append(theta + np.arctan(2 * bend * a))
+        halves.append(np.maximum(1., half * .45))
+        widths.append(np.maximum(.9, wid * (.75 + .25 * ends[:, k] / np.maximum(ends[:, 1], 1e-6))))
+        presses.append(ends[:, k] * (.45 + .55 * np.clip(d0, 0, 1)) * weight * pfield)
+        ops.append(np.clip(.5 + .5 * d0, 0, 1))
+        curvs.append(bend)
+        phs.append(phase + 97 * k)
+    x, y = np.concatenate(xs), np.concatenate(ys)
+    ok = (x >= 0) & (y >= 0) & (x < W) & (y < H)
+    ok[ok] = _sample(ctx["drawn"], x[ok], y[ok])
+    x, y = x[ok], y[ok]
+    pick = lambda parts: np.concatenate(parts)[ok]  # noqa: E731
+    sw = None if swatch is None else swatch[y.astype(np.intp), x.astype(np.intp)]
+    plan.marks(role, kind, x, y, pick(angs), pick(halves), pick(widths), pick(presses), pick(ops),
+               pick(curvs), pick(phs), sw)
 
 
 def _region_edges(scene, drawn, unit):
@@ -325,7 +499,7 @@ def _contours(plan, ctx, rng):
     e = np.concatenate(rows)
     r, ex, ey, nx, ny = e[:, 0].astype(int), e[:, 1], e[:, 2], e[:, 3], e[:, 4]
     k = len(r)
-    skip, jl, jw, jp, ph, jo = (rng.random(k), rng.uniform(.65, 1.2, k), rng.uniform(.85, 1.15, k),
+    skip, jl, jw, jp, ph, jo = (rng.random(k), rng.uniform(.5, 1.6, k), rng.uniform(.75, 1.3, k),
                                 rng.uniform(.85, 1.1, k), rng.uniform(0, 4096, k), rng.normal(0, .08, k))
     step = max(1.5, 2.2 * u)
     ox = np.clip(np.round(ex + step * nx), 0, W - 1).astype(int)
@@ -345,14 +519,18 @@ def _contours(plan, ctx, rng):
         own = outside | (dv > 0) | ((dv == 0) & (r < other))
     occl = np.where(outside, 1., occl)
     dark_here = ctx["dark"][yi, xi]
+    lit_here = ctx["lit"][yi, xi]
     if ctx["light2"] is not None:
-        turn = np.clip(.5 - .85 * (nx * ctx["light2"][0] + ny * ctx["light2"][1]), 0, 1)
+        # Only an edge that turns away from the light is found; one facing it is lost.
+        turn = np.clip(-1.4 * (nx * ctx["light2"][0] + ny * ctx["light2"][1]) - .05, 0, 1)
     else:
-        turn = np.clip(1.6 * dark_here, 0, 1)
-    shade = np.maximum(turn * (.35 + .65 * np.clip(2 * dark_here + .25, 0, 1)), dark_here)
-    shade = np.where(outside, np.maximum(shade, .2), shade)  # a lost edge still leaves a trace
-    strength = occl * shade * np.clip(.75 + .45 * found[yi, xi], .1, 1.2)
-    keep = own & (strength > .16) & (skip > .2)
+        turn = np.clip(1.8 * dark_here - .35, 0, 1)
+    shade = turn * (.3 + .7 * np.clip(2 * dark_here + .1, 0, 1))
+    shade = np.maximum(shade, np.clip(1.6 * dark_here - .5, 0, 1))
+    # Contact shadow is laid as tone on the far form, not as a line round the near one.
+    shade = shade * (1 - lit_here) * (1 - ctx["lost"][yi, xi])
+    strength = occl * shade * np.clip(.7 + .5 * found[yi, xi], 0, 1.2)
+    keep = own & (strength > .2) & (skip > .3)
     warm = ctx["warm"][yi, xi] > .45
     accent = ctx["accent"][yi, xi]
     tx, ty = -ny, nx
@@ -372,8 +550,8 @@ def _contours(plan, ctx, rng):
         plan.marks(role, "contour", cx[sel], cy[sel], angle[sel], half[sel], width[sel],
                    press[sel], np.clip(.55 + .45 * strength[sel], 0, 1), np.zeros(sel.sum()),
                    ph[sel], sw)
-    # Black accents where a found edge falls into deep shadow or covers a deeper form.
-    hard = keep & (strength > .62) & ((dark_here > .5) | (occl > .9) & (dark_here > .3)) & (skip > .45)
+    # Black accents only where an edge is the turn of a form deep in shadow.
+    hard = keep & (ctx["turn"][yi, xi] > .5) & (strength > .45) & (dark_here > .35) & (skip > .45)
     plan.marks("dark", "accent", cx[hard], cy[hard], angle[hard], .55 * half[hard],
                np.maximum(1., 1.25 * width[hard]), 1.05 * press[hard], np.ones(hard.sum()),
                np.zeros(hard.sum()), ph[hard])
@@ -427,6 +605,16 @@ def _validate_arrays(scene):
         raise ValueError(f"scene.firm must be a boolean array of shape {shape}")
 
 
+def _local_value(value, ids, mask):
+    """Value stretched to 0..1 within each region under `mask` (an accent's own range)."""
+    out = np.zeros(value.shape)
+    for r in np.unique(ids[mask]):
+        m = (ids == r) & mask
+        lo, hi = np.percentile(value[m], (4, 97))
+        out[m] = np.clip((value[m] - lo) / max(hi - lo, 1e-3), 0, 1)
+    return out
+
+
 def _accent_mask(scene, accent):
     if accent is None:
         return np.zeros(scene.ids.shape, bool), ()
@@ -469,6 +657,7 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     if omitted - SWATCHES.keys():
         raise ValueError("unknown chalk role in omit")
     accent_mask, accent_names = _accent_mask(scene, accent)
+    hint_dark, hint_lost = _hint_fields(scene, (scene.H, scene.W))
 
     paper_rng, marks_rng = (np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(2))
     H, W = scene.H, scene.W
@@ -495,51 +684,88 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
         near_scale = near_scale if near_scale > 0 else 1.
 
     dark = np.where(drawn, np.clip((PAPER_VALUE - value) / PAPER_VALUE, 0, 1), 0.)
-    hi = max(.74, float(np.percentile(value[drawn], 80))) if drawn.any() else 1.
+    core, contact, reflected = _structure(scene, drawn, facing, near, near_scale, unit)
+    lost = np.zeros((H, W)) if hint_lost is None else hint_lost * drawn
+    if hint_dark is not None:
+        contact = np.maximum(contact, hint_dark * drawn)
+    contact *= 1 - lost
+    # The darkest marks go to a form's turn from the light where it is in shadow, and to
+    # contact. A fold or turn that lives only in the value (a painted fold, or a Scene
+    # without depth) is a place darker than its own surroundings.
+    valley = np.clip((_masked_blur(value, drawn, max(2., 10 * unit)) - value) / .12, 0, 1) * drawn
+    turn = np.maximum(core, valley) * np.clip((dark - .15) / .35, 0, 1)
+    emph = np.clip(np.maximum(contact, turn), 0, 1) * (1 - lost)
+    # Reflected light opens the far side of a shadow.
+    shadow = dark * (1 - .45 * reflected * (1 - contact))
+    hi = max(.7, float(np.percentile(value[drawn], 75))) if drawn.any() else 1.
     light = np.clip((value - hi) / max(1 - hi, 1e-3), 0, 1)
     light = np.where(drawn, light * np.clip((facing + .05) / .45, 0, 1), 0.)
+    vloc = _local_value(value, scene.ids, accent_mask)
+    # An accent (a red cloth) keeps its fold crests open and lit.
+    light = np.maximum(light, accent_mask * .6 * np.clip((vloc - .62) / .3, 0, 1)
+                       * np.clip((facing + .15) / .45, 0, 1))
+    # Flesh takes white only in small touches on its top lights.
+    light = light * (1 - .6 * warm * (1 - accent_mask) * (1 - light))
+    # A plane turned to the light and a little above the paper's value takes white too,
+    # so a form whose lit edge is left without a line still separates from the sheet.
+    light = np.maximum(light, .55 * np.clip((facing - .35) / .4, 0, 1)
+                       * np.clip((value - PAPER_VALUE + .02) / .12, 0, 1) * (1 - warm))
+    lit = np.where(drawn, np.clip((value - .58) / .22, 0, 1) * np.clip((facing + .1) / .4, 0, 1), 0.)
     angle = _axial_blend(np.asarray(scene.hatch, float), HAND_DIAGONAL, .6)
+    grain = ndi.gaussian_filter(marks_rng.standard_normal((H, W)), max(2., 11 * unit))
+    grain = np.clip(1 + .32 * grain / (grain.std() + 1e-9), .5, 1.5)
     ctx = {"scene": scene, "unit": unit, "H": H, "W": W, "drawn": drawn, "value": value,
            "warm": warm, "dark": dark, "angle": angle, "size": np.asarray(scene.size),
            "press": np.asarray(scene.press, float), "firm": np.ones((H, W), bool),
            "near": near, "near_scale": near_scale, "light2": light2, "accent": accent_mask,
-           "noise": marks_rng.standard_normal((H, W))}
+           "noise": marks_rng.standard_normal((H, W)), "contact": np.clip(contact, 0, 1),
+           "turn": turn, "lit": lit, "lost": lost, "grain": grain}
     ctx["edges"] = _region_edges(scene, drawn, unit)
     plan = _Plan()
     neutral = 1 - warm
     accent_f = accent_mask.astype(float)
     sanguine_sw = np.where(accent_mask[..., None], np.asarray(WET_SANGUINE), np.asarray(SWATCHES["sanguine"]))
 
-    # 1. Lay-in, then the stump: a continuous half-tone that carries small forms.
-    half_tone = np.clip(dark / .5, 0, 1) ** .8
-    red_lay = warm * half_tone * (1 - .45 * np.clip((dark - .7) / .3, 0, 1)) * (1 + .35 * accent_f)
-    black_lay = .4 * np.clip((dark - .22) / .3, 0, 1) * (1 - .45 * np.clip((dark - .6) / .4, 0, 1)) * (.4 + .6 * neutral) * (1 - .85 * accent_f)
-    _lay_in(plan, ctx, "sanguine", red_lay, marks_rng, swatch=sanguine_sw)
-    _lay_in(plan, ctx, "dark", black_lay, marks_rng, press=.6)
-    # A broad stump on large planes, a fine one on small forms (fingers, features).
+    # 1. A light lay-in, rubbed a little: a half-tone that the strokes model over.
+    red_lay = .85 * warm * np.clip(shadow / .5, 0, 1) ** .8 * (1 - .45 * np.clip((shadow - .7) / .3, 0, 1))
+    red_lay = np.where(accent_mask, .06 + .8 * (1 - vloc) ** 2, red_lay)
+    black_lay = (.4 * np.clip((shadow - .25) / .3, 0, 1) * (.6 + .4 * emph) * (.4 + .6 * neutral)
+                 * (1 - .85 * accent_f * (1 - emph)))
+    _lay_in(plan, ctx, "sanguine", red_lay, marks_rng, swatch=sanguine_sw, press=.55)
+    _lay_in(plan, ctx, "dark", black_lay, marks_rng, press=.55)
+    # A broad stump on large neutral planes; flesh and the accent keep their strokes.
     broad = np.asarray(scene.size) <= 1
-    plan.rub(max(1., 6.5 * unit), .97, where=broad)
-    plan.rub(max(.8, 3.2 * unit), .95, where=~broad)
-    plan.rub(max(.6, 1.2 * unit), .6)
+    soft = warm < .5
+    plan.rub(max(1., 6.5 * unit), .62, where=broad & soft)
+    plan.rub(max(.8, 3.2 * unit), .6, where=~broad & soft)
+    plan.rub(max(.8, 2.6 * unit), .5, where=~soft & ~accent_mask)
+    plan.rub(max(1., 5. * unit), .85, where=accent_mask)
 
-    # 2. Hatching: red over the warm half-tones and shadows, black over the shadow cores,
-    #    crossing strokes only in the deepest darks.
-    red_hatch = warm * np.clip((dark - .1) / .5, 0, 1) * (1 - .35 * np.clip((dark - .75) / .25, 0, 1))
-    red_hatch = np.clip(red_hatch * (1 + .4 * accent_f), 0, 1)
-    black_hatch = np.clip((dark - (.42 - .22 * neutral)) / .4, 0, 1) * (1 - .75 * accent_f * (dark < .78))
-    deep = .7 * np.clip((dark - .8) / .15, 0, 1)
-    _hatch(plan, ctx, "sanguine", red_hatch, marks_rng, swatch=sanguine_sw)
-    _hatch(plan, ctx, "dark", black_hatch, marks_rng, weight=.9, spacing=1.15)
+    # 2. Modelling: irregular red strokes over flesh and warm colour; black hatching in the
+    #    shadows, heaviest at the turns and contacts and open in reflected light; crossing
+    #    strokes only in the deepest darks at a turn or contact.
+    red_str = (warm * np.clip(.2 + .8 * np.clip(shadow / .45, 0, 1) + .4 * turn, 0, 1)
+               * (1 - .3 * np.clip((shadow - .75) / .25, 0, 1)) * (1 - .8 * light))
+    red_str = np.where(accent_mask, np.clip(.04 + .96 * (1 - vloc) ** 2.2, 0, 1), red_str)
+    _strokes(plan, ctx, "sanguine", red_str, marks_rng, swatch=sanguine_sw, weight=1.35)
+    black_body = (np.clip((shadow - (.42 - .22 * neutral)) / .4, 0, 1) * (.55 + .45 * emph)
+                  * (1 - .8 * accent_f * (1 - emph)))
+    _hatch(plan, ctx, "dark", black_body, marks_rng, weight=.85, spacing=1.15)
+    accents = emph * np.clip((shadow - .12) / .3, 0, 1) * (.55 + .45 * neutral)
+    _strokes(plan, ctx, "dark", accents, marks_rng, cell=7., length=(5., 12.), group=(2, 4),
+             gap=(2., 3.2), weight=1.05, spread=.3, width=(.9, 1.6), kind="turn")
+    deep = .7 * np.clip((dark - .8) / .15, 0, 1) * np.clip(1.8 * emph - .2, 0, 1)
     _hatch(plan, ctx, "dark", deep, marks_rng, offset=.72, spacing=1.1, weight=.9, kind="cross",
            length=.8)
 
-    # 3. Contours, found and lost, with black accents.
+    # 3. Contours, on the shadow side only, with black accents at the deepest turns.
     _contours(plan, ctx, marks_rng)
 
-    # 4. White on the lit planes, hatched and lightly rubbed.
-    _hatch(plan, ctx, "white", light, marks_rng, spacing=1.05, weight=.95, length=.85)
+    # 4. White on the lit planes, in strokes, lightly rubbed.
+    _strokes(plan, ctx, "white", light, marks_rng, cell=6.5, length=(5., 11.), group=(2, 4),
+             weight=.95, spread=.25, width=(.8, 1.4), kind="light")
     _lay_in(plan, ctx, "white", .3 * np.clip((light - .7) / .3, 0, 1), marks_rng, press=.45)
-    plan.rub(max(.6, 1.1 * unit), .45, where=light > .2)
+    plan.rub(max(.6, 1.1 * unit), .4, where=light > .2)
 
     _draw(sheet, plan, ctx, omitted)
     rgb = sheet.finish(_PAPER_PROFILE["paper"]["relief"])

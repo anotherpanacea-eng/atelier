@@ -19,23 +19,32 @@ stats, rgb = render(figure, "figure-chalk.png", seed=11)
 1. **Value.** Each region is keyed to its own lightest light, with the
    modelling stretched, as a draughtsman exaggerates it. Local colour
    only lowers the scale. Values near the paper's tone get no chalk.
-2. **Lay-in and stump.** Light broad strokes over the half-tones and
-   shadows: sanguine on flesh and warm colour, black on neutrals. They
-   are rubbed inside each region, broadly on large planes and finely on
-   small forms. The rubbed tone carries forms too small for hatching,
-   such as fingers.
-3. **Hatching.** Patches of parallel strokes that nearly tile the plane,
-   about 2–4 px apart at plate size. They follow the Scene's `hatch`
-   direction, pulled partly toward one hand's diagonal. The Scene's
-   `size` sets their spacing. Red hatching goes over the warm
-   half-tones and black over the shadow cores. A second, crossing layer
-   is added only in the deepest darks.
-4. **Contours.** Short broken pulls along region edges. An edge is
-   found where it turns away from the light or covers a farther form,
-   and lost into the paper on the light side. Black accents mark the
-   deepest occlusions.
-5. **White.** Hatching and a few rubbed touches, only where the value
-   is high and the surface faces the light.
+2. **Where the darks go.** The darkest marks are saved for two places:
+   the *turn* of a form, the band just past the light where it turns
+   into shadow (or a place darker than its own surroundings, such as a
+   fold), and *contact*, where a form rests on or hides another. Contact
+   comes from depth discontinuities in the Scene's depth: the farther
+   side of the jump is shadowed, strongly for a small jump and not at
+   all for a form far in front (`CONTACT_REACH`). The far side of a
+   shadow is opened by reflected light.
+3. **Lay-in and stump.** Light broad strokes over the half-tones and
+   shadows: sanguine on flesh and warm colour, black on neutrals,
+   rubbed inside each region. Large neutral planes are stumped more;
+   flesh and the accent only a little, so their strokes stay visible.
+4. **Strokes and hatching.** Flesh and the accent are modelled with
+   small loose groups of roughly parallel chalk strokes. Each stroke
+   swells and lifts in pressure along a slightly bent path. Black
+   hatching follows the Scene's `hatch` direction, pulled partly toward
+   one hand's diagonal, and is weighted toward turns and contact. Short
+   black strokes mark the turns and contacts themselves; crossing
+   strokes appear only in the deepest of them.
+5. **Contours.** Short broken pulls, only where an edge turns away from
+   the light or the form is deep in shadow. An edge that meets the light
+   is left to the paper. Black accents mark the deepest turns.
+6. **White.** Strokes and a few rubbed touches where the value is high
+   and the surface faces the light, and on lit planes a little above the
+   paper's tone, so a form without a lit-side line still separates from
+   the sheet. Flesh takes white only on its top lights.
 
 The light-facing test uses screen normals derived from the Scene's
 depth: `figure_depth` from the figure builders, or the camera
@@ -51,8 +60,18 @@ decides how much chalk a light stroke leaves.
   every mark is planned. The other marks are identical to the full plate.
 - `accent="cloth"` (a part name, or a sequence of them) pushes that part
   to a stronger red. Its sanguine uses `WET_SANGUINE`, red chalk dipped in
-  water, and is laid and hatched more heavily. Black hatching stays only
-  in its deepest folds.
+  water. The part is modelled by its own light: its value is stretched to
+  its own range, red strokes gather in its shadows, and its crests stay
+  open and take white. Black stays at its turns and contacts.
+- `scene.mark_hints` (optional): a dict of masks of the plate's shape,
+  each bool, float weights in 0..1, or a `(mask, weight)` pair. Names in
+  `HINT_DARK` (`contact`, `occlusion`, `weight`, `pressure`, `crease`,
+  `fold`, `turn`, `core`, `shadow`, `accent`, `dark`, `emphasis`) add to
+  the contact field and draw the darkest marks there. Names in
+  `HINT_LOST` (`lost`, `lost_edge`, `light`, `lit`, `highlight`, `soft`)
+  lose contours and emphasis. Other names are ignored, and a Scene
+  without the attribute renders exactly as before. A recognised entry of
+  the wrong shape or with non-finite values raises `ValueError`.
 - The `ground` part (or ID 0) stays bare paper.
 
 Scene buffers are validated before drawing. Wrong shapes, non-finite
@@ -67,8 +86,8 @@ py -3.12 -m atelier.harness.compare_three_chalk --out out/three_chalk --docs doc
 
 ![Before and after crops](three-chalk.png)
 
-Top row: the full-plate pointing figure in the first three-chalk recipe
-(pointing hand, wrist, resting hand) at 1:1. Second row: the same Scene,
+Top row: the full-plate pointing figure in the earlier, ruled-hatching
+recipe (pointing hand, wrist, resting hand) at 1:1. Second row: the same Scene,
 crops and seed in this medium. Bottom row: a glass and a draped cloth on
 a block under one lamp, with the cloth as the red accent, also at 1:1.
 The full 1200 × 1600 plates are written to `--out`.

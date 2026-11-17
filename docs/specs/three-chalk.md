@@ -101,3 +101,42 @@ erasure and lifting, and animation or SVG output.
 - Judged by eye at 1:1: hatching follows form, paper shows, fingers
   read, edges are lost on the light side, and white sits only on lit
   planes.
+
+## Revision after visual review
+
+An outside read of the hatched version found: dark hatching fencing
+the wrist and hem; flesh that looked like smooth digital shading with a
+thin red outline and almost no strokes; ruled, mechanical darks; and a
+flat red cloth with stray blotches where it met the paper. The revision:
+
+- **No lit-side contour.** A boundary is drawn only where its outward
+  normal turns away from the light, or where the form is deep in shadow.
+  Lit planes a little above the paper's value take white instead, so a
+  form with no lit-side line still separates from the sheet.
+- **Darks at turns and contact.** `turn` is the band just past the
+  terminator (from the depth normals), or a place darker than its own
+  surroundings (folds that exist only in value). `contact` is the far
+  side of a depth discontinuity, fading with distance, strongest for a
+  small jump (a form resting on another), zero past `CONTACT_REACH`, plus
+  concave creases judged within each region. A silhouette's rim, where
+  depth falls away inside one form, is not an occluder. Black hatching
+  is weighted toward these places, and reflected light opens the far
+  side of a shadow. Contact is laid as tone on the far form, not as a
+  line round the near one; black contour accents mark only deep turns.
+- **Chalk strokes, not shading.** Flesh and the accent are modelled by
+  `_strokes`: small loose groups of roughly parallel strokes, each three
+  overlapping pulls along a bent path whose pressure swells and lifts by
+  its own amounts, modulated by a low-frequency pressure field. Flesh
+  is rubbed only lightly. Ruled hatching gets more angle, spacing,
+  length and pressure jitter.
+- **Modelled accent.** An accent region's value is stretched to its own
+  range; red density follows it, crests stay open and take white, and
+  every lay-in stroke is kept (weighted by tone, not thinned), so a
+  light tone is even rather than blotched.
+- **`mark_hints`.** An optional Scene attribute: a dict of masks (bool
+  or float weights, or `(mask, weight)` pairs) of the plate's shape.
+  Names in `HINT_DARK` (contact, occlusion, weight, crease, fold, turn,
+  ...) add to the contact field; names in `HINT_LOST` (lost, light, lit,
+  ...) suppress contours and emphasis. Other names are ignored; a
+  recognised entry of the wrong shape, non-finite, or a non-dict
+  attribute raises `ValueError`. Without the attribute nothing changes.

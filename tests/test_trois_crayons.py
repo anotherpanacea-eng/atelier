@@ -238,5 +238,112 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertEqual(a["marks_by_kind"], b["marks_by_kind"])
 
 
+    def _plan(self, scene, **kwargs):
+        plans = []
+        original = trois_crayons._draw
+
+        def keep_plan(sheet, plan, ctx, omitted):
+            plans.append((plan, ctx))
+            return original(sheet, plan, ctx, omitted)
+
+        with patch.object(trois_crayons, "_draw", keep_plan):
+            stats, rgb = trois_crayons.render(scene, **kwargs)
+        return plans[0][0], plans[0][1], stats, rgb
+
+    def test_lit_edges_left_to_paper_and_darks_at_turns_and_contact(self):
+        scene = build_plate_figure(300, 400, Identity(), pointing_pose())
+        plan, ctx, stats, _ = self._plan(scene, seed=2)
+        light = ctx["light2"]
+        self.assertIsNotNone(light)
+        emph = np.maximum(ctx["contact"], ctx["turn"])
+        shadow = ctx["drawn"] & (ctx["dark"] > .3)
+        contours = 0
+        for step in plan.steps:
+            if step[0] != "marks":
+                continue
+            m = step[3]
+            if step[2] == "contour":
+                # A pull runs along its edge; its outward normal is the tangent turned back.
+                facing_light = np.sin(m["angle"]) * light[0] - np.cos(m["angle"]) * light[1] > .15
+                lit = trois_crayons._sample(ctx["lit"], m["x"], m["y"]) > .2
+                self.assertFalse(np.any(facing_light & lit))
+                contours += len(m["x"])
+            if step[2] == "turn":
+                # The darkest strokes sit on turns and contacts, far above the shadows' mean.
+                self.assertGreater(trois_crayons._sample(emph, m["x"], m["y"]).mean(),
+                                   1.8 * emph[shadow].mean())
+        self.assertGreater(contours, 0)
+        self.assertGreater(stats["marks_by_kind"]["turn"], 0)
+        # The depth gives contact shadow: a hand resting on the skirt darkens the skirt.
+        skirt = scene.ids == scene.parts["skirt"]
+        self.assertGreater(ctx["contact"][skirt].max(), .5)
+
+    def test_skin_strokes_are_irregular_and_pressure_varied(self):
+        scene = build_plate_figure(300, 400, Identity(), pointing_pose())
+        plan, ctx, _, _ = self._plan(scene, seed=2)
+        strokes = [step[3] for step in plan.steps
+                   if step[0] == "marks" and step[1] == "sanguine" and step[2] == "stroke"]
+        self.assertTrue(strokes)
+        m = strokes[0]
+        self.assertGreater(m["press"].std() / m["press"].mean(), .3)
+        # Not ruled: the angle departs from the local hatch direction by varied amounts.
+        local = trois_crayons._sample(ctx["angle"], m["x"], m["y"])
+        off = np.angle(np.exp(2j * (m["angle"] - local))) / 2
+        self.assertGreater(off.std(), .1)
+        self.assertGreater(np.ptp(m["curv"]), 0)
+
+    def test_accent_is_modelled_by_its_own_light(self):
+        from atelier.builders.scene_kit import Scene
+        scene = Scene(96, 128)
+        scene.parts = {"cloth": 11}
+        scene.ids[16:112, 16:80] = 11
+        # A red cloth lit from the top: lighter above, deep red below.
+        scene.want[..., 0] = np.linspace(70, 22, 128)[:, None]
+        scene.want[..., 1:] = (48, 34)
+        scene.hatch[:] = 1.2
+        _, rgb = trois_crayons.render(scene, seed=3, accent="cloth")
+        lum = rgb.mean(-1)
+        top, bottom = lum[24:48, 24:72].mean(), lum[80:104, 24:72].mean()
+        self.assertGreater(top, bottom + .08)
+
+    def test_mark_hints_strengthen_or_lose_darks_and_are_optional(self):
+        from atelier.builders.scene_kit import Scene
+
+        def scene():
+            s = Scene(96, 128)
+            s.parts = {"block": 11}
+            s.ids[16:112, 16:80] = 11
+            s.want[..., 0] = np.linspace(65, 35, 128)[:, None]
+            s.hatch[:] = .4
+            return s
+
+        _, plain = trois_crayons.render(scene(), seed=4)
+        band = np.zeros((128, 96))
+        band[60:76, 16:80] = 1.
+        hinted = scene()
+        hinted.mark_hints = {"contact": band, "unrelated": np.ones((5, 5))}
+        _, pushed = trois_crayons.render(hinted, seed=4)
+        self.assertLess(pushed[60:76, 20:76].mean(), plain[60:76, 20:76].mean() - .02)
+        ignored = scene()
+        ignored.mark_hints = {"unrelated": band}
+        _, same = trois_crayons.render(ignored, seed=4)
+        np.testing.assert_array_equal(same, plain)
+        weighted = scene()
+        weighted.mark_hints = {"weight": (band.astype(bool), .5)}
+        _, half = trois_crayons.render(weighted, seed=4)
+        self.assertLess(half[60:76, 20:76].mean(), plain[60:76, 20:76].mean())
+        lost = scene()
+        lost.mark_hints = {"lost": np.ones((128, 96))}
+        stats, _ = trois_crayons.render(lost, seed=4)
+        self.assertNotIn("contour", stats["marks_by_kind"])
+        for bad in ({"contact": np.ones((10, 10))}, {"contact": np.full((128, 96), np.nan)},
+                    ["contact"]):
+            with self.subTest(bad=type(bad).__name__):
+                broken = scene()
+                broken.mark_hints = bad
+                with self.assertRaises(ValueError):
+                    trois_crayons.render(broken, seed=4)
+
+
 if __name__ == "__main__":
     unittest.main()

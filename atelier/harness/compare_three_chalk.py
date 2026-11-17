@@ -3,7 +3,7 @@
     py -3.12 -m atelier.harness.compare_three_chalk --out out/three_chalk
 
 Renders, at 1200 x 1600:
-  figure-before.png  the full-plate pointing figure in the first three-chalk recipe
+  figure-before.png  the full-plate pointing figure in the earlier hatched recipe
   figure-after.png   the same Scene and seed in the rebuilt medium
   still-life.png     a glass and a draped cloth on a block under one lamp, the cloth
                      as the one pushed red accent
@@ -63,7 +63,7 @@ def still_life_scene(width=PLATE[0], height=PLATE[1]):
 
 
 def _before(scene_path, out_path, worktree):
-    """Render with the first recipe from #21's commit, in a child process, for the same Scene."""
+    """Render with the earlier recipe at BEFORE_COMMIT, in a child process, for the same Scene."""
     code = (
         "import pickle, sys, types, importlib.util\n"
         "spec = importlib.util.spec_from_file_location('old_tc', sys.argv[1])\n"
@@ -79,8 +79,8 @@ def _before(scene_path, out_path, worktree):
     old.unlink()
 
 
-# The first three-chalk recipe, as committed on the full-plate figure branch.
-BEFORE_COMMIT = "0c075be"
+# The hatched recipe as it stood before the lit-edge and form-turn rework.
+BEFORE_COMMIT = "f2d85fa"
 
 
 def _sheet(before, after, still):
