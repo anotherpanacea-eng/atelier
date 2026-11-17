@@ -149,5 +149,39 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertFalse(np.array_equal(a, c))
 
 
+    def test_marks_stay_inside_soft_edged_regions(self):
+        from atelier.builders.scene_kit import Scene
+        scene = Scene(96, 128)
+        scene.parts = {"warm": 11, "grey": 12}
+        scene.ids[:, :48] = 11
+        scene.ids[:, 48:] = 12
+        ramp = np.linspace(30, 80, 128)[:, None]
+        scene.want[..., 0] = ramp
+        scene.want[:, :48, 1:] = (20, 22)
+        scene.hatch[:] = .3
+        scene.form[:] = .3
+        regions = []
+
+        class RegionSheet(ToolSheet):
+            def mark(self, tool, cx, cy, *args, **kwargs):
+                before = self.rgb.copy()
+                super().mark(tool, cx, cy, *args, **kwargs)
+                changed = np.any(self.rgb != before, axis=-1)
+                regions.append(set(np.unique(scene.ids[changed]).tolist()) - {kwargs["r"]})
+
+        with patch.object(trois_crayons, "ToolSheet", RegionSheet):
+            trois_crayons.render(scene, seed=3, accent="warm")
+        self.assertTrue(regions)
+        self.assertFalse(any(regions))
+
+    def test_rejects_non_array_buffers(self):
+        for name in ("want", "ids"):
+            with self.subTest(name=name):
+                scene = build_figure(64, 80, Identity(), pointing_pose())
+                setattr(scene, name, getattr(scene, name).tolist())
+                with self.assertRaises(ValueError):
+                    trois_crayons.render(scene)
+
+
 if __name__ == "__main__":
     unittest.main()

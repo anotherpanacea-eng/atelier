@@ -379,6 +379,9 @@ def _rub(sheet, ids, drawn, regions, sigma, strength, where):
 
 
 def _draw(sheet, plan, ctx, omitted):
+    # Every place counts as a firm edge, so each mark stays inside the region it
+    # starts in: soft transitions come from value and stumping, never from
+    # pigment crossing into a neighbouring form or onto the paper.
     ids, firm = ctx["scene"].ids, ctx["firm"]
     regions = np.unique(ids[ctx["drawn"]])
     for step in plan.steps:
@@ -400,6 +403,9 @@ def _draw(sheet, plan, ctx, omitted):
 def _validate_arrays(scene):
     """Shapes, types and finiteness of the Scene buffers the medium reads."""
     shape = (scene.H, scene.W)
+    for name in ("ids", "want", "form", "hatch", "press", "size", "firm"):
+        if not isinstance(getattr(scene, name, None), np.ndarray):
+            raise ValueError(f"scene.{name} must be a numpy array")
     _scene_array(scene, "ids", shape, id_map=True)
     _scene_array(scene, "want", shape + (3,))
     for name in ("form", "hatch", "press", "size"):
@@ -476,7 +482,7 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     angle = _axial_blend(np.asarray(scene.hatch, float), HAND_DIAGONAL, .6)
     ctx = {"scene": scene, "unit": unit, "H": H, "W": W, "drawn": drawn, "value": value,
            "warm": warm, "dark": dark, "angle": angle, "size": np.asarray(scene.size),
-           "press": np.asarray(scene.press, float), "firm": np.asarray(scene.firm, bool) | ~drawn,
+           "press": np.asarray(scene.press, float), "firm": np.ones((H, W), bool),
            "near": near, "near_scale": near_scale, "light2": light2, "accent": accent_mask,
            "noise": marks_rng.standard_normal((H, W))}
     ctx["edges"] = _region_edges(scene, drawn, unit)
