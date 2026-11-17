@@ -194,6 +194,12 @@ class Ghost(unittest.TestCase):
         self.assertGreater(lum(full)[inner].mean(), lum(b)[inner].mean() + 4)
         far = ~ndimage.binary_dilation(other["ids"] == 6, iterations=8)
         self.assertTrue(np.array_equal(a[far], b[far]))
+        # Without the press's squash, nothing at all changes outside the part's second position.
+        kw = dict(KW, squash=0)
+        a0 = MT.render_monotype(firm, "monotype", **kw)
+        b0 = MT.render_monotype(firm, "monotype", second_wipe=(other, "door", .5), **kw)
+        outside = other["ids"] != 6
+        self.assertTrue(np.array_equal(a0[outside], b0[outside]))
 
     def test_second_wipe_is_checked(self):
         sc = room(door_x=110)

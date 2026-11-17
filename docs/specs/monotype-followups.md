@@ -55,11 +55,13 @@ and `rocker=.26` (item 5).
   The thin lights are labelled into components. A component shorter than `scratch_min_len`
   (its extent along its main axis, from its second moments) is a small mark. An aspect-ratio
   test was tried and dropped: it marked glass rims and curved highlights, which are thin but
-  round. The accent part and the small marks, dilated by the scratch's width and burr, form a
-  no-scratch mask. Each scratch keeps only the longest run of its path that stays out of the
-  mask, and re-tapers its ends there. A path entirely inside the mask lifts nothing. Pixels away
-  from cut scratches are untouched. A scratch whose clear run is shorter than `scratch_min_len`
-  is not drawn. The mark filter and length limit apply to the monotype's stick; the mezzotint's
+  round. The small marks and the accent part, each dilated by the scratch's width and burr, are
+  no-scratch masks. A scratch is first split at the marks, and runs shorter than
+  `scratch_min_len` are dropped (this does not depend on the accent). The accent then splits the
+  remaining runs with no length test, so pixels away from the accent are the same with or
+  without it. Every clear run is lifted, tapered at its ends. A path entirely inside a mask lifts
+  nothing. (Review found that keeping only the longest run, or length-testing fragments cut by
+  the accent, changed pixels far from the part.) The mark filter and length limit apply to the monotype's stick; the mezzotint's
   burnished lines (short, fine lights such as rims and ripples are their job) keep off the
   accent part only.
 - **Whorls.** The ridge term is blended toward its mean off skin (1 on tagged parts), so a plain

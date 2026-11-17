@@ -360,6 +360,11 @@ def _trace(y, x, dy, dx, field_ok, step, maxlen, rng, bend=.06):
     return np.array(back[::-1] + [(y, x)] + fwd)
 
 
+def _arc(path):
+    """Arc length at each point of a path."""
+    return np.concatenate([[0], np.cumsum(np.hypot(*np.diff(path, axis=0).T))])
+
+
 def _path_frame(path, y0, y1, x0, x1):
     """For the box's pixels: signed distance across the path, arc length along it."""
     yy, xx = np.mgrid[y0:y1, x0:x1].astype(float)
@@ -624,7 +629,8 @@ class _Plate:
         # The mark filter is for the monotype's stick. A mezzotint's burnisher point is meant to polish
         # short, fine lights (a rim, ripples), so it keeps only the accent part clear.
         stick = p.process == "monotype"
-        clear = self._no_scratch(top > .6 * thr, marks=stick)
+        marks = self._no_scratch(top > .6 * thr) if stick else None
+        accent = self._reach(self.keep_clear)
         min_len = p.scratch_min_len * k if stick else 0.0
         for _ in range(p.scratches):
             i = int(np.argmax(left))
@@ -648,27 +654,36 @@ class _Plate:
             nj = int(length // 3) + 3
             jit = np.interp(along, np.arange(nj) * 3.0, 1 + .25 * rng.standard_normal(nj))
             done = np.abs(across) < 2.5 * k + w
-            # The stick keeps off the accent part and off small marks: the path is lifted only along its
-            # runs that stay clear of them, each tapered at its ends, so a cut changes nothing elsewhere.
-            runs = [(0.0, length)]
-            if clear is not None:
+            # The stick keeps off small marks and off the accent part: the path is lifted only along its
+            # runs that stay clear of them, each tapered at its ends. Runs between marks shorter than
+            # min_len are dropped (a dab or the edge of a small mark). The accent then only splits the
+            # runs that are left, without a length test, so it changes nothing away from its part.
+            sp = None
+            runs = [(0, len(path))]
+            for mask, shortest in ((marks, min_len), (accent, 0.0)):
+                if mask is None:
+                    if shortest > 0:
+                        sp = _arc(path) if sp is None else sp
+                        runs = [(i0, i1) for i0, i1 in runs if sp[i1 - 1] - sp[i0] >= shortest]
+                    continue
                 pts = np.clip(path.astype(int), 0, [self.H - 1, self.W - 1])
-                ok_pts = ~clear[pts[:, 0], pts[:, 1]]
-                if not ok_pts.all():
-                    sp = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(path, axis=0).T))])
-                    runs, run0 = [], None               # runs of clear points [i, j), at least 3 long
-                    for j, good in enumerate(np.append(ok_pts, False)):
-                        if good and run0 is None:
-                            run0 = j
-                        elif not good and run0 is not None:
-                            if j - run0 >= 3:
-                                runs.append((sp[run0], sp[j - 1]))
-                            run0 = None
-            # Too short for a line drawn with a stick: a dab or the edge of a small mark.
-            runs = [(a_, b_) for a_, b_ in runs if b_ - a_ >= min_len]
+                good = ~mask[pts[:, 0], pts[:, 1]]
+                sp = _arc(path) if sp is None else sp
+                split = []
+                for i0, i1 in runs:
+                    j0 = None
+                    for j in range(i0, i1 + 1):
+                        if j < i1 and good[j]:
+                            j0 = j if j0 is None else j0
+                        elif j0 is not None:
+                            if j - j0 >= 3 and sp[j - 1] - sp[j0] >= shortest:
+                                split.append((j0, j))
+                            j0 = None
+                runs = split
             if not runs:
                 left[y0:y1, x0:x1][done] = 0
                 continue
+            runs = [(0.0, length)] if runs == [(0, len(path))] else [(sp[i0], sp[i1 - 1]) for i0, i1 in runs]
             if len(runs) == 1:
                 sa, sb = runs[0]
                 seg = np.minimum(along - sa, sb - along)
@@ -684,12 +699,19 @@ class _Plate:
             left[y0:y1, x0:x1][done] = 0
             self.count(name)
 
-    def _no_scratch(self, thin, marks=True):
-        """Where the stick may not go: the keep-clear part, and small compact lights (marks such as
-        prints or dabs, as opposed to long thin lines), each dilated by a scratch's reach."""
+    def _reach(self, m):
+        """A no-scratch mask dilated by a scratch's reach (None stays None)."""
+        if m is None or not m.any():
+            return None
         p, k = self.p, self.k
-        clear = None if self.keep_clear is None else self.keep_clear.copy()
-        if marks and p.scratch_min_len > 0:
+        return ndimage.binary_dilation(m, iterations=max(1, int(round(p.scratch_w * k + 1.5 * k + 1))))
+
+    def _no_scratch(self, thin):
+        """Small compact lights (marks such as prints or dabs, as opposed to long thin lines), where
+        the stick may not go, dilated by a scratch's reach."""
+        p, k = self.p, self.k
+        clear = None
+        if p.scratch_min_len > 0:
             lab, n = ndimage.label(thin, structure=np.ones((3, 3)))
             if n:
                 yy, xx = np.nonzero(lab)
@@ -710,11 +732,8 @@ class _Plate:
                 mark[0] = False
                 m = mark[lab]
                 if m.any():
-                    clear = m if clear is None else clear | m
-        if clear is None or not clear.any():
-            return None
-        reach = max(1, int(round(p.scratch_w * k + 1.5 * k + 1)))
-        return ndimage.binary_dilation(clear, iterations=reach)
+                    clear = m
+        return self._reach(clear)
 
     def polish(self):
         """Mezzotint: the burnisher polishes the lightest passages smooth."""
@@ -733,7 +752,8 @@ class _Plate:
         that part's pixels only, taking `strength` of the ink still between the plate and that light.
         It draws from its own generator, so the rest of the print is unchanged."""
         p, k = self.p, self.k
-        soft = np.clip(ndimage.gaussian_filter(mask.astype(float), 1.2 * k) * 1.6, 0, 1)
+        # Softened inside the part's edge, never past it.
+        soft = np.clip(ndimage.gaussian_filter(mask.astype(float), 1.2 * k) * 1.6, 0, 1) * mask
         want2 = self.full * _film_for(np.clip(t2, 0, 1) ** p.gamma, p, self.tone)
         saved = self.want, self.guard_want, self.dy, self.dx, self.rng
         self.rng = rng

@@ -25,8 +25,9 @@ rgb = render_monotype(scene, "monotype", seed=1, openings="window")
    before.
 2. **Scratches.** The stick never scratches across the accent part, and it leaves small lights
    alone (marks that extend less than `scratch_min_len=18` px at the 580 px reference width; a
-   rim or a curve is long however thin). A scratch that would cross one is cut back to its
-   longest clear run, and one shorter than `scratch_min_len` is not drawn. Scratches are still
+   rim or a curve is long however thin). A scratch is drawn only along its clear runs, each
+   tapered at its ends. Runs between marks shorter than `scratch_min_len` are dropped; the
+   accent part only splits a scratch, so it changes nothing away from the part. Scratches are still
    chosen in the same order from the same random stream, so nothing else on the plate moves.
    The mark filter and the length limit are for the monotype's stick only. The mezzotint's
    burnisher point is meant to polish short fine lights (a rim, ripples), so it only keeps off
