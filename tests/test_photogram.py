@@ -1,0 +1,190 @@
+import unittest
+
+import numpy as np
+
+from atelier.builders.contact_shapes import (ContactShape, Plate, folded_sheet, from_mask, hand,
+                                             key, lace_strip)
+from atelier.mediums.photogram import Exposure, accent, expose, penumbra, print_photogram
+
+
+def _disc(plate, c, r):
+    yy, xx = np.mgrid[0:plate.H, 0:plate.W]
+    return ((((xx + .5) / plate.ppm - c[0]) ** 2 + ((yy + .5) / plate.ppm - c[1]) ** 2) <= r * r).astype(np.float32)
+
+
+def _edge_width(row):
+    """Pixels over which a profile crosses 10%..90% of its range."""
+    lo, hi = row.min(), row.max()
+    a, b = lo + .1 * (hi - lo), lo + .9 * (hi - lo)
+    return int(((row > a) & (row < b)).sum())
+
+
+class ExposureTests(unittest.TestCase):
+    def test_exposures_add(self):
+        P = Plate(60, 40, ppm=3)
+        s = from_mask(P, _disc(P, (30, 20), 8), name="d")
+        one = expose(P, [Exposure([s], .5)], dust=0, scatter=0, creep=0, falloff=0)
+        two = expose(P, [Exposure([s], .5), Exposure([s], .5)], dust=0, scatter=0, creep=0, falloff=0)
+        np.testing.assert_allclose(two, 2 * one, rtol=1e-5)
+        self.assertLess(one[60, 90], .01)            # under the opaque disc
+        self.assertAlmostEqual(float(one[5, 5]), .5, places=3)
+
+    def test_penumbra_grows_with_lift(self):
+        P = Plate(80, 30, ppm=4)
+        mask = np.zeros(P.shape, np.float32)
+        mask[:, :P.W // 2] = 1
+        widths = []
+        for lift in (0.0, 10.0, 30.0):
+            s = from_mask(P, mask, lift=lift, name="m")
+            E = expose(P, [Exposure([s])], dust=0, scatter=0, creep=0, falloff=0, source=.08)
+            widths.append(_edge_width(E[P.H // 2, P.W // 4: 3 * P.W // 4]))
+        self.assertLessEqual(widths[0], 2)
+        self.assertLess(widths[0], widths[1])
+        self.assertLess(widths[1], widths[2])
+        # width roughly lift * source: 30 mm * .08 = 2.4 mm = ~10 px
+        self.assertTrue(6 <= widths[2] <= 16, widths)
+
+    def test_penumbra_zero_width_is_identity(self):
+        a = np.random.default_rng(0).random((20, 20)).astype(np.float32)
+        np.testing.assert_array_equal(penumbra(a, np.zeros_like(a)), a)
+
+    def test_translucency_transmits(self):
+        P = Plate(60, 40, ppm=3)
+        s = from_mask(P, _disc(P, (30, 20), 10), transmittance=.5, name="t")
+        E = expose(P, [Exposure([s])], dust=0, scatter=0, creep=0, falloff=0)
+        self.assertAlmostEqual(float(E[60, 90]), .5, places=2)
+
+
+class PrintTests(unittest.TestCase):
+    def setUp(self):
+        self.P = Plate(150, 120, ppm=3)
+        self.h = hand(self.P, (75, 118), 0, side="right", palm="down", spread=.5, length=.7, name="h")
+
+    def test_negative_and_positive(self):
+        neg = print_photogram(self.P, [Exposure([self.h])], seed=1)
+        pos = print_photogram(self.P, [Exposure([self.h])], seed=1, mode="positive")
+        palm = self.h.part("palm") > .9
+        field = np.zeros(self.P.shape, bool)
+        field[90:150, 60:120] = True
+        field &= self.h.full("cover") < .01
+        lum_n = neg.rgb.mean(axis=2)
+        lum_p = pos.rgb.mean(axis=2)
+        self.assertGreater(lum_n[palm].mean(), 200)          # what blocked the light stays white
+        self.assertLess(lum_n[field].mean(), 70)
+        self.assertLess(lum_p[palm].mean(), 90)              # the positive reverses it
+        self.assertGreater(lum_p[field].mean(), 170)
+
+    def test_opaque_shape_is_not_flat(self):
+        neg = print_photogram(self.P, [Exposure([self.h])], seed=2)
+        inner = self.h.full("cover") > .99
+        lum = neg.rgb.mean(axis=2)[inner]
+        self.assertGreater(lum.std(), 1.5)                   # paper, fog, scatter, translucency
+        self.assertGreater(lum.mean(), 180)
+
+    def test_moved_fringe_varies(self):
+        a = self.h
+        b = hand(self.P, (75, 118), 7, side="right", palm="down", spread=.5, length=.7, name="h2")
+        prt = print_photogram(self.P, [Exposure([a], .55), Exposure([b], .45)], seed=3)
+        only_a = (a.full("cover") > .99) & (b.full("cover") < .01)
+        lum = prt.rgb.mean(axis=2)[only_a]
+        self.assertTrue(only_a.sum() > 50)
+        self.assertTrue(60 < lum.mean() < 200)               # a mid-grey ghost, not white or black
+        self.assertGreater(lum.std(), 4)                     # and not an even bevel
+
+    def test_determinism_and_names(self):
+        ex = [Exposure([self.h])]
+        a = print_photogram(self.P, ex, seed=5).rgb
+        b = print_photogram(self.P, ex, seed=5).rgb
+        np.testing.assert_array_equal(a, b)
+        other = hand(self.P, (40, 118), 0, length=.7, name="h")
+        with self.assertRaises(ValueError):
+            print_photogram(self.P, [Exposure([self.h, other])])
+        with self.assertRaises(ValueError):
+            print_photogram(self.P, ex, mode="sepia")
+
+    def test_accent_confined_to_part(self):
+        prt = print_photogram(self.P, [Exposure([self.h])], seed=4)
+        out = accent(prt, "h.index", strength=.8)
+        changed = np.abs(out.astype(int) - prt.rgb.astype(int)).sum(axis=2) > 0
+        part = self.h.part("index") > .5
+        self.assertTrue(changed.any())
+        self.assertFalse((changed & ~part).any())
+        with self.assertRaises(KeyError):
+            accent(prt, "h.sixth")
+
+
+class HandTests(unittest.TestCase):
+    def test_thumb_side(self):
+        P = Plate(200, 200, ppm=2)
+        cases = {("right", "down"): -1, ("left", "down"): 1, ("right", "up"): 1, ("left", "up"): -1}
+        for (side, palm), sign in cases.items():
+            j = hand(P, (100, 190), 0, side=side, palm=palm, forearm=0)["joints"] if False else \
+                hand(P, (100, 190), 0, side=side, palm=palm, forearm=0).joints
+            self.assertEqual(np.sign(j["thumb"][-1][0] - 100), sign, (side, palm))
+            # the thumb is the outermost digit on its side
+            xs = [j[f][-1][0] for f in ("index", "middle", "ring", "little")]
+            self.assertTrue(all(sign * (j["thumb"][-1][0] - x) > 0 for x in xs))
+
+    def test_five_digits_and_four_tips(self):
+        P = Plate(200, 220, ppm=3)
+        h = hand(P, (100, 210), 0, spread=.6, forearm=0)
+        self.assertEqual(sorted(k for k in h.joints if k != "wrist"),
+                         ["index", "little", "middle", "ring", "thumb"])
+        for f in ("index", "middle", "ring", "little"):
+            self.assertEqual(len(h.joints[f]), 4)
+        # a row across the finger middles crosses four separate fingers
+        y = int(h.joints["little"][2][1] * P.ppm)
+        row = h.full("cover")[y] > .5
+        runs = int(np.sum(row[1:] & ~row[:-1]))
+        self.assertEqual(runs, 4)
+
+    def test_curl_shortens_and_lifts(self):
+        P = Plate(200, 220, ppm=2)
+        flat = hand(P, (100, 210), 0, curl=0, forearm=0)
+        bent = hand(P, (100, 210), 0, curl=.8, forearm=0)
+        up = hand(P, (100, 210), 0, curl=.8, palm="up", forearm=0)
+        def reach(h):
+            return h.joints["middle"][0][1] - h.joints["middle"][-1][1]
+        self.assertLess(reach(bent), .7 * reach(flat))
+        self.assertGreater(up.joints["middle"][-1][2], 20)               # palm up: tips rise
+        self.assertLess(bent.joints["middle"][-1][2], 14)                # palm down: tips stay low
+        self.assertGreater(bent.joints["middle"][1][2], flat.joints["middle"][1][2] + 5)   # knuckles rise
+
+    def test_parts_inside_and_validation(self):
+        P = Plate(200, 220, ppm=2)
+        h = hand(P, (100, 210), 20, side="left")
+        cover = h.full("cover")
+        for name in ("palm", "thumb", "index.distal", "little.proximal", "forearm"):
+            self.assertTrue(np.all(h.part(name) <= cover + 1e-6), name)
+            self.assertGreater(h.part(name).sum(), 0, name)
+        for bad in (dict(side="middle"), dict(palm="sideways"), dict(spread=2), dict(curl=-.1)):
+            with self.assertRaises(ValueError):
+                hand(P, (100, 210), **bad)
+
+
+class ObjectTests(unittest.TestCase):
+    def test_objects_build(self):
+        P = Plate(120, 120, ppm=3)
+        lace = lace_strip(P, (10, 110), (110, 10), 30)
+        k = key(P, (60, 60), 30)
+        sheet = folded_sheet(P, (60, 60), (70, 90), 5)
+        for s in (lace, k, sheet):
+            self.assertIsInstance(s, ContactShape)
+            self.assertGreater(s.cover.sum(), 100)
+        self.assertTrue(0 < lace.transmittance[lace.cover > 0].mean() < 1)
+        # folded: where the flap lies over the sheet, two layers pass less light than one
+        both = (sheet.parts["flap"] > .99) & (sheet.parts["sheet"] > .99)
+        one = (sheet.parts["sheet"] > .99) & (sheet.parts["flap"] < .01)
+        self.assertLess(sheet.transmittance[both].mean(), sheet.transmittance[one].mean() - .1)
+        self.assertEqual(float(k.transmittance.max()), 0.0)
+
+    def test_offplate_shape_is_empty(self):
+        P = Plate(50, 50, ppm=2)
+        s = key(P, (500, 500))
+        self.assertEqual(s.full("cover").sum(), 0)
+        prt = print_photogram(P, [Exposure([s])], seed=1)
+        self.assertEqual(prt.rgb.shape, (P.H, P.W, 3))
+
+
+if __name__ == "__main__":
+    unittest.main()
