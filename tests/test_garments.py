@@ -124,7 +124,11 @@ class Shirt(unittest.TestCase):
         p = F.local(mesh(self.shirt, "shirt_body").vertices)
         past = np.abs(p[:, 0]) > F.half_w + .04
         self.assertTrue(past.any())
-        self.assertLess(p[past, 1].max(), -.03)                # nothing holds the shoulders up
+        fine = F.local(mesh(shirt_on_chair(CHAIR, step=.006), "shirt_lining").vertices)
+        tips = (np.abs(np.abs(fine[:, 0]) - (F.half_w - .0175)) < .004) & (np.abs(fine[:, 2]) < .004)
+        self.assertTrue(tips.any())
+        self.assertGreater(fine[tips, 1].min(), .015)           # the yoke, inside face too, clears the post tips
+        self.assertLess(p[past, 1].max(), -.03)              # nothing holds the shoulders up
         self.assertEqual(len(self.shirt.info["sleeves"]), 2)
         for line in self.shirt.info["sleeves"]:
             q = F.local(line)

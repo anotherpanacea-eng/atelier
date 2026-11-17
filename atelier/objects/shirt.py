@@ -122,7 +122,7 @@ def shirt_on_chair(chair_item, *, col=SHIRT, lining=SHIRT_IN, button_col=BUTTON,
     post = F.half_w - .0175
 
     def top_height(u):
-        tent = .011 * np.exp(-((np.abs(u) - post) / .014) ** 2)
+        tent = .0185 * np.exp(-((np.abs(u) - post) / .017) ** 2)       # clears the post tips (+.015)
         between = .008 + .0 * u
         # past the rail's ends nothing holds the cloth up: the shoulders slide off and drop
         x = np.maximum(np.abs(u) - F.half_w - .006, 0.0)     # (the coarsest quads still clear the rail)
@@ -446,8 +446,9 @@ def _turned_details(G, th, ss, side, axis_end, inner, cuff_p, btn_p, col, lining
     flap = np.stack([root + toward * (w * a) + nn * h for a, h in cols_w], 1)
     raw = tuple(.74 * v for v in lining)
     under = tuple(.9 * v for v in lining)
-    last = len(cols_w) - 2
-    cloth(inner, inner, orient(flap, nn[:, None, :]), under, raw, thickness=.0005,
+    flap_o = orient(flap, nn[:, None, :])
+    last = len(cols_w) - 2 if flap_o is flap else 0          # the free edge's quad, after any reversal
+    cloth(inner, inner, flap_o, under, raw, thickness=.0005,
           cols=lambda i, k: raw if k == last else under)
     # the stitch line beside it: a thin dark thread on the sleeve
     sew = np.stack([root - toward * .0012 + nn * .0011, root - toward * .0026 + nn * .0011], 1)
