@@ -96,3 +96,10 @@ Everything here is opt-in. With none of it, renders are byte-for-byte what they 
 --out DIR` regenerates `docs/object_kit_lamps.png` (flat layouts, before and after).
 
 ![Default object kit interior and close-ups, then the lamp-lit neutral version](../../docs/object_kit_lamps.png)
+
+## Bedding
+
+`atelier.objects.bedding.bed(...)` builds a bed, its fitted sheet, one cover and pillows, with
+tucked or thrown-back covers, creases and rumples, and hollows, mounds and pillow dents from an
+optional capsule-chain `Body` pose. Render it with `atelier.objects.softshade.soft_render` for
+smooth cloth under lamps. See [docs/bedding.md](../../docs/bedding.md).

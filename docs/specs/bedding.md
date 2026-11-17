@@ -96,14 +96,18 @@ scene = soft_render(camera, [item, ...], W, H, extra=room, lamps=[lamp], ambient
 - **Pillows.** Two surfaces (top and a flatter, resting bottom) over a pinched planform
   that meet at a seam, with a thin piping tube. A dent sinks the top, raises a rim beside
   it, and starts creases toward the corners and edges.
+- **Stroke directions.** Each cloth quad's tangent (the Scene's form angle, which the painted
+  mediums follow) runs down the fall where the cloth hangs, along the folds (the level direction)
+  where it slopes, and across the bed where it lies flat, so strokes wrap a dent and run down a
+  hanging fold.
 - **Soft shading.** The renderer lights each triangle by its own normal, so cloth at a
   close crop shows facets. Bedding meshes carry per-vertex normals (`mesh.vertex_normals`,
   an attribute the renderer ignores). `soft_render` finds which of those triangles each
   pixel shows (a second depth pass over those triangles only), interpolates the vertex
   normals barycentrically and recomputes the light with the kit's own lamp code and
   shadows. Lamps are the intended light: key-light shadows cost triangles times pixels, so
-  bedding scenes should use `key=0`. Budget: a 640x480 bed scene with one lamp renders in
-  about a minute. Body features are masked to the mattress top; a turn shorter than the
+  bedding scenes should use `key=0`. Budget: an 800x600 bedroom with one lamp renders in
+  a few minutes. Body features are masked to the mattress top; a turn shorter than the
   roll shrinks the roll, so a zero turn is exactly the made cover.
 
 ## Out of scope
@@ -120,6 +124,6 @@ printed patterns, and a top sheet turned down over the cover.
   a dented pillow is lower at the dent than a plump one; `soft_render` leaves non-cloth
   pixels and ids unchanged and makes cloth shading smoother (smaller second differences)
   than `render_items`; a render with no bedding through `soft_render` equals `render_items`.
-- `py -3.12 -m atelier.harness.compare_bedding --out DIR` writes `docs/bedding.png`: the
+- `py -3.12 -m atelier.harness.compare_bedding --out DIR` writes `docs/bedding.jpg`: the
   three kinds of picture in flat layout, scene pastel and scene oil, plus close crops,
   with no text in the image. `docs/bedding.md` documents usage.
