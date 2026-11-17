@@ -6,8 +6,11 @@ flat objects. Everything is in millimetres, seen straight down.
 
 ![Two hands, one moved between exposures; a lace strip; a key (positive); a folded translucent sheet](photogram.png)
 
-Top left: two hands palm down. The right hand was turned and opened between two exposures, with
-the lamp briefly on while it moved, and the still hand was hand-tinted afterwards. Top right: a
+Top: one exposure of a hand standing on its fingertip pads, its thumb and wrist raised
+(`tent=22, thumb_lift=16`). The pads that touch the paper print razor sharp; the edges soften
+back along each finger, and the lifted thumb, wrist and forearm fade, so the single print shows
+where the hand touched down. Middle left: two hands palm down. The right hand was turned and opened between two exposures, with
+the lamp briefly on while it moved, and the still hand was hand-tinted afterwards. Middle right: a
 lace strip. Bottom left: a key, printed as a positive from its paper negative. Bottom right: a sheet
 of tracing paper with one corner folded over and a torn lower edge.
 
@@ -37,17 +40,21 @@ clear), `lift` (height of the shadow-casting edge, mm) and `gap` (height of the 
 plus named `parts`, a `pivot` and a `tremor`.
 
 - `hand(plate, wrist, angle, side=, palm=, spread=, curl=, thumb=, thumb_curl=, length=,
-  forearm=, arm_rise=, press=)`: five digits with three phalanges per finger and a thumb with
+  forearm=, arm_rise=, press=, tent=, thumb_lift=)`: five digits with three phalanges per finger and a thumb with
   its metacarpal, joint swellings, thenar and hypothenar masses, wrist and forearm. The thumb sits
   on the correct side for left or right, palm up or down. `curl` is a number or a dict per finger:
   palm down, curled fingers keep their tips on the paper and the knuckles rise; palm up, they rise
   off it. Parts: `palm`, `thumb`, `index` ... `little`, each phalanx (`index.distal`,
   `thumb.metacarpal`), `wrist`, `forearm`. `joints` holds each digit's chain as (x, y, height).
+  `tent` (mm, palm down) holds the wrist that high with only the fingertip pads down, pressed
+  flat; every part's height grows with its distance back from the pads, and the hand then sways
+  about its pads. `thumb_lift` (mm) raises the thumb tip, rising from its base.
 - `lace_strip`, `key`, `folded_sheet` (with `torn=` edge), and `from_mask` for any 2D mask.
 
 ## What makes it look printed
 
-- **Penumbra by lift.** Pressed edges are sharp; the forearm leaving the paper fades out. Contact
+- **Penumbra by lift.** The penumbra width is `lift * source` per pixel. Pressed edges are
+  sharp; the forearm leaving the paper fades out; a tented hand goes from razor pads to soft wrist. Contact
   pressure varies along a hand's outline, so its softness wanders.
 - **Tremor.** Living things are averaged over a short random walk of small turns about the wrist,
   so blur grows toward the fingertips. A moved hand leaves a ghost whose width and softness vary

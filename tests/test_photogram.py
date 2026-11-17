@@ -1,6 +1,7 @@
 import unittest
 
 import numpy as np
+from scipy import ndimage as ndi
 
 from atelier.builders.contact_shapes import (ContactShape, Plate, folded_sheet, from_mask, hand,
                                              key, lace_strip)
@@ -259,6 +260,49 @@ class ReviewRoundThreeTests(unittest.TestCase):
         P = Plate(10, 10, ppm=2)
         prt = print_photogram(P, [Exposure([], 1.0)], developer={"strokes": 1})
         self.assertEqual(prt.rgb.shape, (P.H, P.W, 3))
+
+    def test_tent_defaults_unchanged(self):
+        P = Plate(140, 260, ppm=1.5)
+        a = hand(P, (70, 200), name="h")
+        b = hand(P, (70, 200), name="h", tent=0.0, thumb_lift=0.0)
+        np.testing.assert_array_equal(a.lift, b.lift)
+        np.testing.assert_array_equal(a.cover, b.cover)
+        self.assertEqual(a.pivot, b.pivot)
+
+    def test_tented_hand_edges_soften_with_height(self):
+        P = Plate(220, 300, ppm=3)
+        h = hand(P, (110, 230), side="right", spread=.4, curl=.2, thumb=.55, tent=22.0,
+                 thumb_lift=16.0, tremor=(0, 0), name="h")
+        edge = (h.full("cover") > .1) & (h.full("cover") < .9)
+        lift = h.full("lift")
+        # part masks sit a pixel or two inside the smooth-union outline
+        near = lambda part: ndi.maximum_filter(h.part(part), size=7) > .5
+
+        def edge_lift(part):
+            m = edge & near(part)
+            self.assertTrue(m.any(), part)
+            return float(np.median(lift[m]))
+
+        pads = max(edge_lift(f"{f}.distal") for f in ("index", "middle", "ring"))
+        thumb, wrist = edge_lift("thumb.distal"), edge_lift("wrist")
+        self.assertLess(pads, 1.5)
+        self.assertLess(pads * 6, thumb)
+        self.assertLess(pads * 8, wrist)
+        # one exposure: the printed edge is far wider at the wrist than at a fingertip pad
+        E = expose(P, [Exposure([h])], dust=0, scatter=0, creep=0, falloff=0, source=.16)
+        grad = np.hypot(*np.gradient(E))
+        sharp = lambda part: float(np.percentile(grad[edge & near(part)], 90))
+        self.assertGreater(sharp("middle.distal"), 2.5 * sharp("wrist"))
+        self.assertGreater(sharp("middle.distal"), 1.5 * sharp("thumb.distal"))
+        # it sways about the pads, not the wrist
+        self.assertLess(h.pivot[1], 120)
+
+    def test_tent_validation(self):
+        P = Plate(60, 60, ppm=1)
+        with self.assertRaises(ValueError):
+            hand(P, (30, 50), palm="up", tent=10.0)
+        with self.assertRaises(ValueError):
+            hand(P, (30, 50), thumb_lift=-1.0)
 
     def test_offplate_hand_keeps_parts(self):
         P = Plate(60, 60, ppm=2)

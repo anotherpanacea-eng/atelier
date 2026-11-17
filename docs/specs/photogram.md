@@ -26,7 +26,9 @@ Builder (`contact_shapes.py`), all lengths in mm, y down:
   plate-sized mask.
 - `hand(plate, wrist, angle=0, *, side="right", palm="down", spread=0.3,
   curl=0.0, thumb=0.3, length=1.0, forearm=110, arm_rise=8, press=0.75,
-  name="hand")`. `curl` is a scalar or a dict per finger
+  name="hand", tent=0.0, thumb_lift=0.0)`. `tent` (mm, palm down) raises the wrist with
+  only the fingertip pads on the paper; heights grow linearly back from the pads and the
+  pivot moves to the pads. `thumb_lift` (mm) raises the thumb tip. `curl` is a scalar or a dict per finger
   (`index, middle, ring, little`). Parts: `palm`, `thumb`, each finger, each
   phalanx (`index.proximal`, `.middle`, `.distal`; `thumb.metacarpal`,
   `.proximal`, `.distal`), `wrist`, `forearm`. Also returns `joints`.
@@ -96,8 +98,11 @@ perspective objects, 3D rendering of hands. Shapes are flat with height maps.
 - Hand builder: five digits; four separated fingertips when spread; thumb on
   the correct side for each `side`/`palm` combination; curl shortens the
   projected finger and raises its lift; parts are inside the silhouette.
+- Tented hand: edge lift at the pads is a fraction of that at the thumb tip and
+  wrist, and the printed edge is measurably steeper at the pads.
 - Accent changes pixels only inside the named part.
 - Determinism for equal seeds. The legacy harness still reproduces all cases.
 - `python -m atelier.harness.compare_photogram` writes `docs/photogram.png`,
-  a sheet with four plates and no text: two hands (one moved between two
+  a sheet with five plates and no text: a tented hand in one exposure (sharp
+  pads, soft thumb and wrist), two hands (one moved between two
   exposures), a lace strip, a key, and a folded translucent sheet.

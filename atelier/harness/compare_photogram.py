@@ -1,5 +1,5 @@
-"""Render the photogram demo sheet: two hands (one moved between exposures), lace, a key and a
-folded translucent sheet. The sheet carries no text.
+"""Render the photogram demo sheet: a hand tented on its fingertip pads in one exposure, two
+hands (one moved between exposures), lace, a key and a folded translucent sheet. The sheet carries no text.
 
     py -3.12 -m atelier.harness.compare_photogram --out docs/photogram.png [--plates DIR]
 """
@@ -39,6 +39,17 @@ def hands_plate():
     return accent(prt, "still", color=(198, 120, 96), strength=0.32, seed=3)
 
 
+def touchdown_plate():
+    """One exposure of a hand standing on its fingertip pads, thumb and wrist raised. Penumbra
+    width follows each part's height, so the pads print razor sharp and the edges soften back
+    along the fingers to the lifted thumb, wrist and forearm."""
+    P = Plate(300, 300, ppm=6)
+    h = hand(P, (150, 228), angle=4, side="right", palm="down", spread=0.45, curl=0.06,
+             thumb=0.55, thumb_curl=0.1, tent=20.0, thumb_lift=14.0, arm_rise=12,
+             tremor=(0.15, 0.04), name="touchdown")
+    return print_photogram(P, [Exposure([h], 1.0)], seed=51, source=0.13).rgb
+
+
 def lace_plate():
     P = Plate(230, 290, ppm=8)
     lace = lace_strip(P, (40, 300), (170, -10), 66, wave=4.5, seed=2)
@@ -57,7 +68,7 @@ def sheet_plate():
     return print_photogram(P, [Exposure([s], 1.0)], seed=41).rgb
 
 
-PLATES = {"hands": hands_plate, "lace": lace_plate, "key": key_plate, "sheet": sheet_plate}
+PLATES = {"touchdown": touchdown_plate, "hands": hands_plate, "lace": lace_plate, "key": key_plate, "sheet": sheet_plate}
 
 
 def _fit(img, h):
@@ -66,11 +77,12 @@ def _fit(img, h):
 
 
 def demo_sheet(plates, row_h=900, gap=36):
-    """Two rows on a plain bench: hands and lace, then key and folded sheet."""
-    rows = [[_fit(plates["hands"], row_h), _fit(plates["lace"], row_h)],
+    """Three rows on a plain bench: the tented hand, hands and lace, then key and folded sheet."""
+    rows = [[_fit(plates["touchdown"], row_h)],
+            [_fit(plates["hands"], row_h), _fit(plates["lace"], row_h)],
             [_fit(plates["key"], row_h), _fit(plates["sheet"], row_h)]]
     width = max(sum(im.width for im in r) + gap * (len(r) + 1) for r in rows)
-    sheet = Image.new("RGB", (width, 2 * row_h + 3 * gap), BENCH)
+    sheet = Image.new("RGB", (width, len(rows) * row_h + (len(rows) + 1) * gap), BENCH)
     y = gap
     for r in rows:
         x = (width - (sum(im.width for im in r) + gap * (len(r) - 1))) // 2
