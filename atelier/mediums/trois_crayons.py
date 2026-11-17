@@ -20,7 +20,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
-from atelier.builders.scene_regions import _scene_array
+from atelier.builders.scene_regions import _scene_array, _selected_parts, _visible_parts
 from atelier.mediums.drytools import ToolSheet
 
 
@@ -49,8 +49,17 @@ _HATCH_SPACING = np.array((3.5, 3.2, 2.8, 2.25))
 
 # --------------------------------------------------------------------------- reading the Scene
 def _drawn_mask(scene):
-    ground = getattr(scene, "parts", {}).get("ground", 0)
-    return (scene.ids != 0) & (scene.ids != ground)
+    """Everything but ID 0 and the visible `ground` part (resolved through any source IDs)."""
+    drawn = scene.ids != 0
+    if "ground" in getattr(scene, "parts", {}):
+        try:
+            masks, _ = _visible_parts(scene, ["ground"], scene.ids)
+        except ValueError as error:
+            if "no visible pixels" not in str(error):
+                raise
+        else:
+            drawn &= ~masks["ground"]
+    return drawn
 
 
 def _masked_blur(field, mask, sigma):
@@ -67,7 +76,9 @@ def _values(scene, drawn, unit):
     exaggerates modelling), and its local colour only lowers the scale."""
     L = _masked_blur(np.asarray(scene.want[..., 0], float), drawn, max(.6, .9 * unit)) / 100
     L = np.clip(L, 1e-3, 1)
-    ids = scene.ids
+    # Compact labels, so sparse or very large IDs cost nothing extra.
+    _, ids = np.unique(scene.ids, return_inverse=True)
+    ids = ids.reshape(scene.ids.shape)
     regions = np.unique(ids[drawn]) if drawn.any() else np.zeros(0, int)
     ref = np.ones(int(ids.max()) + 1)
     floor = np.full(int(ids.max()) + 1, SHADE_FLOOR)
@@ -422,13 +433,11 @@ def _accent_mask(scene, accent):
     if not isinstance(names, Sequence) or not names:
         raise ValueError("accent must be a part name or a sequence of part names")
     parts = getattr(scene, "parts", {})
-    mask = np.zeros(scene.ids.shape, bool)
     for name in names:
         if not isinstance(name, str) or name not in parts:
             raise ValueError(f"unknown accent part {name!r}")
-        ids = parts[name] if isinstance(parts[name], list) else [parts[name]]
-        mask |= np.isin(scene.ids, ids)
-    return mask, tuple(names)
+    masks, _ = _visible_parts(scene, _selected_parts(names), scene.ids)
+    return np.logical_or.reduce(list(masks.values())), tuple(names)
 
 
 def render(scene, out_path=None, *, seed=1, omit=(), accent=None):

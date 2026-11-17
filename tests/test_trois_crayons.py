@@ -183,5 +183,22 @@ class ThreeChalkTests(unittest.TestCase):
                     trois_crayons.render(scene)
 
 
+    def test_accent_resolves_source_ids_and_sparse_ids_are_cheap(self):
+        from atelier.harness.scenes import head_study
+        scene = head_study(96, 128)
+        self.assertTrue(hasattr(scene, "src_ids"))
+        _, plain = trois_crayons.render(scene, seed=2)
+        _, pushed = trois_crayons.render(scene, seed=2, accent="face")
+        self.assertFalse(np.array_equal(plain, pushed))
+
+        from atelier.builders.scene_kit import Scene
+        sparse = Scene(40, 40)
+        sparse.ids[:, :20] = 100_000_000
+        sparse.ids[:, 20:] = 7
+        sparse.want[..., 0] = np.linspace(30, 80, 40)[:, None]
+        stats, rgb = trois_crayons.render(sparse, seed=1)
+        self.assertTrue(np.isfinite(rgb).all())
+
+
 if __name__ == "__main__":
     unittest.main()

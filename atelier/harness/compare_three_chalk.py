@@ -110,7 +110,7 @@ def comparison(out, docs=None):
 
     from atelier.mediums import trois_crayons
 
-    out = Path(out)
+    out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     worktree = Path(__file__).resolve().parents[2]
     figure = figure_scene()
