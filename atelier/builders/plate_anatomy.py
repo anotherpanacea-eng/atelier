@@ -7,7 +7,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 
 from atelier.builders.articulated_hand import (
-    _FINGERS, _THUMB_LENGTHS, _THUMB_RADII, _chain, _ellipsoid, _over, _shaft, _transform,
+    _FINGERS, _chain, _ellipsoid, _over, _shaft, _transform,
 )
 from atelier.builders.head2 import sitter2
 from atelier.builders.posable_figure import DESIGN, LIGHT, _validate_arm, _validate_identity, FigurePose
@@ -28,20 +28,38 @@ REGIONS += tuple(f"{side}_{name}" for side in ("right", "left") for name in ARM_
 # Splay and flexion in the hand's local frame. Wrist pitch tilts the
 # gesture in depth, while yaw turns the palm about its long axis.
 GESTURES = {
-    "point": ((-5, (4, 7, 11)), (-1, (42, 103, 146)), (6, (51, 112, 156)),
-              (14, (60, 123, 162))),
-    "grip": ((-11, (-4, -8, -12)), (-2, (-2, -9, -17)), (6, (-3, -11, -16)),
-             (13, (-4, -9, -16))),
-    "open": ((-17, (1, 9, 14)), (-3, (4, 11, 18)), (9, (10, 21, 27)), (24, (14, 29, 37))),
-    "relaxed": ((-9, (13, 29, 43)), (-1, (16, 35, 53)), (9, (23, 44, 65)),
-                (18, (30, 57, 78))),
+    "point": ((-5, (4, 7, 11)), (-1, (48, 108, 150)), (5, (54, 116, 158)),
+              (11, (60, 124, 164))),
+    # A hand laid against the body: the digits stay together and follow
+    # the surface with a gentle, increasing curl rather than splaying.
+    "grip": ((-4, (3, 9, 14)), (-1, (4, 10, 15)), (3, (5, 12, 17)),
+             (6, (6, 13, 19))),
+    "open": ((-10, (2, 6, 9)), (-2, (2, 6, 9)), (6, (4, 9, 12)), (15, (6, 12, 15))),
+    "relaxed": ((-8, (13, 29, 43)), (-1, (16, 35, 53)), (7, (23, 44, 65)),
+                (14, (30, 57, 78))),
 }
+# The thumb chain starts at the carpometacarpal joint. Its first segment
+# (the metacarpal) lies inside the thenar mass, so the visible thumb grows
+# out of the palm with a web instead of leaving its side like a fifth finger.
+THUMB_BASE = (-.25, -.13, .03)
+THUMB_LENGTHS = (.36, .27, .23)
+THUMB_RADII = (.165, .140, .122, .100)
 THUMBS = {
-    "point": ((-49, -11, 48), (20, 37, 52)),
-    "grip": ((-40, -18, 30), (-5, -9, -12)),
-    "open": ((-53, -47, -36), (7, 18, 23)),
-    "relaxed": ((-50, -38, -16), (11, 25, 32)),
+    "point": ((-16, 8, 34), (34, 52, 44)),
+    "grip": ((-24, -15, -7), (-16, -9, -3)),
+    "open": ((-40, -34, -28), (8, 15, 19)),
+    "relaxed": ((-32, -20, -8), (14, 25, 32)),
 }
+FINGER_GIRTH = 1.16
+BACK_VIEW = ("grip",)
+BACK_LIFT = 1.0
+# Palm volumes in the hand frame: slab, knuckle row (which closes the gaps
+# between the finger roots), thenar and hypothenar eminences, and the heel.
+PALM = (((.0, -.47, -.03), (.47, .50, .15)),
+        ((.0, -.80, -.05), (.48, .15, .125)),
+        ((-.23, -.27, .035), (.22, .31, .15)),
+        ((.22, -.33, .005), (.18, .33, .12)),
+        ((.0, -.10, -.01), (.24, .20, .15)))
 PITCH_AND_ROLL = {"point": (12, 4), "grip": (-4, -5), "open": (-12, 5), "relaxed": (8, 2)}
 
 
@@ -67,22 +85,49 @@ def _hand_model(side, wrist, elbow, arm):
     transform = _transform(side, angle, yaw)
     c, s = np.cos(np.deg2rad(pitch)), np.sin(np.deg2rad(pitch))
     transform = transform @ np.array(((1, 0, 0), (0, c, -s), (0, s, c)))
+    if arm.hand in BACK_VIEW:
+        # A hand laid on the body shows its back; its digits curl into the body.
+        transform = transform @ np.diag((-1., 1., -1.))
+
+    # The back-view hand lies on the body: its palm side faces the cloth,
+    # so the hand is carried forward by the palm pads' depth.
+    lift = np.array((0, 0, BACK_LIFT if arm.hand in BACK_VIEW else 0.))
 
     def world(local):
-        return wrist + HAND_SCALE * (np.asarray(local) @ transform.T)
+        return wrist + lift + HAND_SCALE * (np.asarray(local) @ transform.T)
 
     joints = {name: world(_chain(base, lengths, (heading,) * 3, bends))
               for (name, (base, lengths, _)), (heading, bends)
               in zip(_FINGERS.items(), GESTURES[arm.hand])}
-    joints["thumb"] = world(_chain((-.28, -.31, .028), _THUMB_LENGTHS, *THUMBS[arm.hand]))
-    # A broad plane, radial pad, ulnar heel and transition to the wrist.
+    joints["thumb"] = world(_chain(THUMB_BASE, THUMB_LENGTHS, *THUMBS[arm.hand]))
     pads = [(world(center), transform @ np.diag(1 / (HAND_SCALE * np.asarray(radii))**2)
              @ transform.T)
-            for center, radii in (((.005, -.53, -.016), (.416, .55, .168)),
-                                  ((-.21, -.36, .025), (.212, .29, .138)),
-                                  ((.184, -.30, .002), (.180, .267, .124)),
-                                  ((.0, -.18, -.014), (.223, .231, .165)))]
+            for center, radii in PALM]
     return joints, pads, np.deg2rad(angle - 90)
+
+
+def _radii(name):
+    base = THUMB_RADII if name == "thumb" else _FINGERS[name][2]
+    return HAND_SCALE * FINGER_GIRTH * np.asarray(base)
+
+
+def _webs(joints):
+    """Skin webs between neighbouring proximal phalanges and at the thumb."""
+    webs = []
+    order = ("index", "middle", "ring", "little")
+    for a, b in zip(order[:-1], order[1:]):
+        pa = joints[a][0] + .34*(joints[a][1] - joints[a][0])
+        pb = joints[b][0] + .34*(joints[b][1] - joints[b][0])
+        r = .62 * min(_radii(a)[0], _radii(b)[0])
+        webs.append((joints[a][0], pb, r, r))
+        webs.append((pa, joints[b][0], r, r))
+    thumb = joints["thumb"]
+    web_root = thumb[1] + .42*(thumb[2] - thumb[1])
+    r = .55 * _radii("thumb")[1]
+    index = joints["index"]
+    webs.append((web_root, index[0] + .1*(index[1] - index[0]), r, .8*r))
+    return webs
+
 
 
 def _render_hand(x, y, joints, pads, wrist, arm):
@@ -91,9 +136,10 @@ def _render_hand(x, y, joints, pads, wrist, arm):
         _over(depth, shade, _ellipsoid(x, y, center, metric, LIGHT))
     digits_depth, digits_shade = np.full(x.shape, -np.inf), np.zeros(x.shape)
     directions = np.zeros(x.shape)
+    for a, b, r0, r1 in _webs(joints):
+        _over(depth, shade, _shaft(x, y, a, b, r0, r1, LIGHT))
     for name, chain in joints.items():
-        radii = _THUMB_RADII if name == "thumb" else _FINGERS[name][2]
-        front, tone = _tube(x, y, chain, HAND_SCALE * np.asarray(radii))
+        front, tone = _tube(x, y, chain, _radii(name))
         near = front > digits_depth
         digits_depth[near], digits_shade[near] = front[near], tone[near]
         delta = chain[-1, :2] - chain[-2, :2]
@@ -109,7 +155,7 @@ def _render_hand(x, y, joints, pads, wrist, arm):
             cx, cy, _ = distal[0] + .90 * (distal[1] - distal[0])
             u = ((x-cx)*dx + (y-cy)*dy) / length
             v = ((y-cy)*dx - (x-cx)*dy) / length
-            cap_z, cap_tone = _sphere(x, y, distal[1], HAND_SCALE * _FINGERS["index"][2][-1])
+            cap_z, cap_tone = _sphere(x, y, distal[1], _radii("index")[-1])
             nail = ((u / (length*.26))**2 + (v / 1.24)**2 < 1)
             nail &= (cap_z >= digits_depth - .22) & (cap_z > depth) & (cap_tone > .53)
     return depth, shade, digits_depth, digits_shade, directions, nail
@@ -118,6 +164,53 @@ def _render_hand(x, y, joints, pads, wrist, arm):
 def _soft_tone(tone, mask, sigma):
     weight = gaussian_filter(mask.astype(float), sigma)
     return gaussian_filter(np.where(mask, tone, 0), sigma) / np.maximum(weight, 1e-6)
+
+
+SKIN_PARTS = ("neck", "face", "right_forearm", "right_palm", "right_digits",
+              "left_forearm", "left_palm", "left_digits")
+
+
+def _occlude(rgb, depth, scene, scale):
+    """Darken skin that sits below its neighbourhood: finger roots, the gaps
+    between curled digits, the far side of an overlap and the eye sockets.
+    It is a local depth comparison, so the shading follows the geometry and
+    survives coarse chalk or ink marks as a structural accent."""
+    finite = np.isfinite(depth)
+    floor = depth[finite].min() if finite.any() else 0.
+    d = np.where(finite, depth, floor)
+    occlusion = np.zeros(d.shape)
+    for sigma, reach, weight in ((1.6, 2.6, .55), (4.5, 6.0, .45)):
+        around = gaussian_filter(d, sigma*scale)
+        occlusion += weight*np.clip((around - d) / reach, 0, 1)
+    skin = np.isin(scene.ids, [scene.parts[name] for name in SKIN_PARTS])
+    rgb[skin] *= 1 - .42*np.clip(occlusion[skin], 0, 1)[:, None]
+
+
+def _blob(x, y, center, rx, ry):
+    return np.exp(-((x-center[0])/rx)**2 - ((y-center[1])/ry)**2)
+
+
+def _face_planes(lm, x, y, hh):
+    """Planes a draughtsman states on a face lit from the upper left: the
+    eye sockets under the brow, the shadow side and underside of the nose,
+    the hollow under the lower lip and the shade along the hairline."""
+    (lx, ly), (rx, ry) = lm["eyes"]
+    nose, bridge, mouth = lm["nose"], lm["bridge"], lm["mouth"]
+    dark = np.zeros(x.shape)
+    for ex, ey, side in ((lx, ly, .8), (rx, ry, 1.1)):
+        # The socket is darkest at its inner upper corner, under the brow ridge.
+        inner = 1 if ex < bridge[0] else -1
+        dark += side*.11*_blob(x, y, (ex + inner*.035*hh, ey - .025*hh), .12*hh, .065*hh)
+    t = np.clip((y - bridge[1]) / max(nose[1] - bridge[1], 1), 0, 1)
+    ridge_x = bridge[0] + (nose[0] - bridge[0])*t
+    side_plane = sstep(x - ridge_x, .008*hh, .03*hh) * (1 - sstep(x - ridge_x, .075*hh, .11*hh))
+    dark += .13*side_plane*sstep(y, bridge[1], bridge[1] + .05*hh)*(1 - sstep(y, nose[1], nose[1] + .02*hh))
+    dark -= .05*_blob(x, y, (ridge_x - .012*hh, (bridge[1] + nose[1])/2), .012*hh, .16*hh)
+    dark += .20*_blob(x, y, (nose[0] + .012*hh, nose[1] + .032*hh), .062*hh, .018*hh)
+    dark += .12*_blob(x, y, (mouth[0] + .01*hh, mouth[1] + .055*hh), .075*hh, .022*hh)
+    dark += .07*_blob(x, y, (mouth[0], mouth[1] - .035*hh), .025*hh, .03*hh)
+    dark += .10*np.exp(-((y - (lm["crown"][1] + .30*hh))/(.05*hh))**2)
+    return dark
 
 
 def build_plate_figure(width, height, identity, pose, *, seed=3):
@@ -239,19 +332,25 @@ def build_plate_figure(width, height, identity, pose, *, seed=3):
     throat = .065*np.exp(-((u+.070)/.065)**2)*sstep(v, .48, .85)
     paint("hair", np.where(hair & ~fringe, 2., -np.inf), tone, HAIR,
           head["hair_ang"], head["hair_ang"]-.14, 2)
-    paint("neck", np.where(neck, 37., -np.inf), .40+.61*tone+throat, SKIN,
+    under_chin = .30*np.exp(-((v-.60)/.10)**2)*sstep(v, .50, .56)
+    paint("neck", np.where(neck, 37., -np.inf), .40+.61*tone+throat-under_chin, SKIN,
           1.34+.9*u, 1.01+.9*u, 2)
     base_face = face & ~np.logical_or.reduce(tuple(features.values()))
     face_tone = _soft_tone(tone, base_face, max(.45, 1.4*scale))
-    paint("face", np.where(base_face, face_z, -np.inf), np.clip(.28+.72*face_tone+cheek-jaw, 0, 1),
+    planes = _face_planes(head["lm"], scene.xx, scene.yy, 106*scale)
+    paint("face", np.where(base_face, face_z, -np.inf),
+          np.clip(.28+.72*face_tone+cheek-jaw-planes, 0, 1),
           SKIN, 1.23-1.9*u, .92-1.9*u, 3)
     for name, mask in features.items():
         multiplier = .94 if name == "lips" else 1.
-        paint(name, np.where(mask, face_z, -np.inf), .12+.87*tone,
+        # Brows are hair over skin, so they read as a soft tone, not a stroke.
+        floor = .36 if name == "brows" else .12
+        paint(name, np.where(mask, face_z, -np.inf), floor+(1-floor)*tone-planes,
               (SKIN[0], multiplier*SKIN[1], multiplier*SKIN[2]), .14+u, .05+u, 3)
     paint("hair", np.where(fringe, 59., -np.inf), tone, HAIR,
           head["hair_ang"], head["hair_ang"]-.16, 2)
     landmarks["face"] = {key: head["lm"][key] for key in ("eyes", "nose", "mouth", "chin")}
+    _occlude(rgb, depth, scene, scale)
     scene.want[:] = rgb2lab(np.clip(rgb, 0, 1))
     scene.figure_landmarks = landmarks
     scene.figure_depth = depth

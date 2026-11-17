@@ -6,6 +6,20 @@ at the wrist, articulates the digits and thumb in depth, and gives the
 cheek, lid, and throat separate hatch directions. It returns an ordinary
 region-only Scene.
 
+The hand is built from a palm slab, a knuckle row that closes the gaps
+between the finger roots, thenar and hypothenar eminences and a heel.
+The thumb chain starts at the carpometacarpal joint inside the thenar
+mass, with a web to the index, so it grows out of the palm instead of
+leaving its side like another finger. Short webs join neighbouring
+proximal phalanges. A hand laid on the body (`grip`) is seen from the
+back, with the digits together and following the surface. Skin that sits
+below its neighbourhood is darkened by a local depth comparison, which
+states finger roots, overlaps and the thumb web as structural accents.
+The face adds the planes a draughtsman states under a key light from
+the upper left: eye sockets, the shadow side and underside of the nose,
+the hollow under the lower lip, the hairline and the shadow under the
+chin, with softer brows.
+
 ```python
 from atelier.builders.plate_anatomy import build_plate_figure
 from atelier.builders.posable_figure import Identity, pointing_pose
