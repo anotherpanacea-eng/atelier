@@ -345,5 +345,64 @@ class ThreeChalkTests(unittest.TestCase):
                     trois_crayons.render(broken, seed=4)
 
 
+    def test_strokes_stay_in_their_region_and_flat_planes_cast_contact(self):
+        from atelier.builders.scene_kit import Scene
+        scene = Scene(64, 64)
+        scene.parts = {"left": 11, "right": 12}
+        scene.ids[:, :32], scene.ids[:, 32:] = 11, 12
+        scene.want[..., 0] = 40.
+        scene.want[..., 1:] = (20, 22)
+        scene.hatch[:] = 0.
+        # Two flat planes, the left well in front of the right.
+        scene.figure_depth = np.where(np.arange(64)[None, :] < 32, 10., 0.) * np.ones((64, 1))
+        plan, ctx, _, _ = self._plan(scene, seed=1)
+        self.assertGreater(ctx["contact"][:, 32:36].mean(), .3)
+        self.assertEqual(ctx["contact"][:, :32].max(), 0)
+        density = np.zeros((64, 64))
+        density[:, :32] = 1.
+        local = trois_crayons._Plan()
+        trois_crayons._strokes(local, ctx, "sanguine", density, np.random.default_rng(0))
+        m = local.steps[0][3]
+        self.assertTrue(np.all(m["x"] < 32))
+
+    def test_self_occlusion_shadows_only_the_far_side(self):
+        from atelier.builders.scene_kit import Scene
+        scene = Scene(64, 64)
+        scene.parts = {"sheet": 11}
+        scene.ids[:] = 11
+        scene.want[..., 0] = 40.
+        x = np.arange(64)[None, :] * np.ones((64, 1))
+        scene.figure_depth = .01 * x + .2 * (x >= 32)
+        _, ctx, _, _ = self._plan(scene, seed=1)
+        self.assertGreater(ctx["contact"][:, 31].mean(), .5)
+        self.assertLess(ctx["contact"][:, 32:].max(), .01)
+
+    def test_constant_accent_keeps_its_value(self):
+        from atelier.builders.scene_kit import Scene
+
+        def flat(lightness):
+            s = Scene(48, 48)
+            s.parts = {"cloth": 11}
+            s.ids[:, :24] = 11
+            s.ids[:, 24:] = 12
+            s.want[..., 0] = np.where(np.arange(48)[None, :] < 24, lightness, 50.)
+            s.want[..., 1:] = (48, 34)
+            return s
+
+        _, light = trois_crayons.render(flat(85.), seed=2, accent="cloth")
+        _, dark = trois_crayons.render(flat(25.), seed=2, accent="cloth")
+        self.assertGreater(light[:, 4:20].mean(), dark[:, 4:20].mean() + .05)
+
+    def test_local_value_stretches_each_accent_to_its_own_range(self):
+        value = np.zeros((4, 8))
+        value[:, :4] = np.linspace(.1, .3, 4)
+        value[:, 4:] = np.linspace(.6, .9, 4)
+        ids = np.where(np.arange(8) < 4, 1, 2)[None, :] * np.ones((4, 1), int)
+        out = trois_crayons._local_value(value, ids, np.ones((4, 8), bool))
+        for half in (slice(0, 4), slice(4, 8)):
+            self.assertLess(out[:, half].min(), .05)
+            self.assertGreater(out[:, half].max(), .95)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -206,6 +206,24 @@ def _hint_fields(scene, shape):
     return dark, lost
 
 
+def _surface_slope(near, fin, ids):
+    """Typical depth change per pixel within one surface (same region, both finite), so a
+    discontinuity is judged against the surface's own slope. A flat surface falls back
+    to the depth range spread over the plate's width."""
+    nz = np.where(fin, near, 0.)
+    diffs = []
+    for dy, dx in ((1, 0), (0, 1)):
+        same = fin & _shift(fin, dy, dx) & (ids == _shift(ids, dy, dx))
+        diffs.append(np.abs(_shift(nz, dy, dx) - nz)[same])
+    d = np.concatenate(diffs)
+    d = d[d > 0]
+    if d.size:
+        # Sum of both axes' typical step, close to the gradient magnitude on a slope.
+        return float(np.median(d)) * 1.4
+    span = float(np.ptp(near[fin])) if fin.any() else 0.
+    return span / max(near.shape) if span > 0 else 1.
+
+
 def _shift(a, dy, dx):
     """out[y, x] = a[y + dy, x + dx], with zeros (False) off the plate."""
     out = np.zeros_like(a)
@@ -248,8 +266,10 @@ def _structure(scene, drawn, facing, near, near_scale, unit):
         if seeds.any():
             reach = max(1.5, 6. * unit)
             dist, (iy, ix) = ndi.distance_transform_edt(seeds == 0, return_indices=True)
-            # The shadow falls on the far form only.
-            contact = np.where(ids[iy, ix] == ids, seeds[iy, ix] * np.exp(-dist / reach), 0.)
+            # The shadow falls on the far form only: the same region, and no nearer than
+            # the shadowed seed by more than the surface's own slope over the distance.
+            behind = nz <= nz[iy, ix] + 1.5 * near_scale * (dist + 1)
+            contact = np.where((ids[iy, ix] == ids) & behind, seeds[iy, ix] * np.exp(-dist / reach), 0.)
         # Concave creases: a place lying behind its surroundings (judged only where the
         # surroundings are fully sampled, so a silhouette's rim is not taken for a crease).
         # Each region is judged against itself, so a near neighbour is not a crease.
@@ -444,7 +464,9 @@ def _strokes(plan, ctx, role, density, rng, *, cell=11., length=(11., 24.), grou
         phs.append(phase + 97 * k)
     x, y = np.concatenate(xs), np.concatenate(ys)
     ok = (x >= 0) & (y >= 0) & (x < W) & (y < H)
-    ok[ok] = _sample(ctx["drawn"], x[ok], y[ok])
+    home = np.tile(_sample(ctx["scene"].ids, x0c, y0c), 3)
+    ok[ok] = (_sample(ctx["drawn"], x[ok], y[ok]) & (_sample(ctx["scene"].ids, x[ok], y[ok]) == home[ok])
+              & (_sample(density, x[ok], y[ok]) > 0))
     x, y = x[ok], y[ok]
     pick = lambda parts: np.concatenate(parts)[ok]  # noqa: E731
     sw = None if swatch is None else swatch[y.astype(np.intp), x.astype(np.intp)]
@@ -611,7 +633,10 @@ def _local_value(value, ids, mask):
     for r in np.unique(ids[mask]):
         m = (ids == r) & mask
         lo, hi = np.percentile(value[m], (4, 97))
-        out[m] = np.clip((value[m] - lo) / max(hi - lo, 1e-3), 0, 1)
+        if hi - lo < .02:  # no modelling of its own: keep its place on the subject's scale
+            out[m] = np.clip(value[m], 0, 1)
+        else:
+            out[m] = np.clip((value[m] - lo) / (hi - lo), 0, 1)
     return out
 
 
@@ -678,10 +703,7 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     near_scale = 1.
     if near is not None:
         fin = np.isfinite(near) & drawn
-        g = np.hypot(*np.gradient(np.where(fin, near, 0.)))
-        g = g[fin & (g > 0)]
-        near_scale = float(np.median(g)) if g.size else 1.
-        near_scale = near_scale if near_scale > 0 else 1.
+        near_scale = _surface_slope(near, fin, scene.ids)
 
     dark = np.where(drawn, np.clip((PAPER_VALUE - value) / PAPER_VALUE, 0, 1), 0.)
     core, contact, reflected = _structure(scene, drawn, facing, near, near_scale, unit)
