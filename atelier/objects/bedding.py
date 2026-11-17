@@ -468,7 +468,7 @@ def bed(at=(0.0, 0.0, 0.0), yaw=0.0, *, width=1.5, length=2.0, height=.56, mattr
         lx = (X - p.x) * c + (Z - p.z) * s_
         lz = -(X - p.x) * s_ + (Z - p.z) * c
         e = _pillow_e(lx / (p.size[0] / 2), lz / (p.size[1] / 2))
-        support = np.maximum(support, np.where(e > 0, p.loft * p.plump * (.34 + .6 * e), -1.0))
+        support = np.maximum(support, np.where(e > 0, p.loft * (.34 + .66 * e * p.plump), -1.0))
 
     if on_cover:
         cov = -hollow_depth(hollows, 1.2, 2.2, .015) - hollow_depth(sleepers, 1.6, .7, .03)
