@@ -176,20 +176,23 @@ def slip(at=(0.0, 0.0, 0.0), yaw=0.0, *, col=SILK, lining=SILK_IN, strap_col=Non
         y = .0007 + hf * np.exp(-(ss / .012) ** 2)          # rising onto the front edge at its start
         line = np.stack([xz[:, 0], y, xz[:, 1]], -1)
         straps.append(line)
-        pieces = [(0, n)]
+        segs = [(line, False, False)]
         broken = strap_break is not None and side == broken_side
         if broken:
             L = ss[-1]
-            cut = strap_break * L
-            # keep at least a few points in each piece, however near an end the strap parts
-            a_end = int(np.clip(np.searchsorted(ss, cut - gap / 2), 3, n - 6))
-            b_start = int(np.clip(np.searchsorted(ss, cut + gap / 2), a_end + 1, n - 3))
-            pieces = [(0, a_end), (b_start, n)]
-            ends = (line[a_end], line[b_start])
-        for p0, p1 in pieces:
-            seg = line[p0:p1 + 1].copy()
-            frayed_start = broken and p0 > 0
-            frayed_end = broken and p1 < n
+            # keep a short piece at each end however near it the strap parts, and keep the whole gap
+            margin = 4 * (ss[1] - ss[0])
+            cut = float(np.clip(strap_break * L, gap / 2 + margin, L - gap / 2 - margin))
+            sa, sb = cut - gap / 2, cut + gap / 2
+
+            def along(sv):
+                return np.array([np.interp(sv, ss, line[:, k]) for k in range(3)])
+
+            a = np.concatenate([line[ss < sa], along(sa)[None]])
+            b = np.concatenate([along(sb)[None], line[ss > sb]])
+            segs = [(a, False, True), (b, True, False)]
+            ends = (a[-1], b[0])
+        for seg, frayed_start, frayed_end in segs:
             _ribbon(strap, inner, seg, strap_col, lining, frayed_start, frayed_end, rng, fray, gap)
 
     def world(p):

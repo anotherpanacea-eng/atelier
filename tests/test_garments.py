@@ -120,6 +120,8 @@ class Shirt(unittest.TestCase):
             shirt_on_chair(CHAIR, inside_out_sleeve="both")
         with self.assertRaises(ValueError):
             shirt_on_chair(CHAIR, width=2.0)
+        with self.assertRaises(ValueError):
+            shirt_on_chair(CHAIR, width=.4)                     # too narrow to close round this chair
 
 
 class Glove(unittest.TestCase):
@@ -179,8 +181,9 @@ class Slip(unittest.TestCase):
         whole_s = slip(step=.02)
         a, b = slip(step=.02, strap_break=.4, gap=.02).info["break"]
         self.assertTrue(any(covered(mesh(whole_s, "slip_strap"), a + (b - a) * q) for q in np.linspace(.4, .6, 5)))
-        for at in (.01, .99):                                   # breaks near either end still build
-            self.assertIsNotNone(slip(step=.02, strap_break=at).info["break"])
+        for at in (.01, .99):                                   # breaks near either end keep the whole gap
+            a, b = slip(step=.005, strap_break=at, gap=.012).info["break"]
+            self.assertAlmostEqual(float(np.linalg.norm(a - b)), .012, delta=.004)
         with self.assertRaises(ValueError):
             slip(strap_break=1.2)
 
@@ -199,7 +202,8 @@ class OnePartAccent(unittest.TestCase):
                 self.assertTrue((chroma < 1).all(), m.name)
         cam = Camera((-.15, .3, .75), (.0, 0, .9), vfov=34)
         room = P.neutralize(neutral_room(), pal, room={"floor": "floor", "wall": "wall"})
-        target = np.degrees(np.arctan2(P.rgb2lab(np.array(P.RED))[2], P.rgb2lab(np.array(P.RED))[1]))
+        red = P.rgb2lab(np.array(P.RED))
+        target = float((np.degrees(np.arctan2(red[2], red[1])) + 120.0) % 360)   # far from the accent's own hue
         scene = render_items(cam, items, 100, 100, extra=room, hue_lock={"glove_cuff": {"hue": float(target)}})
         cuff = P.part_mask(scene, "glove_cuff")
         self.assertGreater(cuff.sum(), 10)

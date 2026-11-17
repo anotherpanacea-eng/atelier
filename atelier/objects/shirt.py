@@ -109,6 +109,8 @@ def shirt_on_chair(chair_item, *, col=SHIRT, lining=SHIRT_IN, button_col=BUTTON,
     rng = np.random.default_rng(seed)
     P = PartNames(name)
     F = _Frame(chair_item)
+    if width < 2 * F.half_w + .09:
+        raise ValueError("the shirt must be at least .09 m wider than the chair's back to close round it")
     body, inner, collar_p, cuff_p, btn_p = Parts(), Parts(), Parts(), Parts(), Parts()
     half = width / 2
     clear = .023
