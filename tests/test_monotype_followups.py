@@ -94,6 +94,16 @@ class Tint(unittest.TestCase):
         pou = MT.render_monotype(sc, "monotype", accent=("cloth", (200, 20, 20)), **KW)
         self.assertGreater(redness(tint)[part].mean(), redness(pou)[part].mean())
 
+    def test_a_one_pixel_part_is_still_tinted(self):
+        sc = room()
+        sc["ids"][20:70, 120] = 7
+        sc["parts"]["thread"] = 7
+        kw = dict(KW, scratches=0, tint_wander=0)
+        plain = MT.render_monotype(sc, "monotype", **kw)
+        tint = MT.render_monotype(sc, "monotype", accent=("thread", (200, 20, 20)), accent_mode="tint", **kw)
+        m = sc["ids"] == 7
+        self.assertGreater(redness(tint)[m].mean(), redness(plain)[m].mean() + 40)
+
     def test_mode_is_checked(self):
         with self.assertRaises(ValueError):
             MT.render_monotype(room(), accent=("cloth", (200, 0, 0)), accent_mode="stencil")

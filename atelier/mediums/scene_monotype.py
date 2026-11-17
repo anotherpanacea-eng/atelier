@@ -846,6 +846,9 @@ def _tint(out, mask, acc_col, paper_lin, p, k, grain, seed):
     wob = np.clip(_noise(rng, (H, W), 3.0 * k) * .6 + .4 * _noise(rng, (H, W), 1.0 * k), -2, 2) * .5 * reach
     e = sd - .5 + wob                                       # signed distance to the brushed edge
     alpha = np.clip(e + .5, 0, 1)
+    # Smoothing the contour would erase a part only a pixel or two wide: the brush still covers it.
+    thin = mask & ~ndimage.binary_opening(mask, structure=np.ones((3, 3)))
+    alpha = np.where(thin, np.maximum(alpha, .85), alpha)
     if not alpha.any():
         return out
     al = _lin(acc_col)
