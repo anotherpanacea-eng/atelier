@@ -45,7 +45,7 @@ yaw 180 the bed's +x is world -x. `item.info["local_to_world"]` maps bed points 
 | `use=(left, right)` | 0 to 1: wrinkles and rumples in the bottom sheet and the cover on that half |
 | `sleepers` | `Body` poses under the cover: the cover is laid over the body and falls off it in folds, the mattress sinks under it |
 | `head` | draw each sleeper's head as a plain ovoid (no features) on the pillow |
-| `hollows` | bodies that have gone: the mattress keeps the hollow and the cover sinks into it |
+| `hollows` | bodies that have gone: the mattress keeps the hollow and the cover sinks into it. The hollow is two bowls, a shoulder and a deeper hip, each with a faint lip, joined by a shallow flat-bottomed plane, with a faint trough for the legs. Taut, straight folds run from each bowl's outer rim toward the nearer side of the bed (where the weight pinned the cloth); short, slack buckles lie along the plane and beside the legs (where it hung loose) |
 | `on_cover` | the hollows were pressed into the made cover itself: sharper, with creases pulled out of the rim |
 | `creases` | extra `Crease(p, q, width, height, fade, bend)` on the cover (negative height: a valley) |
 | `pillows` | a list of `Pillow(x, z, size, loft, yaw, dent, plump, creases)`, or `None` for one per half |

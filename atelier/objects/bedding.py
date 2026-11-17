@@ -233,6 +233,114 @@ def _swell(x, z, rng, n, box, amp, size=(.15, .4)):
     return out
 
 
+# ----------------------------------------------------------------------------- a body that has gone
+def _imprint(X, Z, body, rng, bounds):
+    """The hollow a body leaves: (depth field, positive down; creases).
+
+    The weight sits in two places, so two bowls: one under the shoulder, one (the deepest) under
+    the hip, each with a faint lip of pushed-up cloth. A quieter, flat-bottomed plane joins them
+    under the waist, and the legs leave only a shallow trough that fades toward the feet. The
+    folds tell pinned from loose: from each bowl's outer rim, where the weight held the cloth
+    against the pull of the bed's edge, straight taut lines run out toward the nearer side; along
+    the slack plane between the bowls and beside the legs the cloth lay loose and buckles in short,
+    bent ridges that run with the body."""
+    caps = {c.part: c for c in body.capsules()}
+    side = body.pose == "side"
+    a_edge, zh, zf = bounds
+
+    def frame(c):
+        d = np.subtract(c.b, c.a)
+        n = np.hypot(*d)
+        d = d / n if n > 1e-9 else np.array([0.0, 1.0])
+        return d, np.array([-d[1], d[0]])
+
+    def bowl(cx, cz, along_dir, rx, rz, depth):
+        across_dir = np.array([-along_dir[1], along_dir[0]])
+        u = (X - cx) * across_dir[0] + (Z - cz) * across_dir[1]
+        v = (X - cx) * along_dir[0] + (Z - cz) * along_dir[1]
+        q = np.hypot(u / rx, v / rz)
+        sink = depth * np.clip(1 - q * q, 0, 1) ** 1.5
+        lip = depth * .14 * np.exp(-((q - 1.12) / .2) ** 2)
+        return sink, lip
+
+    k = body.height / 1.72
+    torso, pelvis = caps["torso"], caps["pelvis"]
+    td, _ = frame(torso)
+    pdir, _ = frame(pelvis)
+    sh = np.add(torso.a, np.multiply(np.subtract(torso.b, torso.a), .3))
+    hp = np.add(pelvis.a, np.multiply(np.subtract(pelvis.b, pelvis.a), .45))
+    sh_depth = torso.press * (1.35 if side else 1.1)
+    hp_depth = pelvis.press * (1.45 if side else 1.25)
+    s_sink, s_lip = bowl(sh[0], sh[1], td, torso.w * (1.0 if side else .95), .15 * k, sh_depth)
+    h_sink, h_lip = bowl(hp[0], hp[1], pdir, pelvis.w * (1.05 if side else 1.0), .14 * k, hp_depth)
+
+    # the plane: flat-bottomed, a third as deep, between the two bowl centres
+    d, t = _seg_dist(X, Z, tuple(sh), tuple(hp))
+    pw = min(torso.w, pelvis.w) * .8
+    plane = .32 * min(sh_depth, hp_depth) * _sstep(pw - d, 0, pw * .6) * _sstep(t, 0, .25) * _sstep(1 - t, 0, .25)
+    legs = np.zeros_like(X)
+    for c in body.capsules():
+        if c.part in ("thigh", "shin"):
+            d, t = _seg_dist(X, Z, c.a, c.b)
+            amt = .26 if c.part == "thigh" else .14
+            fall = 1 - .5 * t if c.part == "thigh" else 1 - .7 * t
+            legs = np.maximum(legs, amt * hp_depth * fall * np.clip(1 - (d / (c.w * 1.5)) ** 2, 0, 1) ** 2)
+    rest = np.maximum(plane, legs)
+    depth = np.maximum(np.maximum(s_sink, h_sink), rest)
+    lip = (s_lip * (1 - _sstep(h_sink + rest, 0, .006)) + h_lip * (1 - _sstep(s_sink + rest, 0, .006)))
+    depth = depth - lip
+
+    creases = []
+    # pinned: taut, straight lines from each bowl's outer rim toward the nearer side of the bed
+    for (cx, cz), along, rx, rz, dep, n, toward in ((sh, td, torso.w, .15 * k, sh_depth, 2, -1),
+                                                    (hp, pdir, pelvis.w, .14 * k, hp_depth, 3, 1)):
+        out_x = -1.0 if cx < 0 else 1.0                  # the nearer side edge
+        across = np.array([-along[1], along[0]])
+        if across[0] * out_x < 0:
+            across = -across
+        for j in range(n):
+            # start on the rim, spread over the outer half of the bowl
+            phi = (j - (n - 1) / 2) * .55 + rng.normal(0, .1)
+            dirv = across * np.cos(phi) + along * np.sin(phi)
+            st = (cx + dirv[0] * rx * .9, cz + dirv[1] * rz * .9)
+            # head toward the side edge, leaning to the nearer corner (the pinning pulls diagonally)
+            ang = np.arctan2(dirv[1] + .25 * toward, dirv[0])
+            reach = min(rng.uniform(.22, .4), max(.08, (a_edge - abs(st[0])) * 1.1))
+            creases.append(Crease(st, (st[0] + np.cos(ang) * reach, st[1] + np.sin(ang) * reach),
+                                  width=rng.uniform(.008, .012), height=-dep * rng.uniform(.07, .1),
+                                  bend=rng.normal(0, .03)))
+        # one short tension line across the inner rim, toward the middle of the bed
+        dirv = -across
+        st = (cx + dirv[0] * rx * .9, cz + dirv[1] * rz * .9)
+        creases.append(Crease(st, (st[0] + dirv[0] * .12, st[1] + dirv[1] * .12 + .03 * toward),
+                              width=.009, height=-dep * .06, bend=rng.normal(0, .03)))
+    # loose: slack buckles beside the plane and the legs, running with the body
+    span = np.subtract(hp, sh)
+    L = np.hypot(*span)
+    along = span / max(L, 1e-9)
+    across = np.array([-along[1], along[0]])
+    for sgn in (-1, 1):
+        for _ in range(2):
+            t0 = rng.uniform(.3, .62)
+            c0 = np.add(sh, span * t0) + across * sgn * pw * rng.uniform(.8, 1.15)
+            ln = rng.uniform(.1, .18)
+            tilt = rng.normal(0, .3) + sgn * .25
+            dv = along * np.cos(tilt) + across * np.sin(tilt)
+            creases.append(Crease(tuple(c0 - dv * ln / 2), tuple(c0 + dv * ln / 2), width=rng.uniform(.012, .018),
+                                  height=hp_depth * rng.uniform(.06, .1), fade="both", bend=rng.normal(0, .1)))
+    for c in body.capsules():
+        if c.part != "thigh":
+            continue
+        dl, ac = frame(c)
+        for sgn in (-1, 1):
+            t0 = rng.uniform(.35, .75)
+            c0 = np.add(c.a, np.subtract(c.b, c.a) * t0) + ac * sgn * c.w * 1.3
+            ln = rng.uniform(.13, .22)
+            creases.append(Crease(tuple(c0 - dl * ln / 2), tuple(c0 + dl * ln / 2), width=rng.uniform(.012, .018),
+                                  height=hp_depth * rng.uniform(.05, .08), fade="both", bend=rng.normal(0, .1)))
+    return depth, creases
+
+
 # ----------------------------------------------------------------------------- grids to meshes
 def _grid_normals(P, hint):
     du = np.gradient(P, axis=1)
@@ -432,30 +540,22 @@ def bed(at=(0.0, 0.0, 0.0), yaw=0.0, *, width=1.5, length=2.0, height=.56, mattr
         return [((c.a[0] + c.b[0]) / 2, (c.a[1] + c.b[1]) / 2, .1 + c.w)
                 for b in bodies for c in b.capsules() if c.part in ("torso", "pelvis", "thigh")]
 
+    rng_i = np.random.default_rng([seed, 6])
+    imprint = np.zeros_like(X)                  # bodies that have gone: shoulder and hip bowls
     hollow_creases = []
-    for body in hollows:                        # a pressed hollow pulls creases out of its rim
-        for c in body.capsules():
-            if c.part not in ("torso", "pelvis", "thigh"):
-                continue
-            ax, az = c.a
-            bx, bz = c.b
-            for k in range(3 if c.part != "thigh" else 2):
-                t = rng_h.uniform(0, 1)
-                px, pz = ax + (bx - ax) * t, az + (bz - az) * t
-                for sgn in (-1, 1):
-                    reach = rng_h.uniform(.12, .32)
-                    ang = rng_h.normal(0, .45)
-                    st = (px + sgn * c.w * .75, pz)
-                    hollow_creases.append(Crease(st, (st[0] + sgn * np.cos(ang) * reach, st[1] + np.sin(ang) * reach),
-                                                 width=rng_h.uniform(.012, .022), height=rng_h.uniform(.004, .009),
-                                                 bend=rng_h.normal(0, .15)))
+    for body in hollows:
+        d_, c_ = _imprint(X, Z, body, rng_i, (a, zh, zf))
+        imprint = imprint + d_
+        hollow_creases += c_
+    imprint = ndi.gaussian_filter(imprint, .008 / step) * fade
+    calm = 1 - .75 * _sstep(imprint, .006, .025)   # the weight smoothed the cloth in the bowls
 
     used = max(use)
-    sheet_r = -hollow_depth(hollows + sleepers)
+    sheet_r = -hollow_depth(sleepers) - imprint
     sheet_r = sheet_r + fade * (
-        u_r * _crease_field(X, Z, _wrinkles(rng_s, int(55 * area * used), box, .006,
-                                            around=centres(hollows + sleepers)))
-        + u_r * _crease_field(X, Z, hollow_creases) * .7
+        u_r * calm * _crease_field(X, Z, _wrinkles(rng_s, int(55 * area * used), box, .006,
+                                                   around=centres(hollows + sleepers)))
+        + _crease_field(X, Z, hollow_creases)
         + _swell(X, Z, rng_s, int(10 * area), box, .0025)
         + u_r * _swell(X, Z, rng_s, int(14 * area), box, .006, size=(.1, .25)))
 
@@ -471,17 +571,16 @@ def bed(at=(0.0, 0.0, 0.0), yaw=0.0, *, width=1.5, length=2.0, height=.56, mattr
         support = np.maximum(support, np.where(e > 0, p.loft * (.34 + .66 * e * p.plump), -1.0))
 
     if on_cover:
-        cov = -hollow_depth(hollows, 1.2, 2.2, .015) - hollow_depth(sleepers, 1.6, .7, .03)
-        cov = cov + _crease_field(X, Z, hollow_creases) * .6
-        cov = cov + _crease_field(X, Z, hollow_creases)
+        cov = -1.7 * imprint - hollow_depth(sleepers, 1.6, .7, .03)
+        cov = cov + 1.6 * _crease_field(X, Z, hollow_creases) * fade
     else:
-        cov = -hollow_depth(hollows + sleepers, 1.5, .75, .04)
+        cov = -.75 * ndi.gaussian_filter(imprint, .03 / step) - hollow_depth(sleepers, 1.5, .75, .04)
     puff = .009 if cover == "duvet" else .0025
     cov = cov + _swell(X, Z, rng_c, int(16 * area), box, puff, size=(.12, .35))
     cov = cov + _crease_field(X, Z, _wrinkles(rng_c, int(30 * area), box, .0025, length=(.06, .25),
                                               width=(.008, .018)))
-    cov = cov + u_r * _crease_field(X, Z, _wrinkles(rng_c, int(45 * area * used), box, .009,
-                                                    around=centres(hollows)))
+    cov = cov + u_r * (calm if on_cover else 1) * _crease_field(
+        X, Z, _wrinkles(rng_c, int(45 * area * used), box, .009, around=centres(hollows)))
     cov = cov * fade
     if sleepers:
         # the body as a height field, then the cover laid over it: a parabolic dilation lets the

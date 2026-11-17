@@ -74,8 +74,9 @@ scene = soft_render(camera, [item, ...], W, H, extra=room, lamps=[lamp], ambient
 ## Design
 
 - **Surfaces as functions.** The mattress top, the cover and each pillow are evaluated as
-  functions on a regular parameter grid. Features add together: body hollows (a smooth
-  maximum over capsules of a soft bump), sleeper mounds (a wider drape bump, so the cover
+  functions on a regular parameter grid. Features add together: body hollows (a shoulder
+  bowl and a deeper hip bowl joined by a shallow plane, with taut folds from the pinned
+  rims and slack buckles along the plane), sleeper mounds (a wider drape bump, so the cover
   tents between legs and falls off the body), crease ridges (a ridge with soft flanking
   valleys, tapered along its length), and rumples (a seeded sum of short, windowed
   fold waves in random directions, weighted by `use` across x). Everything is seeded

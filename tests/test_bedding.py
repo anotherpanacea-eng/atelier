@@ -66,10 +66,22 @@ class Shape(unittest.TestCase):
     def test_a_hollow_lowers_the_mattress_under_the_body_only(self):
         plain = mesh(bed(res=RES, cover="blanket"), "mattress")
         dented = mesh(bed(res=RES, cover="blanket", hollows=[Body(x=-.36)]), "mattress")
-        under = (-.36, .24 + .5)
+        under = (-.36, .24 + .71)              # the hip bowl, the deepest part
         away = (.4, .24 + .5)
         self.assertLess(height_at(dented, *under), height_at(plain, *under) - .02)
         self.assertAlmostEqual(height_at(dented, *away), height_at(plain, *away), delta=.004)
+
+    def test_a_hollow_has_shoulder_and_hip_bowls_joined_by_a_shallower_plane(self):
+        plain = mesh(bed(res=.02, cover="blanket"), "mattress")
+        dented = mesh(bed(res=.02, cover="blanket", hollows=[Body(x=-.36, head_z=.24)]), "mattress")
+
+        def sink(z):
+            return height_at(plain, -.36, z, .025) - height_at(dented, -.36, z, .025)
+
+        shoulder, waist, hip = sink(.24 + .19 + .25 * .3), sink(.24 + .56), sink(.24 + .62 + .2 * .45)
+        self.assertGreater(hip, shoulder * .9)
+        self.assertGreater(shoulder, waist * 1.6)
+        self.assertGreater(waist, .004)
 
     def test_a_sleeper_raises_the_cover(self):
         plain = mesh(bed(res=RES), "cover")
