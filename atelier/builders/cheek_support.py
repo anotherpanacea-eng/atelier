@@ -62,7 +62,7 @@ def _head_coordinates(x, y, support, pressure=None):
         sy = y + ease * (255 - sn*vx + cs*vy - y)
     else:
         sx, sy = x, y
-    if pressure is not None:
+    if pressure is not None and support != "hover":
         cx, cy = pressure[0][:2]
         jx, jy = pressure[1][:2]
         pad = _soft_spot(x, y, cx, cy, 13, 15)
@@ -108,16 +108,17 @@ def _find_anchor(raw, identity, support, row, pressure):
     raise ValueError("no visible face edge for cheek support")
 
 
-def _head(x, y, identity, support, seed):
+def _head(x, y, identity, support, seed, gaze=None, eye_open=.025):
     # One half-pixel source grid makes both contact registration and the soft head
     # masks consistent across the raster sizes used for composition.
     raw = sitter2(2*DESIGN[0], 2*DESIGN[1], 416, 302, 456,
                   hair=identity.hair, glasses=identity.glasses, collar="jacket",
-                  turn=-.76, gaze=(-min(.041, .53*identity.eye_w), min(.006, .5*identity.eye_w)),
-                  eye_open=.025, crease=.010, brow=-.004, socket=.27, brow_ridge=.019,
+                  turn=-.76, gaze=((-min(.041, .53*identity.eye_w), min(.006, .5*identity.eye_w))
+                                   if gaze is None else gaze),
+                  eye_open=eye_open, crease=.010, brow=-.004, socket=.27, brow_ridge=.019,
                   mouth="smile", face_w=identity.face_w, jaw=identity.jaw, eye_w=identity.eye_w,
                   eye_tilt=identity.eye_tilt, bridge=identity.bridge, seed=seed, light=LIGHT)
-    rows = [int(p[1]) for p in ANCHORS[support]]
+    rows = [int(p[1]) for p in ANCHORS.get(support, ANCHORS["touch"])]
     pressure = tuple(_find_anchor(raw, identity, support, row, None) for row in rows)
     anchors = np.array([_find_anchor(raw, identity, support, row, pressure) for row in rows])
     u, v = _head_coordinates(x, y, support, pressure)
@@ -181,14 +182,30 @@ def _smooth_field(values, mask, sigma):
     return gaussian_filter(values*mask, sigma) / np.maximum(gaussian_filter(mask.astype(float), sigma), 1e-6)
 
 
-def build_cheek_pose(width, height, identity, *, support="rest", seed=3):
-    """Build a named bust Scene. See docs/cheek_support_pose.md for accepted identities."""
+def build_cheek_pose(width, height, identity, *, support="rest", seed=3, hands=None,
+                     gaze_target=None):
+    """Build a named bust Scene. See docs/cheek_support_pose.md for accepted identities.
+
+    ``hands`` opts into the anatomical hand (an ``anatomical_hand.HandStyle``),
+    which also enables ``support="hover"`` and an optional ``gaze_target``,
+    a design-space (x, y) point the eyes turn toward."""
     if any(isinstance(n, bool) or not isinstance(n, Integral) or n < 64 for n in (width, height)):
         raise ValueError("raster dimensions must be integers of at least 64")
     if isinstance(seed, bool) or not isinstance(seed, Integral) or seed < 0:
         raise ValueError("seed must be a nonnegative integer")
-    if not isinstance(support, str) or support not in ANCHORS:
-        raise ValueError("support must be 'touch' or 'rest'")
+    if not isinstance(support, str) or support not in (ANCHORS if hands is None else HAND_PRESETS):
+        raise ValueError("support must be 'touch' or 'rest'" if hands is None
+                         else "support must be 'hover', 'touch' or 'rest'")
+    if hands is not None:
+        from atelier.builders.anatomical_hand import HandStyle
+        if not isinstance(hands, HandStyle):
+            raise ValueError("hands must be None or an anatomical_hand.HandStyle")
+    if gaze_target is not None:
+        if hands is None:
+            raise ValueError("gaze_target requires anatomical hands")
+        gaze_target = np.asarray(gaze_target, float)
+        if gaze_target.shape != (2,) or not np.isfinite(gaze_target).all():
+            raise ValueError("gaze_target must be a finite (x, y) pair")
     _validate_identity(identity)
     if not (.29 <= identity.face_w <= .45 and .12 <= identity.jaw <= .45):
         raise ValueError("cheek support requires face_w in [.29,.45] and jaw in [.12,.45]")
@@ -198,6 +215,9 @@ def build_cheek_pose(width, height, identity, *, support="rest", seed=3):
     offset = (np.array((width, height)) - np.array(DESIGN)*scale) / 2
     x, y = (scene.xx - offset[0])/scale, (scene.yy - offset[1])/scale
     inside = (x >= 0) & (x < DESIGN[0]) & (y >= 0) & (y < DESIGN[1])
+    if hands is not None:
+        return _build_anatomical(scene, x, y, inside, identity, support, int(seed), hands,
+                                 scale, offset, gaze_target)
     head, anchors = _head(x, y, identity, support, int(seed))
     depth, arm_tone, wrist, elbow, digits = _arm(x, y, support, anchors)
 
@@ -257,6 +277,159 @@ def build_cheek_pose(width, height, identity, *, support="rest", seed=3):
     def point(p):
         return tuple(map(float, p[:2]*scale + offset))
 
+    scene.cheek_landmarks = {"cheek": point(cheek), "jaw": point(jaw),
+                             "wrist": point(wrist), "elbow": point(elbow),
+                             "digits": {name: tuple(map(point, joints)) for name, joints in digits.items()}}
+    return scene
+
+
+# Anatomical hand presets. Directions are in design space (+z toward the
+# viewer): ``along`` runs from the wrist to the knuckles, ``palm`` out of
+# the palm, ``forearm`` from the wrist toward the elbow. ``contact`` names
+# the part of the hand placed at an anchor ("pads" of the index and
+# middle fingertips at the cheek, "heel" of the palm at the jaw), moved by
+# ``shift``; ``gap`` is its height above the skin (negative: pressed in).
+HAND_UNIT = 74.  # design units per hand unit; the hand spans chin to brow
+HAND_PRESETS = {
+    "hover": dict(gesture=dict(spread=.35, curl=.24, cascade=.6, opposition=.3, thumb_curl=.25),
+                  along=(-.14, -1, .10), palm=(.80, .10, -.60), forearm=(-.26, 1, .25),
+                  contact="pads", anchor=0, shift=(-9., -28.), gap=17., press=0., dent=0.),
+    "touch": dict(gesture=dict(spread=.3, curl=.2, cascade=.6, opposition=.3, thumb_curl=.25),
+                  along=(-.14, -1, .05), palm=(.80, .10, -.60), forearm=(-.24, 1, .22),
+                  contact="pads", anchor=0, shift=(-3., -30.), gap=-.4, press=.5, dent=.8),
+    "rest": dict(gesture=dict(spread=.2, curl=.72, cascade=.35, opposition=.55, thumb_curl=.45),
+                 along=(.10, -1, .15), palm=(.85, .05, -.50), forearm=(.0, 1, .12),
+                 contact="knuckle", anchor=1, shift=(-2., 4.), gap=-2.0, press=2.0, dent=2.4),
+}
+
+
+def _contact_point(skeleton, name):
+    from atelier.builders.anatomical_hand import FINGERS
+    if name == "heel":
+        return np.array((.02, -.17, .15))
+    if name == "knuckle":
+        # The back of the curled index's middle joint, which takes the jaw.
+        digit = skeleton.digits["index"]
+        return digit.joints[2] + .08*digit.dorsal[1]
+    pads = []
+    for finger in FINGERS[:2]:
+        digit = skeleton.digits[finger]
+        pads.append(digit.joints[-1] - .06*digit.dorsal[-1] - .05*(digit.joints[-1] - digit.joints[-2]))
+    return np.mean(pads, axis=0)
+
+
+def _sample(field, x, y, scale, offset, fill):
+    values = np.where(np.isfinite(field), field, fill)
+    return map_coordinates(values, (np.asarray(y)*scale + offset[1], np.asarray(x)*scale + offset[0]),
+                           order=1, mode="nearest")
+
+
+def _build_anatomical(scene, x, y, inside, identity, support, seed, style, scale, offset,
+                      gaze_target):
+    from atelier.builders import anatomical_hand as ah
+
+    preset = HAND_PRESETS[support]
+    gaze, eye_open = None, .025
+    if gaze_target is not None:
+        # Turn the irises toward the target; a lowered gaze drops the upper
+        # lid over the iris, which is what makes the direction readable.
+        eye = np.array((200., 150.))
+        direction = gaze_target - eye
+        direction /= max(np.linalg.norm(direction), 1e-6)
+        gaze = (-.040*direction[0], .016*direction[1])
+        eye_open = .025 - .006*max(direction[1], 0)
+    # A hovering hand carries no weight: the head stays upright and the
+    # cheek undisturbed (the hover warp is the identity).
+    head, anchors = _head(x, y, identity, support, seed, gaze=gaze, eye_open=eye_open)
+    face_depth = head["depth"]
+
+    g = style.gesture_for("right", "relaxed")
+    if not any(side == "right" for side, _ in style.gestures):
+        g = ah.Gesture(**preset["gesture"])
+    skeleton = ah.pose_hand(style.proportions("right"), g)
+    frame = ah.frame_placement((0, 0, 0), preset["along"], preset["palm"], HAND_UNIT, side="right")
+    local = _contact_point(skeleton, preset["contact"])
+    target = anchors[preset["anchor"]][:2] + np.asarray(preset["shift"])
+    reach = frame.scale*(frame.transform @ local)
+    skin = float(_sample(face_depth, [target[0]], [target[1]], scale, offset, -60.)[0])
+    origin = np.array((*(target - reach[:2]), skin + preset["gap"] - reach[2]))
+    placement = ah.Placement(origin, frame.transform, HAND_UNIT)
+    forearm = np.asarray(preset["forearm"], float)
+    elbow = origin + forearm/np.linalg.norm(forearm)*HAND_UNIT*3.4
+    shape = ah.HandShape(skeleton, forearm=placement.to_local(elbow))
+
+    def surface(px, py):
+        return _sample(face_depth, px, py, scale, offset, -200.)
+
+    render = ah.render_hand(x, y, shape, placement, LIGHT, contact=surface, press=preset["press"])
+    depth = render.depth
+    visible = (depth > face_depth) & inside
+
+    scene.parts = {name: i for i, name in enumerate(PARTS, 11)}
+    scene.nid = max(scene.parts.values())
+    scene.ids[:] = scene.parts["ground"]
+    light = .54 + .085*_soft_spot(x, y, 181, 184, 141, 170) - .059*np.clip(y / DESIGN[1], 0, 1)
+    rgb = light[..., None] + np.array((24, 16, 8))/255
+
+    def paint(name, mask, tone, low, high, angle, size):
+        mask = inside & mask
+        low, high = np.asarray(low)/255, np.asarray(high)/255
+        rgb[mask] = low + np.clip(tone[mask], 0, 1)[:, None]*(high - low)
+        scene.ids[mask] = scene.parts[name]
+        scene.form[mask] = np.broadcast_to(angle, x.shape)[mask]
+        scene.size[mask] = size
+        scene.firm[mask] = True
+
+    tone = head["tone"]
+    skin_low, skin_high = (69, 53, 47), (229, 201, 173)
+    face = head["face_mask"]
+    rim = head["rim"] > .5
+    features = (np.maximum.reduce([head[key] for key in
+                                    ("lid", "iris", "brow", "lips", "mline", "white", "rim")]) > .5) & face | rim
+    hair = (head["hair"] > .5) & ~face & ~rim
+    neck = (head["neck"] > .5) & ~face & ~hair
+    face_tone = tone + .55*(~features)*(_smooth_field(tone, face, 2.5*scale) - tone)
+    if gaze_target is not None:
+        # The upper lid shades the top of the iris.
+        lid_shadow = gaussian_filter(shift(head["lid"], (1.6*scale, 0), order=1), .8*scale)
+        face_tone *= 1 - .35*np.clip(lid_shadow*head["iris"], 0, 1)
+    # The hand's own cast shadow, and the cheek yielding where it presses.
+    surface_px = np.where(face | neck, np.where(np.isfinite(face_depth), face_depth, 0.), np.nan)
+    shadow = ah.cast_shadow(np.where(visible, depth, -np.inf), surface_px, LIGHT, scale, softness=.3)
+    response = (ah.surface_response(render.marks["contact"], LIGHT[:2], scale,
+                                    depth=preset["dent"], sigma=2.4)
+                if preset["dent"] > 0 else np.ones(x.shape))
+    shade = np.clip(.55*shadow, 0, .55)
+    face_tone = face_tone*(1 - shade)*response
+    paint("jacket", head["fig"] > .5, tone + .08, (40, 43, 42), (147, 151, 136), 1.42, 1)
+    paint("neck", neck, tone*(1 - shade), skin_low, skin_high, 1.35, 2)
+    paint("face", face & ~features, face_tone, skin_low, skin_high, 1.17, 2)
+    paint("features", features, face_tone, skin_low, skin_high, .05, 3)
+    hair_tone = .72*tone + .28*_smooth_field(tone, hair, 3*scale)
+    # Hair under the hand is shaded too, so the shadow carries across.
+    paint("hair", hair, hair_tone*(1 - .6*shade), (29, 27, 27), (128, 111, 93), head["hair_ang"], 2)
+
+    wrist = origin
+    axis = wrist[:2] - elbow[:2]
+    hand_tone = .06 + .98*render.tone
+    paint("right_forearm", visible & (render.labels == 0), hand_tone, skin_low, skin_high,
+          np.arctan2(axis[1], axis[0]), 2)
+    paint("right_hand", visible & (render.labels > 0), hand_tone, skin_low, skin_high,
+          render.flow, 3)
+    sleeve_depth, sleeve_tone = _shaft(x, y, elbow, elbow + SLEEVE*(wrist - elbow), 36, 26, LIGHT)
+    paint("jacket", sleeve_depth > head["depth"],
+          .1 + .3*sleeve_tone, (40, 43, 42), (147, 151, 136), np.arctan2(axis[1], axis[0]), 1)
+    scene.hatch[:] = scene.form
+    scene.want[:] = rgb2lab(rgb)
+    hints = {name: np.where(inside, render.marks[name], 0).astype(np.float32) for name in ah.MARKS}
+    hints["contact"] = np.where(face | neck | visible, hints["contact"], 0).astype(np.float32)
+    scene.mark_hints = hints
+
+    def point(p):
+        return tuple(map(float, p[:2]*scale + offset))
+
+    cheek, jaw = anchors
+    digits = {name: placement.to_world(skeleton.digits[name].joints) for name in ah.DIGITS}
     scene.cheek_landmarks = {"cheek": point(cheek), "jaw": point(jaw),
                              "wrist": point(wrist), "elbow": point(elbow),
                              "digits": {name: tuple(map(point, joints)) for name, joints in digits.items()}}

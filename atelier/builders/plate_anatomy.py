@@ -217,8 +217,107 @@ def _face_planes(lm, x, y, hh):
     return dark
 
 
-def build_plate_figure(width, height, identity, pose, *, seed=3):
-    """Build a dab-free figure with legacy framing, light and major joints."""
+def _hand_frame(side, wrist, elbow, arm, gesture_name):
+    """The local-to-design transform the legacy hand uses, for one gesture."""
+    direction = wrist - elbow
+    pitch, roll = PITCH_AND_ROLL[gesture_name]
+    angle = (np.degrees(np.arctan2(direction[1], direction[0])) + 90 + arm.roll % 360 + roll) % 360
+    yaw = .44*arm.yaw if gesture_name == "grip" else arm.yaw
+    transform = _transform(side, angle, yaw)
+    c, s = np.cos(np.deg2rad(pitch)), np.sin(np.deg2rad(pitch))
+    transform = transform @ np.array(((1, 0, 0), (0, c, -s), (0, s, c)))
+    if gesture_name in BACK_VIEW:
+        transform = transform @ np.diag((-1., 1., -1.))
+    return transform, np.deg2rad(angle - 90)
+
+
+def _anatomical_arm(side, shoulder, elbow, wrist, arm, style, x, y, depth, scale, offset):
+    """Pose and trace one anatomical hand with its forearm (design space)."""
+    from scipy.ndimage import map_coordinates
+
+    from atelier.builders import anatomical_hand as ah
+
+    g = style.gesture_for(side, arm.hand)
+    # The legacy frame sets wrist orientation; new gestures borrow the
+    # nearest legacy view: a cup or a pinch is a turned, raised hand.
+    frame_name = arm.hand
+    transform, hand_angle = _hand_frame(side, wrist, elbow, arm, frame_name)
+    lift = np.array((0, 0, BACK_LIFT if frame_name in BACK_VIEW else 0.))
+    placement = ah.Placement(wrist + lift, transform, HAND_SCALE)
+    skeleton = ah.pose_hand(style.proportions(side), g)
+    cuff = elbow + .13*(wrist - elbow)
+    shape = ah.HandShape(skeleton, forearm=placement.to_local(cuff))
+    contact = None
+    if frame_name in BACK_VIEW:
+        # The laid hand presses into the cloth under it: sample the depth
+        # already drawn there, before the hand.
+        finite = np.where(np.isfinite(depth), depth, -1e3)
+
+        def contact(px, py):
+            rows = np.asarray(py)*scale + offset[1] - .0
+            cols = np.asarray(px)*scale + offset[0] - .0
+            return map_coordinates(finite, (rows, cols), order=1, mode="nearest")
+    render = ah.render_hand(x, y, shape, placement, LIGHT, contact=contact, press=.6)
+    joints = {name: placement.to_world(skeleton.digits[name].joints) for name in ah.DIGITS}
+    return render, joints, hand_angle, contact
+
+
+def _paint_anatomical(side, shoulder, elbow, wrist, arm, style, x, y, depth, scale, offset,
+                      paint, scene, rgb, hints):
+    from atelier.builders import anatomical_hand as ah
+
+    reach = 2.6*HAND_SCALE
+    points = np.vstack((shoulder, elbow, wrist))
+    lo = np.minimum(points[:, :2].min(axis=0) - 28, wrist[:2] - reach)
+    hi = np.maximum(points[:, :2].max(axis=0) + 28, wrist[:2] + reach)
+    x0, x1 = np.searchsorted(x[0], (lo[0], hi[0]))
+    y0, y1 = np.searchsorted(y[:, 0], (lo[1], hi[1]))
+    window = np.s_[y0:y1, x0:x1]
+    ax, ay = x[window], y[window]
+    cuff = elbow + .13*(wrist - elbow)
+    sleeve_center = shoulder + .44*(cuff - shoulder)
+    sleeve_depth, sleeve_tone = _tube(ax, ay, (shoulder, sleeve_center, cuff), (20, 16, 12.5))
+    sleeve_flow = np.arctan2(*(cuff - shoulder)[1::-1])
+    paint(side+"_sleeve", sleeve_depth, .40+.60*sleeve_tone, CLOTH,
+          sleeve_flow, sleeve_flow-.28, 2, window)
+    under = depth[window].copy()
+    render, joints, hand_angle, contact = _anatomical_arm(
+        side, shoulder, elbow, wrist, arm, style, ax, ay, depth, scale, offset)
+    arm_flow = np.arctan2(*(wrist - cuff)[1::-1])
+    labels, z, tone = render.labels, render.depth, render.tone
+    for label, name, value, color, angle, hatch in (
+            (0, "forearm", .42 + .58*tone, SKIN, arm_flow, arm_flow - .43),
+            (1, "palm", .42 + .58*tone, SKIN, hand_angle, hand_angle - .35),
+            (2, "digits", .44 + .56*tone, SKIN, render.flow, render.flow - .28),
+            (3, "nail", .46 + .56*tone, (.97, .80, .71), render.flow, render.flow)):
+        paint(f"{side}_{name}", np.where(labels == label, z, -np.inf), value, color,
+              angle, hatch, 3 if label else 2, window)
+    if contact is not None:
+        # The pressed cloth: a dent raked by the light, the hand's shadow.
+        cloth = np.isin(scene.ids[window], (scene.parts["bodice"], scene.parts["skirt"]))
+        response = ah.surface_response(render.marks["contact"], LIGHT[:2], scale,
+                                       depth=1.2, sigma=2.2)
+        shadow = ah.cast_shadow(z, np.where(np.isfinite(under), under, np.nan), LIGHT, scale)
+        factor = response*(1 - .38*shadow)
+        rgb[window][cloth] *= factor[cloth][:, None]
+    for name in ah.MARKS:
+        hints[name][window] = np.maximum(hints[name][window], render.marks[name])
+    coords = {name: (*map(float, point[:2]*scale + offset), float(point[2]*scale))
+              for name, point in zip(("shoulder", "elbow", "wrist"), (shoulder, elbow, wrist))}
+    coords["digits"] = {name: tuple(map(tuple, points*scale + (*offset, 0.)))
+                        for name, points in joints.items()}
+    return coords
+
+
+def build_plate_figure(width, height, identity, pose, *, seed=3, hands=None):
+    """Build a dab-free figure with legacy framing, light and major joints.
+
+    ``hands`` opts into anatomical hands: pass an
+    ``anatomical_hand.HandStyle``. The default keeps the original hands."""
+    if hands is not None:
+        from atelier.builders.anatomical_hand import HandStyle
+        if not isinstance(hands, HandStyle):
+            raise ValueError("hands must be None or an anatomical_hand.HandStyle")
     if any(isinstance(n, bool) or not isinstance(n, Integral) or n < 32 for n in (width, height)):
         raise ValueError("raster dimensions must be integers of at least 32")
     if isinstance(seed, bool) or not isinstance(seed, Integral) or seed < 0:
@@ -268,8 +367,16 @@ def build_plate_figure(width, height, identity, pose, *, seed=3):
     paint("skirt", np.where(cloth & (y >= waist), 10+22*rounding, -np.inf),
           .59+.20*rounding-.12*across+.085*skirt, SKIRT, flow, flow-.42, 1)
     landmarks = {}
+    hints = None
+    if hands is not None:
+        from atelier.builders.anatomical_hand import MARKS
+        hints = {name: np.zeros(x.shape, np.float32) for name in MARKS}
     for side, (shoulder, elbow, wrist) in arms.items():
         opts = getattr(pose, side)
+        if hands is not None:
+            landmarks[side] = _paint_anatomical(side, shoulder, elbow, wrist, opts, hands, x, y,
+                                                depth, scale, offset, paint, scene, rgb, hints)
+            continue
         joints, pads, hand_angle, nail_facing = _hand_model(side, wrist, elbow, opts)
         all_points = np.vstack((shoulder, elbow, wrist, *joints.values()))
         lo, hi = all_points[:, :2].min(axis=0)-28, all_points[:, :2].max(axis=0)+28
@@ -358,6 +465,10 @@ def build_plate_figure(width, height, identity, pose, *, seed=3):
     scene.want[:] = rgb2lab(np.clip(rgb, 0, 1))
     scene.figure_landmarks = landmarks
     scene.figure_depth = depth
+    if hints is not None:
+        # Weighted masks where a draughtsman spends marks: joint creases,
+        # the palm hollow, gaps between fingers and contact.
+        scene.mark_hints = hints
     return scene
 
 
