@@ -87,15 +87,28 @@ class Preset:
     blot: float = .05
     bevel_ink: float = .45        # ink held by the plate's bevelled edge
     emboss: float = .12           # shading of the plate mark
+    # light out of range (an emitter, a blown-out window or corridor) must not set the tone scale
+    white: float = 100.0          # scene L* above which light is out of range (0: off)
+    open_top: float = .92         # where the rest of the plate's top lands when out-of-range light is rolled off
+    # stick scratches keep to long thin lights
+    scratch_min_len: float = 18.0  # px at the reference width: shorter lights are marks, not lines
+    # accent brushed on after printing (accent_mode="tint")
+    tint_cover: float = .78       # how much of the print under the tint it hides (1: opaque)
+    tint_wander: float = 1.0      # px at the reference width that the brushed edge strays from the part
+    # ghost print: the film left on the plate for a second pull
+    ghost_left: float = .4
+    # mezzotint velvet: rocker pitch grows only as (size ratio) ** this, so large plates keep a fine grain
+    rocker_scale: float = 1.0
+    velvet: float = 0.0           # mezzotint: how fully the burr's ink fills the paper's grain in the full ground
 
 
 PRESETS = {
     "monotype": Preset(),
     "mezzotint": Preset(
         process="mezzotint", gamma=1.4, feather=1.0, cross=25.0, tolerance=.06, warp=1.2, roller_band=0, roller_lap=0, drift=.025,
-        rocker=.32, blooms=0, rags=0, corners=0, fingers=0, scratches=60, streak=.06,
+        rocker=.26, blooms=0, rags=0, corners=0, fingers=0, scratches=60, streak=.06,
         scratch_w=1.6, scratch_bite=.8, burr=0, burnish=.85, transfer=.9, density=2.8, dmax=.975, squash=.45,
-        grain=.12, reticulation=0, blot=0, bevel_ink=.25, emboss=.09),
+        grain=.12, reticulation=0, blot=0, bevel_ink=.25, emboss=.09, rocker_scale=.5, velvet=.9),
 }
 # The mezzotint's scraper and burnisher: smooth swathes (set in _plan from the preset's process).
 SCRAPER = dict(n=1800, w=(18.0, 38.0), bite=.42)
@@ -174,6 +187,59 @@ def _to_plate(L, ids, form, ph, pw):
     return Lp, idp, .5 * np.arctan2(s, c)
 
 
+def _tone(Lp, p, opening=None, info=None):
+    """The tone map fitted to the plate's lightness: a function L -> t (0: full ink .. 1: bare paper),
+    stretched between the lo/hi percentiles.
+
+    Light that is out of range must not set the scale: lightness above paper white (`white`, an
+    emitter or a blown-out opening) and any part named as an opening (`opening`, a mask). If such
+    light holds the top of the range, the rest of the plate would be pushed down into mud. Then the
+    top anchor is taken from the rest of the plate instead, which reaches `open_top` of the scale,
+    and the out-of-range light rolls off smoothly from there to 1: it prints nearest the paper and
+    keeps a gradation, and the room keeps its mid-tones. Without such light the map is unchanged."""
+    lo, hi = np.percentile(Lp, [p.lo_pct, p.hi_pct])
+    span = max(hi - lo, 1e-6)
+
+    def plain(L):
+        return np.clip((L - lo) / span, 0, 1)
+
+    out = Lp > p.white if p.white > 0 else np.zeros(Lp.shape, bool)
+    if opening is not None:
+        out = out | opening
+    rest = Lp[~out]
+    if not out.any() or rest.size < 64:
+        return plain
+    hi_r = float(np.percentile(rest, p.hi_pct))
+    top = float(p.open_top)
+    if hi_r <= lo or (hi_r - lo) / top >= span:
+        return plain
+    span2 = (hi_r - lo) / top
+    umax = max((float(np.percentile(Lp[out], p.hi_pct)) - lo) / span2, span / span2, top + 1e-3)
+    # g(x) = (1 - e^-cx) / (1 - e^-c) on x in [0, 1]: its slope at 0 matches the linear part when it
+    # can, but c is capped so that the opening keeps a visible gradation instead of saturating.
+    s = (umax - top) / (1 - top)
+    c = 1e-6
+    if s > 1:
+        a, b = 1e-6, 80.0
+        for _ in range(60):
+            c = .5 * (a + b)
+            if c / (1 - np.exp(-c)) < s:
+                a = c
+            else:
+                b = c
+        c = min(c, 3.0)
+    if info is not None:
+        info.update(opening=True, open_scale=round(float(span / span2), 3))
+
+    def rolled(L):
+        u = (L - lo) / span2
+        x = np.clip((u - top) / (umax - top), 0, 1)
+        roll = top + (1 - top) * (1 - np.exp(-c * x)) / (1 - np.exp(-c))
+        return np.clip(np.where(u <= top, u, roll), 0, 1)
+
+    return rolled
+
+
 # ----------------------------------------------------------------------------- noise
 def _noise(rng, shape, sigma):
     n = ndimage.gaussian_filter(rng.standard_normal(shape), sigma, mode="wrap")
@@ -223,15 +289,24 @@ def _rocker(p, rng, shape, k):
     H, W = shape
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
     tex = np.zeros(shape)
-    pitch = max(1.6, p.rocker_pitch * k)
+    pitch = max(1.6, p.rocker_pitch * k ** p.rocker_scale)
     for a in rng.uniform(0, np.pi, 7):
         u = xx * np.cos(a) + yy * np.sin(a)
         v = -xx * np.sin(a) + yy * np.cos(a)
         walk = ndimage.gaussian_filter1d(rng.standard_normal(int(abs(u).max()) + 3), 6) * 1.5
         ph = np.interp(u, np.arange(len(walk)) - (len(walk) - 1) / 2, walk)
         tex += np.cos(2 * np.pi * v / pitch + ph) * (.6 + .4 * np.cos(2 * np.pi * u / (1.3 * pitch)))
-    tex += 1.2 * _noise(rng, shape, .55)
-    return np.tanh(1.4 * tex / max(tex.std(), 1e-9))
+    if p.velvet <= 0:
+        tex += 1.2 * _noise(rng, shape, .55)
+        return np.tanh(1.4 * tex / max(tex.std(), 1e-9))
+    # A velvet ground is rocked over so many times that the passes no longer show as a weave: the
+    # burr is a dense, random field of pits about a tooth apart (band-passed noise), with a trace of
+    # the rocker's direction left in it. Its pits are soft rather than clipped.
+    n = rng.standard_normal(shape)
+    pits = ndimage.gaussian_filter(n, .35 * pitch, mode="wrap") - ndimage.gaussian_filter(n, 1.1 * pitch, mode="wrap")
+    v = p.velvet
+    tex = (1 - .8 * v) * tex / max(tex.std(), 1e-9) + .8 * v * pits / max(pits.std(), 1e-9)
+    return np.tanh((1.4 - .6 * v) * tex / max(tex.std(), 1e-9))
 
 
 # ----------------------------------------------------------------------------- direction field
@@ -336,8 +411,12 @@ def _Lstar(rgb):
 
 
 class _Plate:
-    def __init__(self, p, rng, t, form, k, tone=(10.0, 92.0)):
+    def __init__(self, p, rng, t, form, k, tone=(10.0, 92.0), skin=None, keep_clear=None):
         self.p, self.rng, self.k = p, rng, k
+        self.tone = tone
+        self.skin = skin                # where finger lifts carry whorl ridges (None: nowhere)
+        self.keep_clear = keep_clear    # where the stick may not scratch (the accent part)
+        self.limit = None               # an optional soft mask that limits every lift
         shape = t.shape
         self.H, self.W = shape
         if p.process == "mezzotint":
@@ -371,6 +450,8 @@ class _Plate:
     def lift(self, y0, y1, x0, x1, frac, add=None):
         """Remove frac (0..1) of the ink in the box; add ink pushed aside (burr, tide lines)."""
         sl = (slice(y0, y1), slice(x0, x1))
+        if self.limit is not None:
+            frac = frac * self.limit[sl]
         self.ink[sl] *= 1 - np.clip(frac, 0, 1)
         if add is not None:
             self.ink[sl] += add
@@ -514,6 +595,9 @@ class _Plate:
             ang = np.arctan2(v - cv, u - cu)
             rr = np.hypot((u - cu) / 1.15, v - cv)
             ridge = .5 + .5 * np.cos(2 * np.pi * (rr + .9 * k * ang / np.pi) / (2.0 * k))
+            # The ridges print only on skin; elsewhere the lift is a plain soft oval of the same mean.
+            sk = 0.0 if self.skin is None else self.skin[y0:y1, x0:x1]
+            ridge = .5 + sk * (ridge - .5)
             frac = min(.95, .55 + .6 * float(d[int(y), int(x)])) * body * (1 - p.whorl * ridge)
             rim = .12 * np.exp(-((rho - 1.0) / .12) ** 2)
             frac = frac * self.guard(y0, y1, x0, x1, p.tolerance)
@@ -537,6 +621,11 @@ class _Plate:
         ry, rx = np.sin(a), np.cos(a)
         thr = .12
         left = top.copy()
+        # The mark filter is for the monotype's stick. A mezzotint's burnisher point is meant to polish
+        # short, fine lights (a rim, ripples), so it keeps only the accent part clear.
+        stick = p.process == "monotype"
+        clear = self._no_scratch(top > .6 * thr, marks=stick)
+        min_len = p.scratch_min_len * k if stick else 0.0
         for _ in range(p.scratches):
             i = int(np.argmax(left))
             if left.flat[i] < thr:
@@ -558,14 +647,71 @@ class _Plate:
             across, along, length = _path_frame(path, y0, y1, x0, x1)
             nj = int(length // 3) + 3
             jit = np.interp(along, np.arange(nj) * 3.0, 1 + .25 * rng.standard_normal(nj))
-            wl = w * .5 * np.clip(jit, .5, 1.5) * np.clip(np.minimum(along, length - along) / (3 * w) + .4, .4, 1)
-            line = np.clip((wl + .6 - np.abs(across)) / 1.2, 0, 1)
-            frac = p.scratch_bite * line
-            burr = p.burr * np.exp(-((np.abs(across) - wl - 1.0 * k) / (.7 * k)) ** 2) * (1 - line)
-            self.lift(y0, y1, x0, x1, frac, add=burr * self.ink[y0:y1, x0:x1])
             done = np.abs(across) < 2.5 * k + w
+            # The stick keeps off the accent part and off small marks: only the longest run of the path
+            # that stays clear of them is scratched, with its ends tapered there.
+            sa, sb = 0.0, length
+            if clear is not None:
+                pts = np.clip(path.astype(int), 0, [self.H - 1, self.W - 1])
+                ok_pts = ~clear[pts[:, 0], pts[:, 1]]
+                if not ok_pts.all():
+                    sp = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(path, axis=0).T))])
+                    best, run0 = (0, 0), None           # the longest run of clear points [i, j)
+                    for j, good in enumerate(np.append(ok_pts, False)):
+                        if good and run0 is None:
+                            run0 = j
+                        elif not good and run0 is not None:
+                            if j - run0 > best[1] - best[0]:
+                                best = (run0, j)
+                            run0 = None
+                    if best[1] - best[0] < 3:
+                        left[y0:y1, x0:x1][done] = 0
+                        continue
+                    sa, sb = sp[best[0]], sp[best[1] - 1]
+            if sb - sa < min_len:
+                # Too short for a line drawn with a stick: a dab or the edge of a small mark.
+                left[y0:y1, x0:x1][done] = 0
+                continue
+            seg = np.minimum(along - sa, sb - along)
+            wl = w * .5 * np.clip(jit, .5, 1.5) * np.clip(seg / (3 * w) + .4, .4, 1)
+            line = np.clip((wl + .6 - np.abs(across)) / 1.2, 0, 1) * (seg >= -.5)
+            frac = p.scratch_bite * line
+            burr = p.burr * np.exp(-((np.abs(across) - wl - 1.0 * k) / (.7 * k)) ** 2) * (1 - line) * (seg >= -.5)
+            self.lift(y0, y1, x0, x1, frac, add=burr * self.ink[y0:y1, x0:x1])
             left[y0:y1, x0:x1][done] = 0
             self.count(name)
+
+    def _no_scratch(self, thin, marks=True):
+        """Where the stick may not go: the keep-clear part, and small compact lights (marks such as
+        prints or dabs, as opposed to long thin lines), each dilated by a scratch's reach."""
+        p, k = self.p, self.k
+        clear = None if self.keep_clear is None else self.keep_clear.copy()
+        if marks and p.scratch_min_len > 0:
+            lab, n = ndimage.label(thin, structure=np.ones((3, 3)))
+            if n:
+                yy, xx = np.nonzero(lab)
+                ll = lab[yy, xx]
+                cnt = np.bincount(ll, minlength=n + 1).astype(float)
+                c = np.maximum(cnt, 1)
+                my, mx = np.bincount(ll, yy, n + 1) / c, np.bincount(ll, xx, n + 1) / c
+                dy_, dx_ = yy - my[ll], xx - mx[ll]
+                syy = np.bincount(ll, dy_ * dy_, n + 1) / c + 1 / 12
+                sxx = np.bincount(ll, dx_ * dx_, n + 1) / c + 1 / 12
+                sxy = np.bincount(ll, dy_ * dx_, n + 1) / c
+                tr, det = syy + sxx, syy * sxx - sxy * sxy
+                disc = np.sqrt(np.maximum(tr * tr / 4 - det, 0))
+                # Its extent along its main axis (a uniform segment of length l has variance l^2 / 12).
+                # A curve or a rim is long however thin; a dab, a print or a toe is short.
+                length = np.sqrt(12 * (tr / 2 + disc))
+                mark = length < p.scratch_min_len * k
+                mark[0] = False
+                m = mark[lab]
+                if m.any():
+                    clear = m if clear is None else clear | m
+        if clear is None or not clear.any():
+            return None
+        reach = max(1, int(round(p.scratch_w * k + 1.5 * k + 1)))
+        return ndimage.binary_dilation(clear, iterations=reach)
 
     def polish(self):
         """Mezzotint: the burnisher polishes the lightest passages smooth."""
@@ -579,9 +725,33 @@ class _Plate:
             h = (1 - w) * h + w * sm
         self.ink = self.full * h
 
+    def second_wipe(self, t2, form2, mask, strength, rng):
+        """Wipe the plate again toward a second position of a moving part (its lights in t2), inside
+        that part's pixels only, taking `strength` of the ink still between the plate and that light.
+        It draws from its own generator, so the rest of the print is unchanged."""
+        p, k = self.p, self.k
+        soft = np.clip(ndimage.gaussian_filter(mask.astype(float), 1.2 * k) * 1.6, 0, 1)
+        want2 = self.full * _film_for(np.clip(t2, 0, 1) ** p.gamma, p, self.tone)
+        saved = self.want, self.guard_want, self.dy, self.dx, self.rng
+        self.rng = rng
+        self.want = self.ink - soft * strength * np.maximum(self.ink - want2, 0)
+        self.guard_want = ndimage.gaussian_filter(self.want, .8 * k)
+        self.dy, self.dx = _directions(t2, form2, k)
+        self.limit = soft
+        if p.process == "mezzotint":
+            self.swathe("second scrape", SCRAPER["n"] // 2, SCRAPER["w"], SCRAPER["bite"], p.streak, maxlen_w=5)
+            self.swathe("second burnish", BURNISHER["n"] // 2, BURNISHER["w"], BURNISHER["bite"], p.streak * .5,
+                        maxlen_w=4)
+        else:
+            self.swathe("second wipe", max(60, p.rags // 2), p.rag_w, p.rag_bite, p.streak)
+            self.swathe("second wipe corner", max(60, p.corners // 2), p.corner_w, p.corner_bite, p.streak * .8,
+                        maxlen_w=5)
+        self.limit = None
+        self.want, self.guard_want, self.dy, self.dx, self.rng = saved
 
-def _plan(p, rng, t, form, k, tone):
-    P = _Plate(p, rng, t, form, k, tone)
+
+def _plan(p, rng, t, form, k, tone, skin=None, keep_clear=None, second=None):
+    P = _Plate(p, rng, t, form, k, tone, skin=skin, keep_clear=keep_clear)
     if p.process == "mezzotint":
         P.swathe("scraper", SCRAPER["n"], SCRAPER["w"], SCRAPER["bite"], p.streak, maxlen_w=5, tol=p.tolerance)
         P.swathe("burnisher", BURNISHER["n"], BURNISHER["w"], BURNISHER["bite"], p.streak * .5, maxlen_w=4,
@@ -594,6 +764,8 @@ def _plan(p, rng, t, form, k, tone):
         P.swathe("rag corner", p.corners, p.corner_w, p.corner_bite, p.streak * .8, maxlen_w=5)
         P.fingers()
         P.scratches()
+    if second is not None:
+        P.second_wipe(*second)
     return P
 
 
@@ -614,19 +786,79 @@ def _print(p, rng, ink, full, k, mezzo_tex=None):
     return np.maximum(film, 0) * p.transfer
 
 
-def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, accent=None, *, stats=None,
-                    **overrides):
+def _prefixes(v, name):
+    if isinstance(v, str):
+        return (v,)
+    try:
+        v = tuple(v)
+    except TypeError:
+        raise ValueError(f"{name} must be a part prefix or a sequence of them") from None
+    if not all(isinstance(s, str) for s in v):
+        raise ValueError(f"{name} must be a part prefix or a sequence of them")
+    return v
+
+
+def _part_ids(parts, prefixes, name):
+    pids = []
+    for pre in prefixes:
+        hit = [v for n, v in parts.items() if str(n).startswith(pre)]
+        if not hit:
+            raise ValueError(f"{name}: no scene part starts with {pre!r}")
+        pids += hit
+    return pids
+
+
+def _tint(out, mask, acc_col, paper_lin, p, k, grain, seed):
+    """An accent brushed over the dry print: mostly opaque colour over the part, the darkest passages
+    of the print showing through, its edge wandering a little either side of the part, pigment
+    gathered at the edge, paper grain in it. `out` is the linear print; `mask` the part on the sheet."""
+    if not mask.any():
+        return out
+    rng = np.random.default_rng([int(seed), 13])
+    H, W = mask.shape
+    sd = ndimage.distance_transform_edt(mask) - ndimage.distance_transform_edt(~mask)   # + inside
+    # A brush does not follow the part's pixel staircase: the edge is a smooth contour near it.
+    sd = ndimage.gaussian_filter(sd, max(.8, .9 * k))
+    reach = 2.0 * p.tint_wander * k
+    wob = np.clip(_noise(rng, (H, W), 3.0 * k) * .6 + .4 * _noise(rng, (H, W), 1.0 * k), -2, 2) * .5 * reach
+    e = sd - .5 + wob                                       # signed distance to the brushed edge
+    alpha = np.clip(e + .5, 0, 1)
+    if not alpha.any():
+        return out
+    al = _lin(acc_col)
+    pool = .3 * np.exp(-(np.maximum(e, 0) / (1.3 * k + .5)) ** 2) * alpha
+    # Uneven loading: fine granulation and broader puddles of pigment, a little less on the grain's tops.
+    load = np.clip(1 + .06 * _noise(rng, (H, W), 1.2 * k) + .06 * _noise(rng, (H, W), 7.0 * k) - .04 * grain,
+                   .75, 1.25)
+    opaque = al[None, None] * (1 - pool[..., None]) * load[..., None]
+    glaze = out * (al / np.maximum(paper_lin, 1e-4))[None, None] * (1 - .5 * pool[..., None])
+    cover = np.clip(p.tint_cover * (1 + .05 * _noise(rng, (H, W), 4.0 * k)), 0, 1)[..., None]
+    tinted = cover * opaque + (1 - cover) * glaze
+    a = alpha[..., None]
+    return np.where(a > 0, out * (1 - a) + tinted * a, out)
+
+
+def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, accent=None, *, accent_mode="poupee",
+                    skin_parts=(), openings=(), second_wipe=None, ghost=False, stats=None, **overrides):
     """Print a Scene as a dark-field monotype (or a mezzotint). Returns an H x W x 3 uint8 array.
 
-    scene     a kit Scene (or dict) with Lab `want`, `ids`, `form` (screen angle, radians) and `parts`.
-    preset    "monotype", "mezzotint" or a `Preset`; keyword overrides change single fields
-              (e.g. margin=0 for a plate the size of the sheet, mirror=True, rags=120, streak=.3).
-    seed      the one random seed.
-    paper     the paper's colour (sRGB 0..255); warm or cool.
-    ink       the ink's colour at full density (sRGB 0..255).
-    accent    None, or (part_prefix, (r, g, b)): a second ink laid a la poupee on the parts whose names
-              start with part_prefix, after the black there has been wiped back. It never leaves them.
-    stats     an optional dict that receives mark counts and timings.
+    scene        a kit Scene (or dict) with Lab `want`, `ids`, `form` (screen angle, radians) and `parts`.
+    preset       "monotype", "mezzotint" or a `Preset`; keyword overrides change single fields
+                 (e.g. margin=0 for a plate the size of the sheet, mirror=True, rags=120, streak=.3).
+    seed         the one random seed.
+    paper        the paper's colour (sRGB 0..255); warm or cool.
+    ink          the ink's colour at full density (sRGB 0..255).
+    accent       None, or (part_prefix, (r, g, b)): a second colour on the parts whose names start with
+                 part_prefix. It never leaves them (beyond a brushed edge's pixel or two).
+    accent_mode  "poupee": the second ink is laid in the plate after the black there is wiped back;
+                 "tint": the plate is printed as without an accent, then the colour is brushed on top.
+    skin_parts   a part prefix or prefixes tagged as skin: only there do finger lifts carry whorl ridges.
+    openings     a part prefix or prefixes of bright openings (a window, a lit doorway) that must not set
+                 the tone scale; light above paper white never does.
+    second_wipe  None, or (other_scene, part_prefix, strength): the same Scene with a moving part at a
+                 second position; the plate is wiped again toward it there, at strength 0..1.
+    ghost        True prints the ghost: a second, lighter pull of the film left on the plate.
+    stats        an optional dict that receives mark counts and timings.
     """
     t0 = time.time()
     if isinstance(preset, Preset):
@@ -639,7 +871,7 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
         p = replace(p, **overrides)
     if not 0 <= p.margin <= .25:
         raise ValueError("margin must be between 0 and .25")
-    for name in ("roller_width", "roller_turn", "film", "density", "transfer", "dmax"):
+    for name in ("roller_width", "roller_turn", "film", "density", "transfer", "dmax", "rocker_scale"):
         v = getattr(p, name)
         if not np.isfinite(v) or v <= 0:
             raise ValueError(f"{name} must be a positive number")
@@ -647,10 +879,21 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
         lo_, hi_ = getattr(p, name)
         if not (np.isfinite(lo_) and np.isfinite(hi_) and 0 < lo_ <= hi_):
             raise ValueError(f"{name} must be two positive sizes, smallest first")
+    for name in ("tint_cover", "ghost_left", "velvet"):
+        v = getattr(p, name)
+        if not (np.isfinite(v) and 0 <= v <= 1):
+            raise ValueError(f"{name} must be between 0 and 1")
+    if not (np.isfinite(p.open_top) and .5 <= p.open_top < 1):
+        raise ValueError("open_top must be at least .5 and below 1")
+    for name in ("white", "tint_wander", "scratch_min_len"):
+        if not np.isfinite(getattr(p, name)) or getattr(p, name) < 0:
+            raise ValueError(f"{name} must be a nonnegative number")
     if p.dmax > 1:
         raise ValueError("dmax must be at most 1")
     if p.process not in ("monotype", "mezzotint"):
         raise ValueError("process must be 'monotype' or 'mezzotint'")
+    if accent_mode not in ("poupee", "tint"):
+        raise ValueError("accent_mode must be 'poupee' or 'tint'")
     if isinstance(seed, bool) or not isinstance(seed, (int, np.integer)) or seed < 0:
         raise ValueError("seed must be a nonnegative integer")
     paper_c, ink_c = _rgb_param(paper, "paper"), _rgb_param(ink, "ink")
@@ -663,8 +906,13 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
 
     y0, x0, ph, pw = _plate_box(H, W, p.margin)
     Lp, idp, fp = _to_plate(L, ids, form, ph, pw)
-    lo, hi = np.percentile(Lp, [p.lo_pct, p.hi_pct])
-    t = np.clip((Lp - lo) / max(hi - lo, 1e-6), 0, 1)
+    open_mask = None
+    open_pre = _prefixes(openings, "openings")
+    if open_pre:
+        open_mask = np.isin(idp, _part_ids(parts, open_pre, "openings"))
+    tone_info = {}
+    tmap = _tone(Lp, p, open_mask, tone_info)
+    t = tmap(Lp)
 
     acc_mask = None
     if accent is not None:
@@ -674,12 +922,33 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
         if not pids:
             raise ValueError(f"no scene part starts with {prefix!r}")
         acc_mask = np.isin(idp, pids)
+    skin = None
+    skin_pre = _prefixes(skin_parts, "skin_parts")
+    if skin_pre:
+        skin = ndimage.gaussian_filter(np.isin(idp, _part_ids(parts, skin_pre, "skin_parts")).astype(float), .7 * k)
+    second = None
+    if second_wipe is not None:
+        try:
+            other, pre2, strength = second_wipe
+        except (TypeError, ValueError):
+            raise ValueError("second_wipe must be (other_scene, part_prefix, strength)") from None
+        if isinstance(strength, bool) or not isinstance(strength, (int, float, np.number)) \
+                or not np.isfinite(strength) or not 0 <= strength <= 1:
+            raise ValueError("second_wipe strength must be between 0 and 1")
+        L2, ids2, form2, parts2 = _read(other)
+        if L2.shape != (H, W):
+            raise ValueError("second_wipe scene must be the same size as the scene")
+        L2p, id2p, f2p = _to_plate(L2, ids2, form2, ph, pw)
+        mask2 = np.isin(id2p, _part_ids(parts2, _prefixes(pre2, "second_wipe part"), "second_wipe"))
+        second = (tmap(L2p), f2p, mask2, float(strength), np.random.default_rng([int(seed), 14]))
 
-    plate = _plan(p, rng, t, fp, k, (_Lstar(ink_c), _Lstar(paper_c)))
+    keep_clear = None if acc_mask is None or not acc_mask.any() else acc_mask
+    plate = _plan(p, rng, t, fp, k, (_Lstar(ink_c), _Lstar(paper_c)), skin=skin, keep_clear=keep_clear,
+                  second=second)
     t1 = time.time()
     ink_film = plate.ink
     acc_film = None
-    if acc_mask is not None and acc_mask.any():
+    if acc_mask is not None and acc_mask.any() and accent_mode == "poupee":
         # A la poupee: the black is wiped back off the part with a clean rag, the second ink dabbed
         # in with a small dolly, and the plate's wiping lifts both alike (the same removal fraction).
         left = ink_film / np.maximum(plate.full, 1e-6)
@@ -689,13 +958,25 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
         inner = ndimage.binary_erosion(acc_mask, iterations=max(1, int(round(k))))
         keep_black = np.where(inner, .3, np.where(acc_mask, .5, 1.0))
         ink_film = ink_film * keep_black
+    pp = p
+    if ghost:
+        # The second pull: only the film the first pull left behind, thinner, so it splits more.
+        ink_film = ink_film * p.ghost_left
+        acc_film = None if acc_film is None else acc_film * p.ghost_left
+        pp = replace(p, reticulation=p.reticulation * 1.5, blot=p.blot * 1.5)
 
     mezzo = _rocker(p, rng, (ph, pw), k) if p.process == "mezzotint" and p.rocker > 0 else None
-    film = _print(p, rng, ink_film, plate.full, k, mezzo)
+    film = _print(pp, rng, ink_film, plate.full, k, mezzo)
     grain = _fibres(rng, (H, W), k)
     gp = grain[y0:y0 + ph, x0:x0 + pw]
     # Damp paper is pressed into the ink, but its valleys still take a little less.
     contact = np.clip(1 + p.grain * .5 * gp - p.grain * .5 * np.clip(-gp, 0, None) ** 1.5, .2, 1.2)
+    if p.velvet > 0:
+        # A full charge of burr ink fills the paper's valleys: the full ground prints without specks.
+        # Under the press the damp paper is driven into the burr, so its valleys take ink too.
+        hf = np.clip(ndimage.gaussian_filter(ink_film, p.squash * k + .5) / np.maximum(plate.full, 1e-6), 0, 1)
+        contact = np.clip(1 + p.grain * .5 * gp * (1 - p.velvet * hf)
+                          - (1 - p.velvet) * p.grain * .5 * np.clip(-gp, 0, None) ** 1.5, .2, 1.2)
     film = film * contact
     dens = p.dmax * (1 - np.exp(-p.density * film)) / (1 - np.exp(-p.density * p.film * p.transfer))
     dens = np.clip(dens, 0, 1)
@@ -711,8 +992,14 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
         yy, xx = np.mgrid[0:ph, 0:pw].astype(float)
         di = np.minimum(np.minimum(yy + .5, ph - .5 - yy), np.minimum(xx + .5, pw - .5 - xx))
         edge_ink = p.bevel_ink * np.exp(-(di / bev) ** 2) * np.clip(1 + .5 * _noise(rng, (ph, pw), 6 * k), 0, 2)
+        if ghost:
+            edge_ink = edge_ink * p.ghost_left
         dens = np.clip(dens + (1 - dens) * edge_ink, 0, 1)
 
+    tint_mask = None
+    if acc_mask is not None and accent_mode == "tint":
+        tint_mask = np.zeros((H, W), bool)
+        tint_mask[y0:y0 + ph, x0:x0 + pw] = acc_mask[:, ::-1] if p.mirror else acc_mask
     if p.mirror:
         dens = dens[:, ::-1]
         da = None if da is None else da[:, ::-1]
@@ -725,10 +1012,12 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
     pl, il = _lin(paper_c), _lin(ink_c)
     ln_ink = np.log(np.maximum(il, 1e-4) / np.maximum(pl, 1e-4))
     expo = D[..., None] * ln_ink
-    if accent is not None:
+    if accent is not None and accent_mode == "poupee":
         al = _lin(acc_col)
         expo = expo + DA[..., None] * np.log(np.maximum(al, 1e-4) / np.maximum(pl, 1e-4))
     out = pl * np.exp(expo)
+    if tint_mask is not None:
+        out = _tint(out, tint_mask, acc_col, pl, p, k, grain, seed)
     # Paper: its own faint grain, and the embossed plate mark (light from the upper left).
     shade = 1 + .012 * grain
     if (ph, pw) != (H, W):
@@ -743,7 +1032,7 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
     rgb = (_srgb(out) * 255 + .5).astype(np.uint8)
     if stats is not None:
         stats.update(marks=dict(plate.marks), plan_s=round(t1 - t0, 2), total_s=round(time.time() - t0, 2),
-                     plate=(int(y0), int(x0), int(ph), int(pw)))
+                     plate=(int(y0), int(x0), int(ph), int(pw)), opening=bool(tone_info.get("opening", False)))
     return rgb
 
 
