@@ -22,7 +22,7 @@ the shading.
   fat, tendons, veins, nail plates and slack folds.
 - `Gesture` and `gesture(name, **changes)`: spread, curl, a cascade factor
   (each finger curls more than the one before it), a working finger with
-  its own curl, thumb opposition and curl, palm cup, pinch and wrist.
+  its own curl, thumb opposition and curl, palm cup and pinch.
   Named presets: `open`, `relaxed`, `point`, `grip`, `cup`, `pinch`.
 - `pose_hand(props, gesture)` returns the local skeleton.
 - `HandShape(skeleton, forearm=)`: the hand as a signed distance

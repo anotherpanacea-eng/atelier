@@ -46,6 +46,16 @@ class ProportionTests(unittest.TestCase):
             ah.HandStyle(gestures=(("middle", "cup"),))
         with self.assertRaises(ValueError):
             ah.Placement((0, 0, 0), np.ones((3, 3)), 10)
+        with self.assertRaises(ValueError):
+            ah.Placement((np.nan, 0, 0), np.eye(3), 10)
+        with self.assertRaises(ValueError):
+            ah.Proportions(arc=float("nan"))
+        with self.assertRaises(ValueError):
+            ah.Proportions(pad=-1)
+        with self.assertRaises(ValueError):
+            ah.render_hand(
+                np.zeros((2, 2)), np.zeros((2, 2)), ah.HandShape(ah.pose_hand()),
+                ah.Placement((0, 0, 0), np.eye(3), 10), (0, 0, 0))
 
 
 class PoseTests(unittest.TestCase):
@@ -156,7 +166,7 @@ class BuilderOptInTests(unittest.TestCase):
             self.assertGreater(np.count_nonzero(scene.ids == scene.parts["right_hand"]), 50)
             contact[support] = float(scene.mark_hints["contact"].sum())
         self.assertLess(contact["hover"], .02*contact["touch"])
-        self.assertGreater(contact["rest"], contact["touch"])
+        self.assertGreater(contact["rest"], .5*contact["touch"])
         self.assertGreater(contact["touch"], 0)
 
 

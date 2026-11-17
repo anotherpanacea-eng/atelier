@@ -299,7 +299,7 @@ HAND_PRESETS = {
                   contact="pads", anchor=0, shift=(-3., -30.), gap=-.4, press=.5, dent=.8),
     "rest": dict(gesture=dict(spread=.2, curl=.72, cascade=.35, opposition=.55, thumb_curl=.45),
                  along=(.10, -1, .15), palm=(.85, .05, -.50), forearm=(.0, 1, .12),
-                 contact="knuckle", anchor=1, shift=(-2., 4.), gap=-2.0, press=2.0, dent=2.4),
+                 contact="knuckle", anchor=1, shift=(-2., 4.), gap=-6.0, press=6.0, dent=2.4),
 }
 
 
@@ -324,6 +324,17 @@ def _sample(field, x, y, scale, offset, fill):
                            order=1, mode="nearest")
 
 
+def _skin_depth(face_depth, target, scale, offset):
+    """Face depth at the nearest visible skin pixel to a design-space point
+    (a contact under the jaw lies just outside the face mask)."""
+    rows, cols = np.nonzero(np.isfinite(face_depth) & (face_depth > 3))
+    if rows.size == 0:
+        raise ValueError("no visible face for the hand to touch")
+    px, py = target[0]*scale + offset[0], target[1]*scale + offset[1]
+    nearest = np.argmin((cols - px)**2 + (rows - py)**2)
+    return float(face_depth[rows[nearest], cols[nearest]])
+
+
 def _build_anatomical(scene, x, y, inside, identity, support, seed, style, scale, offset,
                       gaze_target):
     from atelier.builders import anatomical_hand as ah
@@ -336,7 +347,7 @@ def _build_anatomical(scene, x, y, inside, identity, support, seed, style, scale
         eye = np.array((200., 150.))
         direction = gaze_target - eye
         direction /= max(np.linalg.norm(direction), 1e-6)
-        gaze = (-.040*direction[0], .016*direction[1])
+        gaze = (.040*direction[0], .016*direction[1])
         eye_open = .025 - .006*max(direction[1], 0)
     # A hovering hand carries no weight: the head stays upright and the
     # cheek undisturbed (the hover warp is the identity).
@@ -351,7 +362,7 @@ def _build_anatomical(scene, x, y, inside, identity, support, seed, style, scale
     local = _contact_point(skeleton, preset["contact"])
     target = anchors[preset["anchor"]][:2] + np.asarray(preset["shift"])
     reach = frame.scale*(frame.transform @ local)
-    skin = float(_sample(face_depth, [target[0]], [target[1]], scale, offset, -60.)[0])
+    skin = _skin_depth(face_depth, target, scale, offset)
     origin = np.array((*(target - reach[:2]), skin + preset["gap"] - reach[2]))
     placement = ah.Placement(origin, frame.transform, HAND_UNIT)
     forearm = np.asarray(preset["forearm"], float)

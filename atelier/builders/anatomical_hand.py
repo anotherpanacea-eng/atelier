@@ -44,6 +44,13 @@ _AGE = {
 }
 
 
+def _unit_light(light):
+    light = np.asarray(light, float)
+    if light.shape != (3,) or not np.isfinite(light).all() or not light.any():
+        raise ValueError("light must be a finite, nonzero 3-vector")
+    return light/np.linalg.norm(light)
+
+
 def _check_real(value, name, lo=-np.inf, hi=np.inf):
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError(f"{name} must be a finite real number")
@@ -92,6 +99,12 @@ class Proportions:
             _check_real(value, "length", .05, 3)
         if len(self.jitter) != 4:
             raise ValueError("jitter needs four values")
+        for value in self.jitter:
+            _check_real(value, "jitter", -10, 10)
+        _check_real(self.arc, "arc", 0, .3)
+        _check_real(self.lean, "lean", -15, 15)
+        for name in ("knob", "fat", "tendon", "vein", "nail", "slack", "pad"):
+            _check_real(getattr(self, name), name, 0, 2)
 
 
 def proportions(*, age="adult", seed=0, build=1.0):
@@ -151,7 +164,6 @@ class Gesture:
     thumb_curl: float = .2
     cup: float = 0.
     pinch: bool = False
-    wrist: float = 0.  # extension (+) or flexion (-) in degrees
 
     def __post_init__(self):
         _check_real(self.spread, "spread", 0, 1.6)
@@ -161,7 +173,6 @@ class Gesture:
         _check_real(self.opposition, "opposition", 0, 1.2)
         _check_real(self.thumb_curl, "thumb_curl", -.2, 1.2)
         _check_real(self.cup, "cup", 0, 1)
-        _check_real(self.wrist, "wrist", -70, 70)
         if self.working is not None and self.working not in FINGERS:
             raise ValueError(f"working must be None or one of {', '.join(FINGERS)}")
         if not isinstance(self.pinch, bool):
@@ -453,6 +464,8 @@ class Placement:
     def __post_init__(self):
         self.origin = np.asarray(self.origin, float)
         self.transform = np.asarray(self.transform, float)
+        if not (np.isfinite(self.origin).all() and np.isfinite(self.transform).all()):
+            raise ValueError("placement origin and transform must be finite")
         if self.origin.shape != (3,) or self.transform.shape != (3, 3):
             raise ValueError("placement needs a 3-vector origin and a 3x3 transform")
         if not np.allclose(self.transform @ self.transform.T, np.eye(3), atol=1e-6):
@@ -692,7 +705,7 @@ def render_hand(x, y, shape, placement, light, *, contact=None, press=0., steps=
     if x.shape != y.shape or x.ndim != 2:
         raise ValueError("x and y must be matching 2-D arrays")
     light = np.asarray(light, float)
-    light = light/np.linalg.norm(light)
+    light = _unit_light(light)
     S, T = placement.scale, placement.transform
     world_centers = placement.to_world(shape.bound_centers)
     radii = shape.bound_radii*S
@@ -913,7 +926,7 @@ def cast_shadow(hand_depth, surface_depth, light, scale, *, softness=.35, reach=
     hand_depth = np.asarray(hand_depth, float)
     surface_depth = np.asarray(surface_depth, float)
     light = np.asarray(light, float)
-    light = light/np.linalg.norm(light)
+    light = _unit_light(light)
     on = np.isfinite(hand_depth) & np.isfinite(surface_depth)
     shadow = np.zeros(hand_depth.shape)
     if not on.any():
