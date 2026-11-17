@@ -101,7 +101,8 @@ def shirt_on_chair(chair_item, *, col=SHIRT, lining=SHIRT_IN, button_col=BUTTON,
     the chair's seat. Meshes `name_body`, `name_lining`, `name_collar`, `name_cuff`, `name_button`
     (see `atelier.objects.cloth.PartNames`). inside_out_sleeve: "left", "right" (as seen from the
     front of the chair) or None. step: the size of a cloth quad in metres (smaller is finer and
-    slower). info: buttons (world centres), collar (the collar's base ring), cuffs (cuff centres)."""
+    slower). info: buttons (world centres), collar (the collar's base ring), cuffs (cuff centres), sleeves (each
+    sleeve's centre line, shoulder to cuff)."""
     if inside_out_sleeve not in ("left", "right", None):
         raise ValueError("inside_out_sleeve must be 'left', 'right' or None")
     if not (.3 <= width <= .8 and .3 <= length <= 1.0 and step > 0 and buttons >= 0):
@@ -121,9 +122,11 @@ def shirt_on_chair(chair_item, *, col=SHIRT, lining=SHIRT_IN, button_col=BUTTON,
     post = F.half_w - .0175
 
     def top_height(u):
-        tent = .016 * np.exp(-((np.abs(u) - post) / .016) ** 2)
+        tent = .011 * np.exp(-((np.abs(u) - post) / .014) ** 2)
         between = .008 + .0 * u
-        fall = -1.6 * np.maximum(np.abs(u) - F.half_w - .006, 0.0) ** 1.3     # past the rail's ends
+        # past the rail's ends nothing holds the cloth up: the shoulders slide off and drop
+        x = np.maximum(np.abs(u) - F.half_w - .006, 0.0)     # (the coarsest quads still clear the rail)
+        fall = -(2.2 * x * smoothstep(0.0, .02, x) + 16.0 * x * x)
         return np.maximum(between, tent) + fall
 
     hem_ph = rng.uniform(0, 2 * np.pi)
@@ -189,7 +192,29 @@ def shirt_on_chair(chair_item, *, col=SHIRT, lining=SHIRT_IN, button_col=BUTTON,
     # a raised placket down the front centre, stiff and flat
     pl = smoothstep(.022, .016, np.abs(U)) * front * smoothstep(.02, .05, depth)
     D = D + .0016 * pl
+    # where the front runs onto the seat it has nothing to fill it: it crumples into soft rolls
+    seatm = ((G[..., 1] < F.seat_y + .01) & front) * smoothstep(0.0, .03, F.seat_y + .01 - G[..., 1] + .03)
+    seatm = seatm * smoothstep(.0, .05, T + lengths(U))          # the hem itself lies flat
+    D = D + seatm * (.008 * np.maximum(0.0, np.sin(T * 48 + U * 11 + hem_ph)) ** 2
+                     + .004 * np.sin(U * 37 - T * 19) ** 2)
     G = G + D[..., None] * OUT
+    # past the posts the shirt is empty: front and back fall together into a flat double layer
+    # hanging beside each post, instead of standing round a body
+    au = np.abs(us)[None, :]
+    yc_col = (top_height(us) - clear)[None, :]
+    front_z = F.back_z(np.maximum(G[..., 1], F.seat_y + .1)) - clear     # below the seat, hang plumb
+    back_z = F.back_z(yc_col) + clear + .004 * (yc_col - G[..., 1])
+    mid = .5 * (front_z + back_z)
+    wc = smoothstep(F.half_w + .002, F.half_w + .035, au)
+    wc = wc * np.where(front, smoothstep(F.seat_y + .05, F.seat_y + .14, G[..., 1]), 1.0)
+    target = mid + .0035 * np.tanh(T / .008) + .5 * D * np.sign(T + 1e-9)
+    G[..., 2] = G[..., 2] * (1 - wc) + target * wc
+    # with nothing inside, the flap swings in a little toward the post as it falls
+    # and buckles softly from side to side, as a curtain does
+    G[..., 0] -= np.sign(us)[None, :] * .45 * np.maximum(au - F.half_w, 0.0) * wc * smoothstep(0.0, .3, np.abs(T))
+    buckle = .009 * np.sin(G[..., 1] * 23.0 + 2.1 * np.sign(us)[None, :] + hem_ph) * smoothstep(.05, .25, np.abs(T))
+    G[..., 2] += buckle * wc * np.sign(T + 1e-9) * .6
+    G[..., 0] += buckle * wc * np.sign(us)[None, :] * .5
     # the seat run droops where it passes beyond the seat's sides
     on_seat = (G[..., 1] < F.seat_y + .02) & front
     over = np.maximum(0.0, np.abs(G[..., 0]) - (F.seat_half - .01))
@@ -278,39 +303,43 @@ def shirt_on_chair(chair_item, *, col=SHIRT, lining=SHIRT_IN, button_col=BUTTON,
     button(btn_p, band[3, 0] + radial[0] * .0012, unit(radial[0] + .1 * up), button_col, r=.0045, ref=F.x)
 
     # ---- sleeves
-    cuffs = []
+    cuffs, sleeves = [], []
     for side in (-1, 1):
         inverted = (inside_out_sleeve == "left" and side == -1) or (inside_out_sleeve == "right" and side == 1)
         _sleeve(F, side, half, clear, top_height, body, inner, cuff_p, btn_p, col, lining, button_col,
-                inverted, rng, step, cuffs)
+                inverted, rng, step, cuffs, sleeves)
 
     meshes = [body.mesh(P.body), inner.mesh(P.lining), collar_p.mesh(P.collar)]
     if len(cuff_p):
         meshes.append(cuff_p.mesh(P.cuff))
     meshes.append(btn_p.mesh(P.button, size=3))
-    return Item(meshes, info={"buttons": np.array(btn), "collar": base, "cuffs": np.array(cuffs)})
+    return Item(meshes, info={"buttons": np.array(btn), "collar": base, "cuffs": np.array(cuffs),
+                               "sleeves": sleeves})
 
 
 def _sleeve(F, side, half, clear, top_height, body, inner, cuff_p, btn_p, col, lining, button_col, inverted, rng,
-            step, cuffs):
+            step, cuffs, sleeves):
     """One sleeve hanging from the shoulder down the front corner. Seen from the chair's front,
     the chair's +x is on the viewer's right, so side = -1 is the left sleeve."""
-    sx = side * (half - .005)
+    # the shoulder seam sits on the dropped edge of the empty shoulder, beside the post
+    sx = side * (half - .012)
     top = float(top_height(sx))
-    yc = top - clear
-    zc = float(F.back_z(yc))
-    length = .40 if inverted else .60
+    yc = top - .012
+    zc = float(F.back_z(yc)) - .006
+    length = .44 if inverted else .60
     ph0 = rng.uniform(0, 2 * np.pi)
-    # the centre line: from the shoulder over the front corner, then down beside the seat
-    pts = [np.array([sx - side * .02, yc + .002, zc - clear * .3]),
-           np.array([sx + side * .012, yc - .03, zc - clear - .012]),
-           np.array([sx + side * .04, yc - .1, zc - clear - .03])]
-    drop = length - .13
+    # the centre line: out over the shoulder's edge, then straight down under its own weight (an
+    # empty sleeve hangs plumb), swaying a little; it hangs clear of the chair's side
+    xo = F.half_w + .064
+    pts = [np.array([sx - side * .01, yc, zc]),
+           np.array([side * (xo - .006), yc - .05, zc - .004]),
+           np.array([side * xo, yc - .11, zc - .007])]
+    drop = length - .14
     n_low = 6
     for k in range(1, n_low + 1):
         f = k / n_low
-        pts.append(np.array([sx + side * (.05 + .02 * np.sin(f * 2.4 + ph0)), yc - .12 - drop * f,
-                             zc - clear - .04 - .035 * f + .01 * np.sin(f * 3.1 + ph0)]))
+        pts.append(np.array([side * (xo + .005 * np.sin(f * 2.4 + ph0)), yc - .12 - drop * f,
+                             zc - .008 + .005 * np.sin(f * 3.1 + ph0)]))
     pts = np.array(pts)
     # a smooth centre line through the points, resampled evenly
     from scipy.interpolate import CubicSpline
@@ -322,25 +351,30 @@ def _sleeve(F, side, half, clear, top_height, body, inner, cuff_p, btn_p, col, l
     nrow = max(12, int(sf[-1] / (step * 1.1)))
     ss = np.linspace(0, sf[-1], nrow + 1)
     line = np.stack([np.interp(ss, sf, fine[:, a]) for a in range(3)], -1)
+    sleeves.append(F.world(line))
     s = sf
     f = ss / s[-1]
-    # cross-section: a flattened ellipse, wide across the front, tapering to the cuff
-    wide = np.interp(f, [0, .08, .3, 1], [.035, .066, .058, .047]) * (.9 if inverted else 1.0)
-    thick = np.interp(f, [0, .08, .3, 1], [.014, .028, .024, .02])
+    # cross-section: an empty sleeve falls flat, its two layers almost touching; wide, tapering to
+    # the cuff, and turned so its flat face looks out to the front corner of the chair
+    wide = np.interp(f, [0, .1, .3, 1], [.03, .06, .056, .046]) * (.92 if inverted else 1.0)
+    thick = np.interp(f, [0, .1, .3, 1], [.006, .009, .008, .007]) * (1.25 if inverted else 1.0)
     na = max(24, int(2 * np.pi * .06 / step))
     th = np.linspace(0, 2 * np.pi, na + 1)[:-1]
     ph = rng.uniform(0, 2 * np.pi, 4)
     # bunching: rings at irregular places along the sleeve, each tilted a little
-    nb = 9 if inverted else 4
-    at = np.sort(rng.uniform(.15 if inverted else .62, .97, nb))
-    bw = rng.uniform(.035, .07, nb) if inverted else rng.uniform(.02, .035, nb)
-    ba = rng.uniform(.05, .13, nb) if inverted else rng.uniform(.03, .06, nb)
+    nb = 8 if inverted else 4
+    at = np.sort(rng.uniform(.18 if inverted else .55, .9, nb))
+    bw = rng.uniform(.03, .06, nb) if inverted else rng.uniform(.02, .035, nb)
+    ba = rng.uniform(.05, .11, nb) if inverted else rng.uniform(.03, .06, nb)
     tilt = rng.uniform(-1.0, 1.0, nb) if inverted else rng.uniform(-.5, .5, nb)
     turn = rng.uniform(0, 2 * np.pi, nb)
     G = np.zeros((len(ss), na, 3))
     for i in range(len(ss)):
         t = unit(line[min(i + 1, len(ss) - 1)] - line[max(i - 1, 0)])
-        e1 = unit(F.x - (F.x @ t) * t)               # across the front of the sleeve
+        # across the flat sleeve: turned 25 degrees so its edge nearer the chair sits behind the
+        # seat's corner and its flat face looks out to the front
+        across = np.array([np.cos(.44), 0.0, -side * np.sin(.44)])
+        e1 = unit(across - (across @ t) * t)
         e2 = np.cross(t, e1)
         twist = 9.0 if inverted else 4.0
         wob = (1 + (.09 if inverted else .05) * np.sin(2 * th + ph[2] + twist * f[i]) * smoothstep(.1, .3, f[i])
@@ -350,27 +384,19 @@ def _sleeve(F, side, half, clear, top_height, body, inner, cuff_p, btn_p, col, l
             x = (f[i] - c - tl * .06 * np.cos(th - tr)) / w
             ring = ring + a * np.exp(-x * x)
         r1 = wide[i] * ring * wob
-        r2 = thick[i] * ring * (2 - wob)
+        r2 = thick[i] * (2 - wob) + .3 * wide[i] * (ring - 1)       # a bunch puffs the flat layers apart
         lens = np.sin(th) * (.35 + .65 * np.abs(np.sin(th)) ** .6)     # flattened, creased at the edges
         G[i] = F.world(line[i] + np.cos(th)[:, None] * r1[:, None] * e1 + lens[:, None] * r2[:, None] * e2)
+    G0 = G
     G = orient(G, _radial(G), closed=True)
+    if G is not G0:                                   # orient reversed the columns
+        th = th[::-1]
     cloth(body, inner, G, col, lining, thickness=.0009, closed=True, inside_out=inverted)
     end = G[-1]
     end_c = end.mean(0)
     axis_end = unit(F.world(line[-1]) - F.world(line[-3]))
     if inverted:
-        # a seam ridge along the underside: the seam allowance shows when a sleeve is turned
-        j = int(np.argmin(np.abs(th - (1.5 * np.pi + (-.7 if side > 0 else .7)))))
-        seam = G[:, j]
-        nn = grid_normals(G, closed=True)[:, j]
-        flap = np.stack([seam + nn * .0005, seam + nn * .0045], 1)
-        cloth(inner, inner, flap, lining, lining, thickness=.0006)
-        # the cuff end, gathered inside: a narrowed rim with the cuff's reverse face showing
-        rim = []
-        for k, sc in enumerate(np.linspace(1, .55, 5)):
-            rim.append(end_c + (end - end_c) * sc + axis_end * .006 * np.sin(np.pi * k / 4))
-        rim = np.array(rim)
-        cloth(inner, cuff_p, orient(rim, _radial(rim), closed=True), lining, col, thickness=.0009, closed=True)
+        _turned_details(G, th, ss, side, axis_end, inner, cuff_p, btn_p, col, lining, button_col)
         cuffs.append(end_c)
         return
     # the cuff: a slightly fuller band, its open end showing the inside
@@ -389,6 +415,59 @@ def _sleeve(F, side, half, clear, top_height, body, inner, cuff_p, btn_p, col, l
     cn = grid_normals(C, closed=True)
     button(btn_p, C[5, j], cn[5, j], button_col, r=.0045)
     cuffs.append(C.mean((0, 1)))
+
+
+def _column(th, angle):
+    """The column of a tube grid nearest the angle `angle` round it."""
+    return int(np.argmin(np.abs((th - angle + np.pi) % (2 * np.pi) - np.pi)))
+
+
+def _turned_details(G, th, ss, side, axis_end, inner, cuff_p, btn_p, col, lining, button_col):
+    """What tells a turned sleeve from a plain one, even in greys: the seam allowance standing
+    along its face, raw edge and stitch line showing, and the cuff, which will not turn, folded
+    back over the end with its right side out and its button showing."""
+    N = grid_normals(G, closed=True)
+    n_rows = len(ss)
+    clen = .056
+    i_cuff = int(np.searchsorted(ss, ss[-1] - clen))
+    # ---- the seam allowance: on the face toward the room, near the outer crease, pressed to one
+    # side, its raw edge lifting off the sleeve
+    th0 = 1.5 * np.pi + side * .45
+    j = _column(th, th0)
+    jn = _column(th, th0 + side * .25)
+    i0 = max(1, int(.03 * n_rows))
+    root = G[i0:i_cuff + 1, j]
+    nn = N[i0:i_cuff + 1, j]
+    toward = unit(G[i0:i_cuff + 1, jn] - root)
+    toward = unit(toward - (toward * nn).sum(-1, keepdims=True) * nn)
+    s = ss[i0:i_cuff + 1]
+    w = (.010 + .0018 * np.sin(s * 37.0 + side) + .001 * np.sin(s * 91.0))[:, None]
+    cols_w = [(0.0, .0007), (.35, .0013), (.7, .0021), (1.0, .0031)]
+    flap = np.stack([root + toward * (w * a) + nn * h for a, h in cols_w], 1)
+    raw = tuple(.74 * v for v in lining)
+    under = tuple(.9 * v for v in lining)
+    last = len(cols_w) - 2
+    cloth(inner, inner, orient(flap, nn[:, None, :]), under, raw, thickness=.0005,
+          cols=lambda i, k: raw if k == last else under)
+    # the stitch line beside it: a thin dark thread on the sleeve
+    sew = np.stack([root - toward * .0012 + nn * .0011, root - toward * .0026 + nn * .0011], 1)
+    thread = tuple(.62 * v for v in lining)
+    cloth(inner, inner, orient(sew, nn[:, None, :]), thread, thread, thickness=.0003)
+    # ---- the turned cuff: a band over the last few centimetres, right side out
+    off = .0032
+    band = G[i_cuff:] + N[i_cuff:] * off
+    stitch = tuple(.86 * v for v in col)
+    nb_rows = len(band)
+    cloth(cuff_p, inner, orient(band, N[i_cuff:], closed=True), col, lining, thickness=.0011, closed=True,
+          cols=lambda i, k: stitch if i in (1, nb_rows - 3) else col)
+    # the fold at the end, where the cloth turns back on itself
+    lip = np.array([G[-1] + N[-1] * off * .5 * (1 - np.cos(p)) + axis_end * off * .9 * np.sin(p)
+                    for p in np.linspace(0, np.pi, 7)])
+    cloth(cuff_p, inner, orient(lip, _radial(lip), closed=True), col, lining, thickness=.0009, closed=True)
+    # its button, on the face toward the room
+    jb = _column(th, 1.5 * np.pi + side * .9)
+    ib = len(band) // 2
+    button(btn_p, band[ib, jb] + N[i_cuff + ib, jb] * .0011, N[i_cuff + ib, jb], button_col, r=.0042)
 
 
 def _radial(G):

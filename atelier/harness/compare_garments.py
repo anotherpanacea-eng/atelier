@@ -17,6 +17,7 @@ Each panel is also saved on its own. Writes garments.png into --out (docs/ keeps
 import argparse
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 from atelier.builders import scene_kit
@@ -74,7 +75,16 @@ def shirt_accent(size=SIZE, step=.006):
 def _recolour(item, name, rgb):
     from atelier.objects.camera import Mesh
     from atelier.objects.kit import Item
-    meshes = [Mesh(m.name, m.vertices, m.triangles, rgb, m.tangents, m.size, m.firm) if m.name == name else m
+    def tone(m):
+        # one grey for the part, keeping each triangle's shade relative to the part's lightest
+        # (raw edges and stitch lines stay darker than the cloth round them)
+        c = np.asarray(m.color, dtype=float)
+        if c.ndim == 1:
+            return rgb
+        lum = c @ (.2126, .7152, .0722)
+        return np.asarray(rgb, dtype=float)[None, :] * (lum / max(float(lum.max()), 1e-9))[:, None]
+
+    meshes = [Mesh(m.name, m.vertices, m.triangles, tone(m), m.tangents, m.size, m.firm) if m.name == name else m
               for m in item.meshes]
     return Item(meshes, item.panes, item.transmission, item.highlights, item.info, item.patches)
 

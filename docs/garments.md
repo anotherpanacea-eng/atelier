@@ -47,12 +47,17 @@ every opening.
 
 - `shirt_on_chair(chair_item, *, col, lining, button_col, inside_out_sleeve="left", buttons=6,
   length=.74, width=.52, step=.006, seed=0, name="shirt")`. Built for `atelier.objects.chair.chair`:
-  it reads the chair's `rail`, `seat` and `back_dir` info. The yoke lies over the top rail, tented by
-  the post tips; the front rests against the leaning back and turns onto the seat; the back hangs
-  free behind. Every button is done: a raised placket with buttons that sink into it, a collar band
-  with its own button, a turned-down collar leaf with two points, and cuffs with a button.
+  it reads the chair's `rail`, `seat` and `back_dir` info. The shirt is empty and hangs by gravity:
+  the yoke lies over the top rail, tented by the post tips; past the rail's ends the shoulders slide
+  off and drop, and front and back fall together into a flat double layer beside each post; the
+  front rests against the leaning back and turns onto the seat; the back hangs free behind. The
+  sleeves hang plumb from the dropped shoulders, flattened, with their two layers almost touching.
+  Every button is done: a raised placket with buttons that sink into it, a collar band with its own
+  button, a turned-down collar leaf with two points, and cuffs with a button.
   `inside_out_sleeve` (`"left"`, `"right"` as seen from the chair's front, or `None`) turns one
-  sleeve: it hangs shorter and bunched, its reverse face out, with a seam ridge along it.
+  sleeve: it hangs shorter and bunched, its reverse face out. Two features read as a reversal even
+  in greys: the seam allowance stands along the face toward the room, with a darker raw edge and a
+  stitch line beside it, and the cuff, folded back over the end, shows its right side and button.
   info: `buttons`, `collar` (the neck ring), `cuffs`.
 - `glove(at, yaw, *, turned=.5, col, lining, button_col, hand="left", button=True, step=.003,
   seed=0, name="glove")`. Lies flat on the floor, fingers toward +x before yaw. `turned` in [0, 1] is

@@ -71,13 +71,16 @@ Every builder returns an `Item`, uses fixed seeds only and emits no dabs.
   uneven. Sleeves and the turned wrist bunch in rings. The slip lies in soft ridges with
   narrow crests that carry sheen (`highlight.HighlightPath`), as silk does.
 - **Garment features.** The shirt has a raised placket with buttons that sink into it, a
-  collar band and leaf with two points, cuffs with a button, and a seam ridge on the
-  inside-out sleeve (seam allowances show when a sleeve is turned). The glove has finger
+  collar band and leaf with two points, and cuffs with a button. The inside-out sleeve
+  shows its seam allowance (raw edge and stitch line) and a cuff folded back right side
+  out with its button, so the reversal reads by shape and value, not hue alone. The glove has finger
   tubes with joint creases, a thumb, a palm, a wrist slit with an optional button and a
   turned-back wrist whose fold is rounded. The slip has a bodice edge, a hem, and
   ribbon straps a few millimetres wide; a broken strap ends in fine thread strands.
-- **Contact.** The shirt follows the chair's leaning back with clearance, wraps the top
-  rail, and turns onto the seat. The glove and slip rest on the floor; anything below it
+- **Contact.** The shirt is empty: it follows the chair's leaning back with clearance,
+  wraps the top rail, and turns onto the seat; past the rail's ends its shoulders drop and
+  front and back fall together into a flat flap beside each post, and the flattened
+  sleeves hang plumb, clear of the chair's sides. The glove and slip rest on the floor; anything below it
   is hidden by the floor mesh.
 
 ## Out of scope

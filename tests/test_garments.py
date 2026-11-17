@@ -119,6 +119,31 @@ class Shirt(unittest.TestCase):
         self.assertGreater(visible(plain, "shirt_body"), visible(turned, "shirt_body"))
         self.assertGreater(visible(turned, "shirt_collar"), 0)
 
+    def test_empty_shirt_drops_at_the_shoulders_and_its_sleeves_hang_plumb(self):
+        F = _Frame(CHAIR)
+        p = F.local(mesh(self.shirt, "shirt_body").vertices)
+        past = np.abs(p[:, 0]) > F.half_w + .04
+        self.assertTrue(past.any())
+        self.assertLess(p[past, 1].max(), -.03)                # nothing holds the shoulders up
+        self.assertEqual(len(self.shirt.info["sleeves"]), 2)
+        for line in self.shirt.info["sleeves"]:
+            q = F.local(line)
+            low = q[q[:, 1] < q[0, 1] - .15]
+            self.assertGreater(q[0, 1] - q[:, 1].min(), .3)
+            self.assertLess(np.ptp(low[:, 0]), .03)              # straight down, not along an arm
+            self.assertLess(np.ptp(low[:, 2]), .03)
+            self.assertTrue((np.abs(low[:, 0]) > F.half_w + .03).all())     # beside the chair, not on it
+
+    def test_turned_sleeve_shows_a_folded_cuff_and_a_darker_raw_edge(self):
+        cuff = mesh(self.shirt, "shirt_cuff").vertices
+        turned_end = self.shirt.info["cuffs"][0]
+        self.assertTrue((np.linalg.norm(cuff - turned_end, axis=1) < .08).any())
+        lum = mesh(self.shirt, "shirt_lining").color @ (.2126, .7152, .0722)
+        self.assertLess(lum.min(), .8 * lum.max())
+        plain = shirt_on_chair(CHAIR, step=.02, inside_out_sleeve=None)
+        lum = mesh(plain, "shirt_lining").color @ (.2126, .7152, .0722)
+        self.assertGreater(lum.min(), .95 * lum.max())
+
     def test_rejects_bad_arguments(self):
         with self.assertRaises(ValueError):
             shirt_on_chair(CHAIR, inside_out_sleeve="both")
