@@ -65,7 +65,7 @@ Depth is in pixels of the target raster unless `z_scale` says otherwise; off-sur
 - `exemplar.drawing_guides(style)` → the exemplar's own guide set: `tone`, `line`, `orient`.
 - `exemplar.lit_sphere(style, size, light, seed)` → a lit-sphere exemplar: sphere guides plus that
   sphere drawn by guided synthesis from the drawing.
-- `route.render(depth, light, exemplar, *, ids=None, value=None, lines=…, levels=3, …)` → a
+- `route.render(depth, light, exemplar, *, value=None, mask=None, regions=None, lines=…, levels=3, …)` → a
   `Result` with `rgb` (uint8), the guides, tone, line alpha and the target guide stack.
 
 ## Design

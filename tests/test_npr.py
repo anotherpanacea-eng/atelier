@@ -237,3 +237,13 @@ def test_inflate_boundary_is_zero():
     m[4:16, 4:16] = True
     z = G.inflate(m)
     assert z[4, 10] == 0 and z[10, 10] > 0
+
+
+def test_buffer_lines_raised_block_all_sides():
+    depth = np.zeros((40, 40))
+    depth[10:30, 10:30] = 20
+    out = L.buffer_lines(depth)["outline"]
+    for side in (out[10, 12:28], out[29, 12:28], out[12:28, 10], out[12:28, 29]):
+        assert side.mean() > .3
+    flat = L.buffer_lines(np.zeros((20, 20)))["outline"]
+    assert flat.max() < .05

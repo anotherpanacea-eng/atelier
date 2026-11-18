@@ -43,7 +43,10 @@ def _offsets(patch, stride):
     ks = list(range(-r, r + 1, stride))
     if ks[-1] != r:
         ks.append(r)
-    return [(dy, dx) for dy in ks for dx in ks], [(dy, dx) for dy in range(-r, r + 1) for dx in range(-r, r + 1)]
+    scored = [(dy, dx) for dy in ks for dx in ks]
+    if (0, 0) not in scored:                 # the centre is what "copy" output keeps
+        scored.append((0, 0))
+    return scored, [(dy, dx) for dy in range(-r, r + 1) for dx in range(-r, r + 1)]
 
 
 class _Level:

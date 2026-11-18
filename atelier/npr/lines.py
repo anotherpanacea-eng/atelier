@@ -138,10 +138,15 @@ def buffer_lines(depth, normals=None, *, jump=None, crease=.35, width=1.0):
     z = np.where(ok, depth, np.nanmin(depth[ok]) - 1 if ok.any() else 0.0)
     if jump is None:
         jump = max(4.0, .04 * (np.ptp(z[ok]) if ok.any() else 1))
-    dz = np.maximum(np.abs(np.diff(z, axis=0, append=z[-1:])), np.abs(np.diff(z, axis=1, append=z[:, -1:])))
-    border = ok ^ ndi.binary_erosion(ok, border_value=0)
-    near = z >= ndi.maximum_filter(z, 3) - jump      # mark the near side of a jump
-    outline = ((dz > jump) & near) | border
+    outline = ok ^ ndi.binary_erosion(ok, border_value=1)   # edge of the form (not the frame)
+    for axis in (0, 1):
+        d = np.diff(z, axis=axis)                    # z[i+1] - z[i]
+        lead = [slice(None)] * 2
+        lag = [slice(None)] * 2
+        lead[axis], lag[axis] = slice(None, -1), slice(1, None)
+        outline[tuple(lead)] |= d < -jump            # pixel i is the nearer endpoint
+        outline[tuple(lag)] |= d > jump              # pixel i+1 is the nearer endpoint
+    outline &= ok
     out = {"outline": outline.astype(np.float32)}
     if normals is not None:
         n = np.asarray(normals, float)

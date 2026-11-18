@@ -175,7 +175,7 @@ def lit_sphere(drawing, *, size=256, light=(.5, -.5, .7), levels=3, seed=0, synt
     d2 = r * r - (xx - W / 2) ** 2 - (yy - H / 2) ** 2
     depth = np.where(d2 > 0, np.sqrt(np.maximum(d2, 0)), np.nan)
     mask = np.isfinite(depth)
-    g = G.lpe_guides(np.where(mask, depth, -1.0), light, mask=mask)
+    g = G.lpe_guides(depth, light, mask=mask)
     toned = T.xtoon(g["full"] / max(g["full"].max(), 1e-6), levels=levels, mask=mask)
     darkness = np.where(mask, .9 * (1 - toned), 0)
     hl = np.where(mask, np.clip((g["full"] - .85) / .15, 0, 1), 0)
@@ -215,6 +215,8 @@ def rotations(style, angles=(-60, -30, 0, 30, 60, 90)):
     """The exemplar drawing rotated by each angle (degrees), cropped to its inscribed rectangle and
     laid side by side, so the synthesis can find strokes running in any direction."""
     style = np.asarray(style, np.float32)
+    if style.max() > 1.0001:                 # 0..255 input, as drawing_guides accepts
+        style = style / 255.0
     H, W = style.shape[:2]
     tiles = []
     for a in angles:

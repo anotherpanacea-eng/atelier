@@ -104,16 +104,16 @@ def render(depth, light, exemplar, *, value=None, mask=None, regions=None, z_sca
     depth = np.asarray(depth, float)
     ok = np.isfinite(depth) if mask is None else np.asarray(mask, bool)
 
+    line_depth = np.where(ok, depth, np.nan)     # lines only for the drawn form
     line_dict = None
     if isinstance(lines, dict):
         line_dict = lines
     elif lines == "blender":
-        line_dict = L.blender_lines(depth, z_scale=z_scale, **(line_args or {}))
+        line_dict = L.blender_lines(line_depth, z_scale=z_scale, **(line_args or {}))
         if line_dict is None:
             lines = "buffer"
     if lines == "buffer":
-        line_dict = L.buffer_lines(depth, G.normals_from_depth(np.where(np.isfinite(depth), depth, np.nan),
-                                                               z_scale=z_scale))
+        line_dict = L.buffer_lines(line_depth, G.normals_from_depth(line_depth, z_scale=z_scale))
     g, toned, darkness, hl = plan(depth, light, value=value, mask=ok, regions=regions, z_scale=z_scale,
                                   levels=levels,
                                   line_dict=line_dict, **(plan_args or {}))

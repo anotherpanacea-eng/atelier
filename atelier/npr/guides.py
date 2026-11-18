@@ -114,7 +114,8 @@ def cast_shadow(depth, light, *, steps=64, step=1.5, softness=1.0, bias=.5):
         sample = ndi.map_coordinates(z, (sy, sx), order=1, mode="nearest")
         inside = (sy >= 0) & (sy <= H - 1) & (sx >= 0) & (sx <= W - 1)
         above = np.where(inside, sample - (z + rise * t + bias), 0)
-        occ = np.maximum(occ, np.clip(above / (softness * (1 + .05 * t)), 0, 1))
+        soft = softness * (1 + .05 * t)
+        occ = np.maximum(occ, np.clip(above / soft, 0, 1) if soft > 0 else (above > 0).astype(float))
     return occ.astype(np.float32)
 
 
