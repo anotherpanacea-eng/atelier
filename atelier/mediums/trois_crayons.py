@@ -218,11 +218,12 @@ def _surface_slope(near, fin, ids):
         same = fin & _shift(fin, dy, dx) & (ids == _shift(ids, dy, dx))
         diffs.append(np.abs(_shift(nz, dy, dx) - nz)[same])
     d = np.concatenate(diffs)
-    sloped = d[d > 0]
+    span = float(np.ptp(near[fin])) if fin.any() else 0.
+    # A step far below the depth range (rounding, a hair of tilt) does not make a slope.
+    sloped = d[d > 1e-6 * span]
     if sloped.size > .25 * max(d.size, 1):
         # Sum of both axes' typical step, close to the gradient magnitude on a slope.
         return float(np.median(sloped)) * 1.4
-    span = float(np.ptp(near[fin])) if fin.any() else 0.
     return span / (CONTACT_REACH / 4) if span > 0 else 1.
 
 
@@ -275,7 +276,10 @@ def _structure(scene, drawn, facing, near, near_scale, unit):
             for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 wall |= _shift(fin, dy, dx) & (nz - _shift(nz, dy, dx) > 6 * near_scale)
             surface, _ = ndi.label(fin & ~wall)
-            same = (ids[iy, ix] == ids) & (surface[iy, ix] == surface) & (surface > 0)
+            # A fold that ends inside a form leaves both sides joined round its end, so the
+            # shadowed place must also lie no nearer than its seed plus the surface's slope.
+            behind = nz <= nz[iy, ix] + 1.5 * near_scale * (dist + 1)
+            same = (ids[iy, ix] == ids) & (surface[iy, ix] == surface) & (surface > 0) & behind
             contact = np.where(same, seeds[iy, ix] * np.exp(-dist / reach), 0.)
         # Concave creases: a place lying behind its surroundings (judged only where the
         # surroundings are fully sampled, so a silhouette's rim is not taken for a crease).
@@ -471,7 +475,8 @@ def _strokes(plan, ctx, role, density, rng, *, cell=11., length=(11., 24.), grou
         phs.append(phase + 97 * k)
     x, y = np.concatenate(xs), np.concatenate(ys)
     ok = (x >= 0) & (y >= 0) & (x < W) & (y < H)
-    home = np.tile(_sample(ctx["scene"].ids, x0c, y0c), 3)
+    # Every pull stays in the region where its group was begun.
+    home = np.tile(_sample(ctx["scene"].ids, gx, gy)[owner], 3)
     ok[ok] = (_sample(ctx["drawn"], x[ok], y[ok]) & (_sample(ctx["scene"].ids, x[ok], y[ok]) == home[ok])
               & (_sample(density, x[ok], y[ok]) > 0))
     x, y = x[ok], y[ok]

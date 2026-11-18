@@ -358,12 +358,19 @@ class ThreeChalkTests(unittest.TestCase):
         plan, ctx, _, _ = self._plan(scene, seed=1)
         self.assertGreater(ctx["contact"][:, 32:36].mean(), .3)
         self.assertEqual(ctx["contact"][:, :32].max(), 0)
-        density = np.zeros((64, 64))
+        # A faint tone on the right takes no strokes of its own, so any pull there would
+        # have strayed from a stroke begun on the left: the region guard drops them.
+        density = np.full((64, 64), .001)
         density[:, :32] = 1.
         local = trois_crayons._Plan()
         trois_crayons._strokes(local, ctx, "sanguine", density, np.random.default_rng(0))
         m = local.steps[0][3]
+        self.assertGreater(len(m["x"]), 0)
         self.assertTrue(np.all(m["x"] < 32))
+        # Two flat planes with a hair of tilt still cast contact.
+        scene.figure_depth = scene.figure_depth + 1e-12 * np.arange(64)[None, :]
+        _, tilted, _, _ = self._plan(scene, seed=1)
+        self.assertGreater(tilted["contact"][:, 32:36].mean(), .3)
 
     def test_self_occlusion_shadows_only_the_far_side(self):
         from atelier.builders.scene_kit import Scene
