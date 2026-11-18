@@ -451,10 +451,12 @@ class ThreeChalkTests(unittest.TestCase):
 
     def test_crease_hints_darken_lit_flesh_and_leave_the_rest(self):
         band = np.zeros((400, 300))
-        band[190:206, 25:275] = 1.
-        plain = self._flesh_scene(78.)
+        band[196:200, 25:275] = 1.  # a crease is a thin line
+        # A tone that runs from light to dark, so the plate has white, strokes and contours.
+        ramp = np.linspace(85., 45., 400)[:, None] * np.ones((1, 300))
+        plain = self._flesh_scene(ramp)
         _, before = trois_crayons.render(plain, seed=5)
-        hinted = self._flesh_scene(78.)
+        hinted = self._flesh_scene(ramp)
         hinted.mark_hints = {"crease": band}
         _, after = trois_crayons.render(hinted, seed=5)
         inside = band > 0
@@ -478,7 +480,11 @@ class ThreeChalkTests(unittest.TestCase):
         hair.want[..., 1:] = (1, 2)
         cloth = self._flesh_scene(stripes, parts={"cloth": 11})
         cloth.want[..., 1:] = (1, 2)
-        _, massed = trois_crayons.render(hair, seed=5)
+        plan, _, _, massed = self._plan(hair, seed=5)
+        mass = [step[3] for step in plan.steps if step[0] == "marks" and step[2] == "mass"]
+        self.assertTrue(mass and len(mass[0]["x"]) > 0)
+        inside = hair.ids == 11
+        self.assertTrue(np.all(inside[mass[0]["y"].astype(int), mass[0]["x"].astype(int)]))
         _, striped = trois_crayons.render(cloth, seed=5)
 
         def stripe_strength(rgb):
@@ -503,6 +509,17 @@ class ThreeChalkTests(unittest.TestCase):
             plans.append({k: v[right] for k, v in m.items() if k != "swatch"})
         for key in plans[0]:
             np.testing.assert_array_equal(plans[0][key], plans[1][key])
+
+    def test_unseen_source_resolved_hair_is_not_an_error(self):
+        from atelier.builders.scene_kit import Scene
+        scene = Scene(64, 64)
+        scene.ids[16:48, 16:48] = 11
+        scene.src_ids = np.where(scene.ids == 11, 1, 0).astype(np.int64)
+        scene.src_to_scene_ids = {0: 0, 1: 11}
+        scene.parts = {"body": 1, "hair": 2}
+        scene.want[..., 0] = np.linspace(30, 80, 64)[:, None]
+        stats, rgb = trois_crayons.render(scene, seed=1)
+        self.assertTrue(np.isfinite(rgb).all())
 
 
 if __name__ == "__main__":

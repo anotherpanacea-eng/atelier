@@ -106,13 +106,18 @@ def _region_blur(field, ids, mask, sigma, share=None):
     With `share`, a region's blur is at most that share of its own size (the square
     root of its area), so a narrow form keeps some modelling across it."""
     out = np.array(field, float)
-    for r in np.unique(ids[mask]):
-        ys, xs = np.nonzero((ids == r) & mask)
-        sig = sigma if share is None else max(1., min(sigma, share * len(ys) ** .5))
+    H, W = ids.shape
+    labels = np.where(mask, ids, 0)
+    boxes = ndi.find_objects(labels)
+    areas = np.bincount(labels.ravel())
+    for r, found in enumerate(boxes, start=1):
+        if found is None:
+            continue
+        sig = sigma if share is None else max(1., min(sigma, share * areas[r] ** .5))
         pad = int(3 * sig) + 2
-        box = (slice(max(ys.min() - pad, 0), ys.max() + pad + 1),
-               slice(max(xs.min() - pad, 0), xs.max() + pad + 1))
-        m = (ids[box] == r) & mask[box]
+        box = (slice(max(found[0].start - pad, 0), min(found[0].stop + pad, H)),
+               slice(max(found[1].start - pad, 0), min(found[1].stop + pad, W)))
+        m = labels[box] == r
         out[box] = np.where(m, _masked_blur(out[box], m, sig), out[box])
     return out
 
@@ -120,9 +125,11 @@ def _region_blur(field, ids, mask, sigma, share=None):
 def _own_light(field, ids, mask, q=92):
     """Each place's region's own light: the `q`th percentile of `field` over the region."""
     out = np.zeros(field.shape)
-    for r in np.unique(ids[mask]):
-        m = (ids == r) & mask
-        out[m] = np.percentile(field[m], q)
+    labels = np.where(mask, ids, 0)
+    for r, found in enumerate(ndi.find_objects(labels), start=1):
+        if found is not None:
+            m = labels[found] == r
+            out[found][m] = np.percentile(field[found][m], q)
     return out
 
 
@@ -143,9 +150,10 @@ def _massed_parts(scene):
     for name in names:
         try:
             mask |= _visible_parts(scene, [name], scene.ids)[0][name]
-        except ValueError as error:
-            if "no visible pixels" not in str(error):
-                raise
+        except ValueError:
+            # Massing is a manner of drawing, not a requirement: a hair part that is not
+            # visible (or whose source IDs are absent) is simply not massed.
+            continue
     return mask
 
 
@@ -631,6 +639,8 @@ def _contours(plan, ctx, rng):
     cx, cy = ex - inset * nx, ey - inset * ny
     # A pull starts inside its own region, never on the paper beyond it.
     keep &= _sample(scene.ids, cx, cy) == r
+    # An edge facing the light is never drawn where its pull would sit in the light.
+    keep &= ~((turn == 0) & (_sample(ctx["lit"], cx, cy) > .2))
     half = np.maximum(1.2, .5 * u * 11 * jl)
     width = np.maximum(.95, u * 1.35 * jw)
     press = (.62 + .5 * np.clip(strength, 0, 1)) * jp
@@ -755,7 +765,9 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     hint_dark, hint_lost = _hint_fields(scene, (scene.H, scene.W))
     massed = _massed_parts(scene)
 
-    paper_rng, marks_rng = (np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(2))
+    # The hint passes draw from their own stream, so adding or moving a hint leaves every
+    # other mark exactly where it was.
+    paper_rng, marks_rng, hint_rng = (np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(3))
     H, W = scene.H, scene.W
     unit = (W * H / (1200 * 1600)) ** .5
     sheet = ToolSheet(H, W, _PAPER_PROFILE, unit, paper_rng)
@@ -767,6 +779,9 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     # and large IDs stay exact integers.
     _, labels = np.unique(scene.ids, return_inverse=True)
     labels = np.where(drawn, labels.reshape(scene.ids.shape) + 1, 0).astype(np.int64)
+    # A massed part is its own label, so no stroke crosses between it and a part that
+    # shares its native ID.
+    labels = np.where(massed, labels + int(labels.max()) + 1, labels)
     scene = SimpleNamespace(**{**vars(scene), "ids": labels, "W": W, "H": H})
     value = _values(scene, drawn, unit)
     if massed.any():
@@ -830,8 +845,9 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     # Flesh is toned against its own light, continuously, so a small step in the Scene's
     # value never splits a form into a lit half and a red half: the strokes thicken as
     # the form turns away, and only the top lights stay bare paper and take white.
-    flesh_v = _region_blur(value, scene.ids, drawn, max(2., 90 * unit), share=.3)
-    flesh = np.clip((_own_light(flesh_v, scene.ids, drawn) - flesh_v) / .5, 0, 1)
+    fleshy = drawn & (warm > .05)
+    flesh_v = _region_blur(value, scene.ids, fleshy, max(2., 90 * unit), share=.3)
+    flesh = np.clip((_own_light(flesh_v, scene.ids, fleshy) - flesh_v) / .5, 0, 1) * fleshy
     flesh = np.maximum(flesh, .6 * turn)
     ctx["flesh"] = flesh
     # 1. A light lay-in, rubbed a little: a half-tone that the strokes model over.
@@ -879,11 +895,15 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
         # Hinted creases and contacts take the darkest marks whatever their value: short,
         # pressed sanguine on flesh, black elsewhere and in the strongest flesh creases.
         hinted = hint_dark * drawn * (1 - lost)
-        _strokes(plan, ctx, "sanguine", np.clip(1.3 * hinted * warm, 0, 1), marks_rng, cell=3.,
+        # Pressed strokes go along a hint's narrow ridges (a joint line, the gap between
+        # fingers); a broad, soft hint (a palm's hollow) only deepens the tone a little.
+        ridge = np.clip(2.5 * (hinted - ndi.gaussian_filter(hinted, max(1.5, 6 * unit))), 0, 1)
+        hinted = np.clip(np.maximum(ridge, .35 * hinted), 0, 1)
+        _strokes(plan, ctx, "sanguine", np.clip(1.3 * hinted * warm, 0, 1), hint_rng, cell=3.,
                  length=(3., 8.), group=(1, 3), gap=(1.4, 2.2), weight=1.3, spread=.35,
                  width=(.9, 1.5), kind="crease", swatch=sanguine_sw)
         _strokes(plan, ctx, "dark", np.clip(hinted * (neutral + .6 * warm * np.clip((hinted - .5) / .4, 0, 1)), 0, 1),
-                 marks_rng, cell=3.5, length=(3., 7.), group=(1, 3), gap=(1.4, 2.2), weight=.9,
+                 hint_rng, cell=3.5, length=(3., 7.), group=(1, 3), gap=(1.4, 2.2), weight=.9,
                  spread=.35, width=(.9, 1.4), kind="crease")
     deep = .7 * np.clip((dark - .8) / .15, 0, 1) * np.clip(1.8 * emph - .2, 0, 1)
     _hatch(plan, ctx, "dark", deep, marks_rng, offset=.72, spacing=1.1, weight=.9, kind="cross",
