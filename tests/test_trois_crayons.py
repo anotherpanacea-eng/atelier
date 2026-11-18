@@ -404,5 +404,33 @@ class ThreeChalkTests(unittest.TestCase):
             self.assertGreater(out[:, half].max(), .95)
 
 
+    def test_contact_holds_at_plate_size_for_flat_and_sloped_folds(self):
+        from types import SimpleNamespace
+
+        def contact(depth, ids):
+            drawn = np.ones(depth.shape, bool)
+            fin = np.isfinite(depth) & drawn
+            scale = trois_crayons._surface_slope(depth, fin, ids)
+            scene = SimpleNamespace(ids=ids)
+            _, c, _ = trois_crayons._structure(scene, drawn, np.zeros(depth.shape), depth, scale, 1.)
+            return c
+
+        H, W = 64, 1200
+        x = np.arange(W)[None, :] * np.ones((H, 1))
+        one = np.ones((H, W), np.int64)
+        two = np.where(x < 600, 1, 2).astype(np.int64)
+        # Two flat planes, and a flat fold in one region: contact on the far side whatever
+        # the plate size or the depth of the jump.
+        for depth, ids in ((np.where(x < 600, 10., 0.), two), (np.where(x < 600, 3e4, 0.), two),
+                           (.2 * (x < 600), one)):
+            c = contact(depth, ids)
+            self.assertGreater(c[:, 600:604].mean(), .3)
+            self.assertLess(c[:, :600].max(), .01)
+        # A sloped fold: the near side stays clean however far it runs.
+        c = contact(.01 * x + .2 * (x >= 600), one)
+        self.assertGreater(c[:, 599].mean(), .5)
+        self.assertLess(c[:, 600:].max(), 1e-9)
+
+
 if __name__ == "__main__":
     unittest.main()

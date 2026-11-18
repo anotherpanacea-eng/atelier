@@ -208,20 +208,22 @@ def _hint_fields(scene, shape):
 
 def _surface_slope(near, fin, ids):
     """Typical depth change per pixel within one surface (same region, both finite), so a
-    discontinuity is judged against the surface's own slope. A flat surface falls back
-    to the depth range spread over the plate's width."""
+    discontinuity is judged against the surface's own slope. Where most neighbours lie
+    level (flat planes, whose only steps are the discontinuities themselves) it falls
+    back to a fixed share of the depth range, independent of the plate's size, so a
+    jump across the whole range sits well inside `CONTACT_REACH`."""
     nz = np.where(fin, near, 0.)
     diffs = []
     for dy, dx in ((1, 0), (0, 1)):
         same = fin & _shift(fin, dy, dx) & (ids == _shift(ids, dy, dx))
         diffs.append(np.abs(_shift(nz, dy, dx) - nz)[same])
     d = np.concatenate(diffs)
-    d = d[d > 0]
-    if d.size:
+    sloped = d[d > 0]
+    if sloped.size > .25 * max(d.size, 1):
         # Sum of both axes' typical step, close to the gradient magnitude on a slope.
-        return float(np.median(d)) * 1.4
+        return float(np.median(sloped)) * 1.4
     span = float(np.ptp(near[fin])) if fin.any() else 0.
-    return span / max(near.shape) if span > 0 else 1.
+    return span / (CONTACT_REACH / 4) if span > 0 else 1.
 
 
 def _shift(a, dy, dx):
@@ -266,10 +268,15 @@ def _structure(scene, drawn, facing, near, near_scale, unit):
         if seeds.any():
             reach = max(1.5, 6. * unit)
             dist, (iy, ix) = ndi.distance_transform_edt(seeds == 0, return_indices=True)
-            # The shadow falls on the far form only: the same region, and no nearer than
-            # the shadowed seed by more than the surface's own slope over the distance.
-            behind = nz <= nz[iy, ix] + 1.5 * near_scale * (dist + 1)
-            contact = np.where((ids[iy, ix] == ids) & behind, seeds[iy, ix] * np.exp(-dist / reach), 0.)
+            # The shadow falls on the far surface only: it spreads through pixels joined
+            # without crossing a discontinuity (the near side of every jump is a wall)
+            # and stays in the seed's region.
+            wall = np.zeros(drawn.shape, bool)
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                wall |= _shift(fin, dy, dx) & (nz - _shift(nz, dy, dx) > 6 * near_scale)
+            surface, _ = ndi.label(fin & ~wall)
+            same = (ids[iy, ix] == ids) & (surface[iy, ix] == surface) & (surface > 0)
+            contact = np.where(same, seeds[iy, ix] * np.exp(-dist / reach), 0.)
         # Concave creases: a place lying behind its surroundings (judged only where the
         # surroundings are fully sampled, so a silhouette's rim is not taken for a crease).
         # Each region is judged against itself, so a near neighbour is not a crease.
