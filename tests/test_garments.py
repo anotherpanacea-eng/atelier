@@ -150,7 +150,20 @@ class Shirt(unittest.TestCase):
         turned_end = self.shirt.info["cuffs"][0]
         self.assertTrue((np.linalg.norm(cuff - turned_end, axis=1) < .08).any())
         lum = mesh(self.shirt, "shirt_lining").color @ (.2126, .7152, .0722)
-        self.assertLess(lum.min(), .8 * lum.max())
+        ratio = lum / lum.max()
+        self.assertTrue((np.abs(ratio - .74) < .01).any())          # the raw edge of the seam allowance
+        self.assertTrue((np.abs(ratio - .62) < .01).any())          # the stitch line beside it
+        for side in ("left", "right"):                               # the raw edge is the free edge
+            s = shirt_on_chair(CHAIR, step=.02, inside_out_sleeve=side)
+            m = mesh(s, "shirt_lining")
+            r = (m.color @ (.2126, .7152, .0722)) / (m.color @ (.2126, .7152, .0722)).max()
+            raw = m.vertices[m.triangles[np.abs(r - .74) < .01]].mean(1)
+            under = m.vertices[m.triangles[np.abs(r - .9) < .01]].mean(1)
+            thread = m.vertices[m.triangles[np.abs(r - .62) < .01]].mean(1)
+            # the raw edge lies farther from the stitch line than the rest of the allowance
+            d_raw = np.linalg.norm(raw[:, None] - thread[None], axis=-1).min(1).mean()
+            d_under = np.linalg.norm(under[:, None] - thread[None], axis=-1).min(1).mean()
+            self.assertGreater(d_raw, d_under, side)
         plain = shirt_on_chair(CHAIR, step=.02, inside_out_sleeve=None)
         lum = mesh(plain, "shirt_lining").color @ (.2126, .7152, .0722)
         self.assertGreater(lum.min(), .95 * lum.max())
