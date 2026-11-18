@@ -42,9 +42,13 @@ accent_mode="poupee", skin_parts=(), openings=(), second_wipe=None, ghost=False,
   process's broad tool (rag for monotype, scraper for mezzotint) along the second Scene's form.
 - `ghost=True` prints the ghost: the film left on the plate after the first pull
   (`ghost_left`, default .4 of it), pressed again. It is lighter overall and breaks up more in
-  the middle values (reticulation and blot are raised by half).
+  the middle values (reticulation and blot are raised by half). The share it picks up is a
+  nonlinear threshold on the deposit left in each place (its own seeded generator): below
+  `ghost_floor` (.26 of a full charge) the threshold, jittered by the tooth, is mostly unmet, and below
+  half the floor nothing prints at all; above it the ink comes up in soft grains
+  set by a tooth noise, `ghost_break` (.6) controlling how broken they are.
 
-New `Preset` fields: `tint_cover=.78`, `tint_wander=1.0` (px at reference width), `ghost_left=.4`,
+New `Preset` fields: `tint_cover=.78`, `tint_wander=1.0` (px at reference width), `ghost_left=.4`, `ghost_floor=.26`, `ghost_break=.6`,
 `scratch_min_len=18.0` (px at reference width), `white=100.0`, `open_top=.92`,
 `rocker_scale=1.0` and `velvet=0.0`. The mezzotint preset sets `rocker_scale=.5`, `velvet=.9`
 and `rocker=.26` (item 5).
@@ -70,8 +74,11 @@ and `rocker=.26` (item 5).
 - **Second wipe.** A soft mask of the part at the second position limits every lift. The target
   inside it is `ink - strength * max(ink - want2, 0)`, where `want2` comes from the second Scene's
   lightness through the same tone mapping. Swathes are seeded from that deficit only.
-- **Ghost.** The planned film is scaled by `ghost_left` before the press. Accent ink and the
-  bevel's ink scale alike.
+- **Ghost.** The planned film is scaled by `ghost_left` and by a keep mask before the press. The
+  mask is a smoothstep of the slightly blurred deposit (as a fraction of a full charge) above
+  `ghost_floor`, jittered by a tooth noise (grains about 1 px at reference width over a 3 px
+  mottle), times a grain factor, then softened by about half a pixel. Accent ink takes the same
+  mask; the bevel's ink is only scaled.
 - **Velvet.** The rocker texture becomes resolution-aware. Its pitch grows only with the square
   root of the size ratio (`rocker_scale`), so the grain is finer relative to a large plate. With
   `velvet` it is mostly a band-passed random field of pits about a tooth apart, with a fifth of
@@ -124,7 +131,7 @@ changes to the kit's scene builders.
   the part; no scratch lifts ink inside the accent part or a small mark; with no skin parts the
   finger spots have no ridge texture, and with skin parts only those parts do; `second_wipe`
   lightens the second position and leaves pixels away from it unchanged; `ghost=True` is
-  lighter; a scene with a window brighter than paper, or a named window, keeps a wider
+  lighter, thin films drop out of it and heavy deposits print broken; a scene with a window brighter than paper, or a named window, keeps a wider
   mid-tone spread than before, and a scene without one is unchanged; the mezzotint's full
   ground has a small spread of values at 1600 px.
 - `compare_monotype_followups` writes `docs/monotype_followups.png`: before and after crops for

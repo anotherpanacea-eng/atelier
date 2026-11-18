@@ -193,6 +193,27 @@ class Ghost(unittest.TestCase):
         dark = sc["ids"] == 2
         self.assertLess(g[dark].mean(), 235 - 15)       # still a print, not blank paper
 
+    def test_ghost_drops_thin_film_and_breaks_heavy(self):
+        # A ramp of deposits from none to a full charge: the thin end must vanish, the heavy end
+        # survive, and the surviving ink must be broken (a wide spread of values), not a flat tint.
+        p = MT.PRESETS["monotype"]
+        full = np.ones((120, 240))
+        ink = np.tile(np.linspace(0, 1, 240), (120, 1))
+        keep = MT._ghost_keep(p, np.random.default_rng(3), ink, None, full, 1.0)
+        thin, heavy = keep[:, :28], keep[:, 200:]          # under half the floor; near full
+        self.assertEqual(thin.max(), 0)
+        self.assertGreater(heavy.mean(), .5)
+        self.assertGreater(heavy.std(), .08)
+        # Not proportional: a quarter charge keeps far less than a quarter of what a full one does.
+        self.assertLess(keep[:, 55:65].mean(), .25 * heavy.mean())
+        with self.assertRaises(ValueError):
+            MT.render_monotype(room(), ghost=True, ghost_floor=1.5, **KW)
+
+    def test_ghost_settings_do_not_change_first_pull(self):
+        a = MT.render_monotype(room(), "monotype", **KW)
+        b = MT.render_monotype(room(), "monotype", ghost_floor=.5, ghost_break=0, **KW)
+        self.assertTrue(np.array_equal(a, b))
+
     def test_second_wipe(self):
         firm, other = room(door_x=110), room(door_x=140)
         a = MT.render_monotype(firm, "monotype", **KW)

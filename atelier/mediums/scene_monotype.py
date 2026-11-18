@@ -97,6 +97,8 @@ class Preset:
     tint_wander: float = 1.0      # px at the reference width that the brushed edge strays from the part
     # ghost print: the film left on the plate for a second pull
     ghost_left: float = .4
+    ghost_floor: float = .26      # deposit (share of a full charge) where the ghost begins; none below half
+    ghost_break: float = .6       # how broken and grainy the surviving deposits print (0: smooth)
     # mezzotint velvet: rocker pitch grows only as (size ratio) ** this, so large plates keep a fine grain
     rocker_scale: float = 1.0
     velvet: float = 0.0           # mezzotint: how fully the burr's ink fills the paper's grain in the full ground
@@ -793,6 +795,31 @@ def _plan(p, rng, t, form, k, tone, skin=None, keep_clear=None, second=None):
 
 
 # ----------------------------------------------------------------------------- the press
+def _ghost_keep(p, rng, ink, acc, full, k):
+    """The share of the film left on the plate that the ghost pull picks up, 0..1.
+
+    The first pull took most of every deposit; what stays behind is a skin in proportion to it. A
+    thin film leaves too little to wet the paper and drops out; a heavy deposit still prints, but
+    the paper only catches it where its tooth meets enough ink, so it comes up broken and grainy.
+    """
+    dep = ink if acc is None else ink + acc
+    r = np.clip(ndimage.gaussian_filter(dep, .6 * k) / np.maximum(full, 1e-6), 0, 1.5)
+    # Paper tooth: grains a few pixels across with a coarser mottle under them.
+    tooth = .8 * _noise(rng, ink.shape, 1.0 * k) + .35 * _noise(rng, ink.shape, 3.0 * k)
+    tooth = tooth / max(tooth.std(), 1e-9)
+    soft = .2 + .15 * p.ghost_break
+    x = (r - p.ghost_floor) / (1 - p.ghost_floor + 1e-6) + p.ghost_break * .25 * tooth
+    keep = np.clip(x / soft, 0, 1)
+    keep = keep * keep * (3 - 2 * keep)
+    # Even where the deposit was heavy, the skin left is uneven: it prints in grains.
+    keep = keep * np.clip(1 + p.ghost_break * .4 * tooth, 0, 1)
+    # The grains' edges are pressed soft, not cut to the pixel.
+    keep = ndimage.gaussian_filter(keep, .45 * k)
+    # Well under the floor there is nothing to catch, whatever the tooth.
+    gate = np.clip((r - .5 * p.ghost_floor) / max(.5 * p.ghost_floor, 1e-6), 0, 1)
+    return keep * gate * gate * (3 - 2 * gate)
+
+
 def _print(p, rng, ink, full, k, mezzo_tex=None):
     """Film on the plate -> optical density on the paper (0..dmax)."""
     film = ndimage.gaussian_filter(ink, p.squash * k) if p.squash > 0 else ink.copy()
@@ -905,7 +932,7 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
         lo_, hi_ = getattr(p, name)
         if not (np.isfinite(lo_) and np.isfinite(hi_) and 0 < lo_ <= hi_):
             raise ValueError(f"{name} must be two positive sizes, smallest first")
-    for name in ("tint_cover", "ghost_left", "velvet"):
+    for name in ("tint_cover", "ghost_left", "ghost_floor", "ghost_break", "velvet"):
         v = getattr(p, name)
         if not (np.isfinite(v) and 0 <= v <= 1):
             raise ValueError(f"{name} must be between 0 and 1")
@@ -989,8 +1016,9 @@ def render_monotype(scene, preset="monotype", seed=1, paper=PAPER, ink=INK, acce
     pp = p
     if ghost:
         # The second pull: only the film the first pull left behind, thinner, so it splits more.
-        ink_film = ink_film * p.ghost_left
-        acc_film = None if acc_film is None else acc_film * p.ghost_left
+        keep = _ghost_keep(p, np.random.default_rng([int(seed), 15]), ink_film, acc_film, plate.full, k)
+        ink_film = ink_film * p.ghost_left * keep
+        acc_film = None if acc_film is None else acc_film * p.ghost_left * keep
         pp = replace(p, reticulation=p.reticulation * 1.5, blot=p.blot * 1.5)
 
     mezzo = _rocker(p, rng, (ph, pw), k) if p.process == "mezzotint" and p.rocker > 0 else None

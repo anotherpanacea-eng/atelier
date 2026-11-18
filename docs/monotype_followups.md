@@ -37,6 +37,11 @@ rgb = render_monotype(scene, "monotype", seed=1, openings="window")
    strength, with its rim of pushed ink. With nothing tagged, no lift has ridges.
 4. **Ghost and second wipe.** `ghost=True` prints the second pull from the plate: the film the
    first pull left (`ghost_left=.4` of it), so it is lighter and splits more in the middle values.
+   What the ghost picks up follows the deposit left in each place, with a threshold: a film thinner
+   than half of `ghost_floor` (default .26 of a full charge) drops out entirely, films near the floor
+   print only in scattered grains, and heavier deposits print
+   broken and grainy in the paper's tooth (`ghost_break`, default .6; 0 prints them smooth). So the
+   second pull shows what the first one took away, not a paler copy of it.
    `second_wipe=(other_scene, part, strength)` wipes the plate again toward the part's lights in
    a second Scene where it has moved. The second wipe stays inside the part's pixels at that
    second position, lifts `strength` of the ink still between the plate and that light, and
