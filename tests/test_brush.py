@@ -19,9 +19,9 @@ def test_drag_conserves_paint_volume():
     cv = _wet_canvas()
     b = Brush(20, seed=4).load((0.9, 0.9, 0.85), 0.8, clean=1.0)
     before = cv.total_paint() + b.volume
-    cv.drag(b, [[20, 10], [80, 80], [140, 20]], pickup=0.8, flow=0.0)
+    cv.drag(b, [[30, 25], [80, 60], [130, 30]], pickup=0.8, flow=0.0)
     after = cv.total_paint() + b.volume
-    assert after == pytest.approx(before, rel=1e-4)
+    assert after == pytest.approx(before, rel=1e-6)
 
 
 def test_drag_conserves_with_default_levelling_and_respects_capacity():
@@ -59,6 +59,28 @@ def test_km_mix_endpoints_and_weights():
     with pytest.raises(ValueError):
         km.mix([(0.1, 0.2, 0.3), (0.3, 0.2, 0.1)], [1])
     assert np.isfinite(km.rgb(1e200, 1.0)) and km.rgb(1e200, 1.0) >= 0
+    a = km.mix([(0.8, 0.1, 0.1), (0.1, 0.8, 0.1)], [1e308, 1e308])
+    b = km.mix([(0.8, 0.1, 0.1), (0.1, 0.8, 0.1)], [1, 1])
+    assert np.allclose(a, b)
+    K, S = km.glaze_ks((1.0, 0.5, 0.3))
+    R, T = km.film(K, S, 0.15, np.ones(3))
+    assert np.isfinite(R).all() and np.isfinite(T).all()
+    with pytest.raises(ValueError):
+        Brush(8).load(None)
+    with pytest.raises(ValueError):
+        OilCanvas(16, 16).glaze_layer((np.nan, 0, 0), 1.0)
+
+
+def test_white_over_white_stays_physical_and_knife_off_edge_drops_lip():
+    cv = OilCanvas(80, 48, ground=(1, 1, 1), seed=1)
+    b = Brush(16, seed=2)
+    for y in (16, 30):
+        b.load((1, 1, 1), 1.0, clean=1.0)
+        cv.drag(b, [[5, y], [75, y]])
+    assert (cv.rgb >= 0).all() and (cv.rgb <= 1).all()
+    k = OilCanvas(40, 40, seed=1)
+    k.knife([[5, 20], [120, 20]], (0.5, 0.5, 0.5), width=16)
+    assert k.h[:, 37:].max() < 0.6
 
 
 def test_signed_normal_map_and_hair_stay_inside():

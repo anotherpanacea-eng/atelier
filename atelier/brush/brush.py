@@ -84,11 +84,9 @@ class Brush:
         stays on the brush by volume (K and S add)."""
         if not np.isfinite(amount) or amount < 0 or not 0 <= clean <= 1 or not 0 <= mix2 <= 1:
             raise ValueError("amount must be finite and >= 0; clean and mix2 in 0..1")
-        for c in (color, color2):
-            if c is not None:
-                c = np.asarray(c, np.float64)
-                if c.shape != (3,) or not np.isfinite(c).all() or (c < 0).any() or (c > 1).any():
-                    raise ValueError("colours must be sRGB triples in 0..1")
+        km.check_srgb(color)
+        if color2 is not None:
+            km.check_srgb(color2)
         Vold = self.V * (1.0 - clean)
         fresh = amount * self.vfull * self.hold
         K1, S1 = km.ks(km.srgb_to_lin(np.asarray(color, np.float64)))

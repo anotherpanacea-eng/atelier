@@ -68,7 +68,13 @@ def plan_strokes(target, radius, canvas=None, *, threshold=0.06, mask=None, max_
         raise ValueError("radius must be positive")
     rng = np.random.default_rng(0) if rng is None else rng
     tgt = np.asarray(target, np.float64)
+    if tgt.ndim != 3 or tgt.shape[2] != 3:
+        raise ValueError("target must be (H, W, 3)")
     H, W = tgt.shape[:2]
+    if mask is not None and np.shape(mask) != (H, W):
+        raise ValueError("mask must be (H, W)")
+    if canvas is not None and np.shape(canvas) != (H, W, 3):
+        raise ValueError("canvas must match the target")
     ref = np.stack([ndi.gaussian_filter(tgt[..., k], f_sigma * R) for k in range(3)], -1)
     lum = ref @ np.array([0.3, 0.59, 0.11])
     gx = ndi.sobel(lum, 1) / 8.0
@@ -122,7 +128,10 @@ def plan_strokes(target, radius, canvas=None, *, threshold=0.06, mask=None, max_
                 n = np.hypot(dx, dy) + 1e-12
                 dx, dy = dx / n, dy / n
                 x, y = x + R * dx, y + R * dy
-                if not (-0.5 <= x < W - 0.5 and -0.5 <= y < H - 0.5) or not _inside(mask, x, y):
+                if not (-0.5 <= x < W - 0.5 and -0.5 <= y < H - 0.5):
+                    break
+                if mask is not None and not all(_inside(mask, x - R * dx * f, y - R * dy * f)
+                                                for f in np.linspace(0, 1, int(np.ceil(R)) + 1)):
                     break
                 lx, ly = dx, dy
                 pts.append((x, y))
@@ -192,9 +201,13 @@ def hair_locks(flow, mask=None, *, n=40, length=80.0, width=14.0, strands=5, clu
     """
     if n < 0 or length <= 0 or width <= 0 or strands < 1 or not 0 <= clump <= 1:
         raise ValueError("bad hair_locks parameters")
+    if not np.isfinite(step) or step <= 0 or not np.isfinite(wave) or wave <= 0 or not np.isfinite(curl):
+        raise ValueError("step and wave must be positive, curl finite")
     rng = np.random.default_rng(seed)
     fx, fy = _angles(flow)
     H, W = fx.shape
+    if mask is not None and np.shape(mask) != (H, W) or roots is not None and np.shape(roots) != (H, W):
+        raise ValueError("mask and roots must match the flow field")
     out = []
     start = mask if roots is None else (np.asarray(roots, bool) if mask is None else np.asarray(roots, bool) & mask)
     for li, (x0, y0) in enumerate(_seeds(start, n, rng, H, W)):
@@ -252,11 +265,13 @@ def form_strokes(guide, mask=None, *, mode="along", spacing=8.0, length=30.0, si
     `spacing` px inside `mask` and run `length` px centred on the seed."""
     if mode not in ("along", "across"):
         raise ValueError("mode must be 'along' or 'across'")
-    if spacing <= 0 or length <= 0 or size <= 0:
-        raise ValueError("spacing, length and size must be positive")
+    if spacing <= 0 or length <= 0 or size <= 0 or not np.isfinite(step) or step <= 0:
+        raise ValueError("spacing, length, size and step must be positive")
     rng = np.random.default_rng(seed)
     g = np.asarray(guide, np.float64)
     if g.ndim == 3:
+        if g.shape[2] < 2:
+            raise ValueError("a normal map needs at least x and y channels")
         n = g[..., :2] * 2.0 - 1.0 if encoded else g[..., :2]
         dx, dy = n[..., 0], n[..., 1]
     elif g.ndim == 2:
@@ -265,6 +280,8 @@ def form_strokes(guide, mask=None, *, mode="along", spacing=8.0, length=30.0, si
     else:
         raise ValueError("guide must be (H, W, 3) normals or (H, W) shading")
     H, W = dx.shape
+    if mask is not None and np.shape(mask) != (H, W):
+        raise ValueError("mask must match the guide")
     # smooth the direction as an orientation (doubled angle), so signs do not cancel
     mag = np.hypot(dx, dy)
     th = np.arctan2(dy, dx)

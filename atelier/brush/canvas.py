@@ -114,7 +114,7 @@ class OilCanvas(Canvas):
         super().__init__(width, height, ground=ground, seed=seed, weave=weave)
         self.grain = irregular_linen(self.H, self.W, weave, irregular, self.rng)
         g = srgb_to_lin(ground)
-        self.rgb = (g[None, None, :] * (0.93 + 0.12 * self.grain[..., None])).astype(np.float32)
+        self.rgb = np.clip(g[None, None, :] * (0.93 + 0.12 * self.grain[..., None]), 0.0, 0.98).astype(np.float32)
 
     # ------------------------------------------------------------------ helpers
     def _contact(self, idx, pe, stiff, load, noise, tooth, dry):
@@ -194,6 +194,8 @@ class OilCanvas(Canvas):
         Y = cy[:, None] + ny[:, None] * off
         s_ = si[:, None]
         act = (s_ >= brush.rag_start[None, :] * w) & (s_ <= total - brush.rag_end[None, :] * w)
+        if not act.any(0).any() or total < w:
+            act = np.ones_like(act)
         # each bristle wets a footprint about one bristle spacing wide: two half-weight
         # samples either side of its centre line, so neighbouring bristles meet
         q = (0.5 * half / B)[:, None]
@@ -211,6 +213,7 @@ class OilCanvas(Canvas):
         pe = pr * _ss((np.arange(L) + 1.0) / max(0.05 * L, 1.0))            # quick touch-down
 
         kdep = DS / (reach * w)
+        bow = BOW * min(ridge / 0.6, 1.0)          # a soft, low-ridge stroke ploughs less
         thinf = (1.0 - 0.6 * thin) / (1.0 + 6.0 * thin)
         rgbf = self.rgb.reshape(-1, 3)
         hf = self.h.reshape(-1)
@@ -222,6 +225,7 @@ class OilCanvas(Canvas):
         outward = np.sign(u[order])
         laid = picked = 0.0
         chunk = max(4, int(0.25 * w / DS))
+        touched = []
         lastx = np.rint(X[0]).astype(np.int64)
         lasty = np.rint(Y[0]).astype(np.int64)
         for i0_ in range(0, L, chunk):
@@ -256,21 +260,21 @@ class OilCanvas(Canvas):
                 dsum = np.bincount(bb, d, minlength=B)
                 # a bristle cannot take up more than it has room for; the rest stays put
                 cap = np.maximum(1.5 * brush.vfull * brush.hold - (brush.V - dsum), 0.0)
-                want = np.bincount(bb, up * (1.0 - BOW), minlength=B)
+                want = np.bincount(bb, up * (1.0 - bow), minlength=B)
                 ok_ = np.where(want > cap, cap / np.maximum(want, 1e-12), 1.0)
                 up = up * ok_[bb]
-                Rc = rgbf[idx].astype(np.float64)
+                Rc = np.clip(rgbf[idx].astype(np.float64), 0.0, 0.98)
                 Kc, Sc = km.ks(Rc)
+                touched.append(idx)
                 # the film laid: the brush's paint churned with the wet paint already there
                 wet_left = hw - up
                 f = (0.35 * wet_left / (wet_left + 4.0 * d + 1e-9))[:, None]
                 Ke = brush.K[bb] * (1 - f) + Kc * f
                 Se = brush.S[bb] * (1 - f) + Sc * f
                 # colour from the film laid, evened over the clump (furrows show in the height)
-                Rn, _ = km_over(Ke, Se, d / brush.groove[bb] * thinf * HIDE, Rc)
-                self._composite(idx, Rn, d)
+                self._composite(idx, Ke, Se, d / brush.groove[bb] * thinf * HIDE, d, Rc)
                 # the brush: empties, then takes up what it picked (by volume: it dirties)
-                to_res = up * (1.0 - BOW)
+                to_res = up * (1.0 - bow)
                 rsum = np.bincount(bb, to_res, minlength=B)
                 Kin = np.stack([np.bincount(bb, Kc[:, k] * to_res, minlength=B) for k in range(3)], 1)
                 Sin = np.stack([np.bincount(bb, Sc[:, k] * to_res, minlength=B) for k in range(3)], 1)
@@ -282,7 +286,7 @@ class OilCanvas(Canvas):
                 brush.V = np.maximum(tot, 0.0)
                 # pressed paint is squeezed out from under the middle of the brush
                 sq = d * (SQUEEZE * ridge * np.clip(p, 0, 1.3)) * (1.0 - edge[bb])
-                carry += np.bincount(bb, up * BOW + sq, minlength=B)
+                carry += np.bincount(bb, up * bow + sq, minlength=B)
                 np.add.at(hf, idx, (d - sq - up).astype(np.float32))
                 laid += float(d.sum())
                 picked += float(up.sum())
@@ -315,23 +319,22 @@ class OilCanvas(Canvas):
                 self._release(carry * wts[j], xs, ys, km.rgb(brush.K, brush.S))
         else:
             self._release(carry, lastx, lasty, km.rgb(brush.K, brush.S))
-        if flow > 0 and laid > 0:
-            self._level(X, Y, w, flow)
+        if flow > 0 and laid > 0 and touched:
+            self._level(np.concatenate(touched), flow)
         self.n_strokes += 1
         return dict(laid=laid, picked=picked, length=float(total))
 
-    def _level(self, X, Y, w, flow):
-        """Fresh wet paint levels out a little: bristle-scale jaggedness relaxes, the
-        clump-scale furrows stay."""
-        pad = int(np.ceil(w)) + 3
-        x0 = max(int(np.floor(X.min())) - pad, 0)
-        x1 = min(int(np.ceil(X.max())) + pad, self.W)
-        y0 = max(int(np.floor(Y.min())) - pad, 0)
-        y1 = min(int(np.ceil(Y.max())) + pad, self.H)
-        if x1 <= x0 or y1 <= y0:
-            return
+    def _level(self, idx, flow):
+        """Fresh wet paint levels out a little where the brush went: bristle-scale
+        jaggedness relaxes, the clump-scale furrows stay."""
+        ys, xs = np.divmod(np.unique(idx), self.W)
+        x0, x1 = max(xs.min() - 3, 0), min(xs.max() + 4, self.W)
+        y0, y1 = max(ys.min() - 3, 0), min(ys.max() + 4, self.H)
+        near = np.zeros((y1 - y0, x1 - x0), bool)
+        near[ys - y0, xs - x0] = True
+        near = ndi.binary_dilation(near, iterations=2)
         hb = self.h[y0:y1, x0:x1].astype(np.float64)
-        wb = np.clip(self.wet[y0:y1, x0:x1].astype(np.float64), 0, 1) * flow
+        wb = np.clip(self.wet[y0:y1, x0:x1].astype(np.float64), 0, 1) * flow * near
         # conservative diffusion: equal and opposite fluxes between wet neighbours
         for _ in range(2):
             cx_ = 0.12 * np.minimum(wb[:, :-1], wb[:, 1:])
@@ -344,18 +347,23 @@ class OilCanvas(Canvas):
             hb[1:] += F
         self.h[y0:y1, x0:x1] = hb.astype(np.float32)
 
-    def _composite(self, idx, Rn, d):
-        """Write film colours laid this step: where several samples hit one pixel, their
-        colours are averaged by the paint each laid."""
+    def _composite(self, idx, K, S, dopt, d, Rc):
+        """Lay this step's films: samples that hit one pixel are combined into one film
+        (pigment averaged by paint laid, optical thicknesses added) over the old colour."""
         lay = d > 1e-7
         if not lay.any():
             return
         il, wd = idx[lay], d[lay]
-        ui, inv = np.unique(il, return_inverse=True)
-        num = np.zeros((len(ui), 3))
-        np.add.at(num, inv, Rn[lay] * wd[:, None])
-        den = np.bincount(inv, wd, minlength=len(ui))
-        self.rgb.reshape(-1, 3)[ui] = (num / den[:, None]).astype(np.float32)
+        ui, first, inv = np.unique(il, return_index=True, return_inverse=True)
+        n = len(ui)
+        Kp = np.zeros((n, 3))
+        Sp = np.zeros((n, 3))
+        np.add.at(Kp, inv, K[lay] * wd[:, None])
+        np.add.at(Sp, inv, S[lay] * wd[:, None])
+        den = np.bincount(inv, wd, minlength=n)[:, None]
+        dsum = np.bincount(inv, dopt[lay], minlength=n)
+        Rn, _ = km_over(Kp / den, Sp / den, dsum, Rc[lay][first])
+        self.rgb.reshape(-1, 3)[ui] = np.clip(Rn, 0.0, 0.98).astype(np.float32)
         np.maximum.at(self.wet.reshape(-1), il, np.clip(wd / 0.02, 0, 1).astype(np.float32))
 
     def _release(self, amount, x, y, R=None):
@@ -369,17 +377,19 @@ class OilCanvas(Canvas):
         amount, x, y = amount[on], x[on], y[on]
         hf = self.h.reshape(-1)
         wf = self.wet.reshape(-1)
-        c0 = y * self.W + x
+        rgbf = self.rgb.reshape(-1, 3)
         if R is not None:
-            R = np.asarray(R, np.float64)[on]
-            f = np.clip(0.4 * amount / (hf[c0] + 0.4 * amount + 0.02), 0.0, 1.0)[:, None]
-            rgbf = self.rgb.reshape(-1, 3)
-            rgbf[c0] = (rgbf[c0] * (1 - f) + R * f).astype(np.float32)
+            R = np.clip(np.asarray(R, np.float64)[on], 0.0, 0.98)
         for dx, dy, wgt in ((0, 0, 0.4), (1, 0, 0.15), (-1, 0, 0.15), (0, 1, 0.15), (0, -1, 0.15)):
             xi = np.clip(x + dx, 0, self.W - 1)
             yi = np.clip(y + dy, 0, self.H - 1)
-            np.add.at(hf, yi * self.W + xi, (amount * wgt).astype(np.float32))
-            wf[yi * self.W + xi] = 1.0
+            c = yi * self.W + xi
+            a = amount * wgt
+            if R is not None:
+                f = np.clip(a / (hf[c] + a + 0.02), 0.0, 1.0)[:, None]
+                rgbf[c] = (rgbf[c] * (1 - f) + R * f).astype(np.float32)
+            np.add.at(hf, c, a.astype(np.float32))
+            wf[c] = 1.0
 
     # ------------------------------------------------------------------ the knife
     def knife(self, path, color, *, width=30.0, amount=1.0, pressure=0.6, angle=None, churn=0.5,
@@ -417,7 +427,7 @@ class OilCanvas(Canvas):
         V = np.full(Ns, amount * 0.22 * total) if color is not None else np.zeros(Ns)
         V = V * (1.0 - 0.15 * u ** 4)
         if color is not None:
-            Kb, Sb = km.ks(srgb_to_lin(np.asarray(color, np.float64)))
+            Kb, Sb = km.ks(srgb_to_lin(km.check_srgb(color)))
         else:
             Kb, Sb = km.ks(np.full(3, 0.5))
         K = np.tile(Kb, (Ns, 1))
@@ -428,8 +438,7 @@ class OilCanvas(Canvas):
         gf = self.grain.reshape(-1)
         side = np.abs(u) > 0.9
         laid = scraped = 0.0
-        lastx = np.full(Ns, -1, np.int64)                      # -1: this sample never touched
-        lasty = np.full(Ns, -1, np.int64)
+        lastx = lasty = None                                    # the blade's current pixels
         attack = _ss((np.arange(L) + 1.0) / max(0.04 * L, 1.0))
         chunk = 3
         for i0_ in range(0, L, chunk):
@@ -440,12 +449,9 @@ class OilCanvas(Canvas):
             xi = np.rint(X).astype(np.int64)
             yi = np.rint(Y).astype(np.int64)
             ok = (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H)
+            lastx, lasty = xi[-1], yi[-1]                           # where the blade is now
             if not ok.any():
                 continue
-            rows = np.where(ok.any(0), ok.shape[0] - 1 - np.argmax(ok[::-1], axis=0), -1)
-            have = rows >= 0
-            lastx = np.where(have, xi[np.maximum(rows, 0), np.arange(Ns)], lastx)
-            lasty = np.where(have, yi[np.maximum(rows, 0), np.arange(Ns)], lasty)
             ss, bb = np.nonzero(ok)
             idx = yi[ss, bb] * W + xi[ss, bb]
             idx, first = np.unique(idx, return_index=True)        # one sample per pixel
@@ -459,7 +465,7 @@ class OilCanvas(Canvas):
             fill = np.clip(lvl - z, 0.0, None)
             fill = np.minimum(fill, np.maximum(avail, 0.0) * 0.5)
             scr = np.minimum(np.clip(z - lvl, 0.0, None), hc * wet) * 0.85
-            Rc = rgbf[idx].astype(np.float64)
+            Rc = np.clip(rgbf[idx].astype(np.float64), 0.0, 0.98)
             Kc, Sc = km.ks(Rc)
             fsum = np.bincount(bb, fill, minlength=Ns)
             ssum = np.bincount(bb, scr, minlength=Ns)
@@ -471,7 +477,7 @@ class OilCanvas(Canvas):
             Rn, _ = km_over(Ke, Se, fill * HIDE, Rc)
             # scraped places show what is left under the blade: thinned toward the ground
             lay = fill > 1e-6
-            rgbf[idx[lay]] = Rn[lay].astype(np.float32)
+            rgbf[idx[lay]] = np.clip(Rn[lay], 0.0, 0.98).astype(np.float32)
             wetf[idx[lay]] = 1.0
             hf[idx] = (hc + fill - scr).astype(np.float32)
             V1 = V - fsum
@@ -487,7 +493,8 @@ class OilCanvas(Canvas):
             laid += float(fill.sum())
             scraped += float(scr.sum())
         # lip: a share of what is left is dropped at the end of the pull
-        self._release(V * 0.5, lastx, lasty, km.rgb(K, S))
+        if lastx is not None:
+            self._release(V * 0.5, lastx, lasty, km.rgb(K, S))
         self.n_strokes += 1
         return dict(laid=laid, scraped=scraped)
 
@@ -502,7 +509,7 @@ class OilCanvas(Canvas):
             raise ValueError("density must be finite and >= 0; streak and pool in 0..1")
         if not np.isfinite(angle) or not np.isfinite(soften) or soften < 0:
             raise ValueError("angle must be finite and soften >= 0")
-        K, _ = km.glaze_ks(color, 1.0)
+        K, _ = km.glaze_ks(km.check_srgb(color), 1.0)
         m = np.ones((self.H, self.W)) if mask is None else np.asarray(mask, dtype=np.float64)
         if m.shape != (self.H, self.W):
             raise ValueError("mask must match the canvas")
@@ -553,6 +560,10 @@ class OilCanvas(Canvas):
             raise ValueError("mask must match the canvas")
         if not 0 <= pickup <= 1 or not np.isfinite(threshold) or not 0 <= impasto <= 1:
             raise ValueError("pickup and impasto in 0..1, threshold finite")
+        if not np.isfinite(dry) or not np.isfinite(curvature) or int(max_len) < 1:
+            raise ValueError("dry and curvature must be finite, max_len >= 1")
+        if log is not None and not callable(log):
+            raise ValueError("log must be callable")
         rng = np.random.default_rng(seed)
         n = 0
         for li, R in enumerate(radii):

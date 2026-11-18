@@ -14,6 +14,16 @@ __all__ = ["ks", "rgb", "mix", "film", "glaze_ks", "glaze_transmit", "srgb_to_li
 R_MIN, R_MAX = 1e-5, 1.0 - 1e-5
 
 
+def check_srgb(c):
+    """An sRGB triple in 0..1 as a float array, or ValueError."""
+    if c is None:
+        raise ValueError("colour must be an sRGB triple in 0..1, not None")
+    a = np.asarray(c, np.float64)
+    if a.shape != (3,) or not np.isfinite(a).all() or (a < 0).any() or (a > 1).any():
+        raise ValueError("colour must be an sRGB triple in 0..1")
+    return a
+
+
 def ks(R):
     """Linear reflectance (..., 3) -> (K, S) of an opaque masstone of that colour. The same
     model as the oil engine (light pigments scatter more, S = 0.05 + R; K/S from the KM
@@ -42,8 +52,9 @@ def mix(colors, weights=None):
         w = np.ones(len(C))
     else:
         w = np.asarray(weights, dtype=np.float64).reshape(-1)
-        if len(w) != len(C) or not np.isfinite(w).all() or (w < 0).any() or w.sum() <= 0:
+        if len(w) != len(C) or not np.isfinite(w).all() or (w < 0).any() or w.max() <= 0:
             raise ValueError("one finite, nonnegative weight per colour with a positive total")
+        w = w / w.max()
     if np.all(C == C[0]):
         return C[0].copy()
     R = srgb_to_lin(C)
@@ -55,7 +66,9 @@ def mix(colors, weights=None):
 def film(K, S, d, Rg):
     """Reflectance of a film of thickness d over a ground of reflectance Rg, and the film's
     transmittance (Kubelka-Munk finite layer, as in IMPaSTo eqs. 7-10)."""
-    return km_over(np.asarray(K, np.float64), np.asarray(S, np.float64), d, np.asarray(Rg, np.float64))
+    K = np.clip(np.asarray(K, np.float64), 1e-9, 1e6)
+    S = np.clip(np.asarray(S, np.float64), 1e-9, 1e6)
+    return km_over(K, S, d, np.clip(np.asarray(Rg, np.float64), 0.0, 0.999))
 
 
 def glaze_transmit(K, d):
