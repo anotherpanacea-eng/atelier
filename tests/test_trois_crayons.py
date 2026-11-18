@@ -564,18 +564,43 @@ class ThreeChalkTests(unittest.TestCase):
 
     def test_an_outer_edge_facing_the_light_gathers_no_black(self):
         scene = build_plate_figure(300, 400, Identity(), pointing_pose())
-        plan, ctx, _, _ = self._plan(scene, seed=2)
+        plan, ctx, _, rgb = self._plan(scene, seed=2)
+        _, no_dark = trois_crayons.render(scene, seed=2, omit=("dark",))
         light, unit, drawn = ctx["light2"], ctx["unit"], ctx["drawn"]
         to_paper = trois_crayons.ndi.distance_transform_edt(drawn)
         gy, gx = np.gradient(trois_crayons.ndi.gaussian_filter(to_paper, max(1., 2 * unit)))
         out = -(gx * light[0] + gy * light[1]) / (np.hypot(gx, gy) + 1e-9)
-        rim = drawn & (out > .4) & (to_paper < 18 * unit)
+        # Hair is a dark local colour drawn as a mass, not shading, so it keeps its tone.
+        hair = np.isin(scene.ids, [v for k, v in scene.parts.items() if "hair" in k])
+        hair = trois_crayons.ndi.binary_dilation(hair, iterations=6)
+        rim = drawn & (out > .4) & (to_paper < 18 * unit) & (ctx["contact"] < .05) & ~hair
         self.assertGreater(rim.sum(), 50)
-        for step in plan.steps:
-            if step[0] == "marks" and step[1] == "dark" and step[2] in ("hatch", "turn", "fold", "cross"):
-                m = step[3]
-                with self.subTest(kind=step[2]):
-                    self.assertFalse(np.any(trois_crayons._sample(rim.astype(float), m["x"], m["y"]) > .5))
+        # Judged on the painted pixels, so a mark reaching in from outside the rim counts.
+        darkened = (no_dark.mean(-1) - rgb.mean(-1))[rim]
+        self.assertLess(np.percentile(darkened, 99), .05)
+
+    def test_a_fold_takes_no_white_and_moves_no_other_stroke(self):
+        tone = np.full((400, 300), 92.)
+        plain = self._flesh_scene(tone.copy(), parts={"cloth": 11})
+        plain.want[..., 1:] = (1, 2)
+        tone[:, 146:154] = 86.
+        folded = self._flesh_scene(tone, parts={"cloth": 11})
+        folded.want[..., 1:] = (1, 2)
+        p0, _, _, _ = self._plan(plain, seed=4)
+        p1, ctx, _, _ = self._plan(folded, seed=4)
+
+        def whites(plan):
+            return [s[3] for s in plan.steps if s[0] == "marks" and s[2] == "light"][0]
+
+        w = whites(p1)
+        fold_core = np.zeros((400, 300))
+        fold_core[:, 148:152] = 1.
+        self.assertFalse(np.any(trois_crayons._sample(fold_core, w["x"], w["y"]) > .5))
+        # Far from the fold the white strokes are exactly the same.
+        a, b = whites(p0), w
+        far = lambda m: (m["x"] < 90) | (m["x"] > 210)
+        np.testing.assert_array_equal(a["x"][far(a)], b["x"][far(b)])
+        np.testing.assert_array_equal(a["y"][far(a)], b["y"][far(b)])
 
 
 if __name__ == "__main__":

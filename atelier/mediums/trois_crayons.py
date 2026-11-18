@@ -855,6 +855,10 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
         norm = np.hypot(gx, gy) + 1e-9
         out = -(gx * light2[0] + gy * light2[1]) / norm
         lit_rim = (np.clip(3 * out, 0, 1) * (1 - np.clip((to_paper - 20 * unit) / max(2., 16 * unit), 0, 1)) * drawn)
+        # A mark reaches past its centre, so no dark mark is centred near enough to reach
+        # the rim either; contact and occlusion shadow is kept wherever it falls.
+        reach = int(2 * max(2., 12 * unit)) + 1
+        lit_rim = ndi.maximum_filter(lit_rim, size=reach) * drawn * (1 - np.clip(contact, 0, 1))
     rim_keep = 1 - lit_rim
     # A fold: a place darker than its surroundings within its own region, judged on the
     # value before any tone is chosen, so a fold on a lit plane is still drawn.
@@ -931,16 +935,16 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
                  spread=.35, width=(.9, 1.4), kind="crease")
     # Folds inside a lit form keep their relative darks: a place darker than its own
     # surroundings takes light strokes along the fold, however light the form.
-    if fold.any():
-        vy, vx = np.gradient(ndi.gaussian_filter(value, max(1., 3 * unit)))
-        along = np.arctan2(vy, vx) + np.pi / 2
-        ctx["angle"] = _axial_blend(along, angle, np.clip(np.hypot(vx, vy) / (.004 / max(unit, .2)), 0, 1))
-        _strokes(plan, ctx, "dark", .75 * fold * neutral, marks_rng, cell=7., length=(14., 34.),
-                 group=(2, 4), gap=(1.8, 2.8), weight=1.1, spread=.06, width=(.85, 1.3), kind="fold")
-        _strokes(plan, ctx, "sanguine", .6 * fold * warm * (1 - accent_f), marks_rng, cell=7.,
-                 length=(10., 24.), group=(2, 4), gap=(1.8, 2.8), weight=1.3, spread=.06,
-                 width=(.85, 1.25), kind="fold", swatch=sanguine_sw)
-        ctx["angle"] = angle
+    # The pass runs even with no fold, so a fold appearing moves no other stroke.
+    vy, vx = np.gradient(ndi.gaussian_filter(value, max(1., 3 * unit)))
+    along = np.arctan2(vy, vx) + np.pi / 2
+    ctx["angle"] = _axial_blend(along, angle, np.clip(np.hypot(vx, vy) / (.004 / max(unit, .2)), 0, 1))
+    _strokes(plan, ctx, "dark", .75 * fold * neutral, marks_rng, cell=7., length=(14., 34.),
+             group=(2, 4), gap=(1.8, 2.8), weight=1.1, spread=.06, width=(.85, 1.3), kind="fold")
+    _strokes(plan, ctx, "sanguine", .6 * fold * warm * (1 - accent_f), marks_rng, cell=7.,
+             length=(10., 24.), group=(2, 4), gap=(1.8, 2.8), weight=1.3, spread=.06,
+             width=(.85, 1.25), kind="fold", swatch=sanguine_sw)
+    ctx["angle"] = angle
     deep = .7 * np.clip((dark - .8) / .15, 0, 1) * np.clip(1.8 * emph - .2, 0, 1) * rim_keep
     _hatch(plan, ctx, "dark", deep, marks_rng, offset=.72, spacing=1.1, weight=.9, kind="cross",
            length=.8)
@@ -949,7 +953,9 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     _contours(plan, ctx, marks_rng)
 
     # 4. White on the lit planes, in strokes, lightly rubbed.
-    light = light * (.3 + .7 * feather) * (1 - .85 * fold)
+    # A fold takes no white: not on it, and not from a stroke group seeded beside it.
+    no_white = ndi.maximum_filter(np.clip(2 * fold, 0, 1), size=int(2 * max(6., 10 * unit)) + 1)
+    light = light * (.3 + .7 * feather) * (1 - no_white)
     _strokes(plan, ctx, "white", light, marks_rng, cell=6.5, length=(5., 11.), group=(2, 4),
              weight=.95, spread=.25, width=(.8, 1.4), kind="light")
     _lay_in(plan, ctx, "white", .3 * np.clip((light - .7) / .3, 0, 1), marks_rng, press=.45)
