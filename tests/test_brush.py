@@ -24,6 +24,60 @@ def test_drag_conserves_paint_volume():
     assert after == pytest.approx(before, rel=1e-4)
 
 
+def test_drag_conserves_with_default_levelling_and_respects_capacity():
+    cv = _wet_canvas()
+    b = Brush(20, seed=4).load((0.9, 0.9, 0.85), 1.0, clean=1.0)
+    before = cv.total_paint() + b.volume
+    cv.drag(b, [[20, 10], [80, 80], [140, 20]], pickup=1.0)
+    assert cv.total_paint() + b.volume == pytest.approx(before, rel=1e-5)
+    assert (cv.h >= 0).all()
+    assert (b.V <= 1.5 * b.vfull * b.hold + 1e-9).all()
+
+
+def test_glaze_never_lightens_or_breaks_even_at_extremes():
+    for ground in ((0.01, 0.01, 0.01), (0.9, 0.9, 0.9)):
+        cv = OilCanvas(16, 16, ground=ground, seed=1)
+        r0 = cv.rgb.copy()
+        cv.glaze_layer((1.0, 0.5, 0.2), 0.4)
+        assert np.isfinite(cv.rgb).all()
+        assert (cv.rgb <= r0 + 1e-7).all()
+
+
+def test_off_canvas_tools_leave_the_canvas_alone():
+    cv = OilCanvas(32, 32, seed=1)
+    h0, r0 = cv.h.copy(), cv.rgb.copy()
+    cv.knife([[100, 100], [160, 110]], (0.5, 0.5, 0.5), width=30)
+    cv.drag(Brush(10).load((0.2, 0.2, 0.2)), [[-80, -80], [-20, -60]])
+    assert np.array_equal(cv.h, h0) and np.array_equal(cv.rgb, r0)
+
+
+def test_km_mix_endpoints_and_weights():
+    for c in ((0, 0, 0), (1, 1, 1), (1, 0, 0)):
+        assert np.allclose(km.mix([c, c]), c)
+    with pytest.raises(ValueError):
+        km.mix([(0.1, 0.2, 0.3), (0.3, 0.2, 0.1)], [0, 0])
+    with pytest.raises(ValueError):
+        km.mix([(0.1, 0.2, 0.3), (0.3, 0.2, 0.1)], [1])
+    assert np.isfinite(km.rgb(1e200, 1.0)) and km.rgb(1e200, 1.0) >= 0
+
+
+def test_signed_normal_map_and_hair_stay_inside():
+    H = W = 60
+    N = np.zeros((H, W, 3))
+    N[..., 0] = 1.0                                       # every normal points right
+    st = form_strokes(N, None, mode="across", spacing=15, length=20, seed=1)
+    for s in st:
+        d = s.path[-1] - s.path[0]
+        assert abs(d[1]) < 0.2 * abs(d[0])
+    m = np.zeros((H, W), bool)
+    m[:, 27:33] = True
+    locks = hair_locks(np.full((H, W), np.pi / 2), m, n=8, length=40, width=12, strands=5, seed=2)
+    for s in locks:
+        xi = np.rint(s.path[:, 0]).astype(int)
+        yi = np.rint(s.path[:, 1]).astype(int)
+        assert m[np.clip(yi, 0, H - 1), np.clip(xi, 0, W - 1)].all()
+
+
 def test_same_seed_same_pixels_and_seed_matters():
     def paint(seed):
         cv = OilCanvas(120, 80, seed=seed)

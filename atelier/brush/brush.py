@@ -22,8 +22,8 @@ class Brush:
             raise ValueError("brush width must be positive")
         if shape not in SHAPES:
             raise ValueError(f"shape must be one of {SHAPES}")
-        if capacity <= 0:
-            raise ValueError("capacity must be positive")
+        if not np.isfinite(capacity) or capacity <= 0 or not np.isfinite(stiffness) or stiffness <= 0:
+            raise ValueError("capacity and stiffness must be positive and finite")
         self.width = float(width)
         self.shape = shape
         B = int(bristles) if bristles else max(8, int(np.ceil(1.3 * self.width)))
@@ -82,8 +82,13 @@ class Brush:
         is how much of the old paint was wiped off first. A second colour loads clumps of
         bristles unevenly with it (broken colour in one mark). The fresh paint mixes with what
         stays on the brush by volume (K and S add)."""
-        if amount < 0 or not 0 <= clean <= 1:
-            raise ValueError("amount must be >= 0 and clean in 0..1")
+        if not np.isfinite(amount) or amount < 0 or not 0 <= clean <= 1 or not 0 <= mix2 <= 1:
+            raise ValueError("amount must be finite and >= 0; clean and mix2 in 0..1")
+        for c in (color, color2):
+            if c is not None:
+                c = np.asarray(c, np.float64)
+                if c.shape != (3,) or not np.isfinite(c).all() or (c < 0).any() or (c > 1).any():
+                    raise ValueError("colours must be sRGB triples in 0..1")
         Vold = self.V * (1.0 - clean)
         fresh = amount * self.vfull * self.hold
         K1, S1 = km.ks(km.srgb_to_lin(np.asarray(color, np.float64)))

@@ -33,33 +33,36 @@ only change to engine state is a new grain (irregular linen) chosen at construct
 
 ## API (`from atelier.brush import ...`)
 
-- `OilCanvas(width, height, *, ground=(r,g,b), weave=5.0, irregular=0.35, seed=1)`.
+- `OilCanvas(width, height, *, ground=(r,g,b), weave=5.0, irregular=0.6, seed=1)`.
   `weave` is the mean thread pitch in px; `irregular` (0..1) is how uneven thread spacing,
   thickness and slubs are.
 - `Brush(width, *, shape="filbert"|"flat"|"round", bristles=None, stiffness=1.0,
   capacity=1.0, seed=0)`. `brush.load(color, amount=1.0, *, clean=0.7, color2=None, mix2=0.5)`
   dips the brush: `clean` is how well it was wiped first (1 = clean; less keeps some of the
   old dirty paint). `brush.wipe()`; `brush.volume`; `brush.color()` (mean sRGB).
-- `canvas.drag(brush, path, *, pressure=1.0, width=None, pickup=0.5, deposit=0.5, dry=0.0,
-  drag=0.25, splay=0.5, ridge=0.6, thin=0.0)`. `path` is an (N,2) polyline in px; `pressure`
+- `canvas.drag(brush, path, *, pressure=1.0, width=None, pickup=0.5, reach=5.0, dry=0.0,
+  drag=0.25, splay=0.5, ridge=0.6, thin=0.0, tooth=1.0, taper=(0.15, 0.35), flow=0.5)`.
+  `reach` (brush widths over which a full load runs down to 1/e) sets the deposit rate. `path` is an (N,2) polyline in px; `pressure`
   and `width` (a fraction of the brush width) may be sequences interpolated along it. Returns
   a small dict (paint laid, paint picked up, length).
-- `canvas.knife(path, color, *, width=30, amount=1.0, pressure=0.6, angle=None)`: a rigid
+- `canvas.knife(path, color, *, width=30, amount=1.0, pressure=0.6, angle=None, tilt=0.5)`: a rigid
   blade that fills the valleys under it and scrapes the tops, leaving flat planes with sharp
   edges, a ridge at both sides and a lip at the end; where it runs out of paint it skips.
-- `canvas.glaze_layer(color, density, *, mask=None, soften=2.0)`: one transparent KM film over
-  everything in `mask` (layers compose: glaze over glaze multiplies).
-- `canvas.autopaint(target, *, mask=None, radii=(24, 12, 6, 3), brush=None, threshold=0.05,
-  impasto=0.6, seed=1)`: Hertzmann curved-stroke planning from an sRGB target, painted with
+- `canvas.glaze_layer(color, density, *, mask=None, soften=2.0, angle=0.0, streak=0.5,
+  pool=0.6)`: one transparent film over everything in `mask`, brushed and pooling (layers
+  compose: glaze over glaze multiplies). It uses the absorption-only limit of the KM layer, so
+  a glaze never lightens.
+- `canvas.autopaint(target, *, mask=None, radii=(24, 12, 6, 3), brushes=None, threshold=0.06,
+  impasto=0.6, seed=1)` (`brushes`: one `Brush` per radius, or None): Hertzmann curved-stroke planning from an sRGB target, painted with
   loaded brushes coarse to fine; impasto is reserved for the lightest values.
-- `canvas.render_raking(*, azimuth=135, elevation=25, relief=1.0, gloss=0.04)`: uint8 sRGB.
-- Helpers in `atelier/brush/draw.py`: `plan_strokes(target, radius, canvas_rgb=None, ...)`
+- `canvas.render_raking(*, azimuth=135, elevation=25, relief=1.0, gloss=0.05)`: uint8 sRGB (elevation 1..90).
+- Helpers in `atelier/brush/draw.py`: `plan_strokes(target, radius, canvas=None, ...)`
   (Hertzmann), `hair_locks(flow, mask, *, n, length, width, strands=5, clump=0.7, seed)` and
   `form_strokes(guide, mask, *, mode="along"|"across", spacing, length, seed)` where `guide` is
-  a normal map (H,W,3) or a shading image (H,W). Each returns a list of `Stroke(path, width,
+  a normal map (H,W,3; signed, or 0..1 with `encoded=True`) or a shading image (H,W). Each returns a list of `Stroke(path, width,
   pressure)` the painter colours and drags.
 - `km.py`: `ks(rgb)`, `rgb(K, S)`, `mix(colors, weights)`, `film(K, S, d, Rg)`,
-  `glaze_ks(color, strength)`, the textbook equations, wrapping the engine helpers.
+  `glaze_ks(color, strength)`, `glaze_transmit(K, d)`, the textbook equations, wrapping the engine helpers.
 
 ## Design
 
@@ -137,8 +140,9 @@ numba or GPU kernels, cracking, varnish yellowing.
 
 ## Acceptance
 
-- Paint volume is conserved by a drag (canvas + brush + plough before equals after, to 1e-6
-  relative) on a wet canvas.
+- Paint volume is conserved by a drag (canvas + brush before equals after, to 1e-6 relative
+  with `flow=0` and 1e-5 with the default levelling, float32 heights) on a wet canvas, as long
+  as the stroke stays on the canvas (paint pushed over the edge is gone).
 - Same seed, same pixels; different seed, different pixels.
 - A loaded drag lays more paint in its first quarter than its last; with `dry` high the last
   quarter covers less of the canvas than the first and its coverage follows the weave tops.

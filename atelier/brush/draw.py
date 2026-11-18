@@ -82,18 +82,19 @@ def plan_strokes(target, radius, canvas=None, *, threshold=0.06, mask=None, max_
     for y0 in range(0, H, g):
         for x0 in range(0, W, g):
             cell = diff[y0:y0 + g, x0:x0 + g]
-            if canvas is not None and cell.mean() <= threshold:
+            ok = np.ones(cell.shape, bool) if mask is None else np.asarray(mask[y0:y0 + g, x0:x0 + g], bool)
+            if not ok.any():
                 continue
+            if canvas is not None and cell[ok].mean() <= threshold:
+                continue
+            cand = np.flatnonzero(ok)
             if canvas is None:
-                yy = y0 + int(rng.integers(cell.shape[0]))
-                xx = x0 + int(rng.integers(cell.shape[1]))
+                k = int(cand[rng.integers(len(cand))])
             else:
-                k = int(np.argmax(cell))
-                yy, xx = y0 + k // cell.shape[1], x0 + k % cell.shape[1]
-            if mask is not None and not mask[yy, xx]:
-                continue
+                k = int(cand[np.argmax(cell.ravel()[cand])])
+            yy, xx = y0 + k // cell.shape[1], x0 + k % cell.shape[1]
             col = ref[yy, xx]
-            pts = [(xx + 0.5, yy + 0.5)]
+            pts = [(float(xx), float(yy))]
             x, y = float(xx), float(yy)
             lx = ly = 0.0
             for i in range(1, max_len):
@@ -121,10 +122,10 @@ def plan_strokes(target, radius, canvas=None, *, threshold=0.06, mask=None, max_
                 n = np.hypot(dx, dy) + 1e-12
                 dx, dy = dx / n, dy / n
                 x, y = x + R * dx, y + R * dy
-                if not (0 <= x < W and 0 <= y < H) or not _inside(mask, x, y):
+                if not (-0.5 <= x < W - 0.5 and -0.5 <= y < H - 0.5) or not _inside(mask, x, y):
                     break
                 lx, ly = dx, dy
-                pts.append((x + 0.5, y + 0.5))
+                pts.append((x, y))
             out.append(Stroke(np.asarray(pts), size=2 * R, color=tuple(np.clip(col, 0, 1))))
     return out
 
@@ -225,6 +226,15 @@ def hair_locks(flow, mask=None, *, n=40, length=80.0, width=14.0, strands=5, clu
             wander = ndi.gaussian_filter1d(wander - wander.mean(), 3.0) * 0.02 * wl
             o = base[k] * (1 - clump * tk ** 1.2) + wander
             path = np.stack([spine[keep, 0] + nx[keep] * o, spine[keep, 1] + ny[keep] * o], 1)
+            if mask is not None:
+                inside = np.array([_inside(mask, px, py) for px, py in path])
+                if not inside[0]:
+                    continue
+                stop = np.flatnonzero(~inside)
+                if len(stop):
+                    path = path[:stop[0]]
+                if len(path) < 3:
+                    continue
             out.append(Stroke(path, width=[0.7, 1.0, 0.85, 0.55, 0.25, 0.08],
                               pressure=[0.7, 0.95, 0.8, 0.55, 0.3],
                               size=max(1.5, 1.8 * wl / max(strands, 1)), group=li))
@@ -233,9 +243,9 @@ def hair_locks(flow, mask=None, *, n=40, length=80.0, width=14.0, strands=5, clu
 
 # ----------------------------------------------------------------------------- form
 def form_strokes(guide, mask=None, *, mode="along", spacing=8.0, length=30.0, size=6.0,
-                 smooth=2.0, step=1.0, seed=0):
-    """Strokes that follow a form. `guide` is a normal map (H, W, 3; components in -1..1, or
-    0..1 encoded; x right, y down) or a shading image (H, W). The across-form direction is
+                 smooth=2.0, step=1.0, encoded=False, seed=0):
+    """Strokes that follow a form. `guide` is a normal map (H, W, 3; signed components in
+    -1..1, or 0..1 encoded with `encoded=True`; x right, y down) or a shading image (H, W). The across-form direction is
     the normal's (nx, ny), or the shading gradient; `mode="across"` follows it (cross-contour
     strokes that turn the form), `mode="along"` follows its perpendicular (the isophotes,
     strokes that run the length of the form). Strokes are seeded on a jittered grid of
@@ -247,9 +257,7 @@ def form_strokes(guide, mask=None, *, mode="along", spacing=8.0, length=30.0, si
     rng = np.random.default_rng(seed)
     g = np.asarray(guide, np.float64)
     if g.ndim == 3:
-        n = g[..., :2]
-        if g.min() >= 0:
-            n = n * 2.0 - 1.0
+        n = g[..., :2] * 2.0 - 1.0 if encoded else g[..., :2]
         dx, dy = n[..., 0], n[..., 1]
     elif g.ndim == 2:
         s = ndi.gaussian_filter(g, smooth)
