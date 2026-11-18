@@ -186,7 +186,7 @@ def gesture(name, **changes):
         "open": Gesture(spread=1.0, curl=.02, cascade=.12, opposition=.0, thumb_curl=.05),
         "relaxed": Gesture(spread=.55, curl=.22, cascade=.55, opposition=.25, thumb_curl=.3),
         "point": Gesture(spread=.25, curl=.9, cascade=.18, working="index", working_curl=.02,
-                         opposition=.75, thumb_curl=.55),
+                         opposition=.3, thumb_curl=.1),
         "grip": Gesture(spread=.15, curl=.12, cascade=.35, opposition=.05, thumb_curl=.15),
         "cup": Gesture(spread=.3, curl=.24, cascade=.2, opposition=.5, thumb_curl=.2, cup=1.),
         "pinch": Gesture(spread=.4, curl=.55, cascade=.5, working="index", working_curl=.42,
@@ -500,7 +500,10 @@ def frame_placement(origin, along, palm, scale, *, side="right"):
 class HandShape:
     """The posed hand (and optionally its forearm) as a distance field."""
 
-    def __init__(self, skeleton, *, forearm=None):
+    def __init__(self, skeleton, *, forearm=None, pressed=()):
+        if any(name not in DIGITS for name in pressed):
+            raise ValueError(f"pressed digits must be among {', '.join(DIGITS)}")
+        self.pressed = tuple(pressed)
         self.skeleton = skeleton
         p = skeleton.props
         self.groups = {"forearm": [], "palm": [], "digits": {name: [] for name in DIGITS},
@@ -508,7 +511,7 @@ class HandShape:
         self.joint_points = []      # (point, axis, width, palm-side normal) for creases
         self._build_palm(p, skeleton)
         for name in DIGITS:
-            self._build_digit(name, skeleton.digits[name], p)
+            self._build_digit(name, skeleton.digits[name], p, name in self.pressed)
         self._build_web(skeleton, p)
         if forearm is not None:
             forearm = np.asarray(forearm, float)
@@ -563,7 +566,7 @@ class HandShape:
         self.hollow = np.array((.02*scale, -.52, .19 + .07*cup))
         self.groups["carve"].append(_blob(self.hollow, (.19*scale, .21, .08 + .05*cup)))
 
-    def _build_digit(self, name, digit, p):
+    def _build_digit(self, name, digit, p, pressed=False):
         out = self.groups["digits"][name]
         joints, dorsal, widths, depths = digit.joints, digit.dorsal, digit.widths, digit.depths
         thumb = name == "thumb"
@@ -593,8 +596,10 @@ class HandShape:
         axes = _axes_from(t, dorsal[2])
         w = widths[3]*1.06
         tip = joints[3] - axes[1]*.2*w
-        out.append(_Blob(tip, axes, (w, .95*w, .62*depths[3]),
-                         (w, .55*w, 1.18*depths[3]*(1 + pad))))
+        # A pad pressed against a surface spreads sideways and flattens.
+        spread, flat = (1.13, .68) if pressed else (1., 1.)
+        out.append(_Blob(tip, axes, (spread*w, .95*w, .62*depths[3]),
+                         (spread*w, .55*w, flat*1.18*depths[3]*(1 + pad))))
         self.joint_points.append((joints[0], _axes_from(joints[1] - joints[0], dorsal[0])[1],
                                   widths[0], -dorsal[0], 0))
 
@@ -958,15 +963,20 @@ def cast_shadow(hand_depth, surface_depth, light, scale, *, softness=.35, reach=
     keep[keep] &= receiver[ty[keep], tx[keep]]
     # Two layers: a sharp one from pixels close to the surface and a soft
     # one from the rest, so contact reads as a crisp, dark meeting.
-    near = gap[keep] < 2.5
-    sharp, soft = np.zeros_like(shadow), np.zeros_like(shadow)
-    np.add.at(sharp, (ty[keep][near], tx[keep][near]), 1.)
-    np.add.at(soft, (ty[keep][~near], tx[keep][~near]), 1.)
-    far = gap >= 2.5
-    mean_gap = float(np.mean(gap[far])) if far.any() else 0.
-    sharp = gaussian_filter(np.minimum(sharp, 1), .6*scale)
-    soft = gaussian_filter(np.minimum(soft, 1), max(.6, softness*mean_gap)*scale)
-    return np.clip(np.maximum(sharp*1.8, soft*2.2), 0, 1)
+    # Three layers by height: a crisp one where the hand meets the surface,
+    # a soft one a little above it (fingertips near the skin) and a faint,
+    # very soft one for the bulk of the hand, so the nearest parts read.
+    out = np.zeros_like(shadow)
+    g = gap[keep]
+    for lo, hi, strength in ((0, 2.5, 1.8), (2.5, 16, 2.6), (16, np.inf, .9)):
+        band = (g >= lo) & (g < hi)
+        if not band.any():
+            continue
+        layer = np.zeros_like(shadow)
+        np.add.at(layer, (ty[keep][band], tx[keep][band]), 1.)
+        sigma = .6 if hi <= 2.5 else max(.6, softness*float(np.mean(g[band])))
+        out = np.maximum(out, strength*gaussian_filter(np.minimum(layer, 1), sigma*scale))
+    return np.clip(out, 0, 1)
 
 
 def surface_response(contact_mark, light_xy, scale, *, depth=1., sigma=2.):

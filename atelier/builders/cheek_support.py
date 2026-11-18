@@ -51,7 +51,7 @@ def _soft_spot(x, y, cx, cy, sx, sy):
     return np.exp(-.5 * (((x - cx) / sx)**2 + ((y - cy) / sy)**2))
 
 
-def _head_coordinates(x, y, support, pressure=None):
+def _head_coordinates(x, y, support, pressure=None, press=1.):
     if support == "rest":
         theta = np.deg2rad(-11)
         cs, sn = np.cos(theta), np.sin(theta)
@@ -72,8 +72,8 @@ def _head_coordinates(x, y, support, pressure=None):
             sx = sx - 8.2*pad - 3.7*base + 2.5*above
             sy = sy + 4.4*pad + 4.8*base
         else:
-            sx = sx - 1.9*pad
-            sy = sy + .9*pad
+            sx = sx - 1.9*press*pad
+            sy = sy + .9*press*pad
 
     dx, dy = sx - 194, sy - 151
     turn = np.exp(-(dy/147)**4 - (dx/144)**6)
@@ -88,11 +88,11 @@ def _face_depth(u, v, identity):
     return -5 + 46*roundness
 
 
-def _find_anchor(raw, identity, support, row, pressure):
+def _find_anchor(raw, identity, support, row, pressure, press=1.):
     """Find the uppermost nearest valid row, then its widest exposed face span."""
     rows = sorted(range(row - 12, row + 13), key=lambda y: (abs(y - row), y))
     x, y = np.meshgrid(np.arange(0, DESIGN[0], .5), rows)
-    u, v = _head_coordinates(x, y, support, pressure)
+    u, v = _head_coordinates(x, y, support, pressure, press)
     source = (2*v, 2*u)
     skin = map_coordinates(raw["face"], source, order=1, mode="nearest") > .53
     hair = map_coordinates(raw["hair_front"], source, order=1, mode="nearest") > .5
@@ -108,7 +108,7 @@ def _find_anchor(raw, identity, support, row, pressure):
     raise ValueError("no visible face edge for cheek support")
 
 
-def _head(x, y, identity, support, seed, gaze=None, eye_open=.025):
+def _head(x, y, identity, support, seed, gaze=None, eye_open=.025, rows=None, press=1.):
     # One half-pixel source grid makes both contact registration and the soft head
     # masks consistent across the raster sizes used for composition.
     raw = sitter2(2*DESIGN[0], 2*DESIGN[1], 416, 302, 456,
@@ -118,10 +118,11 @@ def _head(x, y, identity, support, seed, gaze=None, eye_open=.025):
                   eye_open=eye_open, crease=.010, brow=-.004, socket=.27, brow_ridge=.019,
                   mouth="smile", face_w=identity.face_w, jaw=identity.jaw, eye_w=identity.eye_w,
                   eye_tilt=identity.eye_tilt, bridge=identity.bridge, seed=seed, light=LIGHT)
-    rows = [int(p[1]) for p in ANCHORS.get(support, ANCHORS["touch"])]
+    if rows is None:
+        rows = [int(p[1]) for p in ANCHORS.get(support, ANCHORS["touch"])]
     pressure = tuple(_find_anchor(raw, identity, support, row, None) for row in rows)
-    anchors = np.array([_find_anchor(raw, identity, support, row, pressure) for row in rows])
-    u, v = _head_coordinates(x, y, support, pressure)
+    anchors = np.array([_find_anchor(raw, identity, support, row, pressure, press) for row in rows])
+    u, v = _head_coordinates(x, y, support, pressure, press)
     source = (2*v, 2*u)
     keys = ("fig", "tone", "hair", "hair_front", "hair_ang", "face", "neck", "collar",
             "lid", "iris", "brow", "lips", "mline", "white", "rim")
@@ -291,15 +292,22 @@ def build_cheek_pose(width, height, identity, *, support="rest", seed=3, hands=N
 # ``shift``; ``gap`` is its height above the skin (negative: pressed in).
 HAND_UNIT = 74.  # design units per hand unit; the hand spans chin to brow
 HAND_PRESETS = {
-    "hover": dict(gesture=dict(spread=.35, curl=.24, cascade=.6, opposition=.3, thumb_curl=.25),
-                  along=(-.14, -1, .10), palm=(.80, .10, -.60), forearm=(-.26, 1, .25),
-                  contact="pads", anchor=0, shift=(-9., -28.), gap=17., press=0., dent=0.),
-    "touch": dict(gesture=dict(spread=.3, curl=.2, cascade=.6, opposition=.3, thumb_curl=.25),
-                  along=(-.14, -1, .05), palm=(.80, .10, -.60), forearm=(-.24, 1, .22),
-                  contact="pads", anchor=0, shift=(-3., -30.), gap=-.4, press=.5, dent=.8),
+    # Hover and touch put the pads on the cheek mass below the eye. The
+    # hovering pads stop short of the face's contour, with air (hair)
+    # between them and the skin; the touching pads sit on the cheek and
+    # push its contour in.
+    "hover": dict(gesture=dict(spread=.3, curl=.30, cascade=.55, opposition=.3, thumb_curl=.25),
+                  along=(.05, -1, .10), palm=(.80, .10, -.60), forearm=(-.24, 1, .25),
+                  contact="lead", anchor=0, shift=(-7., 0.), gap=10., press=0., dent=0.,
+                  rows=(185, 250), warp=1., pressed=()),
+    "touch": dict(gesture=dict(spread=.3, curl=.30, cascade=.55, opposition=.3, thumb_curl=.25),
+                  along=(.05, -1, .05), palm=(.80, .10, -.60), forearm=(-.22, 1, .22),
+                  contact="lead", anchor=0, shift=(7., 0.), gap=-.8, press=1.2, dent=3.2,
+                  rows=(185, 250), warp=3.2, pressed=("index", "middle", "ring")),
     "rest": dict(gesture=dict(spread=.2, curl=.72, cascade=.35, opposition=.55, thumb_curl=.45),
                  along=(.10, -1, .15), palm=(.85, .05, -.50), forearm=(.0, 1, .12),
-                 contact="knuckle", anchor=1, shift=(-2., 4.), gap=-6.0, press=6.0, dent=2.4),
+                 contact="knuckle", anchor=1, shift=(-2., 4.), gap=-6.0, press=6.0, dent=2.4,
+                 rows=None, warp=1., pressed=("index",)),
 }
 
 
@@ -353,7 +361,8 @@ def _build_anatomical(scene, x, y, inside, identity, support, seed, style, scale
         eye_open = .025 - .006*max(direction[1], 0)
     # A hovering hand carries no weight: the head stays upright and the
     # cheek undisturbed (the hover warp is the identity).
-    head, anchors = _head(x, y, identity, support, seed, gaze=gaze, eye_open=eye_open)
+    head, anchors = _head(x, y, identity, support, seed, gaze=gaze, eye_open=eye_open,
+                          rows=preset["rows"], press=preset["warp"])
     face_depth = head["depth"]
 
     g = style.gesture_for("right", "relaxed")
@@ -361,7 +370,13 @@ def _build_anatomical(scene, x, y, inside, identity, support, seed, style, scale
         g = ah.Gesture(**preset["gesture"])
     skeleton = ah.pose_hand(style.proportions("right"), g)
     frame = ah.frame_placement((0, 0, 0), preset["along"], preset["palm"], HAND_UNIT, side="right")
-    local = _contact_point(skeleton, preset["contact"])
+    if preset["contact"] == "lead":
+        # The fingertip pad that reaches farthest toward the face.
+        pads = [skeleton.digits[f].joints[-1] - .06*skeleton.digits[f].dorsal[-1]
+                for f in ah.FINGERS]
+        local = max(pads, key=lambda pad: (frame.transform @ pad)[0])
+    else:
+        local = _contact_point(skeleton, preset["contact"])
     target = anchors[preset["anchor"]][:2] + np.asarray(preset["shift"])
     reach = frame.scale*(frame.transform @ local)
     skin = _skin_depth(face_depth, target, scale, offset)
@@ -369,7 +384,7 @@ def _build_anatomical(scene, x, y, inside, identity, support, seed, style, scale
     placement = ah.Placement(origin, frame.transform, HAND_UNIT)
     forearm = np.asarray(preset["forearm"], float)
     elbow = origin + forearm/np.linalg.norm(forearm)*HAND_UNIT*3.4
-    shape = ah.HandShape(skeleton, forearm=placement.to_local(elbow))
+    shape = ah.HandShape(skeleton, forearm=placement.to_local(elbow), pressed=preset["pressed"])
 
     def surface(px, py):
         return _sample(face_depth, px, py, scale, offset, -200.)
