@@ -501,6 +501,7 @@ class HandShape:
     """The posed hand (and optionally its forearm) as a distance field."""
 
     def __init__(self, skeleton, *, forearm=None, pressed=()):
+        pressed = (pressed,) if isinstance(pressed, str) else tuple(pressed)
         if any(name not in DIGITS for name in pressed):
             raise ValueError(f"pressed digits must be among {', '.join(DIGITS)}")
         self.pressed = tuple(pressed)
