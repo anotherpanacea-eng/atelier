@@ -36,6 +36,9 @@ The package has three layers.
   oil pastel, a scraper, a glim stick) chosen by rule for a scene, then drawn.
 - `linework.py`: line and print from a picture: the `pen` hand (contour, hatching, ink wash, red chalk)
   and the `burin` hand (engraved lines, cross-hatching, stipple, plate tone, platemark, leader lines).
+- `atelier/brush/`: a loaded oil brush on the engine's canvas. Bristles carry paint between strokes, pick up
+  and dirty, mix by Kubelka-Munk, run dry over an irregular weave; plus a palette knife, brushed glazes,
+  Hertzmann auto-painting, hair-lock and form-stroke helpers and raking light. See `docs/brush.md`.
 - `photogram.py`: cameraless contact prints from flat shapes (`builders/contact_shapes.py`: hands,
   lace, a key, a folded sheet, any mask): penumbra by lift, multiple exposures, paper negative or
   positive, hand-brushed developer and an after-print accent tint. See `docs/photogram.md`.
