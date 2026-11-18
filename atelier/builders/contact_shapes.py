@@ -306,7 +306,9 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
             r = _FINGERS[fname][4]
             drop = tw * (ch[-1][2] - r[3])
             vt = ch[-1][1]
-            chains[fname] = [(u, v, max(z - drop, ri) + tent_u * min(max((vt - v) / vt, 0.0), 1.0))
+            # height grows with distance from the tip either way, so a knuckle curled out past
+            # the tip is raised with the hand rather than left on the paper
+            chains[fname] = [(u, v, max(z - drop, ri) + tent_u * min(abs(vt - v) / vt, 1.0))
                              for (u, v, z), ri in zip(ch, r)]
 
     tang = math.radians(32 + 34 * thumb)
@@ -328,7 +330,7 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
     world_pts += [W(0, -forearm), W(-40, 0), W(40, 0), W(-40, -forearm), W(40, -forearm)]
     box = plate.box_around(world_pts, pad_mm=40 * S)   # covers the widest radius (forearm end)
     joints = {k: [(*W(u, v), float(z * S)) for (u, v, z) in ch] for k, ch in chains.items()}
-    joints["wrist"] = (wx, wy, 0.0)
+    joints["wrist"] = (wx, wy, float(tent))
     if box is None:   # entirely off the plate: empty, but its parts still exist
         names = ["palm", "thumb", "wrist", "forearm"] + [f"thumb.{p}" for p in ("metacarpal", "proximal", "distal")]
         names += [n for f in _FINGERS for n in [f] + [f"{f}.{p}" for p in _PHALANGES]]

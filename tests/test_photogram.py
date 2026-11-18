@@ -304,6 +304,11 @@ class ReviewRoundThreeTests(unittest.TestCase):
             for f in ("index", "middle", "ring", "little"):
                 tip_z = h.joints[f][-1][2]
                 self.assertLess(tip_z, 9.0, (c, f))     # tip axis at its own radius: on the paper
+        # a fist-curled knuckle out past the tip rises as the tent rises
+        pip = [hand(P, (150, 280), tent=t, curl={"index": 1.0}, tremor=(0, 0),
+                    name="h").joints["index"][1][2] for t in (5, 40)]
+        self.assertGreater(pip[1], pip[0] + 1.0)
+        self.assertEqual(hand(P, (150, 280), tent=20, name="h").joints["wrist"][2], 20.0)
 
     def test_tent_is_continuous_at_zero(self):
         P = Plate(200, 280, ppm=2)
