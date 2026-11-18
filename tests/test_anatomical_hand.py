@@ -87,6 +87,11 @@ class PoseTests(unittest.TestCase):
                                                 .digits[n].joints[-1] for n in ("thumb", "index"))))
         self.assertLess(gap, .3)
         self.assertLess(gap, .5*open_gap)
+        for seed in range(4):
+            sk = ah.pose_hand(ah.proportions(seed=seed), ah.gesture("pinch"))
+            thumb, index = sk.digits["thumb"], sk.digits["index"]
+            pads = (thumb.joints[-1] - .06*thumb.dorsal[-1]) - (index.joints[-1] - .07*index.dorsal[-1])
+            self.assertLess(np.linalg.norm(pads), .16, seed)
 
 
 class RenderTests(unittest.TestCase):

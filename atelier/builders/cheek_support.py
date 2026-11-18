@@ -347,7 +347,9 @@ def _build_anatomical(scene, x, y, inside, identity, support, seed, style, scale
         eye = np.array((200., 150.))
         direction = gaze_target - eye
         direction /= max(np.linalg.norm(direction), 1e-6)
-        gaze = (.040*direction[0], .016*direction[1])
+        # Narrow eyes get a smaller offset so the iris stays in the aperture.
+        reach = min(.040, .53*identity.eye_w)
+        gaze = (reach*direction[0], .4*reach*direction[1])
         eye_open = .025 - .006*max(direction[1], 0)
     # A hovering hand carries no weight: the head stays upright and the
     # cheek undisturbed (the hover warp is the identity).

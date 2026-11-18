@@ -48,6 +48,7 @@ def _unit_light(light):
     light = np.asarray(light, float)
     if light.shape != (3,) or not np.isfinite(light).all() or not light.any():
         raise ValueError("light must be a finite, nonzero 3-vector")
+    light = light/np.max(np.abs(light))
     return light/np.linalg.norm(light)
 
 
@@ -315,8 +316,8 @@ def pose_hand(props=None, g=None):
 def _pinch(props, g, scale, target):
     """Close the thumb tip onto a target by a small deterministic search."""
     best = None
-    for opposition in np.linspace(.4, 1.2, 9):
-        for curl in np.linspace(0, 1.1, 12):
+    for opposition in np.linspace(.3, 1.2, 28):
+        for curl in np.linspace(-.2, 1.2, 36):
             trial = replace(g, opposition=float(opposition), thumb_curl=float(curl), pinch=False)
             root, t, n, flex = _thumb(props, trial, scale)
             joints, dorsal = _chain(root, t, n, props.thumb_lengths, flex)
@@ -705,6 +706,7 @@ def render_hand(x, y, shape, placement, light, *, contact=None, press=0., steps=
     flattening, which the caller should match with a dent in the surface.
     """
     x, y = np.asarray(x, float), np.asarray(y, float)
+    press = _check_real(press, "press", 0, 1e3)
     if x.shape != y.shape or x.ndim != 2:
         raise ValueError("x and y must be matching 2-D arrays")
     light = np.asarray(light, float)
