@@ -308,6 +308,9 @@ class ReviewRoundThreeTests(unittest.TestCase):
         pip = [hand(P, (150, 280), tent=t, curl={"index": 1.0}, tremor=(0, 0),
                     name="h").joints["index"][1][2] for t in (5, 40)]
         self.assertGreater(pip[1], pip[0] + 1.0)
+        thumb = [hand(P, (150, 280), tent=t, curl=1.0, tremor=(0, 0),
+                      name="h").joints["thumb"][-1][2] for t in (5, 40)]
+        self.assertGreater(thumb[1], thumb[0] + 5.0)
         self.assertEqual(hand(P, (150, 280), tent=20, name="h").joints["wrist"][2], 20.0)
 
     def test_tent_is_continuous_at_zero(self):

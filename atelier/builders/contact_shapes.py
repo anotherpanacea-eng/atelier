@@ -321,7 +321,7 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
         tpts.append((u + L * math.sin(heading), v + L * math.cos(heading), z + (2.5 * i if up else 0.0)))
     if tent_u > 0 or thumb_lift > 0:
         tl = float(thumb_lift) / S
-        tpts = [(u, v, z + tent_u * min(max((v_ref - v) / v_ref, 0.0), 1.0) + tl * i / 3)
+        tpts = [(u, v, z + tent_u * min(abs(v_ref - v) / v_ref, 1.0) + tl * i / 3)
                 for i, (u, v, z) in enumerate(tpts)]
     chains["thumb"] = tpts
 
@@ -352,7 +352,9 @@ def hand(plate, wrist, angle=0.0, *, side="right", palm="down", spread=0.3, curl
     lv = (gx * fx + gy * fy) / S
     hollow = np.exp(-((lu - 3) / 21) ** 2 - ((lv - 58) / 27) ** 2).astype(F)
     knuck = np.clip((lv - 70) / 30, 0, 1).astype(F)
-    tilt = (float(tent) * np.clip((v_ref - lv) / v_ref, 0, 1)).astype(F) if tent > 0 else 0.0
+    # as for the fingers: height grows with distance from the pad line on either side (a fist
+    # whose tips curl back under the palm still lifts the knuckle end of the palm)
+    tilt = (float(tent) * np.clip(np.abs(v_ref - lv) / v_ref, 0, 1)).astype(F) if tent > 0 else 0.0
     palm_edge = (2.6 if not up else 3.6) + rise * 0.8 * knuck
     palm_gap = (0.4 + (7.0 if not up else 2.5) * hollow + rise * knuck) * S
     d = _polygon(X, Y, [W(u, v) for u, v in palm_poly])
