@@ -48,7 +48,7 @@ def _stretch(x, regions, ok, lo=1, hi=99.5):
     for i in np.unique(labels[ok]):
         m = ok & (labels == i)
         a, b = np.percentile(x[m], (lo, hi))
-        out[m] = np.clip((x[m] - a) / max(b - a, 1e-6), 0, 1)
+        out[m] = x[m] if b - a < 1e-6 else np.clip((x[m] - a) / (b - a), 0, 1)
     return out
 
 
@@ -65,7 +65,9 @@ def plan(depth, light, *, value=None, mask=None, regions=None, z_scale=1.0, leve
     ok = np.isfinite(depth) if mask is None else np.asarray(mask, bool)
     filled = np.where(np.isfinite(depth), depth, np.nanmin(depth[np.isfinite(depth)]) - 1
                       if np.isfinite(depth).any() else 0.0)
-    g = G.lpe_guides(filled, light, z_scale=z_scale, mask=ok)
+    # Normals from the original depth (one-sided at the form's edge); shadow and occlusion fill
+    # the ground themselves.
+    g = G.lpe_guides(depth if np.isfinite(depth).any() else filled, light, z_scale=z_scale, mask=ok)
     # X-Toon abstraction: broad planes far from any line read as one mass.
     outline = (line_dict or {}).get("outline")
     edge = (outline > .3) if outline is not None else (ok ^ ndi.binary_erosion(ok))

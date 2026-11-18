@@ -74,8 +74,11 @@ def principal_directions(depth, *, sigma=3.0, z_scale=1.0):
     k1, k2 = tr / 2 + disc, tr / 2 - disc
     kmax = np.where(np.abs(k1) >= np.abs(k2), k1, k2)
     # Eigenvector of the shape operator for kmax.
-    vx = np.where(np.abs(a12) > 1e-12, a12, kmax - a22)
-    vy = np.where(np.abs(a12) > 1e-12, kmax - a11, a21)
+    # Two algebraic forms of the eigenvector; take the better-conditioned (longer) one.
+    v1x, v1y = a12, kmax - a11
+    v2x, v2y = kmax - a22, a21
+    use1 = np.hypot(v1x, v1y) >= np.hypot(v2x, v2y)
+    vx, vy = np.where(use1, v1x, v2x), np.where(use1, v1y, v2y)
     small = np.hypot(vx, vy) < 1e-12
     vx = np.where(small, 1.0, vx)
     vy = np.where(small, 0.0, vy)

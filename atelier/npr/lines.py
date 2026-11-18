@@ -46,7 +46,7 @@ def blender_lines(depth, *, step=2, jump=None, thickness=1.5, crease_angle=150.0
     `suggestive`, and `all` (their maximum). `keep`: a folder to keep the mesh and PNG in.
     smooth: Gaussian sigma (px) applied to the surface before meshing, within each continuous
     piece, so small bumps do not breed suggestive-contour specks.
-    clean: apply `clean_lines` (far-side borders, frame edges, specks smaller than `min_component`).
+    clean: apply `clean_lines` (frame edges, suggestive specks smaller than `min_component`).
     """
     exe = blender or find_blender()
     if not exe:
@@ -75,7 +75,7 @@ def blender_lines(depth, *, step=2, jump=None, thickness=1.5, crease_angle=150.0
     out = {"outline": a * rgba[..., 0], "crease": a * rgba[..., 1], "suggestive": a * rgba[..., 2]}
     out = {k: np.clip(v, 0, 1).astype(np.float32) for k, v in out.items()}
     if clean:
-        out = clean_lines(out, depth, jump=4.0 * step if jump is None else jump, min_component=min_component)
+        out = clean_lines(out, depth, min_component=min_component)
     out["all"] = np.maximum.reduce([out[k] for k in ("outline", "crease", "suggestive")])
     return out
 
@@ -102,40 +102,22 @@ def smooth_surface(depth, sigma, *, jump=8.0):
     return np.where(ok, out, depth)
 
 
-def clean_lines(lines, depth, *, jump=8.0, min_component=24, frame=2, hug=6.0):
+def clean_lines(lines, depth, *, min_component=24, frame=2, hug=6.0):
     """Tidy line alphas from a cut depth mesh.
 
-    - A cut leaves a border on both sides of a depth jump. The far side's border lies one pixel
-      outside the near side's and is drawn as the same stroke, except where it runs on beyond
-      the near edge; those runs (far-side outline pixels with no near-side edge within two
-      pixels) are dropped.
-    - Drop borders lying on the image frame (where the surface leaves the picture, not an edge).
-    - Drop specks: connected pieces with fewer than `min_component` pixels (suggestive-contour
-      noise on nearly flat regions).
+    - Drop outline pixels on the image frame (where the surface leaves the picture, not an edge).
+    - Drop suggestive-contour specks: connected pieces with fewer than `min_component` pixels
+      (noise on nearly flat regions). Outlines and creases keep every piece.
+    - Drop suggestive contours within `hug` px of an outline (they only double it).
     """
-    depth = np.asarray(depth, float)
-    ok = np.isfinite(depth)
-    z = np.where(ok, depth, -np.inf)
-    far_edge = np.zeros(z.shape, bool)
-    near_edge = np.zeros(z.shape, bool)
-    with np.errstate(invalid="ignore"):
-        for axis in (0, 1):
-            for shift in (1, -1):
-                nb = np.roll(z, shift, axis)
-                far_edge |= ok & (nb - z > jump)
-                near_edge |= ok & ((z - nb > jump) | ~np.isfinite(nb))
-    H, W = depth.shape
+    H, W = np.asarray(depth).shape
     framed = np.zeros((H, W), bool)
     framed[:frame + 1], framed[-frame - 1:], framed[:, :frame + 1], framed[:, -frame - 1:] = True, True, True, True
-    out = {}
-    for k, a in lines.items():
-        if k == "all":
-            continue
-        a = np.asarray(a, np.float32).copy()
-        if k == "outline":
-            stray = ndi.binary_dilation(far_edge, iterations=2) & ~ndi.binary_dilation(near_edge, iterations=3)
-            a[stray] = 0
-            a[framed] = 0
+    out = {k: np.asarray(a, np.float32).copy() for k, a in lines.items() if k != "all"}
+    if "outline" in out:
+        out["outline"][framed] = 0
+    if "suggestive" in out:
+        a = out["suggestive"]
         if min_component:
             lab, n = ndi.label(a > .1, structure=np.ones((3, 3)))
             if n:
@@ -143,11 +125,8 @@ def clean_lines(lines, depth, *, jump=8.0, min_component=24, frame=2, hug=6.0):
                 small = np.zeros(n + 1, bool)
                 small[1:] = sizes < min_component
                 a[small[lab]] = 0
-        out[k] = a
-    if "suggestive" in out and "outline" in out:
-        # A suggestive contour hugging an outline only doubles it.
-        near_outline = ndi.distance_transform_edt(out["outline"] < .1) < hug
-        out["suggestive"][near_outline] = 0
+        if "outline" in out:
+            a[ndi.distance_transform_edt(out["outline"] < .1) < hug] = 0
     return out
 
 

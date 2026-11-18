@@ -103,8 +103,8 @@ coherence, encoded as `(c·cos 2θ, c·sin 2θ)`. In the target, the principal c
 smoothed in doubled-angle space, is encoded the same way and weighted where hatching is wanted
 (the shadow side). Strokes then follow the form without rotating patches.
 
-Route. `render` builds the guides, tone and lines, assembles the target guide stack (tone, line,
-orientation), synthesizes, and composites the Blender lines in the exemplar's darkest chalk colour
+Route. `render` builds the guides, tone and lines, assembles the target guide stack (tone at two
+scales and orientation; plus the shading set for a lit-sphere exemplar), synthesizes, and composites the Blender lines in the exemplar's darkest chalk colour
 with paper tooth taken from the exemplar.
 
 ## Out of scope

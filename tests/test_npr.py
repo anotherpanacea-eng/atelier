@@ -212,3 +212,28 @@ def test_find_blender_respects_env(monkeypatch, tmp_path):
     monkeypatch.setenv("ATELIER_BLENDER", str(tmp_path / "missing.exe"))
     assert L.find_blender() is None
     assert L.blender_lines(np.zeros((8, 8))) is None
+
+
+def test_principal_direction_of_a_cylinder_along_x():
+    yy, xx = np.mgrid[0:60, 0:60].astype(float)
+    depth = np.sqrt(np.maximum(25 ** 2 - (yy - 30) ** 2, 0)) + 1.0   # axis along x, curved in y
+    angle, strength = T.principal_directions(depth, sigma=2)
+    assert np.mean(np.abs(np.sin(angle[22:38, 20:40]))) > .95
+
+
+def test_backlight_and_weighted_vote_are_finite():
+    g = G.lpe_guides(np.nan_to_num(sphere(), nan=-1.0), (0, 0, -1), mask=np.isfinite(sphere()))
+    assert np.isfinite(g["spec"]).all() and g["spec"].max() == 0
+    style = _stripes()
+    tgt = np.zeros((32, 32, 1), np.float32)
+    tgt[8:12, 8:12] = 50                     # a patch nothing in the source can match
+    out = synthesize(style, np.zeros((48, 48, 1), np.float32), tgt, patch=5, levels=1, em_iters=(2,),
+                     output="weighted", seed=0)
+    assert np.isfinite(out.image).all()
+
+
+def test_inflate_boundary_is_zero():
+    m = np.zeros((20, 20), bool)
+    m[4:16, 4:16] = True
+    z = G.inflate(m)
+    assert z[4, 10] == 0 and z[10, 10] > 0

@@ -95,7 +95,9 @@ class _Level:
         pad = np.pad(nnf, ((r, r), (r, r), (0, 0)), mode="edge")
         if cost is not None:
             scale = max(float(np.median(cost)), 1e-6)
-            wpad = np.pad(np.exp(-cost / scale).astype(np.float32), r, mode="edge")
+            # Floor the weight so a pixel whose every patch matched badly still gets a vote.
+            wpad = np.pad(np.maximum(np.exp(-np.minimum(cost / scale, 60)), 1e-12).astype(np.float32),
+                          r, mode="edge")
         acc = np.zeros((ht, wt, self.cs), np.float32)
         norm = np.zeros((ht, wt, 1), np.float32)
         for dy, dx in all_offsets:
@@ -209,7 +211,8 @@ def synthesize(style, source_guide, target_guide, *, patch=5, levels=None, em_it
         ht, wt = gt.shape[:2]
         if nnf is None:
             if init_nnf is not None and li == levels - 1:
-                nnf = level.clip(np.asarray(init_nnf) // 2 ** li)
+                f = 2 ** li
+                nnf = level.clip(np.asarray(init_nnf)[::f, ::f][:ht, :wt] // f)
             else:
                 nnf = np.stack((rng.integers(level.lo[0], level.hi[0] + 1, (ht, wt)),
                                 rng.integers(level.lo[1], level.hi[1] + 1, (ht, wt))), -1)

@@ -58,8 +58,9 @@ def inflate(mask, *, height=1.0):
     mask = np.asarray(mask, bool)
     if not mask.any():
         return np.zeros(mask.shape)
-    d = ndi.distance_transform_edt(mask)
-    peak = d.max()
+    # Distance to the nearest outside pixel, less one, so the boundary pixels sit at zero.
+    d = np.maximum(ndi.distance_transform_edt(np.pad(mask, 1))[1:-1, 1:-1] - 1, 0)
+    peak = max(float(d.max()), 1e-9)
     return float(height) * np.sqrt(d / peak) * peak
 
 
@@ -109,8 +110,10 @@ def cast_shadow(depth, light, *, steps=64, step=1.5, softness=1.0, bias=.5):
     occ = np.zeros(z.shape)
     for k in range(1, steps + 1):
         t = k * step
-        sample = ndi.map_coordinates(z, (yy + dy * t, xx + dx * t), order=1, mode="nearest")
-        above = sample - (z + rise * t + bias)
+        sy, sx = yy + dy * t, xx + dx * t
+        sample = ndi.map_coordinates(z, (sy, sx), order=1, mode="nearest")
+        inside = (sy >= 0) & (sy <= H - 1) & (sx >= 0) & (sx <= W - 1)
+        above = np.where(inside, sample - (z + rise * t + bias), 0)
         occ = np.maximum(occ, np.clip(above / (softness * (1 + .05 * t)), 0, 1))
     return occ.astype(np.float32)
 
@@ -149,8 +152,11 @@ def lpe_guides(depth, light, *, z_scale=1.0, mask=None, jump=None, shadow_steps=
     shadow = cast_shadow(depth * z_scale, light, steps=shadow_steps) if ok.any() else np.zeros(depth.shape)
     ao = ambient_occlusion(depth * z_scale)
     v = _unit(view)
-    half = _unit(light + v)
-    spec = np.clip(n @ half, 0, 1) ** 40
+    hv = light + v
+    if np.linalg.norm(hv) > 1e-9:
+        spec = np.clip(n @ (hv / np.linalg.norm(hv)), 0, 1) ** 40
+    else:                                   # light straight from behind: no highlight
+        spec = np.zeros(depth.shape)
     rim = 1 - np.clip(n @ v, 0, 1)
     split = 1 / (1 + np.exp(-shade / .06)) * (1 - shadow)
     full = .78 * diffuse * (1 - shadow) + .22 * (1 - ao) + .15 * spec * (1 - shadow)
