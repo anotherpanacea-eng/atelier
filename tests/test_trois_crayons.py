@@ -521,6 +521,62 @@ class ThreeChalkTests(unittest.TestCase):
         stats, rgb = trois_crayons.render(scene, seed=1)
         self.assertTrue(np.isfinite(rgb).all())
 
+    def test_own_light_and_massing_keep_regions_apart(self):
+        field = np.zeros((4, 8))
+        field[:, :4] = np.linspace(.2, .4, 4)
+        field[:, 4:] = np.linspace(.6, .9, 4)
+        ids = np.where(np.arange(8) < 4, 1, 2)[None, :] * np.ones((4, 1), int)
+        own = trois_crayons._own_light(field, ids, np.ones((4, 8), bool), 100)
+        np.testing.assert_allclose(own[:, :4], .4)
+        np.testing.assert_allclose(own[:, 4:], .9)
+
+        from atelier.builders.scene_kit import Scene
+        scene = Scene(64, 64)
+        scene.ids[8:56, 8:56] = 11
+        scene.src_ids = np.zeros((64, 64), np.int64)
+        scene.src_ids[8:56, 8:32] = 1
+        scene.src_ids[8:56, 32:56] = 2
+        scene.src_to_scene_ids = {0: 0, 1: 11, 2: 11}
+        scene.parts = {"front_hair": 1, "back_hair": 2}
+        scene.want[..., 0] = np.where(np.arange(64)[None, :] < 32, 70., 25.)
+        plan, ctx, _, _ = self._plan(scene, seed=1)
+        left, right = ctx["scene"].ids[30, 20], ctx["scene"].ids[30, 44]
+        self.assertNotEqual(left, right)
+        for step in plan.steps:
+            if step[0] == "marks" and step[2] == "mass":
+                m = step[3]
+                labels = trois_crayons._sample(ctx["scene"].ids, m["x"], m["y"])
+                self.assertTrue(set(np.unique(labels)) <= {left, right})
+
+    def test_a_fold_on_a_lit_plane_keeps_its_dark(self):
+        # A light grey cloth with one slightly darker fold: the fold is drawn, not left
+        # as blank paper with the rest of the lit plane.
+        tone = np.full((400, 300), 78.)
+        tone[:, 146:154] = 70.
+        cloth = self._flesh_scene(tone, parts={"cloth": 11})
+        cloth.want[..., 1:] = (1, 2)
+        plan, _, _, rgb = self._plan(cloth, seed=3)
+        folds = [step[3] for step in plan.steps if step[0] == "marks" and step[2] == "fold"]
+        self.assertTrue(folds and len(folds[0]["x"]) > 0)
+        self.assertTrue(np.all(np.abs(folds[0]["x"] - 150) < 30))
+        lum = rgb.mean(-1)[60:340]
+        self.assertGreater(lum[:, 60:100].mean() - lum[:, 146:154].mean(), .03)
+
+    def test_an_outer_edge_facing_the_light_gathers_no_black(self):
+        scene = build_plate_figure(300, 400, Identity(), pointing_pose())
+        plan, ctx, _, _ = self._plan(scene, seed=2)
+        light, unit, drawn = ctx["light2"], ctx["unit"], ctx["drawn"]
+        to_paper = trois_crayons.ndi.distance_transform_edt(drawn)
+        gy, gx = np.gradient(trois_crayons.ndi.gaussian_filter(to_paper, max(1., 2 * unit)))
+        out = -(gx * light[0] + gy * light[1]) / (np.hypot(gx, gy) + 1e-9)
+        rim = drawn & (out > .4) & (to_paper < 18 * unit)
+        self.assertGreater(rim.sum(), 50)
+        for step in plan.steps:
+            if step[0] == "marks" and step[1] == "dark" and step[2] in ("hatch", "turn", "fold", "cross"):
+                m = step[3]
+                with self.subTest(kind=step[2]):
+                    self.assertFalse(np.any(trois_crayons._sample(rim.astype(float), m["x"], m["y"]) > .5))
+
 
 if __name__ == "__main__":
     unittest.main()

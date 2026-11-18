@@ -166,3 +166,15 @@ flat red cloth with stray blotches where it met the paper. The revision:
 - **Stable strokes.** Every random number for every possible stroke is
   drawn before the tone is read, so a change of tone in one place leaves
   the strokes elsewhere unchanged.
+- **Folds keep their darks.** A place darker than its own surroundings
+  within its region (judged on the value before the tone is chosen) is
+  drawn with strokes along the fold, even on a lit plane, and takes no
+  white. A form's rim, darker only because it turns away at the
+  silhouette, is not a fold.
+- **Lit outer edges are lost.** Near an edge against the paper that
+  faces the light, no black tone, hatching or accent gathers, whatever
+  value the Scene gives the rim; a dark form's contour is drawn only on
+  its shadow side.
+- **Lit flesh stays bare.** The rubbed lay-in carries the half-tones;
+  red strokes begin only where the form has clearly turned, so a lit
+  plane is not peppered with isolated, hair-like strokes.
