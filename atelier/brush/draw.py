@@ -119,7 +119,8 @@ def plan_strokes(target, radius, canvas=None, *, threshold=0.06, mask=None, max_
                     else:
                         dx, dy = lx, ly
                 else:
-                    dx, dy = -gyy, gxx
+                    gn = np.hypot(gxx, gyy)
+                    dx, dy = -gyy / gn, gxx / gn
                     if lx * dx + ly * dy < 0:
                         dx, dy = -dx, -dy
                     if i > 1:

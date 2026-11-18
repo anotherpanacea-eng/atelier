@@ -143,7 +143,8 @@ class OilCanvas(Canvas):
         the weave breaks a starved stroke; `taper` the blunt start and pointed tail as shares
         of the length; `flow` (0..1) how much the fresh paint levels out a little after the
         brush leaves it (0 keeps every bristle mark; volume is conserved only with 0).
-        Returns dict(laid, picked, length)."""
+        Returns dict(laid, picked, length): paint laid directly by the bristles and taken up
+        by them (ridge and lip beads, which return ploughed paint, are not counted)."""
         if not isinstance(brush, Brush):
             raise TypeError("drag needs a Brush")
         for name, v in (("pickup", pickup), ("splay", splay), ("ridge", ridge), ("thin", thin)):
@@ -166,9 +167,12 @@ class OilCanvas(Canvas):
         t = si / total
         wf = _profile(1.0 if width is None else width, L)
         pr = np.clip(_profile(pressure, L), 0.0, 2.0)
-        ts, te = max(taper[0], 1e-3), max(taper[1], 1e-3)
-        tp = np.where(t < ts, 0.6 + 0.4 * np.sqrt(np.clip(t / ts, 0, 1)), 1.0)
-        tp = np.where(t > 1 - te, np.sqrt(np.clip((1 - t) / te, 0, 1)) * 0.85 + 0.15, tp)
+        ts, te = float(taper[0]), float(taper[1])
+        tp = np.ones(L)
+        if ts > 0:
+            tp = np.where(t < ts, 0.6 + 0.4 * np.sqrt(np.clip(t / ts, 0, 1)), tp)
+        if te > 0:
+            tp = np.where(t > 1 - te, np.sqrt(np.clip((1 - t) / te, 0, 1)) * 0.85 + 0.15, tp)
         hx, hy = np.gradient(cx), np.gradient(cy)
         n_ = np.hypot(hx, hy) + 1e-9
         hx, hy = hx / n_, hy / n_
@@ -233,13 +237,11 @@ class OilCanvas(Canvas):
             xi = np.rint(XA[i0_:i1_]).astype(np.int64)
             yi = np.rint(YA[i0_:i1_]).astype(np.int64)
             ok = actA[i0_:i1_] & (xi >= 0) & (xi < W) & (yi >= 0) & (yi < H)
+            # where each bristle is now: carried paint is released there (off the canvas it
+            # is gone)
+            lastx = np.rint(X[i1_ - 1]).astype(np.int64)
+            lasty = np.rint(Y[i1_ - 1]).astype(np.int64)
             if ok.any():
-                # last on-canvas position of each bristle (for releasing carried paint)
-                ok1 = ok[:, :B]
-                rows = np.where(ok1.any(0), ok1.shape[0] - 1 - np.argmax(ok1[::-1], axis=0), -1)
-                have = rows >= 0
-                lastx = np.where(have, xi[np.maximum(rows, 0), np.arange(B)], lastx)
-                lasty = np.where(have, yi[np.maximum(rows, 0), np.arange(B)], lasty)
                 ss, col = np.nonzero(ok)
                 bb = col % B
                 idx = yi[ss, col] * W + xi[ss, col]
@@ -265,7 +267,6 @@ class OilCanvas(Canvas):
                 up = up * ok_[bb]
                 Rc = np.clip(rgbf[idx].astype(np.float64), 0.0, 0.98)
                 Kc, Sc = km.ks(Rc)
-                touched.append(idx)
                 # the film laid: the brush's paint churned with the wet paint already there
                 wet_left = hw - up
                 f = (0.35 * wet_left / (wet_left + 4.0 * d + 1e-9))[:, None]
@@ -290,6 +291,7 @@ class OilCanvas(Canvas):
                 np.add.at(hf, idx, (d - sq - up).astype(np.float32))
                 laid += float(d.sum())
                 picked += float(up.sum())
+                touched.append(idx[(d > 1e-7) | (up > 1e-7)])
             # ploughed paint moves outward across the bristles and is let go at the edges,
             # more readily where the pressure falls (ridges along the sides of the mark)
             if B > 2:
@@ -319,8 +321,9 @@ class OilCanvas(Canvas):
                 self._release(carry * wts[j], xs, ys, km.rgb(brush.K, brush.S))
         else:
             self._release(carry, lastx, lasty, km.rgb(brush.K, brush.S))
-        if flow > 0 and laid > 0 and touched:
-            self._level(np.concatenate(touched), flow)
+        moved = np.concatenate(touched) if touched else np.zeros(0, np.int64)
+        if flow > 0 and len(moved):
+            self._level(moved, flow)
         self.n_strokes += 1
         return dict(laid=laid, picked=picked, length=float(total))
 
@@ -389,7 +392,7 @@ class OilCanvas(Canvas):
                 f = np.clip(a / (hf[c] + a + 0.02), 0.0, 1.0)[:, None]
                 rgbf[c] = (rgbf[c] * (1 - f) + R * f).astype(np.float32)
             np.add.at(hf, c, a.astype(np.float32))
-            wf[c] = 1.0
+            wf[c] = np.maximum(wf[c], np.clip(a / (hf[c] + 1e-6), 0.0, 1.0)).astype(np.float32)
 
     # ------------------------------------------------------------------ the knife
     def knife(self, path, color, *, width=30.0, amount=1.0, pressure=0.6, angle=None, churn=0.5,

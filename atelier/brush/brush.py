@@ -95,7 +95,7 @@ class Brush:
         if color2 is not None:
             K2, S2 = km.ks(km.srgb_to_lin(np.asarray(color2, np.float64)))
             n = _snoise(self.B, max(self.B / 5.0, 1.0), self.rng) if self.B > 4 else self.rng.normal(size=self.B)
-            f2 = np.clip(mix2 + 0.6 * n, 0.0, 1.0)[:, None]
+            f2 = np.clip(mix2 + 1.2 * min(mix2, 1.0 - mix2) * n, 0.0, 1.0)[:, None]
             K1 = K1 * (1 - f2) + K2 * f2
             S1 = S1 * (1 - f2) + S2 * f2
         tot = Vold + fresh
