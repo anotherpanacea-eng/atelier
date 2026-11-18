@@ -133,11 +133,28 @@ def _own_light(field, ids, mask, q=92):
     return out
 
 
-def _region_boundary(ids):
-    edge = np.zeros(ids.shape, bool)
-    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        edge |= _shift(ids, dy, dx) != ids
-    return edge
+def _shadow_side_band(ids, drawn, warm, accent, light2, unit):
+    """A band inside each flesh region along its edges that turn from the light: 1 at the
+    edge, 0 some way in. A region counts as flesh by its own median warmth (not the warmth
+    blurred in from a neighbour); its inward normal comes from its own smoothed mask."""
+    band = np.zeros(ids.shape)
+    sigma = max(1., 2 * unit)
+    reach = max(3., 12 * unit)
+    pad = int(3 * sigma + reach) + 2
+    for r in np.unique(ids[drawn & ~accent]):
+        mask = (ids == r) & drawn
+        if np.median(warm[mask]) < .5:
+            continue
+        ys, xs = np.nonzero(mask)
+        y0, y1 = max(ys.min() - pad, 0), min(ys.max() + pad + 1, ids.shape[0])
+        x0, x1 = max(xs.min() - pad, 0), min(xs.max() + pad + 1, ids.shape[1])
+        m = mask[y0:y1, x0:x1]
+        gy, gx = np.gradient(ndi.gaussian_filter(m.astype(float), sigma))
+        away = np.clip(2.5 * (gx * light2[0] + gy * light2[1]) / (np.hypot(gx, gy) + 1e-6), 0, 1)
+        near = 1 - np.clip(ndi.distance_transform_edt(m) / reach, 0, 1)
+        sub = band[y0:y1, x0:x1]
+        sub[m] = (away * near)[m]
+    return band
 
 
 def _edge_feather(ids, drawn, unit, width=6.):
@@ -553,7 +570,7 @@ def _strokes(plan, ctx, role, density, rng, *, cell=11., length=(11., 24.), grou
             # Pressure eases from a light touch at each end to the stroke's swell.
             f = abs(t) / max(stations[-1], 1e-6)
             level = (1 - f ** 1.5) * ends[:, 1] + f ** 1.5 * .5 * ends[:, 0 if t < 0 else 2]
-        halves.append(np.maximum(1., half * 1.35 / pulls))
+        halves.append(np.maximum(1., half * (.45 if pulls == 3 else 1.35 / pulls)))
         widths.append(np.maximum(.9, wid * (.75 + .25 * level / np.maximum(ends[:, 1], 1e-6))))
         presses.append(level * (.3 + .7 * np.clip(d0, 0, 1)) * weight * pfield)
         keeps.append(np.ones(len(x0), bool) if gaps is None or k in (0, len(stations) - 1) else ~gaps[:, k])
@@ -672,8 +689,10 @@ def _contours(plan, ctx, rng):
     # Long found runs and long losses, with small breaks inside a run: noise at two scales.
     runs = ndi.gaussian_filter(ctx["noise"], max(4., 45 * u))
     runs = ((runs - runs.mean()) / (runs.std() + 1e-9))[yi, xi]
-    keep_lit = (own & lit_edge & (occl > .5) & (runs > -.15) & (found[yi, xi] > -.9) & (skip > .12)
-                & (_sample(scene.ids, fx, fy) == r))
+    # Only a silhouette against the paper, turned toward the light.
+    facing = (nx * ctx["light2"][0] + ny * ctx["light2"][1] > .05) if ctx["light2"] is not None else True
+    keep_lit = (outside & facing & lit_edge & (runs > -.15) & (found[yi, xi] > -.9) & (skip > .12)
+                & (_sample(ctx["lost"], fx, fy) < .99) & (_sample(scene.ids, fx, fy) == r))
     half = np.maximum(1.2, .5 * u * 11 * jl)
     width = np.maximum(.95, u * 1.35 * jw)
     press = (.62 + .5 * np.clip(strength, 0, 1)) * jp
@@ -687,11 +706,16 @@ def _contours(plan, ctx, rng):
                    ph[sel], sw)
     # Faint by a light opacity, not a light touch: a light touch on toothed paper
     # leaves a dotted line.
-    soft = .25 + .3 * np.clip(.5 * (runs + .15) + .2 * found[yi, xi], 0, 1)
+    soft = ((.25 + .3 * np.clip(.5 * (runs + .15) + .2 * found[yi, xi], 0, 1))
+            # A lost hint fades the found outline (it is what makes an edge lost and found)
+            # and erases it only at full strength.
+            * np.clip(1 - _sample(ctx["lost"], fx, fy), 0, 1) ** .2)
     for role, sel in (("sanguine", keep_lit & (warm | accent)), ("dark", keep_lit & ~(warm | accent))):
+        sw = None
+        if role == "sanguine":
+            sw = np.where(accent[sel, None], np.asarray(WET_SANGUINE), np.asarray(SWATCHES["sanguine"]))
         plan.marks(role, "found", fx[sel], fy[sel], angle[sel], 1.6 * half[sel], .8 * width[sel],
-                   (.55 + .4 * (soft[sel] - .3)) * jp[sel], soft[sel], np.zeros(sel.sum()), ph[sel],
-                   None if role == "dark" else np.asarray(SWATCHES["sanguine"]))
+                   (.55 + .4 * (soft[sel] - .3)) * jp[sel], soft[sel], np.zeros(sel.sum()), ph[sel], sw)
     # Black accents only where an edge is the turn of a form deep in shadow.
     hard = keep & (ctx["turn"][yi, xi] > .5) & (strength > .45) & (dark_here > .35) & (skip > .45)
     plan.marks("dark", "accent", cx[hard], cy[hard], angle[hard], .55 * half[hard],
@@ -946,11 +970,8 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     # However lit, a hand keeps a few modelling strokes on the sides of its forms that
     # turn from the light (between the fingers, along the shadow edge of the back).
     if light2 is not None:
-        dist = ndi.distance_transform_edt(~_region_boundary(scene.ids))
-        ey, ex = np.gradient(ndi.gaussian_filter(dist, max(1., 2 * unit)))
-        away = np.clip(2.5 * (ex * light2[0] + ey * light2[1]) / (np.hypot(ex, ey) + 1e-9), 0, 1)
-        presence = away * (1 - np.clip(dist / max(3., 12 * unit), 0, 1)) * fleshy * (1 - accent_f)
-        red_str = np.maximum(red_str, .42 * warm * presence)
+        presence = _shadow_side_band(scene.ids, drawn, warm, accent_mask, light2, unit)
+        red_str = np.maximum(red_str, .42 * presence)
     # Flesh strokes follow the form: along the lines of equal tone where the tone turns,
     # the Scene's own hatch direction where it is flat.
     fy, fx = np.gradient(ndi.gaussian_filter(flesh_v, max(1., 4 * unit)))
@@ -1013,7 +1034,7 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     no_white = ndi.maximum_filter(np.clip(2 * fold, 0, 1), size=int(2 * max(6., 10 * unit)) + 1)
     light = light * (.3 + .7 * feather) * (1 - no_white)
     # White on flesh only where the graded tone is at its lightest.
-    light = np.where(warm > .5, light * np.clip(1 - flesh / .3, 0, 1), light)
+    light = np.where((warm > .5) & ~accent_mask, light * np.clip(1 - flesh / .3, 0, 1), light)
     _strokes(plan, ctx, "white", light, marks_rng, cell=6.5, length=(5., 11.), group=(2, 4),
              weight=.95, spread=.25, width=(.8, 1.4), kind="light")
     _lay_in(plan, ctx, "white", .3 * np.clip((light - .7) / .3, 0, 1), marks_rng, press=.45)

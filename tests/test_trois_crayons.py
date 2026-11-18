@@ -305,6 +305,10 @@ class ThreeChalkTests(unittest.TestCase):
         lum = rgb.mean(-1)
         top, bottom = lum[24:48, 24:72].mean(), lum[80:104, 24:72].mean()
         self.assertGreater(top, bottom + .08)
+        # Its lightest part takes white, as an accent's own highlight, not flesh's.
+        plan, ctx, _, _ = self._plan(scene, seed=3, accent="cloth")
+        white = [st[3] for st in plan.steps if st[0] == "marks" and st[2] == "light"]
+        self.assertTrue(white and np.any(white[0]["y"] < 48))
 
     def test_mark_hints_strengthen_or_lose_darks_and_are_optional(self):
         from atelier.builders.scene_kit import Scene
@@ -336,6 +340,7 @@ class ThreeChalkTests(unittest.TestCase):
         lost.mark_hints = {"lost": np.ones((128, 96))}
         stats, _ = trois_crayons.render(lost, seed=4)
         self.assertNotIn("contour", stats["marks_by_kind"])
+        self.assertNotIn("found", stats["marks_by_kind"])
         for bad in ({"contact": np.ones((10, 10))}, {"contact": np.full((128, 96), np.nan)},
                     ["contact"]):
             with self.subTest(bad=type(bad).__name__):
@@ -582,6 +587,11 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertLess(darkened.mean(), .015)
         found = [st[3] for st in plan.steps if st[0] == "marks" and st[2] == "found"]
         self.assertTrue(found)
+        # Each found pull sits by the paper, on an edge turned toward the light.
+        paper_near = trois_crayons.ndi.binary_dilation(~drawn, iterations=max(3, int(4 * unit) + 2))
+        for m in found:
+            self.assertTrue(np.all(trois_crayons._sample(paper_near.astype(float), m["x"], m["y"]) > .5))
+            self.assertTrue(np.all(trois_crayons._sample(np.clip(out, -1, 1), m["x"], m["y"]) > -.2))
         for m in found:
             self.assertLess(m["opacity"].max(), .6)  # faint by opacity
 
@@ -627,23 +637,31 @@ class ThreeChalkTests(unittest.TestCase):
             return [[press.get(round(b + 97 * k, 4)) for k in range(6)] for b in m["phase"]
                     if round(float(b) - 97, 4) not in press and round(float(b) - 97 * 2, 4) not in press]
 
-        whole = [st for st in strokes(lay()) if None not in st]
+        whole = {st[0]: st for st in strokes(lay()) if None not in st}
         self.assertGreater(len(whole), 5)
-        for st in whole:
+        for st in whole.values():
             self.assertLess(st[0], st[2])
             self.assertLess(st[5], st[3])
-        broken = strokes(lay(breaks=.4))
-        self.assertTrue(any(st[0] is not None and None in st[1:5] for st in broken))
+        # The same strokes, laid again with breaks: both ends kept, some middle pulls gone.
+        broken = {st[0]: st for st in strokes(lay(breaks=.4)) if st[0] in whole}
+        self.assertEqual(set(broken), set(whole))
+        self.assertTrue(all(st[5] is not None for st in broken.values()))
+        self.assertTrue(any(None in st[1:5] for st in broken.values()))
 
-    def test_a_lit_hand_keeps_modelling_on_its_shadow_sides(self):
-        scene = build_plate_figure(300, 400, Identity(), pointing_pose())
-        plan, ctx, _, _ = self._plan(scene, seed=2)
-        hand = np.isin(scene.ids, [v for k, v in scene.parts.items() if k.endswith(("_digits", "_palm"))])
-        lit_hand = hand & (ctx["flesh"] <= np.percentile(ctx["flesh"][hand], 30))
-        self.assertGreater(lit_hand.sum(), 20)
-        red = [st[3] for st in plan.steps if st[0] == "marks" and st[1] == "sanguine" and st[2] == "stroke"][0]
-        on = trois_crayons._sample(lit_hand.astype(float), red["x"], red["y"]) > .5
-        self.assertGreater(on.sum(), 0)
+    def test_a_lit_hand_keeps_modelling_on_its_shadow_side(self):
+        ids = np.zeros((128, 256), np.int64)
+        ids[20:108, 100:112] = 5  # a thin flesh strip
+        ids[20:108, 140:150] = 6  # a thin neutral strip
+        drawn = ids > 0
+        warm = np.where(ids == 5, .9, 0.)
+        no_accent = np.zeros(ids.shape, bool)
+        for light, near, far in (((1., 0.), 100, 111), ((-1., 0.), 111, 100)):
+            band = trois_crayons._shadow_side_band(ids, drawn, warm, no_accent, np.array(light), 1.)
+            with self.subTest(light=light):
+                # The side turned from the light carries the band; the lit side does not.
+                self.assertGreater(band[30:98, near].mean(), .5)
+                self.assertLess(band[30:98, far].mean(), .1)
+                self.assertEqual(band[ids == 6].max(), 0)
 
 
 if __name__ == "__main__":

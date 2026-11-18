@@ -196,12 +196,16 @@ flat red cloth with stray blotches where it met the paper. The revision:
   are unchanged.
 - **Lost and found.** An outer edge facing the light is not ruled, but it
   is not erased either: a faint, intermittent outline follows it here and
-  there, so the form keeps its shape.
+  there, so the form keeps its shape. Only silhouettes against the paper
+  that turn toward the light take it; a `lost` hint fades it, and erases
+  it at full strength.
 - **Minimum presence.** With a light direction, the sides of flesh forms
   that turn from the light (between fingers, the shadow edge of a hand's
   back) keep a few modelling strokes however light the Scene makes them.
+  A region counts as flesh by its own warmth, and the side is read from
+  its own outline, so thin forms and neighbouring cloth are not confused.
   A Scene whose shading clips to one flat value over a form gives the
   medium nothing else to draw there.
-- **Quiet planes.** On a large neutral plane (a sweater, a skirt) more of
+- **Calm planes.** On a large neutral plane (a sweater, a skirt) more of
   the tone goes into a rubbed lay-in and less into hatching, so it reads
   as a massed tone instead of a speckle.
