@@ -79,7 +79,7 @@ class Shape(unittest.TestCase):
             return height_at(plain, -.36, z, .025) - height_at(dented, -.36, z, .025)
 
         shoulder, waist, hip = sink(.24 + .19 + .25 * .3), sink(.24 + .56), sink(.24 + .62 + .2 * .45)
-        self.assertGreater(hip, shoulder * .9)
+        self.assertGreater(hip, shoulder + .002)
         self.assertGreater(shoulder, waist * 1.6)
         self.assertGreater(waist, .004)
 

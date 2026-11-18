@@ -271,8 +271,10 @@ def _imprint(X, Z, body, rng, bounds):
     hp = np.add(pelvis.a, np.multiply(np.subtract(pelvis.b, pelvis.a), .45))
     sh_depth = torso.press * (1.35 if side else 1.1)
     hp_depth = pelvis.press * (1.45 if side else 1.25)
-    s_sink, s_lip = bowl(sh[0], sh[1], td, torso.w * (1.0 if side else .95), .15 * k, sh_depth)
-    h_sink, h_lip = bowl(hp[0], hp[1], pdir, pelvis.w * (1.05 if side else 1.0), .14 * k, hp_depth)
+    sh_r = (torso.w * (1.0 if side else .95), .15 * k)
+    hp_r = (pelvis.w * (1.05 if side else 1.0), .14 * k)
+    s_sink, s_lip = bowl(sh[0], sh[1], td, *sh_r, sh_depth)
+    h_sink, h_lip = bowl(hp[0], hp[1], pdir, *hp_r, hp_depth)
 
     # the plane: flat-bottomed, a third as deep, between the two bowl centres
     d, t = _seg_dist(X, Z, tuple(sh), tuple(hp))
@@ -292,8 +294,8 @@ def _imprint(X, Z, body, rng, bounds):
 
     creases = []
     # pinned: taut, straight lines from each bowl's outer rim toward the nearer side of the bed
-    for (cx, cz), along, rx, rz, dep, n, toward in ((sh, td, torso.w, .15 * k, sh_depth, 2, -1),
-                                                    (hp, pdir, pelvis.w, .14 * k, hp_depth, 3, 1)):
+    for (cx, cz), along, (rx, rz), dep, n, toward in ((sh, td, sh_r, sh_depth, 2, -1),
+                                                      (hp, pdir, hp_r, hp_depth, 3, 1)):
         out_x = -1.0 if cx < 0 else 1.0                  # the nearer side edge
         across = np.array([-along[1], along[0]])
         if across[0] * out_x < 0:
@@ -301,17 +303,20 @@ def _imprint(X, Z, body, rng, bounds):
         for j in range(n):
             # start on the rim, spread over the outer half of the bowl
             phi = (j - (n - 1) / 2) * .55 + rng.normal(0, .1)
-            dirv = across * np.cos(phi) + along * np.sin(phi)
-            st = (cx + dirv[0] * rx * .9, cz + dirv[1] * rz * .9)
-            # head toward the side edge, leaning to the nearer corner (the pinning pulls diagonally)
-            ang = np.arctan2(dirv[1] + .25 * toward, dirv[0])
+            # a point on the bowl's rim, in the body's own frame (across, along) then turned
+            rim = across * np.cos(phi) * rx + along * np.sin(phi) * rz
+            st = (cx + rim[0] * .9, cz + rim[1] * .9)
+            # head out toward the nearer side edge, leaning to the nearer corner (the pinning
+            # pulls diagonally); never back across the bowl toward the far side
+            dirv = rim / max(np.hypot(*rim), 1e-9)
+            ang = np.arctan2(dirv[1] + .25 * toward, out_x * max(dirv[0] * out_x, .5))
             reach = min(rng.uniform(.22, .4), max(.08, (a_edge - abs(st[0])) * 1.1))
             creases.append(Crease(st, (st[0] + np.cos(ang) * reach, st[1] + np.sin(ang) * reach),
                                   width=rng.uniform(.008, .012), height=-dep * rng.uniform(.07, .1),
                                   bend=rng.normal(0, .03)))
         # one short tension line across the inner rim, toward the middle of the bed
         dirv = -across
-        st = (cx + dirv[0] * rx * .9, cz + dirv[1] * rz * .9)
+        st = (cx + dirv[0] * rx * .9, cz + dirv[1] * rx * .9)
         creases.append(Crease(st, (st[0] + dirv[0] * .12, st[1] + dirv[1] * .12 + .03 * toward),
                               width=.009, height=-dep * .06, bend=rng.normal(0, .03)))
     # loose: slack buckles beside the plane and the legs, running with the body
