@@ -510,7 +510,10 @@ class HandShape:
             self._build_digit(name, skeleton.digits[name], p)
         self._build_web(skeleton, p)
         if forearm is not None:
-            self._build_forearm(np.asarray(forearm, float), p, skeleton.gesture)
+            forearm = np.asarray(forearm, float)
+            if forearm.shape != (3,) or not np.isfinite(forearm).all():
+                raise ValueError("forearm must be a finite 3-vector")
+            self._build_forearm(forearm, p, skeleton.gesture)
         self._bounds()
 
     # -- construction --------------------------------------------------
@@ -757,7 +760,7 @@ def render_hand(x, y, shape, placement, light, *, contact=None, press=0., steps=
     if hits.size == 0:
         return blank
     hz = z[hits]
-    lo, hi = hz - .02*S, hz + .25
+    lo, hi = hz - .02*S, hz + eps*S
     for _ in range(8):
         mid = (lo + hi)/2
         d = field(np.column_stack((px[hits], py[hits], mid)))
@@ -927,16 +930,30 @@ def cast_shadow(hand_depth, surface_depth, light, scale, *, softness=.35, reach=
     surface_depth = np.asarray(surface_depth, float)
     light = np.asarray(light, float)
     light = _unit_light(light)
-    on = np.isfinite(hand_depth) & np.isfinite(surface_depth)
+    receiver = np.isfinite(surface_depth)
     shadow = np.zeros(hand_depth.shape)
-    if not on.any():
+    if not (np.isfinite(hand_depth).any() and receiver.any()):
         return shadow
-    rows, cols = np.nonzero(on)
-    gap = np.clip(hand_depth[on] - surface_depth[on], 0, reach)
+    rows, cols = np.nonzero(np.isfinite(hand_depth))
+    z = hand_depth[rows, cols]
+    h, w = shadow.shape
+    # Walk each hand pixel's ray to the receiver: start from the receiver
+    # under it (or the median receiver depth), then re-read the receiver
+    # where the ray lands, so a hand beside a surface still shades it.
+    under = surface_depth[rows, cols]
+    floor = float(np.median(surface_depth[receiver]))
+    gap = np.clip(z - np.where(np.isfinite(under), under, floor), 0, reach)
+    for _ in range(2):
+        shift = gap/max(light[2], .2)*scale
+        tx = np.clip(np.rint(cols - light[0]*shift).astype(int), 0, w - 1)
+        ty = np.clip(np.rint(rows - light[1]*shift).astype(int), 0, h - 1)
+        landed = surface_depth[ty, tx]
+        gap = np.where(np.isfinite(landed), np.clip(z - landed, 0, reach), gap)
     shift = gap/max(light[2], .2)*scale
     tx = np.rint(cols - light[0]*shift).astype(int)
     ty = np.rint(rows - light[1]*shift).astype(int)
-    keep = (tx >= 0) & (tx < shadow.shape[1]) & (ty >= 0) & (ty < shadow.shape[0])
+    keep = (tx >= 0) & (tx < w) & (ty >= 0) & (ty < h)
+    keep[keep] &= receiver[ty[keep], tx[keep]]
     # Two layers: a sharp one from pixels close to the surface and a soft
     # one from the rest, so contact reads as a crisp, dark meeting.
     near = gap[keep] < 2.5
