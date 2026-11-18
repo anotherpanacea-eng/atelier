@@ -225,7 +225,8 @@ def synthesize(style, source_guide, target_guide, *, patch=5, levels=None, em_it
             up = np.pad(up, ((0, max(0, ht - up.shape[0])), (0, max(0, wt - up.shape[1])), (0, 0)), mode="edge")
             yy, xx = np.mgrid[0:ht, 0:wt]
             nnf = level.clip(up + np.stack((yy % 2, xx % 2), -1))
-            level.set_target(level.vote(nnf, all_offsets))
+            T = level.vote(nnf, all_offsets)
+            level.set_target(T)
         cost = level.cost(nnf, offsets)
         big = max(s.shape[:2])
         coarse = li == levels - 1

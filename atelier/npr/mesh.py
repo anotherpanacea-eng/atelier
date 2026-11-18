@@ -2,12 +2,14 @@
 import numpy as np
 
 
-def grid_mesh(depth, *, step=2, jump=None, z_scale=1.0):
+def grid_mesh(depth, *, step=2, jump=None, z_scale=1.0, cut_depth=None):
     """(vertices (N, 3), faces (M, 3) int) in pixel units: x right, y down, z toward the viewer.
 
     Vertices sit on pixel centres of a `step` grid; a quad is split into two triangles and a
     triangle is dropped if any vertex is off the surface or any edge spans a depth jump larger
-    than `jump` (default: 4 * step), so occluding contours become mesh borders.
+    than `jump` (default: 4 * step), so occluding contours become mesh borders. `cut_depth`
+    (default: depth) is the map the jump test reads, so a smoothed surface keeps the cuts of
+    the original.
     """
     depth = np.asarray(depth, float)
     if depth.ndim != 2:
@@ -17,6 +19,7 @@ def grid_mesh(depth, *, step=2, jump=None, z_scale=1.0):
         raise ValueError("step must be a positive integer")
     jump = 4.0 * step if jump is None else float(jump)
     sub = depth[::step, ::step]
+    cut = sub if cut_depth is None else np.asarray(cut_depth, float)[::step, ::step]
     h, w = sub.shape
     ys, xs = np.mgrid[0:h, 0:w]
     ok = np.isfinite(sub)
@@ -27,7 +30,7 @@ def grid_mesh(depth, *, step=2, jump=None, z_scale=1.0):
     def tri(a, b, c):
         (ay, ax), (by, bx), (cy, cx) = a, b, c
         ia, ib, ic = index[ay, ax], index[by, bx], index[cy, cx]
-        za, zb, zc = sub[ay, ax], sub[by, bx], sub[cy, cx]
+        za, zb, zc = cut[ay, ax], cut[by, bx], cut[cy, cx]
         keep = (ia >= 0) & (ib >= 0) & (ic >= 0)
         with np.errstate(invalid="ignore"):
             spread = np.maximum.reduce([np.abs(za - zb), np.abs(zb - zc), np.abs(za - zc)])

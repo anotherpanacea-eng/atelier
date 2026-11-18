@@ -71,7 +71,7 @@ def plan(depth, light, *, value=None, mask=None, regions=None, z_scale=1.0, leve
     # X-Toon abstraction: broad planes far from any line read as one mass.
     outline = (line_dict or {}).get("outline")
     edge = (outline > .3) if outline is not None else (ok ^ ndi.binary_erosion(ok))
-    dist = ndi.distance_transform_edt(~edge)
+    dist = ndi.distance_transform_edt(~edge) if edge.any() else np.full(edge.shape, np.inf)
     a = abstraction * np.clip(dist / abstraction_reach, 0, 1)
     full = g["full"] / max(float(g["full"][ok].max()) if ok.any() else 1.0, 1e-6)
     if ok.any() and stretch:
@@ -107,7 +107,8 @@ def render(depth, light, exemplar, *, value=None, mask=None, regions=None, z_sca
     line_depth = np.where(ok, depth, np.nan)     # lines only for the drawn form
     line_dict = None
     if isinstance(lines, dict):
-        line_dict = lines
+        margin = ndi.binary_dilation(ok, iterations=3)
+        line_dict = {k: np.where(margin, np.asarray(v, np.float32), 0) for k, v in lines.items()}
     elif lines == "blender":
         line_dict = L.blender_lines(line_depth, z_scale=z_scale, **(line_args or {}))
         if line_dict is None:

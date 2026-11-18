@@ -247,3 +247,16 @@ def test_buffer_lines_raised_block_all_sides():
         assert side.mean() > .3
     flat = L.buffer_lines(np.zeros((20, 20)))["outline"]
     assert flat.max() < .05
+
+
+def test_smoothed_mesh_keeps_original_cuts_and_zero_em_level():
+    depth = np.zeros((20, 20))
+    depth[:, 10:] = 12
+    v, f = M.grid_mesh(L.smooth_surface(depth, 3, jump=8), step=1, jump=8, cut_depth=depth)
+    xs = v[f][..., 0]
+    assert not np.any((xs.min(1) <= 9) & (xs.max(1) >= 10))
+    style = _stripes()
+    g = np.zeros((48, 48, 1), np.float32)
+    out = synthesize(style, g, np.zeros((25, 23, 1), np.float32), patch=3, levels=2, em_iters=(1, 0),
+                     output="vote")
+    assert out.image.shape[:2] == (25, 23)

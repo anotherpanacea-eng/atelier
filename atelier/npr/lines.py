@@ -54,7 +54,7 @@ def blender_lines(depth, *, step=2, jump=None, thickness=1.5, crease_angle=150.0
     depth = np.asarray(depth, float)
     H, W = depth.shape
     mesh_depth = smooth_surface(depth, smooth, jump=4.0 * step if jump is None else jump) if smooth else depth
-    verts, faces = grid_mesh(mesh_depth, step=step, jump=jump, z_scale=z_scale)
+    verts, faces = grid_mesh(mesh_depth, step=step, jump=jump, z_scale=z_scale, cut_depth=depth)
     names = ["thickness", "crease_angle", "suggestive", "kr_epsilon", "sphere_radius", "min_length",
              "smooth_error"]
     values = [thickness, crease_angle, float(bool(suggestive)), kr_epsilon, sphere_radius, min_length,
@@ -125,7 +125,7 @@ def clean_lines(lines, depth, *, min_component=24, frame=2, hug=6.0):
                 small = np.zeros(n + 1, bool)
                 small[1:] = sizes < min_component
                 a[small[lab]] = 0
-        if "outline" in out:
+        if "outline" in out and (out["outline"] >= .1).any():
             a[ndi.distance_transform_edt(out["outline"] < .1) < hug] = 0
     return out
 
@@ -151,9 +151,8 @@ def buffer_lines(depth, normals=None, *, jump=None, crease=.35, width=1.0):
     if normals is not None:
         n = np.asarray(normals, float)
         dn = np.zeros(z.shape)
-        for axis in (0, 1):
-            d = 1 - np.sum(n * np.roll(n, -1, axis), -1)
-            dn = np.maximum(dn, d)
+        dn[:-1] = np.maximum(dn[:-1], 1 - np.sum(n[:-1] * n[1:], -1))
+        dn[:, :-1] = np.maximum(dn[:, :-1], 1 - np.sum(n[:, :-1] * n[:, 1:], -1))
         out["crease"] = ((dn > crease) & ok & ~outline).astype(np.float32)
     else:
         out["crease"] = np.zeros(z.shape, np.float32)
