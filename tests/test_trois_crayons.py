@@ -576,8 +576,14 @@ class ThreeChalkTests(unittest.TestCase):
         rim = drawn & (out > .4) & (to_paper < 18 * unit) & (ctx["contact"] < .05) & ~hair
         self.assertGreater(rim.sum(), 50)
         # Judged on the painted pixels, so a mark reaching in from outside the rim counts.
+        # Only the faint, broken outline of a lit edge (lost and found) may touch it.
         darkened = (no_dark.mean(-1) - rgb.mean(-1))[rim]
-        self.assertLess(np.percentile(darkened, 99), .05)
+        self.assertLess(np.percentile(darkened, 90), .02)
+        self.assertLess(darkened.mean(), .015)
+        found = [st[3] for st in plan.steps if st[0] == "marks" and st[2] == "found"]
+        self.assertTrue(found)
+        for m in found:
+            self.assertLess(m["opacity"].max(), .6)  # faint by opacity
 
     def test_a_fold_takes_no_white_and_moves_no_other_stroke(self):
         tone = np.full((400, 300), 92.)
@@ -601,6 +607,43 @@ class ThreeChalkTests(unittest.TestCase):
         far = lambda m: (m["x"] < 90) | (m["x"] > 210)
         np.testing.assert_array_equal(a["x"][far(a)], b["x"][far(b)])
         np.testing.assert_array_equal(a["y"][far(a)], b["y"][far(b)])
+
+    def test_tapered_strokes_ease_in_and_out_and_sometimes_break(self):
+        from types import SimpleNamespace
+        H, W = 200, 200
+        ctx = {"unit": 1., "H": H, "W": W, "drawn": np.ones((H, W), bool), "angle": np.zeros((H, W)),
+               "press": np.ones((H, W)), "grain": np.ones((H, W)),
+               "scene": SimpleNamespace(ids=np.ones((H, W), np.int64))}
+
+        def lay(**kw):
+            plan = trois_crayons._Plan()
+            trois_crayons._strokes(plan, ctx, "dark", np.ones((H, W)), np.random.default_rng(3), cell=40.,
+                                   length=(20., 24.), group=(1, 1), pulls=6, kind="fold", **kw)
+            return plan.steps[0][3]
+
+        def strokes(m):
+            # A stroke's pulls share a phase, stepped by 97 per station.
+            press = {round(float(ph), 4): float(pr) for ph, pr in zip(m["phase"], m["press"])}
+            return [[press.get(round(b + 97 * k, 4)) for k in range(6)] for b in m["phase"]
+                    if round(float(b) - 97, 4) not in press and round(float(b) - 97 * 2, 4) not in press]
+
+        whole = [st for st in strokes(lay()) if None not in st]
+        self.assertGreater(len(whole), 5)
+        for st in whole:
+            self.assertLess(st[0], st[2])
+            self.assertLess(st[5], st[3])
+        broken = strokes(lay(breaks=.4))
+        self.assertTrue(any(st[0] is not None and None in st[1:5] for st in broken))
+
+    def test_a_lit_hand_keeps_modelling_on_its_shadow_sides(self):
+        scene = build_plate_figure(300, 400, Identity(), pointing_pose())
+        plan, ctx, _, _ = self._plan(scene, seed=2)
+        hand = np.isin(scene.ids, [v for k, v in scene.parts.items() if k.endswith(("_digits", "_palm"))])
+        lit_hand = hand & (ctx["flesh"] <= np.percentile(ctx["flesh"][hand], 30))
+        self.assertGreater(lit_hand.sum(), 20)
+        red = [st[3] for st in plan.steps if st[0] == "marks" and st[1] == "sanguine" and st[2] == "stroke"][0]
+        on = trois_crayons._sample(lit_hand.astype(float), red["x"], red["y"]) > .5
+        self.assertGreater(on.sum(), 0)
 
 
 if __name__ == "__main__":

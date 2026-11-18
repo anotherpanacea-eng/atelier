@@ -133,6 +133,13 @@ def _own_light(field, ids, mask, q=92):
     return out
 
 
+def _region_boundary(ids):
+    edge = np.zeros(ids.shape, bool)
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        edge |= _shift(ids, dy, dx) != ids
+    return edge
+
+
 def _edge_feather(ids, drawn, unit, width=6.):
     """0 on a region's edge rising to 1 a few pixels inside it, so a tone or a white
     is laid up to an edge and fades there instead of stopping on a ruled line."""
@@ -479,7 +486,7 @@ def _hatch(plan, ctx, role, density, rng, *, offset=0., spacing=1., weight=1., k
 
 
 def _strokes(plan, ctx, role, density, rng, *, cell=11., length=(11., 24.), group=(3, 6), gap=(2.2, 3.4),
-             weight=1., spread=.16, width=(1., 1.9), kind="stroke", swatch=None):
+             weight=1., spread=.16, width=(1., 1.9), kind="stroke", swatch=None, pulls=3, breaks=0.):
     """Free chalk strokes in small loose groups, irregular in angle, length, bend and pressure.
 
     Each seed lays a few roughly parallel strokes, as a hand does before it moves on.
@@ -508,6 +515,8 @@ def _strokes(plan, ctx, role, density, rng, *, cell=11., length=(11., 24.), grou
     ends = np.stack((mid * rng.uniform(.25, .9, shape), mid, mid * rng.uniform(.15, .8, shape)), -1)
     wid = u * rng.uniform(*width, shape)
     phase = rng.uniform(0, 4096, shape)
+    # A tapered stroke (pulls > 3) fades in and out at both ends, and may break.
+    gaps = rng.random(shape + (pulls,)) < breaks if breaks > 0 else None
 
     inside = (gx < W) & (gy < H)
     gx, gy = np.minimum(gx, W - 1), np.minimum(gy, H - 1)
@@ -520,6 +529,8 @@ def _strokes(plan, ctx, role, density, rng, *, cell=11., length=(11., 24.), grou
     count = count[owner]
     across = (index - .5 * (count - 1) + jit_across[used]) * spacing[owner]
     half, along, bend, ends, wid, phase = half[used], along[used], bend[used], ends[used], wid[used], phase[used]
+    if gaps is not None:
+        gaps = gaps[used]
     theta = _sample(ctx["angle"], gx[owner], gy[owner]) + spin[owner] + tilt[used]
     c, s = np.cos(theta), np.sin(theta)
     x0 = gx[owner] + along * c - across * s
@@ -528,22 +539,31 @@ def _strokes(plan, ctx, role, density, rng, *, cell=11., length=(11., 24.), grou
     d0 = _sample(density, x0c, y0c)
     pfield = np.clip(_sample(ctx["press"], x0c, y0c), .7, 1.25) * _sample(ctx["grain"], x0c, y0c)
     xs, ys, angs, halves, widths, presses, ops, curvs, phs = ([] for _ in range(9))
-    for k, t in enumerate((-2 / 3, 0., 2 / 3)):
+    stations = (-2 / 3, 0., 2 / 3) if pulls == 3 else tuple(np.linspace(-1, 1, pulls) * (pulls - 1) / pulls)
+    keeps = []
+    for k, t in enumerate(stations):
         a = t * half
         side = bend * a * a
         xs.append(x0 + a * c - side * s)
         ys.append(y0 + a * s + side * c)
         angs.append(theta + np.arctan(2 * bend * a))
-        halves.append(np.maximum(1., half * .45))
-        widths.append(np.maximum(.9, wid * (.75 + .25 * ends[:, k] / np.maximum(ends[:, 1], 1e-6))))
-        presses.append(ends[:, k] * (.3 + .7 * np.clip(d0, 0, 1)) * weight * pfield)
+        if pulls == 3:
+            level = ends[:, k]
+        else:
+            # Pressure eases from a light touch at each end to the stroke's swell.
+            f = abs(t) / max(stations[-1], 1e-6)
+            level = (1 - f ** 1.5) * ends[:, 1] + f ** 1.5 * .5 * ends[:, 0 if t < 0 else 2]
+        halves.append(np.maximum(1., half * 1.35 / pulls))
+        widths.append(np.maximum(.9, wid * (.75 + .25 * level / np.maximum(ends[:, 1], 1e-6))))
+        presses.append(level * (.3 + .7 * np.clip(d0, 0, 1)) * weight * pfield)
+        keeps.append(np.ones(len(x0), bool) if gaps is None or k in (0, len(stations) - 1) else ~gaps[:, k])
         ops.append(np.clip(.35 + .65 * d0, 0, 1))
         curvs.append(bend)
         phs.append(phase + 97 * k)
     x, y = np.concatenate(xs), np.concatenate(ys)
-    ok = (x >= 0) & (y >= 0) & (x < W) & (y < H)
+    ok = (x >= 0) & (y >= 0) & (x < W) & (y < H) & np.concatenate(keeps)
     # Every pull stays in the region where its group was begun.
-    home = np.tile(_sample(ctx["scene"].ids, gx[owner], gy[owner]), 3)
+    home = np.tile(_sample(ctx["scene"].ids, gx[owner], gy[owner]), len(stations))
     ok[ok] = (_sample(ctx["drawn"], x[ok], y[ok]) & (_sample(ctx["scene"].ids, x[ok], y[ok]) == home[ok])
               & (_sample(density, x[ok], y[ok]) > 0))
     x, y = x[ok], y[ok]
@@ -642,8 +662,18 @@ def _contours(plan, ctx, rng):
     cx, cy = ex - inset * nx, ey - inset * ny
     # A pull starts inside its own region, never on the paper beyond it.
     keep &= _sample(scene.ids, cx, cy) == r
-    # An edge facing the light is never drawn where its pull would sit in the light.
-    keep &= ~((turn == 0) & (_sample(ctx["lit"], cx, cy) > .2))
+    # An edge facing the light is never ruled where its pull would sit in the light: it is
+    # found only here and there, faintly, so the form keeps its shape (lost and found).
+    lit_edge = keep_lit = (turn == 0) & (_sample(ctx["lit"], cx, cy) > .2)
+    keep &= ~lit_edge
+    # Set a little further in, so a stepped (aliased) edge does not drop every other pull.
+    deep_in = max(1.6, 2.2 * u)
+    fx, fy = ex - deep_in * nx, ey - deep_in * ny
+    # Long found runs and long losses, with small breaks inside a run: noise at two scales.
+    runs = ndi.gaussian_filter(ctx["noise"], max(4., 45 * u))
+    runs = ((runs - runs.mean()) / (runs.std() + 1e-9))[yi, xi]
+    keep_lit = (own & lit_edge & (occl > .5) & (runs > -.15) & (found[yi, xi] > -.9) & (skip > .12)
+                & (_sample(scene.ids, fx, fy) == r))
     half = np.maximum(1.2, .5 * u * 11 * jl)
     width = np.maximum(.95, u * 1.35 * jw)
     press = (.62 + .5 * np.clip(strength, 0, 1)) * jp
@@ -655,6 +685,13 @@ def _contours(plan, ctx, rng):
         plan.marks(role, "contour", cx[sel], cy[sel], angle[sel], half[sel], width[sel],
                    press[sel], np.clip(.55 + .45 * strength[sel], 0, 1), np.zeros(sel.sum()),
                    ph[sel], sw)
+    # Faint by a light opacity, not a light touch: a light touch on toothed paper
+    # leaves a dotted line.
+    soft = .25 + .3 * np.clip(.5 * (runs + .15) + .2 * found[yi, xi], 0, 1)
+    for role, sel in (("sanguine", keep_lit & (warm | accent)), ("dark", keep_lit & ~(warm | accent))):
+        plan.marks(role, "found", fx[sel], fy[sel], angle[sel], 1.6 * half[sel], .8 * width[sel],
+                   (.55 + .4 * (soft[sel] - .3)) * jp[sel], soft[sel], np.zeros(sel.sum()), ph[sel],
+                   None if role == "dark" else np.asarray(SWATCHES["sanguine"]))
     # Black accents only where an edge is the turn of a form deep in shadow.
     hard = keep & (ctx["turn"][yi, xi] > .5) & (strength > .45) & (dark_here > .35) & (skip > .45)
     plan.marks("dark", "accent", cx[hard], cy[hard], angle[hard], .55 * half[hard],
@@ -873,18 +910,28 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     flesh_v = _region_blur(value, scene.ids, fleshy, max(2., 90 * unit), share=.3)
     flesh = np.clip((_own_light(flesh_v, scene.ids, fleshy) - flesh_v) / .5, 0, 1) * fleshy
     flesh = np.maximum(flesh, .6 * turn)
+    # The terminator is one soft band across the form: the tone is spread over a band of
+    # strokes whose number follows it, and the shadow side lightens again near its far
+    # edge, where light comes back off the surroundings.
+    flesh = _region_blur(flesh, scene.ids, fleshy, max(2., 55 * unit), share=.3) * fleshy
+    reflect = (np.clip((flesh - .4) / .25, 0, 1) * (1 - _edge_feather(scene.ids, drawn, unit, 34.))
+               * fleshy)
+    flesh = flesh * (1 - .4 * reflect)
     ctx["flesh"] = flesh
     # 1. A light lay-in, rubbed a little: a half-tone that the strokes model over.
-    red_lay = .55 * warm * flesh ** 1.1 * (.4 + .6 * feather)
+    red_lay = .4 * warm * flesh ** 1.4 * (.4 + .6 * feather)
     red_lay = np.where(accent_mask, .06 + .8 * (1 - vloc) ** 2, red_lay)
-    black_lay = (.4 * np.clip((shadow - .25) / .3, 0, 1) * (.6 + .4 * emph) * (.4 + .6 * neutral)
+    # A large neutral plane (a sweater, a skirt) is a massed, rubbed tone, not a speckle
+    # of hatching: more of its tone goes into the lay-in, less into the strokes.
+    plane = (np.asarray(scene.size) <= 1) * neutral * ~massed
+    black_lay = ((.4 + .25 * plane) * np.clip((shadow - .25) / .3, 0, 1) * (.6 + .4 * emph) * (.4 + .6 * neutral)
                  * (1 - .85 * accent_f * (1 - emph)) * (.35 + .65 * feather) * ~massed * rim_keep)
     _lay_in(plan, ctx, "sanguine", red_lay, marks_rng, swatch=sanguine_sw, press=.55)
     _lay_in(plan, ctx, "dark", black_lay, marks_rng, press=.55)
     # A broad stump on large neutral planes; flesh and the accent keep their strokes.
     broad = np.asarray(scene.size) <= 1
     soft = warm < .5
-    plan.rub(max(1., 6.5 * unit), .62, where=broad & soft)
+    plan.rub(max(1., 8. * unit), .78, where=broad & soft)
     plan.rub(max(.8, 3.2 * unit), .6, where=~broad & soft)
     plan.rub(max(.8, 2.6 * unit), .5, where=~soft & ~accent_mask)
     plan.rub(max(1., 5. * unit), .85, where=accent_mask)
@@ -895,8 +942,15 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     # Lit flesh stays bare paper: strokes begin only where the form starts to turn.
     # The half-tones are carried by the lay-in; strokes start where the form has clearly
     # turned, so a lit plane is never peppered with a few isolated, hair-like strokes.
-    red_str = (warm * np.clip(.12 + 1.1 * (flesh - .18), 0, 1) * (flesh > .18) * (1 - .8 * light)
-               * (.5 + .5 * feather))
+    red_str = .8 * warm * np.clip((flesh - .06) / .7, 0, 1) ** 1.2 * (.5 + .5 * feather)
+    # However lit, a hand keeps a few modelling strokes on the sides of its forms that
+    # turn from the light (between the fingers, along the shadow edge of the back).
+    if light2 is not None:
+        dist = ndi.distance_transform_edt(~_region_boundary(scene.ids))
+        ey, ex = np.gradient(ndi.gaussian_filter(dist, max(1., 2 * unit)))
+        away = np.clip(2.5 * (ex * light2[0] + ey * light2[1]) / (np.hypot(ex, ey) + 1e-9), 0, 1)
+        presence = away * (1 - np.clip(dist / max(3., 12 * unit), 0, 1)) * fleshy * (1 - accent_f)
+        red_str = np.maximum(red_str, .42 * warm * presence)
     # Flesh strokes follow the form: along the lines of equal tone where the tone turns,
     # the Scene's own hatch direction where it is flat.
     fy, fx = np.gradient(ndi.gaussian_filter(flesh_v, max(1., 4 * unit)))
@@ -908,7 +962,7 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
              length=(18., 36.), group=(4, 8), gap=(1.6, 2.4), spread=.08, width=(.8, 1.25))
     ctx["angle"] = angle
     black_body = (np.clip((shadow - (.42 - .22 * neutral)) / .4, 0, 1) * (.55 + .45 * emph)
-                  * (1 - .8 * accent_f * (1 - emph)))
+                  * (1 - .8 * accent_f * (1 - emph)) * (1 - .5 * plane * (1 - emph)))
     _hatch(plan, ctx, "dark", black_body * ~massed * (.5 + .5 * feather) * rim_keep, marks_rng, weight=.85,
            spacing=1.15)
     # Massed parts: long directional strokes, their number set by the massed tone.
@@ -939,11 +993,13 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     vy, vx = np.gradient(ndi.gaussian_filter(value, max(1., 3 * unit)))
     along = np.arctan2(vy, vx) + np.pi / 2
     ctx["angle"] = _axial_blend(along, angle, np.clip(np.hypot(vx, vy) / (.004 / max(unit, .2)), 0, 1))
-    _strokes(plan, ctx, "dark", .75 * fold * neutral, marks_rng, cell=7., length=(14., 34.),
-             group=(2, 4), gap=(1.8, 2.8), weight=1.1, spread=.06, width=(.85, 1.3), kind="fold")
-    _strokes(plan, ctx, "sanguine", .6 * fold * warm * (1 - accent_f), marks_rng, cell=7.,
-             length=(10., 24.), group=(2, 4), gap=(1.8, 2.8), weight=1.3, spread=.06,
-             width=(.85, 1.25), kind="fold", swatch=sanguine_sw)
+    # Varied lengths, pressure tapering at both ends, a few broken: drawn, not ruled.
+    _strokes(plan, ctx, "dark", .75 * fold * neutral, marks_rng, cell=8., length=(6., 40.),
+             group=(1, 3), gap=(1.8, 3.2), weight=1.15, spread=.14, width=(.75, 1.35), kind="fold",
+             pulls=6, breaks=.18)
+    _strokes(plan, ctx, "sanguine", .6 * fold * warm * (1 - accent_f), marks_rng, cell=8.,
+             length=(5., 26.), group=(1, 3), gap=(1.8, 3.2), weight=1.3, spread=.14,
+             width=(.75, 1.3), kind="fold", swatch=sanguine_sw, pulls=6, breaks=.18)
     ctx["angle"] = angle
     deep = .7 * np.clip((dark - .8) / .15, 0, 1) * np.clip(1.8 * emph - .2, 0, 1) * rim_keep
     _hatch(plan, ctx, "dark", deep, marks_rng, offset=.72, spacing=1.1, weight=.9, kind="cross",
@@ -956,6 +1012,8 @@ def render(scene, out_path=None, *, seed=1, omit=(), accent=None):
     # A fold takes no white: not on it, and not from a stroke group seeded beside it.
     no_white = ndi.maximum_filter(np.clip(2 * fold, 0, 1), size=int(2 * max(6., 10 * unit)) + 1)
     light = light * (.3 + .7 * feather) * (1 - no_white)
+    # White on flesh only where the graded tone is at its lightest.
+    light = np.where(warm > .5, light * np.clip(1 - flesh / .3, 0, 1), light)
     _strokes(plan, ctx, "white", light, marks_rng, cell=6.5, length=(5., 11.), group=(2, 4),
              weight=.95, spread=.25, width=(.8, 1.4), kind="light")
     _lay_in(plan, ctx, "white", .3 * np.clip((light - .7) / .3, 0, 1), marks_rng, press=.45)

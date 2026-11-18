@@ -118,6 +118,31 @@ values in `want`, `form`, `hatch`, `press` or `size`, or a non-boolean
   red strokes begin only where the form has clearly turned, so a lit
   plane is not peppered with isolated, hair-like strokes.
 
+## Round three: one turn per form, tapered folds, lost-and-found edges
+
+- **One soft terminator.** Flesh tone is spread over a band across each
+  form, and the red strokes follow it continuously from the first light
+  half-tone, with no threshold, so a face or limb turns once instead of
+  splitting into a pale half and a red half. The lay-in under the strokes
+  is lighter, and white on flesh is kept to the lightest part of the turn.
+- **Reflected light.** Deep in the shadow side, near the form's far edge,
+  the tone lightens again.
+- **Tapered folds.** Fold strokes vary in length, are laid as several
+  pulls whose pressure eases in and out at both ends, and some break.
+  `_strokes` takes `pulls` and `breaks` for this; the default three pulls
+  are unchanged.
+- **Lost and found.** An outer edge facing the light is not ruled, but it
+  is not erased either: a faint, intermittent outline follows it here and
+  there, so the form keeps its shape.
+- **Minimum presence.** With a light direction, the sides of flesh forms
+  that turn from the light (between fingers, the shadow edge of a hand's
+  back) keep a few modelling strokes however light the Scene makes them.
+  A Scene whose shading clips to one flat value over a form gives the
+  medium nothing else to draw there.
+- **Quiet planes.** On a large neutral plane (a sweater, a skirt) more of
+  the tone goes into a rubbed lay-in and less into hatching, so it reads
+  as a massed tone instead of a speckle.
+
 ## Comparison
 
 ```sh
