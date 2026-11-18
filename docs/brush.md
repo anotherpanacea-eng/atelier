@@ -47,14 +47,18 @@ minutes; the still life is most of it). `--plates DIR` writes each panel at full
   Contact depends on pressure, load and the weave: a full brush fills the valleys, a starved
   one only grazes the thread tops. Pressed paint is squeezed to the edges (ridges) and left
   as a lip where the brush lifts. `flow` lets fresh paint level a little afterwards.
+  `relief` (0..2) scales how high the paint stands without changing its colour, so darks can
+  be kept thin and lights built thick (`knife` and `Stroke` take it too).
 - **`OilCanvas.knife(path, color, width, amount, pressure, angle, tilt)`.** A rigid blade fills
   below its level and scrapes above it; `tilt` wedges the film across the pull.
 - **`OilCanvas.glaze_layer(color, density, mask, soften, angle, streak, pool)`.** A
   transparent film, brushed (streaks at `angle`) and pooling in the weave and furrows.
 - **`OilCanvas.autopaint(target, radii, threshold, impasto, ...)`.** Hertzmann's curved
   strokes, coarse to fine, with one loaded brush per radius. The brush is wiped harder when the
-  colour changes a lot. Load, width and pressure vary per stroke. The first layer is lean, and
-  only the lightest values are laid thick.
+  colour changes a lot. Load, width and pressure vary per stroke. The first layer is lean.
+  Relief follows the light: it stays near flat below mid-value and rises into the lights (or
+  wherever an optional `highlights` mask is set). Coarse passes stay thin, so only the last
+  small strokes on the lights carry body.
 - **`OilCanvas.render_raking(azimuth, elevation, relief, gloss, weave_show)`.** It lights the
   height map; the weave shows where paint is thin.
 - **`draw.plan_strokes`, `hair_locks`, `form_strokes`, `sample`.** These return `Stroke`

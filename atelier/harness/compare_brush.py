@@ -23,6 +23,15 @@ GAP = 14
 BG = (34, 33, 31)
 
 
+def _lit(lam, stroke):
+    """Relief for a stroke from the light on the form under it: thin in shadow, thick in light."""
+    p = np.asarray(stroke.path)
+    xi = np.clip(np.rint(p[:, 0]).astype(int), 0, lam.shape[1] - 1)
+    yi = np.clip(np.rint(p[:, 1]).astype(int), 0, lam.shape[0] - 1)
+    v = float(lam[yi, xi].mean())
+    return 0.1 + 1.3 * float(np.clip((v - 0.35) / 0.55, 0, 1)) ** 1.5
+
+
 def _wave(x0, x1, y, amp, n=50, ph=0.0):
     x = np.linspace(x0, x1, n)
     return np.stack([x, y + amp * np.sin(np.linspace(0, 2.6, n) + ph)], 1)
@@ -148,7 +157,8 @@ def helpers(seed=6):
         t = tones[s.group] ** 2 * 0.8 + rng.uniform(0, 0.2)
         col = (0.16 + 0.55 * t, 0.10 + 0.38 * t, 0.06 + 0.22 * t)
         hb.load(col, 0.9, clean=0.5)
-        cv.drag(hb, s.path, width=s.width, pressure=s.pressure, reach=12, pickup=0.5, drag=0.4)
+        cv.drag(hb, s.path, width=s.width, pressure=s.pressure, reach=12, pickup=0.5, drag=0.4,
+                relief=0.25 + 0.75 * t)
     # right: a sphere modelled with strokes across and along its form
     m, N = sphere(H, W, 450, 150, 115)
     light = np.array([-0.55, -0.6, 0.58])
@@ -163,11 +173,13 @@ def helpers(seed=6):
     fb = Brush(22, shape="filbert", seed=seed + 3)
     for s in form_strokes(N, m, mode="across", spacing=16, length=46, size=22, seed=seed):
         fb.load(sample(tgt, s, "mean"), 0.55, clean=0.6)
-        cv.drag(fb, s.path, width=s.width, pressure=s.pressure, reach=8, pickup=0.6, thin=0.3)
+        cv.drag(fb, s.path, width=s.width, pressure=s.pressure, reach=8, pickup=0.6, thin=0.3,
+                relief=_lit(lam, s))
     sb = Brush(12, shape="round", seed=seed + 4)
     for s in form_strokes(N, m, mode="along", spacing=13, length=34, size=12, seed=seed + 1):
         sb.load(sample(tgt, s, "mean"), 0.5, clean=0.6)
-        cv.drag(sb, s.path, width=s.width, pressure=s.pressure, reach=8, pickup=0.7, thin=0.2)
+        cv.drag(sb, s.path, width=s.width, pressure=s.pressure, reach=8, pickup=0.7, thin=0.2,
+                relief=_lit(lam, s))
     # glaze the turn warm and the shadow side cool
     cv.glaze_layer((0.80, 0.50, 0.30), 0.35, mask=m & (lam > 0.2) & (lam < 0.7), soften=8)
     cv.glaze_layer((0.40, 0.48, 0.66), 0.45, mask=m & (lam < 0.25), soften=8)

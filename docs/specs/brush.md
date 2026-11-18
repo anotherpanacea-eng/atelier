@@ -41,7 +41,8 @@ only change to engine state is a new grain (irregular linen) chosen at construct
   dips the brush: `clean` is how well it was wiped first (1 = clean; less keeps some of the
   old dirty paint). `brush.wipe()`; `brush.volume`; `brush.color()` (mean sRGB).
 - `canvas.drag(brush, path, *, pressure=1.0, width=None, pickup=0.5, reach=5.0, dry=0.0,
-  drag=0.25, splay=0.5, ridge=0.6, thin=0.0, tooth=1.0, taper=(0.15, 0.35), flow=0.5)`.
+  drag=0.25, splay=0.5, ridge=0.6, thin=0.0, tooth=1.0, taper=(0.15, 0.35), flow=0.5, relief=1.0)`.
+  `relief` scales the height laid, not the colour (darks thin, lights thick).
   `reach` (brush widths over which a full load runs down to 1/e) sets the deposit rate. `path` is an (N,2) polyline in px; `pressure`
   and `width` (a fraction of the brush width) may be sequences interpolated along it. Returns
   a small dict (paint laid, paint picked up, length).

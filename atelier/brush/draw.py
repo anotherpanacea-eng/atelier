@@ -17,13 +17,15 @@ from scipy import ndimage as ndi
 class Stroke:
     """A planned stroke. `width` and `pressure` are profiles along the path (a scalar or a
     short sequence); `width` is a share of the brush width. `size` suggests a brush width in
-    px; `color` is an sRGB triple or None; `group` ties strands of one lock together."""
+    px; `color` is an sRGB triple or None; `group` ties strands of one lock together;
+    `relief` is the height scale to pass to `OilCanvas.drag(..., relief=)`."""
     path: np.ndarray
     width: object = 1.0
     pressure: object = 1.0
     size: float = None
     color: tuple = None
     group: int = 0
+    relief: float = 1.0
     meta: dict = field(default_factory=dict)
 
 

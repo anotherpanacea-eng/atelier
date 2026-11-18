@@ -132,7 +132,7 @@ class OilCanvas(Canvas):
     # ------------------------------------------------------------------ the loaded brush
     def drag(self, brush, path, *, pressure=1.0, width=None, pickup=0.5, reach=5.0, dry=0.0,
              drag=0.25, splay=0.5, ridge=0.6, thin=0.0, tooth=1.0, taper=(0.15, 0.35), smooth=None,
-             flow=0.5):
+             flow=0.5, relief=1.0):
         """Drag a loaded `Brush` along `path` ((N,2) x, y px). `pressure` and `width` (a share
         of the brush width) may be sequences interpolated along the path. `pickup` (0..1) is
         how readily the bristles take up wet paint; `reach` the distance, in brush widths,
@@ -142,7 +142,10 @@ class OilCanvas(Canvas):
         edges; `thin` medium in the paint (0..1, a thinner, leaner film); `tooth` how strongly
         the weave breaks a starved stroke; `taper` the blunt start and pointed tail as shares
         of the length; `flow` (0..1) how much the fresh paint levels out a little after the
-        brush leaves it (0 keeps every bristle mark; volume is conserved only with 0).
+        brush leaves it (0 keeps every bristle mark; volume is conserved only with 0);
+        `relief` (0..2) scales the height the laid paint stands up from the canvas without
+        changing its colour or how much leaves the brush: a painter keeps darks thin (low
+        relief) and builds lights thick (volume is conserved only at relief 1).
         Returns dict(laid, picked, length): paint laid directly by the bristles and taken up
         by them (ridge and lip beads, which return ploughed paint, are not counted)."""
         if not isinstance(brush, Brush):
@@ -152,6 +155,8 @@ class OilCanvas(Canvas):
                 raise ValueError(f"{name} must be in 0..1")
         if not 0 <= flow <= 1:
             raise ValueError("flow must be in 0..1")
+        if not np.isfinite(relief) or not 0 <= relief <= 2:
+            raise ValueError("relief must be in 0..2")
         for name, v in (("reach", reach), ("drag", drag), ("tooth", tooth), ("dry", dry)):
             if not np.isfinite(v):
                 raise ValueError(f"{name} must be finite")
@@ -286,9 +291,9 @@ class OilCanvas(Canvas):
                 brush.S[nz] = (brush.S[nz] * V1[nz, None] + Sin[nz]) / tot[nz, None]
                 brush.V = np.maximum(tot, 0.0)
                 # pressed paint is squeezed out from under the middle of the brush
-                sq = d * (SQUEEZE * ridge * np.clip(p, 0, 1.3)) * (1.0 - edge[bb])
+                sq = d * (SQUEEZE * ridge * np.clip(p, 0, 1.3)) * (1.0 - edge[bb]) * relief
                 carry += np.bincount(bb, up * bow + sq, minlength=B)
-                np.add.at(hf, idx, (d - sq - up).astype(np.float32))
+                np.add.at(hf, idx, (d * relief - sq - up).astype(np.float32))
                 laid += float(d.sum())
                 picked += float(up.sum())
                 touched.append(idx[(d > 1e-7) | (up > 1e-7)])
@@ -396,13 +401,14 @@ class OilCanvas(Canvas):
 
     # ------------------------------------------------------------------ the knife
     def knife(self, path, color, *, width=30.0, amount=1.0, pressure=0.6, angle=None, churn=0.5,
-              tilt=0.5):
+              tilt=0.5, relief=1.0):
         """Spread paint with a palette knife along `path`. The blade fills the weave and older
         paint below its level and scrapes what stands above it, leaving flat planes with sharp
         edges, a ridge at each side and a lip at the end; where its load runs out it skips.
         `angle` (radians) holds the blade at a fixed angle; None keeps it square to the path.
         `color` may be None to scrape and drag what is there. `tilt` (-1..1) presses one edge
         of the blade harder, so the film wedges from thick to skipping across the pull.
+        `relief` (0..2) scales the height of the laid film, not its colour.
         Returns dict(laid, scraped)."""
         for name, v in (("width", width), ("amount", amount), ("pressure", pressure), ("tilt", tilt),
                         ("churn", churn)):
@@ -412,6 +418,8 @@ class OilCanvas(Canvas):
             raise ValueError("width must be positive, amount >= 0, pressure in 0..1.5, churn in 0..1")
         if angle is not None and not np.isfinite(angle):
             raise ValueError("angle must be finite or None")
+        if not np.isfinite(relief) or not 0 <= relief <= 2:
+            raise ValueError("relief must be in 0..2")
         H, W = self.H, self.W
         cx, cy, si, total = _resample(path, 0.05 * width)
         L = len(cx)
@@ -482,7 +490,7 @@ class OilCanvas(Canvas):
             lay = fill > 1e-6
             rgbf[idx[lay]] = np.clip(Rn[lay], 0.0, 0.98).astype(np.float32)
             wetf[idx[lay]] = 1.0
-            hf[idx] = (hc + fill - scr).astype(np.float32)
+            hf[idx] = (hc + fill * relief - scr).astype(np.float32)
             V1 = V - fsum
             tot = V1 + ssum
             nz = tot > 1e-12
@@ -541,11 +549,15 @@ class OilCanvas(Canvas):
 
     # ------------------------------------------------------------------ auto-paint
     def autopaint(self, target, *, mask=None, radii=(24, 12, 6, 3), threshold=0.06, impasto=0.6,
-                  max_len=10, curvature=0.6, pickup=0.45, dry=0.0, seed=1, brushes=None, log=None):
+                  max_len=10, curvature=0.6, pickup=0.45, dry=0.0, seed=1, brushes=None, log=None,
+                  highlights=None):
         """Paint an sRGB `target` (H, W, 3; float 0..1 or uint8) with Hertzmann's curved
         strokes, coarse to fine, using one loaded brush per radius. Each stroke reloads the
         brush with its colour without a full wipe and varies its load, width and pressure.
-        `impasto` (0..1) thickens the lightest values only. Returns the number of strokes."""
+        `impasto` (0..1) thickens the lightest values only. Each stroke's relief follows the
+        light: near flat below mid-value, rising into the lights (and wherever `highlights`, an
+        optional (H, W) 0..1 mask, is set), and only the last, small passes carry full body.
+        Returns the number of strokes."""
         from atelier.brush.draw import plan_strokes
         tgt = np.asarray(target)
         if tgt.dtype == np.uint8:
@@ -567,7 +579,14 @@ class OilCanvas(Canvas):
             raise ValueError("dry and curvature must be finite, max_len >= 1")
         if log is not None and not callable(log):
             raise ValueError("log must be callable")
+        hi = None
+        if highlights is not None:
+            hi = np.asarray(highlights, np.float64)
+            if hi.shape != (self.H, self.W) or not np.isfinite(hi).all():
+                raise ValueError("highlights must be a finite (H, W) array")
+            hi = np.clip(hi, 0.0, 1.0)
         rng = np.random.default_rng(seed)
+        nl = len(radii)
         n = 0
         for li, R in enumerate(radii):
             # compare against the canvas seen at the stroke's scale, not its texture
@@ -578,6 +597,8 @@ class OilCanvas(Canvas):
             br = brushes[li] if brushes is not None else Brush(2.0 * R, shape="filbert" if R > 4 else "round",
                                                                 seed=int(rng.integers(1 << 30)))
             first = li == 0
+            # coarse passes stay thin; body is built in the last, small passes
+            body = 0.15 + 0.85 * ((li / (nl - 1)) ** 2 if nl > 1 else 1.0)
             for k in rng.permutation(len(strokes)):
                 st = strokes[k]
                 col = np.asarray(st.color, np.float64)
@@ -590,11 +611,17 @@ class OilCanvas(Canvas):
                 old = br.color()
                 dc = 1.0 if old is None else float(np.abs(np.asarray(old) - col).sum())
                 br.load(col, amount, clean=float(np.clip(0.45 + 2.0 * dc, 0.45, 0.97)))
+                lit = float(_ss((lum - 0.45) / 0.4))          # thin below mid-value, up into the lights
+                if hi is not None:
+                    x0, y0 = st.path[0]
+                    lit = max(lit, float(hi[min(max(int(round(y0)), 0), self.H - 1),
+                                            min(max(int(round(x0)), 0), self.W - 1)]))
+                relief = body * (0.08 + 0.92 * lit) * (1.0 + 0.6 * impasto * lit)
                 p0 = rng.uniform(0.65, 1.0)
                 pres = [p0 * 0.8, p0, p0 * rng.uniform(0.5, 0.9)]
                 self.drag(br, st.path, pressure=pres, width=rng.uniform(0.75, 1.05), pickup=pickup,
                           reach=rng.uniform(4.0, 8.0), dry=dry, drag=0.2, thin=0.5 if first else 0.0,
-                          ridge=0.6 * small if light == 0 else 0.8)
+                          ridge=0.6 * small if light == 0 else 0.8, relief=float(min(relief, 2.0)))
                 n += 1
             if log is not None:
                 log(f"radius {R}: {len(strokes)} strokes")

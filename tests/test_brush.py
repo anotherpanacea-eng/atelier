@@ -217,6 +217,31 @@ def test_autopaint_runs_small_and_reduces_error():
     assert e1 < 0.6 * e0
 
 
+def test_relief_scales_height_not_colour():
+    def run(relief):
+        cv = OilCanvas(120, 50, seed=3)
+        b = Brush(18, seed=1).load((0.8, 0.7, 0.5), 1.0, clean=1.0)
+        cv.drag(b, [[10, 25], [110, 25]], relief=relief, flow=0.0)
+        return cv
+    lo, hi = run(0.2), run(1.0)
+    assert lo.total_paint() < 0.35 * hi.total_paint()
+    # colour comes from the paint laid, not its height (contact with the weave differs a little)
+    assert np.abs(lo.rgb - hi.rgb).mean() < 0.01
+
+
+def test_autopaint_keeps_darks_thin_and_lights_thick():
+    tgt = np.zeros((60, 100, 3))
+    tgt[:, :50] = 0.15
+    tgt[:, 50:] = 0.9
+    cv = OilCanvas(100, 60, seed=2)
+    cv.autopaint(tgt, radii=(8, 4), seed=3)
+    dark, light = cv.h[8:52, 6:42].mean(), cv.h[8:52, 58:94].mean()
+    assert dark < 0.5 * light
+    cv2 = OilCanvas(100, 60, seed=2)
+    cv2.autopaint(tgt, radii=(8, 4), seed=3)
+    assert np.array_equal(cv.h, cv2.h)
+
+
 def test_bad_inputs_raise():
     with pytest.raises(ValueError):
         Brush(0)
