@@ -140,3 +140,29 @@ flat red cloth with stray blotches where it met the paper. The revision:
   ...) suppress contours and emphasis. Other names are ignored; a
   recognised entry of the wrong shape, non-finite, or a non-dict
   attribute raises `ValueError`. Without the attribute nothing changes.
+
+## Revision 2: tone from strokes, massed hair, hinted creases
+
+- **Flesh is toned, not split.** Flesh is measured against its own
+  region's light after a wide blur inside the region (capped by the
+  region's size), so a step in the Scene's value becomes a graded turn
+  instead of a lit half and a red half. The red strokes thicken
+  continuously with that tone, the rubbed lay-in under them is light,
+  and only the top lights stay bare and take white.
+- **Strokes follow the form.** On flesh, strokes run along the lines of
+  equal tone where the tone turns (along a limb, round a cheek), and in
+  the Scene's hatch direction where it is flat. A light tone is fewer,
+  lighter strokes, still in small parallel groups.
+- **Massed parts.** Any part whose name contains `hair` is drawn as a
+  few massed tones: its value is blurred within the part, it takes no
+  turn accents, and it is laid in long directional strokes.
+- **Hinted creases.** `HINT_DARK` entries (for example `crease` at the
+  finger joints) now get their own short, pressed strokes, sanguine on
+  flesh and black elsewhere, whatever the value underneath. A hint dict
+  with no recognised name leaves the plate exactly as without one.
+- **Soft edges.** White and lay-in tone fade over a few pixels toward a
+  region's edge, so a lit form meets a sleeve or the paper without a
+  ruled line.
+- **Stable strokes.** Every random number for every possible stroke is
+  drawn before the tone is read, so a change of tone in one place leaves
+  the strokes elsewhere unchanged.

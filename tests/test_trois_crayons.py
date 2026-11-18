@@ -439,5 +439,71 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertLess(c[:, 600:].max(), 1e-9)
 
 
+    def _flesh_scene(self, lightness, parts=None):
+        from atelier.builders.scene_kit import Scene
+        s = Scene(300, 400)
+        s.parts = parts or {"arm": 11}
+        s.ids[25:375, 25:275] = 11
+        s.want[..., 0] = lightness
+        s.want[..., 1:] = (14, 18)
+        s.hatch[:] = 1.
+        return s
+
+    def test_crease_hints_darken_lit_flesh_and_leave_the_rest(self):
+        band = np.zeros((400, 300))
+        band[190:206, 25:275] = 1.
+        plain = self._flesh_scene(78.)
+        _, before = trois_crayons.render(plain, seed=5)
+        hinted = self._flesh_scene(78.)
+        hinted.mark_hints = {"crease": band}
+        _, after = trois_crayons.render(hinted, seed=5)
+        inside = band > 0
+        self.assertGreater(before.mean(-1)[inside].mean() - after.mean(-1)[inside].mean(), .04)
+        far = np.ones((400, 300), bool)
+        far[120:280] = False
+        np.testing.assert_array_equal(before[far], after[far])
+
+    def test_flesh_tone_is_graded_not_split(self):
+        # A hard step in the Scene's value across one form is drawn as a graded turn.
+        step = np.where(np.arange(300)[None, :] < 150, 82., 62.) * np.ones((400, 1))
+        _, rgb = trois_crayons.render(self._flesh_scene(step), seed=5)
+        lum = rgb.mean(-1)[50:350]
+        cols = [lum[:, a:b].mean() for a, b in ((35, 65), (128, 146), (154, 172), (235, 265))]
+        self.assertGreater(cols[0] - cols[3], .03)
+        self.assertLess(abs(cols[1] - cols[2]), .65 * (cols[0] - cols[3]))
+
+    def test_hair_is_massed_not_striped(self):
+        stripes = 40 + 25 * (np.sin(np.arange(300) / 5.) > 0)[None, :] * np.ones((400, 1))
+        hair = self._flesh_scene(stripes, parts={"hair": 11})
+        hair.want[..., 1:] = (1, 2)
+        cloth = self._flesh_scene(stripes, parts={"cloth": 11})
+        cloth.want[..., 1:] = (1, 2)
+        _, massed = trois_crayons.render(hair, seed=5)
+        _, striped = trois_crayons.render(cloth, seed=5)
+
+        def stripe_strength(rgb):
+            col = rgb.mean(-1)[50:350, 40:260].mean(0)
+            pattern = (np.sin(np.arange(40, 260) / 5.) > 0).astype(float)
+            return abs(np.corrcoef(col, pattern)[0, 1])
+
+        self.assertLess(stripe_strength(massed), .5 * stripe_strength(striped))
+
+    def test_a_tone_change_in_one_place_leaves_strokes_elsewhere(self):
+        scene = self._flesh_scene(60.)
+        _, ctx, _, _ = self._plan(scene, seed=1)
+        a = np.full((400, 300), .5)
+        b = a.copy()
+        b[:, :120] = .9
+        plans = []
+        for density in (a, b):
+            plan = trois_crayons._Plan()
+            trois_crayons._strokes(plan, ctx, "sanguine", density, np.random.default_rng(3))
+            m = plan.steps[0][3]
+            right = m["x"] >= 170
+            plans.append({k: v[right] for k, v in m.items() if k != "swatch"})
+        for key in plans[0]:
+            np.testing.assert_array_equal(plans[0][key], plans[1][key])
+
+
 if __name__ == "__main__":
     unittest.main()
