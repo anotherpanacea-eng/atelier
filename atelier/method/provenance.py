@@ -1,0 +1,107 @@
+"""Check a painter's script: a static scan, then a clean rerun that must match pixel for pixel.
+
+    python -m atelier.method.provenance draw.py --output cover.png [--output wide.png] [--json report.json]
+
+The scan flags code that reads images, reaches the network, or imports a painting kit (including
+this one). It is a reading aid, not a sandbox. The rerun copies only the script into a fresh
+temporary folder, runs it there with the same Python, and compares the decoded pixels of each named
+output with the original. Exit status 0 means clean and reproduced, 1 otherwise.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image
+
+NETWORK_MODULES = {"urllib", "http", "socket", "requests", "httpx", "aiohttp", "ftplib",
+                   "smtplib"}
+KIT_MODULES = {"atelier"}
+IMAGE_READS = {"open", "imread", "imread_unchanged", "load", "frombuffer", "read_image"}
+IMAGE_MODULES = {"Image", "cv2", "imageio", "iio", "skimage", "plt", "matplotlib", "torchvision"}
+
+
+def scan(source: str) -> dict:
+    """Return lists of flagged imports and calls, each as 'line: text'."""
+    tree = ast.parse(source)
+    found = {"network": [], "kit": [], "image_reads": []}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+            for name in names:
+                root = name.split(".")[0]
+                if root in NETWORK_MODULES:
+                    found["network"].append(f"{node.lineno}: import {name}")
+                if root in KIT_MODULES:
+                    found["kit"].append(f"{node.lineno}: import {name}")
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            owner = node.func.value
+            owner_name = owner.id if isinstance(owner, ast.Name) else getattr(owner, "attr", "")
+            if node.func.attr in IMAGE_READS and owner_name in IMAGE_MODULES:
+                found["image_reads"].append(f"{node.lineno}: {owner_name}.{node.func.attr}(...)")
+    return found
+
+
+def pixel_hash(path: Path) -> str:
+    with Image.open(path) as im:
+        im = im.convert("RGBA")
+        return hashlib.sha256(f"{im.size}".encode() + im.tobytes()).hexdigest()
+
+
+def rerun(script: Path, outputs, timeout=3600) -> dict:
+    """Run ``script`` alone in a fresh folder; compare each output's pixels with the original."""
+    result = {"outputs": {}, "returncode": None}
+    with tempfile.TemporaryDirectory(prefix="atelier-provenance-") as tmp:
+        copy = Path(tmp) / script.name
+        shutil.copy2(script, copy)
+        proc = subprocess.run([sys.executable, "-I", copy.name], cwd=tmp, timeout=timeout,
+                              capture_output=True, text=True)
+        result["returncode"] = proc.returncode
+        if proc.returncode:
+            result["stderr"] = proc.stderr[-2000:]
+        for out in outputs:
+            original = Path(out)
+            fresh = Path(tmp) / original.name
+            entry = {"original": pixel_hash(original) if original.exists() else None,
+                     "rerun": pixel_hash(fresh) if fresh.exists() else None}
+            entry["match"] = entry["original"] is not None and entry["original"] == entry["rerun"]
+            result["outputs"][original.name] = entry
+    return result
+
+
+def check(script, outputs, timeout=3600) -> dict:
+    script = Path(script)
+    report = {"script": script.name, "lines": len(script.read_text(encoding="utf-8").splitlines()),
+              "scan": scan(script.read_text(encoding="utf-8"))}
+    report["rerun"] = rerun(script, outputs, timeout=timeout)
+    report["clean"] = not any(report["scan"].values())
+    report["reproduced"] = (report["rerun"]["returncode"] == 0 and bool(outputs)
+                            and all(e["match"] for e in report["rerun"]["outputs"].values()))
+    return report
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("script")
+    ap.add_argument("--output", action="append", default=[], required=True,
+                    help="an image the script writes into its working folder (repeatable)")
+    ap.add_argument("--json", help="also write the report here")
+    ap.add_argument("--timeout", type=int, default=3600)
+    args = ap.parse_args(argv)
+    report = check(args.script, args.output, timeout=args.timeout)
+    text = json.dumps(report, indent=2)
+    if args.json:
+        Path(args.json).write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 0 if report["clean"] and report["reproduced"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
