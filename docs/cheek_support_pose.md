@@ -1,9 +1,9 @@
 # Resting the cheek in one hand
 
 ```python
-from atelier.builders.cheek_support import build_cheek_pose
-from atelier.builders.posable_figure import Identity
-from atelier.builders.scene_kit import render
+from atelier.checks.cheek_support import build_cheek_pose
+from atelier.checks.posable_figure import Identity
+from atelier.kit.scene_kit import render
 
 sitter = Identity(hair="loose", face_w=.37, jaw=.28)
 scene = build_cheek_pose(360, 492, sitter, support="rest", seed=3)
@@ -24,7 +24,7 @@ face. The native part names include `face`, `features`, `neck`, `hair`,
 `right_hand` and `right_forearm`. Use `scene.cheek_landmarks` for the
 cheek, jaw, wrist, elbow and root-to-tip digit points in screen pixels.
 
-Run `python -m atelier.harness.compare_cheek_pose --out out/cheek_support`
+Run `python -m atelier.kit.harness.compare_cheek_pose --out out/cheek_support`
 for the matched layouts, pastel plates and comparison sheet.
 
 The contact study drew on Dorothea Lange's [*Migrant Mother* (Library of

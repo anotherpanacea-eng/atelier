@@ -4,8 +4,8 @@ import unittest
 import numpy as np
 from scipy.ndimage import binary_dilation
 
-from atelier.builders import contact_figures as figures
-from atelier.builders.posable_figure import Identity
+from atelier.checks import contact_figures as figures
+from atelier.checks.posable_figure import Identity
 
 
 class ContactFigureTests(unittest.TestCase):

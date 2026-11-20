@@ -3,19 +3,19 @@ import unittest
 
 import numpy as np
 
-from atelier.builders import object_kit_room as R
-from atelier.objects import highlight as HL
-from atelier.objects.bottle import pill_bottle
-from atelier.objects.camera import Camera, Mesh
-from atelier.objects.chair import chair
-from atelier.objects.coat_stand import coat_stand
-from atelier.objects.geometry import unit
-from atelier.objects.highlight import HighlightPath
-from atelier.objects.kit import LIGHT, Item, render_items
-from atelier.objects.label import wrapped_label
-from atelier.objects.radiator import radiator
-from atelier.objects.shoe import shoe
-from atelier.objects.table import small_table
+from atelier.checks import object_kit_room as R
+from atelier.checks.objects import highlight as HL
+from atelier.checks.objects.bottle import pill_bottle
+from atelier.checks.objects.camera import Camera, Mesh
+from atelier.checks.objects.chair import chair
+from atelier.checks.objects.coat_stand import coat_stand
+from atelier.checks.objects.geometry import unit
+from atelier.checks.objects.highlight import HighlightPath
+from atelier.checks.objects.kit import LIGHT, Item, render_items
+from atelier.checks.objects.label import wrapped_label
+from atelier.checks.objects.radiator import radiator
+from atelier.checks.objects.shoe import shoe
+from atelier.checks.objects.table import small_table
 
 
 def digest(scene):
