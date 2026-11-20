@@ -48,60 +48,101 @@ def scan(source: str) -> dict:
 
 
 _SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
+_FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
+_LOCAL = "<local>"     # a binding that is not an import (a parameter): shadows, reads nothing
 
 
-def _imports_in(scope) -> dict:
-    """Names bound by imports directly in ``scope`` (not in nested functions or classes), each
-    mapped to the dotted origins it is bound to there, so that `import imageio.v3 as iio2` or
-    `from PIL.Image import open as load_ref` still resolve."""
-    bound: dict[str, set] = {}
+def _own_nodes(scope):
+    """Nodes in ``scope``'s body, not descending into nested functions or classes."""
     body = scope.body if isinstance(scope.body, list) else [scope.body]
     stack = list(body)
     while stack:
         node = stack.pop()
-        if isinstance(node, ast.Import):
-            for a in node.names:
-                if a.asname:
-                    bound.setdefault(a.asname, set()).add(a.name)
-                else:
-                    head = a.name.split(".")[0]
-                    bound.setdefault(head, set()).add(head)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            for a in node.names:
-                bound.setdefault(a.asname or a.name, set()).add(f"{node.module}.{a.name}")
+        yield node
         if not isinstance(node, _SCOPES):
             stack.extend(ast.iter_child_nodes(node))
+
+
+def _import_bindings(node):
+    """(name, dotted origin) pairs an import statement binds, so that
+    `import imageio.v3 as iio2` or `from PIL.Image import open as load_ref` still resolve."""
+    if isinstance(node, ast.Import):
+        for a in node.names:
+            yield (a.asname, a.name) if a.asname else (a.name.split(".")[0], a.name.split(".")[0])
+    elif isinstance(node, ast.ImportFrom) and node.module:
+        for a in node.names:
+            yield a.asname or a.name, f"{node.module}.{a.name}"
+
+
+def _bindings(scope, module_extra):
+    """Names bound directly in ``scope``, each mapped to its import origins (or _LOCAL for a
+    parameter). Imports of names a function declares ``global`` go to ``module_extra``."""
+    bound: dict[str, set] = {}
+    declared_global = set()
+    if isinstance(scope, _FUNCTIONS):
+        args = scope.args
+        for a in args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]:
+            if a is not None:
+                bound.setdefault(a.arg, set()).add(_LOCAL)
+        for node in _own_nodes(scope):
+            if isinstance(node, (ast.Global, ast.Nonlocal)):
+                declared_global.update(node.names if isinstance(node, ast.Global) else ())
+    for node in _own_nodes(scope):
+        for name, origin in _import_bindings(node):
+            target = module_extra if name in declared_global else bound
+            target.setdefault(name, set()).add(origin)
     return bound
 
 
 class _ScopedReads(ast.NodeVisitor):
-    """Resolve each call's head name in its own lexical scope: a local import shadows an outer
-    one only inside the function that makes it (class bodies do not enclose their methods)."""
+    """Resolve each call's head name in its own lexical scope: a local import or parameter
+    shadows an outer import only inside its function (class bodies do not enclose their
+    methods); defaults, decorators and class bases belong to the enclosing scope; an import
+    under ``global`` binds at module level."""
 
     def __init__(self, out):
         self.out = out
         self.stack = []
 
     def visit_Module(self, node):
-        self.stack.append(("module", _imports_in(node)))
-        self.generic_visit(node)
+        extra: dict[str, set] = {}
+        for scope in ast.walk(node):
+            if isinstance(scope, _FUNCTIONS):
+                _bindings(scope, extra)
+        bound = _bindings(node, {})
+        for name, origins in extra.items():
+            bound.setdefault(name, set()).update(origins)
+        self.stack.append(("module", bound))
+        for child in node.body:
+            self.visit(child)
         self.stack.pop()
 
-    def _scoped(self, node, kind):
-        self.stack.append((kind, _imports_in(node)))
-        self.generic_visit(node)
+    def _enter(self, node, kind, body):
+        self.stack.append((kind, _bindings(node, {})))
+        for child in body:
+            self.visit(child)
         self.stack.pop()
+
+    def _header(self, node):
+        args = node.args
+        for item in (getattr(node, "decorator_list", []) + args.defaults
+                     + [d for d in args.kw_defaults if d is not None]):
+            self.visit(item)
 
     def visit_FunctionDef(self, node):
-        self._scoped(node, "function")
+        self._header(node)
+        self._enter(node, "function", node.body)
 
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_Lambda(self, node):
-        self._scoped(node, "function")
+        self._header(node)
+        self._enter(node, "function", [node.body])
 
     def visit_ClassDef(self, node):
-        self._scoped(node, "class")
+        for item in node.decorator_list + node.bases + [k.value for k in node.keywords]:
+            self.visit(item)
+        self._enter(node, "class", node.body)
 
     def _origins(self, head):
         innermost = len(self.stack) - 1
@@ -117,7 +158,7 @@ class _ScopedReads(ast.NodeVisitor):
         name = _dotted(node.func)
         if name:
             head, _, rest = name.partition(".")
-            for origin in sorted(self._origins(head)):
+            for origin in sorted(self._origins(head) - {_LOCAL}):
                 full = origin + ("." + rest if rest else "")
                 *owners, method = full.split(".")
                 if method in IMAGE_READS and IMAGE_MODULES.union({"PIL"}).intersection(owners):

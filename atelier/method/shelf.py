@@ -30,7 +30,7 @@ def _sources(name):
     if (HANDS / name).is_dir():
         root = HANDS / name
         return [(f"{name}/{p.relative_to(root).as_posix()}.txt", p)
-                for p in sorted(root.rglob("*.py")) if "__pycache__" not in p.parts]
+                for p in sorted(root.rglob("*.py")) if p.is_file() and "__pycache__" not in p.parts]
     found = []
     if (HANDS / f"{name}.py").is_file():
         found.append((f"{name}.py.txt", HANDS / f"{name}.py"))

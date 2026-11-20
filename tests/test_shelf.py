@@ -26,6 +26,7 @@ class ShelfTest(unittest.TestCase):
             (hands / "marks" / "inner").mkdir(parents=True)
             (hands / "marks" / "__init__.py").write_text("", encoding="utf-8")
             (hands / "marks" / "inner" / "strokes.py").write_text("x = 1\n", encoding="utf-8")
+            (hands / "marks" / "design.py").mkdir()
             old = shelf.HANDS
             shelf.HANDS = hands
             try:

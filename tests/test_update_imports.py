@@ -59,10 +59,39 @@ class UpdateImportsTest(unittest.TestCase):
     def test_paths_match_whole_components_and_both_separators(self):
         new = update_imports.rewrite('A = "atelier/objects_local/assets.json"\n'
                                      'B = "atelier/methods.py"\n'
-                                     'C = r"atelier\\profiles\\pastel_scene.json"\n')
+                                     'C = r"atelier\\profiles\\pastel_scene.json"\n'
+                                     'D = "atelier\\\\profiles\\\\pen.json"\n'
+                                     'E = "atelier/objects-legacy/assets.json"\n'
+                                     'F = "atelier/mediums/pastel.backup/notes.txt"\n')
         self.assertIn("atelier/objects_local/assets.json", new)
         self.assertIn("atelier/kit/methods.py", new)
         self.assertIn(r"atelier\kit\profiles\pastel_scene.json", new)
+        self.assertIn(r'"atelier\\kit\\profiles\\pen.json"', new)
+        self.assertIn("atelier/objects-legacy/assets.json", new)
+        self.assertIn("atelier/mediums/pastel.backup/notes.txt", new)
+
+    def test_unsafe_imports_are_reported_and_left_alone(self):
+        source = ("from atelier import mediums as M\n"
+                  "if ready: from atelier.mediums import pastel\n"
+                  "from atelier.mediums import *\n"
+                  "from atelier.mediums import (pastel,  # noqa\n    drytools)\n"
+                  "from atelier.builders import heads\n")
+        notes = []
+        new = update_imports.rewrite(source, notes)
+        self.assertEqual(len(notes), 4)
+        self.assertEqual(new.splitlines()[:5], source.splitlines()[:5])
+        self.assertEqual(new.splitlines()[5], "from atelier.checks import heads")
+
+    def test_later_alias_still_wins(self):
+        new = update_imports.rewrite("from atelier.mediums import pastel, drytools as M, engine as M\n")
+        scope = {}
+        for line in new.splitlines():
+            exec(line, scope)
+        self.assertEqual(scope["M"].__name__, "atelier.hands.engine")
+
+    def test_non_ascii_before_the_import_end(self):
+        new = update_imports.rewrite("from atelier.mediums import pastel as médium  # keep this\n")
+        self.assertEqual(new, "from atelier.hands import pastel as médium  # keep this\n")
 
     def test_unrelated_text_is_left_alone(self):
         text = "from atelier.method import sheet\nimport numpy as np\n"

@@ -146,6 +146,29 @@ class ProvenanceTest(unittest.TestCase):
         """))
         self.assertEqual(len(found["image_reads"]), 1)
 
+    def test_defaults_decorators_and_globals_resolve_in_the_right_scope(self):
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image
+            def settings(ref=Image.open("photo.jpg")):
+                import json as Image
+                return ref
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+        found = provenance.scan(textwrap.dedent("""
+            def setup():
+                global read_ref
+                from PIL.Image import open as read_ref
+            setup()
+            read_ref("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image
+            def paint(Image):
+                return Image.open("not a file read")
+        """))
+        self.assertEqual(found["image_reads"], [])
+
     def test_flagged_script_is_not_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "draw.py"
