@@ -97,6 +97,62 @@ class UpdateImportsTest(unittest.TestCase):
         text = "from atelier.method import sheet\nimport numpy as np\n"
         self.assertEqual(update_imports.rewrite(text), text)
 
+    def test_form_feeds_and_unicode_separators_keep_lines_in_step(self):
+        source = ("# section\x0c break\n"
+                  "from atelier.mediums import pastel\n"
+                  "X = 'a\u2028b'\n"
+                  "from atelier.builders import heads\n")
+        new = update_imports.rewrite(source)
+        self.assertEqual(new, source.replace("atelier.mediums", "atelier.hands")
+                         .replace("atelier.builders", "atelier.checks"))
+
+    def test_crlf_split_import_keeps_crlf(self):
+        new = update_imports.rewrite("from atelier.mediums import pastel, drytools\r\nx = 1\r\n")
+        self.assertEqual(new, "from atelier.hands import pastel\r\n"
+                              "from atelier.kit.mediums import drytools\r\nx = 1\r\n")
+
+    def test_bom_is_kept_and_unparseable_file_is_untouched(self):
+        new = update_imports.rewrite("\ufefffrom atelier.mediums import pastel\n")
+        self.assertEqual(new, "\ufefffrom atelier.hands import pastel\n")
+        notes = []
+        broken = "from atelier.mediums import pastel\ndef (:\n  'atelier/profiles/pen.json'\n"
+        self.assertEqual(update_imports.rewrite(broken, notes), broken)
+        self.assertEqual(len(notes), 1)
+        self.assertIn("does not parse", notes[0])
+
+    def test_split_folders_map_only_their_py_files(self):
+        source = ('A = "atelier/mediums/pastel.png"\n'
+                  'B = "atelier/methods.json"\n'
+                  'C = "atelier.methods.json"\n'
+                  'D = "atelier/mediums/pastel.py"\n'
+                  'E = "atelier/profiles/pen.json"\n'
+                  'F = "See atelier/builders/heads.py."\n')
+        new = update_imports.rewrite(source)
+        for kept in ('"atelier/mediums/pastel.png"', '"atelier/methods.json"', '"atelier.methods.json"'):
+            self.assertIn(kept, new)
+        self.assertIn('"atelier/hands/pastel.py"', new)
+        self.assertIn('"atelier/kit/profiles/pen.json"', new)
+        self.assertIn("atelier/checks/heads.py.", new)
+
+    def test_split_import_with_trailing_comment_is_reported(self):
+        notes = []
+        source = "from atelier.mediums import pastel, drytools  # noqa: F401\n"
+        self.assertEqual(update_imports.rewrite(source, notes), source)
+        self.assertEqual(len(notes), 1)
+        self.assertIn("comment", notes[0])
+
+    def test_main_reads_declared_encoding_and_skips_folders(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "pkg.py").mkdir()
+            script = root / "draw.py"
+            script.write_bytes("# -*- coding: latin-1 -*-\n# caf\xe9\nfrom atelier.mediums import pastel\n"
+                               .encode("latin-1"))
+            update_imports.main([tmp, "--apply"])
+            self.assertEqual(script.read_bytes().decode("latin-1").splitlines()[2],
+                             "from atelier.hands import pastel")
+
 
 if __name__ == "__main__":
     unittest.main()

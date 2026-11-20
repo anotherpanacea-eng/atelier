@@ -19,9 +19,9 @@ NOTE = ("# Reading only, from the atelier hands shelf. Study how the medium beha
 
 
 def available() -> list[str]:
-    modules = [p.stem for p in HANDS.glob("*.py") if not p.name.startswith("_")]
+    modules = [p.stem for p in HANDS.glob("*.py") if p.is_file() and not p.name.startswith("_")]
     packages = [p.name for p in HANDS.iterdir() if (p / "__init__.py").is_file()]
-    notes = [p.stem for p in HANDS.glob("*.md")]
+    notes = [p.stem for p in HANDS.glob("*.md") if p.is_file()]
     return sorted(set(modules + packages + notes))
 
 

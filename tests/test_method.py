@@ -169,6 +169,46 @@ class ProvenanceTest(unittest.TestCase):
         """))
         self.assertEqual(found["image_reads"], [])
 
+    def test_class_nested_and_nonlocal_declarations_resolve(self):
+        cases = {
+            "class global": """
+                class Setup:
+                    global read_ref
+                    from PIL.Image import open as read_ref
+                read_ref("photo.jpg")
+            """,
+            "nested global": """
+                def outer(read_ref):
+                    def inner():
+                        global read_ref
+                        from PIL.Image import open as read_ref
+                    inner()
+                    def later():
+                        global read_ref
+                        return read_ref("photo.jpg")
+                    return later()
+            """,
+            "nonlocal": """
+                def outer():
+                    read_ref = None
+                    def setup():
+                        nonlocal read_ref
+                        from PIL.Image import open as read_ref
+                    setup()
+                    return read_ref("photo.jpg")
+            """,
+            "annotation": """
+                from PIL import Image
+                def paint(ref: type(Image.open("photo.jpg"))) -> type(Image.open("b.jpg")):
+                    import json as Image
+                    return ref
+            """,
+        }
+        for label, source in cases.items():
+            with self.subTest(label):
+                found = provenance.scan(textwrap.dedent(source))
+                self.assertEqual(len(found["image_reads"]), 2 if label == "annotation" else 1, label)
+
     def test_flagged_script_is_not_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "draw.py"

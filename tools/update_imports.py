@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import argparse
 import ast
+import io
 import re
 import shutil
 import sys
+import tokenize
 from pathlib import Path
 
 HANDS = {"engine", "pastel"}
@@ -39,14 +41,20 @@ def new_module(dotted: str) -> str | None:
 
 
 OLD_PACKAGES = ("atelier.builders", "atelier.mediums")
+# Folders whose members moved apart, and single modules: only their .py files moved.
+SPLIT = {"atelier.builders", "atelier.mediums", "atelier.methods"}
+FILE_SUFFIXES = ("py", "json", "md", "txt", "png", "jpg")
 _OLD = r"(?:builders|mediums|objects|harness|methods|profiles|brush|npr)"
 _NAME = r"[A-Za-z_][A-Za-z_0-9]*"
 # A path component ends at a separator, a quote, whitespace, a bracket or the end of the text,
-# or at a known file suffix (so 'objects-legacy' and 'pastel.backup' are left alone).
-_END = r"(?=(?:\.(?:py|json|md|txt|png|jpg))?(?:[\s'\"`)\]>,;:]|$|\\|/))"
+# or at a full stop that ends a sentence, after an optional known file suffix (so
+# 'objects-legacy' and 'pastel.backup' are left alone).
+_BOUNDARY = r"(?:[\s'\"`)\]>,;:]|$|\\|/|\.(?=[\s'\"`)\]]|$))"
+_SUFFIX = r"\.(?:" + "|".join(FILE_SUFFIXES) + r")"
 _DOTTED = re.compile(r"(?<![\w.\-])atelier\." + _OLD + r"(?:\." + _NAME + r")*(?![\w\-])")
 _SEP = r"(/|\\\\|\\)"
-_SLASHED = re.compile(r"(?<![\w.\-])atelier" + _SEP + _OLD + r"(?:(?:/|\\\\|\\)" + _NAME + r")*" + _END)
+_SLASHED = re.compile(r"(?<![\w.\-])atelier" + _SEP + _OLD + r"(?:(?:/|\\\\|\\)" + _NAME + r")*"
+                      r"(?P<suffix>" + _SUFFIX + r")?(?=" + _BOUNDARY + r")")
 
 
 def _from_text(module: str, items, indent: str):
@@ -98,6 +106,9 @@ def _touches_old(node) -> bool:
     return any(new_module(n) or n in OLD_PACKAGES for n in names)
 
 
+_LINES = re.compile(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+\Z")
+
+
 def _col(line: str, byte_offset: int) -> int:
     """AST columns count UTF-8 bytes; turn one into a str index for ``line``."""
     return len(line.encode("utf-8")[:byte_offset].decode("utf-8", errors="ignore"))
@@ -110,59 +121,88 @@ def rewrite(text: str, notes: list | None = None) -> str:
     statement has its lines to itself and no comments inside it. Anything else that names an old
     module (a shared line, comments inside a parenthesised import, a wildcard or bare import of a
     package whose members moved apart) is left as written and reported in ``notes``. Other text
-    (docstrings, strings, comments) maps dotted and slashed paths by whole components."""
+    (docstrings, strings, comments) maps dotted and slashed paths by whole components. A file that
+    does not parse comes back unchanged, with a note."""
     notes = notes if notes is not None else []
-    lines = text.splitlines(keepends=True)
+    bom = "\ufeff" if text.startswith("\ufeff") else ""
+    body = text[len(bom):]
     try:
-        tree = ast.parse(text)
-    except SyntaxError:
-        tree = None
+        tree = ast.parse(body)
+    except (SyntaxError, ValueError) as err:
+        notes.append(f"{getattr(err, 'lineno', None) or 1}: file does not parse, so nothing in it "
+                     "was changed")
+        return text
+    # Python's own physical lines: str.splitlines() also breaks at form feeds and Unicode line
+    # separators, which would put AST line numbers out of step with the list.
+    lines = _LINES.findall(body)
     spans, keep = [], set()
-    if tree is not None:
-        for node in ast.walk(tree):
-            if not isinstance(node, (ast.Import, ast.ImportFrom)) or not _touches_old(node):
-                continue
-            first, last = node.lineno - 1, node.end_lineno - 1
-            head, tail = lines[first], lines[last]
-            start, stop = _col(head, node.col_offset), _col(tail, node.end_col_offset)
-            inner = "".join(lines[first:last + 1])
-            inner_comment = "#" in inner[start:len(inner) - (len(tail) - stop)]
-            if head[:start].strip() or tail[stop:].split("#")[0].strip() or inner_comment:
-                notes.append(f"{node.lineno}: import shares its line or holds comments; edit by hand")
-                keep.update(range(first, last + 1))
-                continue
-            replacement, note = _import_text(node, head[:start])
-            if note:
-                notes.append(f"{node.lineno}: {note}; edit by hand")
-                keep.update(range(first, last + 1))
-                continue
-            if replacement is None:
-                continue
-            rest = tail[stop:]
-            comment = rest.rstrip("\r\n").strip()
-            newline = rest[len(rest.rstrip("\r\n")):]
-            replacement += (f"  {comment}" if comment else "") + newline
-            spans.append((first, last, replacement))
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.Import, ast.ImportFrom)) or not _touches_old(node):
+            continue
+        first, last = node.lineno - 1, node.end_lineno - 1
+        head, tail = lines[first], lines[last]
+        start, stop = _col(head, node.col_offset), _col(tail, node.end_col_offset)
+        inner = "".join(lines[first:last + 1])
+        inner_comment = "#" in inner[start:len(inner) - (len(tail) - stop)]
+        if head[:start].strip() or tail[stop:].split("#")[0].strip() or inner_comment:
+            notes.append(f"{node.lineno}: import shares its line or holds comments; edit by hand")
+            keep.update(range(first, last + 1))
+            continue
+        replacement, note = _import_text(node, head[:start])
+        if note:
+            notes.append(f"{node.lineno}: {note}; edit by hand")
+            keep.update(range(first, last + 1))
+            continue
+        if replacement is None:
+            continue
+        rest = tail[stop:]
+        comment = rest.rstrip("\r\n").strip()
+        if comment and "\n" in replacement:
+            notes.append(f"{node.lineno}: import splits in two and carries a comment; "
+                         "edit by hand")
+            keep.update(range(first, last + 1))
+            continue
+        newline = rest[len(rest.rstrip("\r\n")):]
+        replacement = replacement.replace("\n", newline or "\n")
+        replacement += (f"  {comment}" if comment else "") + newline
+        spans.append((first, last, replacement))
     for first, last, replacement in spans:
         # Same number of list slots, so line numbers in ``keep`` stay valid.
         lines[first:last + 1] = [replacement] + [""] * (last - first)
     # Map paths in the remaining text, but never inside an import left for a person.
-    return "".join(line if i in keep else _paths(line) for i, line in enumerate(lines))
+    return bom + "".join(line if i in keep else _paths(line) for i, line in enumerate(lines))
+
+
+def _dotted(match) -> str:
+    """atelier.mediums.pastel style names. 'atelier.methods.json' names a file that never moved."""
+    name = match.group(0)
+    if name.rsplit(".", 1)[-1] in FILE_SUFFIXES:
+        return name
+    return new_module(name) or name
 
 
 def _paths(text: str) -> str:
-    text = _DOTTED.sub(lambda m: new_module(m.group(0)) or m.group(0), text)
+    text = _DOTTED.sub(_dotted, text)
     return _SLASHED.sub(_slashed, text)
 
 
 def _slashed(match) -> str:
-    """atelier/mediums/pastel.py and atelier\\profiles\\x.json style paths; unmapped ones stay."""
-    path, sep = match.group(0), match.group(1)
-    parts = re.split(r"/|\\\\|\\", path)
+    """atelier/mediums/pastel.py and atelier\\profiles\\x.json style paths; unmapped ones stay.
+
+    Folders that moved whole (objects, harness, profiles, brush, npr) map by prefix. From the
+    folders that split (builders, mediums) and for methods.py, only the .py module files moved,
+    so a path maps only when it names one of those files exactly."""
+    path, sep, suffix = match.group(0), match.group(1), match.group("suffix") or ""
+    parts = re.split(r"/|\\\\|\\", path[:len(path) - len(suffix)])
+    split = ".".join(parts[:2]) in SPLIT or ".".join(parts[:3]) in SPLIT
+    if split:
+        exact = len(parts) == (2 if parts[1] == "methods" else 3)
+        moved = new_module(".".join(parts)) if exact and suffix == ".py" else None
+        return sep.join(moved.split(".")) + suffix if moved else path
     for end in range(len(parts), 1, -1):
         moved = new_module(".".join(parts[:end]))
         if moved:
-            return sep.join(moved.split(".") + parts[end:])
+            return sep.join(moved.split(".") + parts[end:]) + suffix
     return path
 
 
@@ -173,8 +213,14 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     changed = 0
     for root in args.dirs:
-        for path in sorted(Path(root).rglob("*.py")):
-            old = path.read_text(encoding="utf-8", errors="surrogateescape")
+        for path in sorted(p for p in Path(root).rglob("*.py") if p.is_file()):
+            raw = path.read_bytes()
+            try:
+                encoding = tokenize.detect_encoding(io.BytesIO(raw).readline)[0]
+                old = raw.decode(encoding)
+            except (SyntaxError, LookupError, UnicodeDecodeError) as err:
+                print(f"{path}: cannot decode ({err}); left unchanged: needs a manual edit")
+                continue
             notes: list[str] = []
             new = rewrite(old, notes)
             for note in notes:
@@ -185,7 +231,7 @@ def main(argv=None) -> int:
             print(path)
             if args.apply:
                 shutil.copy2(path, path.with_name(path.name + ".bak"))
-                path.write_text(new, encoding="utf-8", errors="surrogateescape")
+                path.write_bytes(new.encode(encoding))
     print(f"{changed} file(s) {'rewritten' if args.apply else 'would change'}", file=sys.stderr)
     return 0
 

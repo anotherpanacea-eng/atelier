@@ -48,7 +48,6 @@ def scan(source: str) -> dict:
 
 
 _SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
-_FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 _LOCAL = "<local>"     # a binding that is not an import (a parameter): shadows, reads nothing
 
 
@@ -74,84 +73,137 @@ def _import_bindings(node):
             yield a.asname or a.name, f"{node.module}.{a.name}"
 
 
-def _bindings(scope, module_extra):
-    """Names bound directly in ``scope``, each mapped to its import origins (or _LOCAL for a
-    parameter). Imports of names a function declares ``global`` go to ``module_extra``."""
-    bound: dict[str, set] = {}
-    declared_global = set()
-    if isinstance(scope, _FUNCTIONS):
-        args = scope.args
-        for a in args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]:
-            if a is not None:
-                bound.setdefault(a.arg, set()).add(_LOCAL)
-        for node in _own_nodes(scope):
-            if isinstance(node, (ast.Global, ast.Nonlocal)):
-                declared_global.update(node.names if isinstance(node, ast.Global) else ())
-    for node in _own_nodes(scope):
-        for name, origin in _import_bindings(node):
-            target = module_extra if name in declared_global else bound
-            target.setdefault(name, set()).add(origin)
-    return bound
+class _Scope:
+    """One lexical scope: what it binds itself and what it declares global or nonlocal."""
+
+    def __init__(self, node, parent):
+        self.node, self.parent = node, parent
+        self.kind = ("module" if isinstance(node, ast.Module)
+                     else "class" if isinstance(node, ast.ClassDef) else "function")
+        self.bound: dict[str, set] = {}
+        self.stores: set[str] = set()
+        self.globals: set[str] = set()
+        self.nonlocals: set[str] = set()
+        if self.kind == "function":
+            args = node.args
+            for a in args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]:
+                if a is not None:
+                    self.bound.setdefault(a.arg, set()).add(_LOCAL)
+        for own in _own_nodes(node):
+            if isinstance(own, ast.Global):
+                self.globals.update(own.names)
+            elif isinstance(own, ast.Nonlocal):
+                self.nonlocals.update(own.names)
+            elif isinstance(own, ast.Name) and isinstance(own.ctx, ast.Store):
+                self.stores.add(own.id)
+            elif isinstance(own, _SCOPES) and not isinstance(own, ast.Lambda):
+                self.stores.add(own.name)
+
+    def module(self):
+        scope = self
+        while scope.parent is not None:
+            scope = scope.parent
+        return scope
+
+    def nonlocal_owner(self, name):
+        """The enclosing function scope that owns ``name`` for a ``nonlocal`` declaration."""
+        scope, fallback = self.parent, None
+        while scope is not None and scope.kind != "module":
+            if scope.kind == "function":
+                fallback = fallback or scope
+                if name not in scope.nonlocals and (name in scope.bound or name in scope.stores):
+                    return scope
+            scope = scope.parent
+        return fallback or self.module()
+
+
+def _scopes(tree):
+    """{id(node): _Scope} for the module and every function, lambda and class in it, with each
+    import attached to the scope that owns the name it binds (``global`` goes to the module,
+    ``nonlocal`` to the enclosing function that owns the name)."""
+    scopes = {id(tree): _Scope(tree, None)}
+    stack = [(tree, scopes[id(tree)])]
+    while stack:
+        node, scope = stack.pop()
+        for own in _own_nodes(node):
+            if isinstance(own, _SCOPES):
+                child = _Scope(own, scope)
+                scopes[id(own)] = child
+                stack.append((own, child))
+    for scope in scopes.values():
+        for own in _own_nodes(scope.node):
+            for name, origin in _import_bindings(own):
+                if name in scope.globals:
+                    owner = scope.module()
+                elif name in scope.nonlocals:
+                    owner = scope.nonlocal_owner(name)
+                else:
+                    owner = scope
+                owner.bound.setdefault(name, set()).add(origin)
+    return scopes
 
 
 class _ScopedReads(ast.NodeVisitor):
     """Resolve each call's head name in its own lexical scope: a local import or parameter
     shadows an outer import only inside its function (class bodies do not enclose their
-    methods); defaults, decorators and class bases belong to the enclosing scope; an import
-    under ``global`` binds at module level."""
+    methods); decorators, defaults, annotations and class bases belong to the enclosing scope;
+    a name declared ``global`` resolves at module level and one declared ``nonlocal`` in the
+    enclosing function."""
 
     def __init__(self, out):
         self.out = out
         self.stack = []
+        self.scopes = {}
 
     def visit_Module(self, node):
-        extra: dict[str, set] = {}
-        for scope in ast.walk(node):
-            if isinstance(scope, _FUNCTIONS):
-                _bindings(scope, extra)
-        bound = _bindings(node, {})
-        for name, origins in extra.items():
-            bound.setdefault(name, set()).update(origins)
-        self.stack.append(("module", bound))
-        for child in node.body:
-            self.visit(child)
-        self.stack.pop()
+        self.scopes = _scopes(node)
+        self._enter(node, node.body)
 
-    def _enter(self, node, kind, body):
-        self.stack.append((kind, _bindings(node, {})))
+    def _enter(self, node, body):
+        self.stack.append(self.scopes[id(node)])
         for child in body:
             self.visit(child)
         self.stack.pop()
 
     def _header(self, node):
         args = node.args
-        for item in (getattr(node, "decorator_list", []) + args.defaults
-                     + [d for d in args.kw_defaults if d is not None]):
+        items = list(getattr(node, "decorator_list", [])) + args.defaults
+        items += [d for d in args.kw_defaults if d is not None]
+        for a in args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]:
+            if a is not None and a.annotation is not None:
+                items.append(a.annotation)
+        if getattr(node, "returns", None) is not None:
+            items.append(node.returns)
+        for item in items:
             self.visit(item)
 
     def visit_FunctionDef(self, node):
         self._header(node)
-        self._enter(node, "function", node.body)
+        self._enter(node, node.body)
 
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_Lambda(self, node):
         self._header(node)
-        self._enter(node, "function", [node.body])
+        self._enter(node, [node.body])
 
     def visit_ClassDef(self, node):
         for item in node.decorator_list + node.bases + [k.value for k in node.keywords]:
             self.visit(item)
-        self._enter(node, "class", node.body)
+        self._enter(node, node.body)
 
     def _origins(self, head):
         innermost = len(self.stack) - 1
         for i in range(innermost, -1, -1):
-            kind, bound = self.stack[i]
-            if kind == "class" and i != innermost:
+            scope = self.stack[i]
+            if scope.kind == "class" and i != innermost:
                 continue
-            if head in bound:
-                return bound[head]
+            if head in scope.globals:
+                return scope.module().bound.get(head, {head})
+            if head in scope.nonlocals:
+                continue
+            if head in scope.bound:
+                return scope.bound[head]
         return {head}
 
     def visit_Call(self, node):
