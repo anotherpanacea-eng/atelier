@@ -2,8 +2,8 @@
 
     python -m atelier.method.shelf STUDY_DIR [engine pastel ...]
 
-With no names, every hand is copied. A module lands as ``<name>.py.txt`` under ``STUDY_DIR/hands/``
-and a package as ``<name>/<file>.py.txt``,
+With no names, every hand is copied. A module lands as ``<name>.py.txt`` under ``STUDY_DIR/hands/``,
+a package as ``<name>/<file>.py.txt`` and a written note (``<name>.md``) as itself,
 with a note on top, so the painter reads how a medium behaves (how paint drags, how a stick
 catches the tooth) without a module it could import. Nothing from ``checks`` or ``kit`` is
 shelved: render profiles in reach make a painter describe shapes instead of drawing them.
@@ -21,14 +21,20 @@ NOTE = ("# Reading only, from the atelier hands shelf. Study how the medium beha
 def available() -> list[str]:
     modules = [p.stem for p in HANDS.glob("*.py") if not p.name.startswith("_")]
     packages = [p.name for p in HANDS.iterdir() if (p / "__init__.py").is_file()]
-    return sorted(modules + packages)
+    notes = [p.stem for p in HANDS.glob("*.md")]
+    return sorted(set(modules + packages + notes))
 
 
 def _sources(name):
     """(relative output name, source path) for one hand."""
     if (HANDS / name).is_dir():
         return [(f"{name}/{p.name}.txt", p) for p in sorted((HANDS / name).glob("*.py"))]
-    return [(f"{name}.py.txt", HANDS / f"{name}.py")]
+    found = []
+    if (HANDS / f"{name}.py").is_file():
+        found.append((f"{name}.py.txt", HANDS / f"{name}.py"))
+    if (HANDS / f"{name}.md").is_file():
+        found.append((f"{name}.md", HANDS / f"{name}.md"))
+    return found
 
 
 def shelve(study_dir, names=None) -> list[Path]:
@@ -45,7 +51,8 @@ def shelve(study_dir, names=None) -> list[Path]:
         for relative, source in _sources(name):
             target = out / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(NOTE + source.read_text(encoding="utf-8"), encoding="utf-8")
+            text = source.read_text(encoding="utf-8")
+            target.write_text(text if source.suffix == ".md" else NOTE + text, encoding="utf-8")
             written.append(target)
     return written
 
