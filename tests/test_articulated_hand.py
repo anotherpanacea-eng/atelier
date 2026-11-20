@@ -2,9 +2,9 @@ import unittest
 
 import numpy as np
 
-from atelier.builders.articulated_hand import _ellipsoid, _over, _shaft, build_hand
-from atelier.builders.heads import hand
-from atelier.harness.compare_hands import comparison
+from atelier.checks.articulated_hand import _ellipsoid, _over, _shaft, build_hand
+from atelier.checks.heads import hand
+from atelier.kit.harness.compare_hands import comparison
 
 
 class ArticulatedHandTests(unittest.TestCase):

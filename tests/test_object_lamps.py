@@ -3,14 +3,14 @@ import unittest
 
 import numpy as np
 
-from atelier.builders import object_kit_room as R
-from atelier.objects import palette as P
-from atelier.objects.camera import Camera
-from atelier.objects.chair import chair
-from atelier.objects.framing import fit_camera, frame_report, out_of_frame
-from atelier.objects.glass import drinking_glass, glass_bottle
-from atelier.objects.kit import render_items
-from atelier.objects.lighting import Lamp, falloff, irradiance, occluded
+from atelier.checks import object_kit_room as R
+from atelier.checks.objects import palette as P
+from atelier.checks.objects.camera import Camera
+from atelier.checks.objects.chair import chair
+from atelier.checks.objects.framing import fit_camera, frame_report, out_of_frame
+from atelier.checks.objects.glass import drinking_glass, glass_bottle
+from atelier.checks.objects.kit import render_items
+from atelier.checks.objects.lighting import Lamp, falloff, irradiance, occluded
 
 
 def digest(scene):

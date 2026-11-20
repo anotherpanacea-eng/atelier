@@ -1,17 +1,17 @@
 # Bedding: beds, covers and pillows with body impressions
 
-`atelier.objects.bedding.bed` builds a bed for the object kit: a frame and headboard, a mattress
+`atelier.checks.objects.bedding.bed` builds a bed for the object kit: a frame and headboard, a mattress
 in its fitted sheet, one cover (a duvet or a thin blanket) and pillows. Covers can be tucked tight
 or hang loose, and either half can be thrown back. A simple body pose, which is never drawn,
 presses hollows into the mattress and the covers, raises the cover over a sleeper, and dents the
 pillow under its head.
 
 ```python
-from atelier.objects.bedding import Body, Crease, Pillow, bed
-from atelier.objects.camera import Camera
-from atelier.objects.lighting import Lamp
-from atelier.objects.room import floor, wall
-from atelier.objects.softshade import soft_render
+from atelier.checks.objects.bedding import Body, Crease, Pillow, bed
+from atelier.checks.objects.camera import Camera
+from atelier.checks.objects.lighting import Lamp
+from atelier.checks.objects.room import floor, wall
+from atelier.checks.objects.softshade import soft_render
 
 item = bed((0, 0, 2.3), 180,                      # head against a wall at z = 2.3, foot toward the eye
            cover="duvet", tuck=(False, False),
@@ -24,8 +24,14 @@ scene = soft_render(Camera((.35, 1.75, -.55), (-.05, .48, 1.35), vfov=46), [item
 ```
 
 The Scene paints in any Scene medium, for example
-`atelier.mediums.scene_pastel.paint_from_scene(scene, "pastel_photo", path, parts=[...])` or
-`atelier.mediums.scene_oil.paint_from_scene(scene, "oil_photo", path, parts=[...])`.
+`atelier.kit.mediums.scene_pastel.paint_from_scene(scene, "pastel_photo", path, parts=[...])` or
+`atelier.kit.mediums.scene_oil.paint_from_scene(scene, "oil_photo", path, parts=[...])`.
+
+## Under the brief-packet method
+
+These are reference props in `atelier/checks/objects/`. Render one to check how cloth falls,
+folds or takes a body's weight, then let the painter draw it its own way. Never trace one.
+Painting the Scene through a kit medium is for kit work the owner asks for by name.
 
 ## Coordinates
 
@@ -61,7 +67,7 @@ creases toward the corners and edges.
 ## Soft shading
 
 The renderer lights each triangle by its own normal, which shows facets on cloth at a close
-crop. The cloth meshes carry per-vertex normals, and `soft_render` (in `atelier.objects.softshade`)
+crop. The cloth meshes carry per-vertex normals, and `soft_render` (in `atelier.checks.objects.softshade`)
 re-lights their pixels with normals interpolated across each triangle, using the same ambient,
 key light, lamps, colours and cast shadows. `soften` (pixels) blurs each lamp's shadow edge on the
 cloth a little. Ids, depth and form are left as rendered, and so is every other part. A plain
@@ -74,8 +80,8 @@ instead of testing it again. An 800 x 600 bedroom takes three to six minutes on 
 
 ## Demo
 
-`py -3.12 -m atelier.harness.compare_bedding --out out/bedding` renders three bedrooms from
-`atelier.builders.object_bedroom` and writes `docs/bedding.jpg`: an impression pressed into
+`py -3.12 -m atelier.kit.harness.compare_bedding --out out/bedding` renders three bedrooms from
+`atelier.checks.object_bedroom` and writes `docs/bedding.jpg`: an impression pressed into
 tight covers beside a covered sleeper; one half made and the other used; a close view of a dented
 pillow. Rows: the Scene's colours, scene pastel, scene oil, then close crops.
 

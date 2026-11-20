@@ -2,10 +2,10 @@ import unittest
 
 import numpy as np
 
-from atelier.builders.object_room import CAMERA, SECOND_CAMERA, room_meshes
-from atelier.mediums.pastel import lab2rgb
-from atelier.objects import room
-from atelier.objects.camera import Camera, Mesh, Pane, _linear, _srgb, render_scene
+from atelier.checks.object_room import CAMERA, SECOND_CAMERA, room_meshes
+from atelier.hands.pastel import lab2rgb
+from atelier.checks.objects import room
+from atelier.checks.objects.camera import Camera, Mesh, Pane, _linear, _srgb, render_scene
 
 
 def quad(name, z, x0, x1, y0, y1, color=(.75,.65,.5)):

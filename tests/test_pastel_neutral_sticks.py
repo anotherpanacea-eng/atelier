@@ -4,9 +4,9 @@ import unittest
 import numpy as np
 from scipy import ndimage as ndi
 
-from atelier.builders import scene_kit
-from atelier.harness.compare_pastel_neutral import GREY_CARD, neutral_room, profile
-from atelier.mediums import pastel
+from atelier.kit import scene_kit
+from atelier.kit.harness.compare_pastel_neutral import GREY_CARD, neutral_room, profile
+from atelier.hands import pastel
 
 
 def _render(neutral, paper=None, size=(240, 180), seed=4):

@@ -2,11 +2,11 @@ import unittest
 
 import numpy as np
 
-from atelier.builders import object_kit_room as R
-from atelier.objects.camera import Camera
-from atelier.objects.kit import render_items
-from atelier.mediums import scene_splat as SP
-from atelier.mediums.pastel import lab2rgb
+from atelier.checks import object_kit_room as R
+from atelier.checks.objects.camera import Camera
+from atelier.checks.objects.kit import render_items
+from atelier.kit.mediums import scene_splat as SP
+from atelier.hands.pastel import lab2rgb
 
 W, H = 120, 90
 

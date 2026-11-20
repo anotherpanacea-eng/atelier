@@ -3,12 +3,12 @@ import unittest
 
 import numpy as np
 
-from atelier.objects.bedding import Body, Crease, Pillow, _crease_field, bed
-from atelier.objects.camera import Camera, Mesh
-from atelier.objects.kit import render_items
-from atelier.objects.lighting import Lamp
-from atelier.objects.room import floor, wall
-from atelier.objects.softshade import soft_render, vertex_normals
+from atelier.checks.objects.bedding import Body, Crease, Pillow, _crease_field, bed
+from atelier.checks.objects.camera import Camera, Mesh
+from atelier.checks.objects.kit import render_items
+from atelier.checks.objects.lighting import Lamp
+from atelier.checks.objects.room import floor, wall
+from atelier.checks.objects.softshade import soft_render, vertex_normals
 
 RES = .04
 
@@ -198,7 +198,7 @@ class SoftShade(unittest.TestCase):
         item = bed((0, 0, 2.6), 180, res=.05, hollows=[Body(x=-.36)])
         kw = dict(extra=self.room, ambient=.1, key=0)
         one = soft_render(self.cam, [item], 60, 45, lamps=[self.lamp], soften=0, **kw)
-        from atelier.objects import softshade
+        from atelier.checks.objects import softshade
         scene = render_items(self.cam, [item], 60, 45, lamps=[self.lamp], **kw)
         softshade.reshade(scene, self.cam, list(self.room) + item.meshes, lamps=[self.lamp], ambient=.1,
                           key=0, soften=0, readback=False)
@@ -212,7 +212,7 @@ class SoftShade(unittest.TestCase):
         self.assertEqual(digest(a), digest(b))
 
     def test_vertex_normals_weld_a_smooth_tube(self):
-        from atelier.objects.geometry import Parts, tube
+        from atelier.checks.objects.geometry import Parts, tube
         parts = Parts()
         tube(parts, [(0, 0, 0), (0, 1, 0)], .1, (.5, .5, .5), n=12)
         m = parts.mesh("t")

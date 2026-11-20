@@ -1,6 +1,6 @@
 # Splat (experimental medium)
 
-`atelier/mediums/scene_splat.py` draws a perspective object-kit Scene as procedurally generated
+`atelier/kit/mediums/scene_splat.py` draws a perspective object-kit Scene as procedurally generated
 surfels pushed through a Gaussian-splat-style rasteriser, then optionally pixelated and degraded
 in screen space.
 
@@ -76,8 +76,8 @@ Sizes are in pixels at the reference width of 580 and scale with the picture's w
 
 ```python
 from PIL import Image
-from atelier.builders import object_kit_room as R
-from atelier.mediums.scene_splat import render_splat
+from atelier.checks import object_kit_room as R
+from atelier.kit.mediums.scene_splat import render_splat
 
 scene = R.interior_scene(580, 435)                 # any kit.render_items / camera.render_scene Scene
 rgb = render_splat(scene, preset="cctv", seed=1, accent=("coat",))    # (435, 580, 3) uint8
@@ -87,9 +87,9 @@ Image.fromarray(rgb).save("room_cctv.png")
 Your own room, built the way `object_kit_room` builds one:
 
 ```python
-from atelier.objects.camera import Camera
-from atelier.objects.kit import render_items
-from atelier.builders.object_kit_room import neutral_room, chair_with_drape, plinth
+from atelier.checks.objects.camera import Camera
+from atelier.checks.objects.kit import render_items
+from atelier.checks.object_kit_room import neutral_room, chair_with_drape, plinth
 
 cam = Camera((.5, 1.15, -.5), (0, .6, .9), vfov=48)
 scene = render_items(cam, [chair_with_drape(), plinth((.5, 1.0))], 580, 435, extra=neutral_room())
@@ -99,7 +99,7 @@ rgb = render_splat(scene, "pointillist", seed=7, accent=("drape",), spacing=4.0,
 Plain buffers work too: a dict with `"depth"` (H x W camera-axis metres, `inf` where nothing),
 `"color"` (H x W x 3 sRGB: integers 0..255, or floats in [0,1]; floats above 1 are read as
 0..255) or `"lab"`, `"camera"` (an
-`atelier.objects.camera.Camera` matching the buffers), and optionally `"ids"`, `"form"` (screen
+`atelier.checks.objects.camera.Camera` matching the buffers), and optionally `"ids"`, `"form"` (screen
 angle of the form direction in radians, image y down) and `"parts"` (name to id, for `accent`).
 
 `surfels(scene, preset, seed)` returns the sampled discs (position, normal, tangent, radii, colour)
@@ -108,7 +108,7 @@ and timings.
 
 Regenerate the sheet (writes into `--out`; copy the sheet to `docs/`):
 
-    py -3.12 -m atelier.harness.compare_splat --out out/splat
+    py -3.12 -m atelier.kit.harness.compare_splat --out out/splat
 
 Test: `py -3.12 -m unittest tests.test_scene_splat` (about 6 s).
 

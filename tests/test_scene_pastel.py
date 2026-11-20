@@ -7,11 +7,11 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-from atelier.builders.scene_kit import Scene, lch
-from atelier.harness.compare_pen import fixture
-from atelier.harness.scenes import _from_masks
-from atelier.mediums import pastel
-from atelier.mediums.scene_pastel import paint_from_scene
+from atelier.kit.scene_kit import Scene, lch
+from atelier.kit.harness.compare_pen import fixture
+from atelier.kit.harness.scenes import _from_masks
+from atelier.hands import pastel
+from atelier.kit.mediums.scene_pastel import paint_from_scene
 
 
 class ScenePastelTests(unittest.TestCase):
