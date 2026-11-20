@@ -89,7 +89,7 @@ class ProvenanceTest(unittest.TestCase):
     def test_scan_flags_image_reads_network_and_kit(self):
         found = provenance.scan(textwrap.dedent("""
             import urllib.request
-            from atelier.builders.scene_kit import Scene
+            from atelier.kit.scene_kit import Scene
             from PIL import Image
             ref = Image.open("photo.jpg")
         """))
@@ -107,6 +107,28 @@ class ProvenanceTest(unittest.TestCase):
             read_image("study.png")
         """))
         self.assertEqual(len(found["image_reads"]), 3)
+
+    def test_in_memory_picture_is_clean_and_reproduced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script, outs = self._write(tmp, """
+                import numpy as np
+                from PIL import Image
+                px = np.random.default_rng(3).integers(0, 255, (32, 24, 3), dtype=np.uint8)
+                Image.frombuffer("RGB", (24, 32), px.tobytes(), "raw", "RGB", 0, 1).save("cover.png")
+            """)
+            report = provenance.check(script, outs)
+        self.assertTrue(report["clean"])
+        self.assertTrue(report["reproduced"])
+
+    def test_local_rebinding_does_not_hide_a_module_level_read(self):
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image
+            def money():
+                import decimal as Image
+                return Image.Decimal("1")
+            ref = Image.open("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
 
     def test_flagged_script_is_not_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:
