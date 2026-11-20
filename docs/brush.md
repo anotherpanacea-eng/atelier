@@ -1,4 +1,4 @@
-# Loaded brush (`atelier.brush`)
+# Loaded brush (`atelier.hands.brush`)
 
 A library for painting oil from your own script: a brush that carries paint from stroke to
 stroke, picks up what it drags through and dirties, mixes colours as pigments
@@ -16,10 +16,17 @@ passage under a low light; hair locks along a flow field and a sphere modelled w
 across and along its form, glazed warm on the turn and cool in shadow. Row 3: a procedural
 still life auto-painted coarse to fine, and a close crop at 2x.
 
+## Under the brief-packet method
+
+This is a hand: reading for a painter's study folder (`python -m atelier.method.shelf STUDY_DIR brush`).
+A painter learns from it how a loaded brush carries, dirties and runs dry, then writes its own
+strokes. `OilCanvas.autopaint` paints from a guide image, which traces, so it is off-limits for a
+method picture. Use it only for kit work the owner asks for by name.
+
 ## Usage
 
 ```python
-from atelier.brush import OilCanvas, Brush, hair_locks, form_strokes, sample
+from atelier.hands.brush import OilCanvas, Brush, hair_locks, form_strokes, sample
 
 cv = OilCanvas(900, 650, ground=(0.55, 0.45, 0.35), weave=3.0, irregular=0.6, seed=1)
 br = Brush(30, shape="filbert", seed=2).load((0.93, 0.88, 0.78), amount=1.0, clean=0.7)
@@ -30,7 +37,7 @@ cv.autopaint(target_srgb, radii=(20, 10, 5, 3), impasto=0.6, seed=1)
 img = cv.render_raking(azimuth=135, elevation=25)       # uint8 sRGB
 ```
 
-`python -m atelier.harness.compare_brush --out docs/brush.png` rebuilds the sheet (about three
+`python -m atelier.kit.harness.compare_brush --out docs/brush.png` rebuilds the sheet (about three
 minutes; the still life is most of it). `--plates DIR` writes each panel at full size.
 
 ## Pieces

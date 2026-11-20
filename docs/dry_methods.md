@@ -1,6 +1,6 @@
 # Atelier method studies
 
-Run `python -m atelier.harness.compare_methods --out out/dry_methods`
+Run `python -m atelier.kit.harness.compare_methods --out out/dry_methods`
 to generate the [control and candidate panels](dry_methods_comparison.png).
 
 | Method | What it changes | Inputs |

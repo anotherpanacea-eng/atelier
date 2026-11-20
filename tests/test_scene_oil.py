@@ -8,10 +8,10 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-from atelier.builders.scene_kit import Scene, lch
-from atelier.harness.scenes import _from_masks
-from atelier.mediums import photopaint
-from atelier.mediums.scene_oil import _native_pixels, paint_from_scene
+from atelier.kit.scene_kit import Scene, lch
+from atelier.kit.harness.scenes import _from_masks
+from atelier.kit.mediums import photopaint
+from atelier.kit.mediums.scene_oil import _native_pixels, paint_from_scene
 
 
 class SceneOilTests(unittest.TestCase):

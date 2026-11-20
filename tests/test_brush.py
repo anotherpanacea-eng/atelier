@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from atelier.brush import Brush, OilCanvas, form_strokes, hair_locks, km, plan_strokes
-from atelier.harness.brush_scenes import sphere
+from atelier.hands.brush import Brush, OilCanvas, form_strokes, hair_locks, km, plan_strokes
+from atelier.kit.harness.brush_scenes import sphere
 
 
 def _wet_canvas(seed=1):

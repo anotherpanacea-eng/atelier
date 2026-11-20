@@ -6,9 +6,9 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-from atelier.harness.compare_pen import fixture
-from atelier.mediums import linework
-from atelier.mediums.scene_burin import BUNDLED_PROFILE, draw_from_scene
+from atelier.kit.harness.compare_pen import fixture
+from atelier.kit.mediums import linework
+from atelier.kit.mediums.scene_burin import BUNDLED_PROFILE, draw_from_scene
 
 
 class SceneBurinTests(unittest.TestCase):
