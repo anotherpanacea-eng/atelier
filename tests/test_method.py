@@ -1,0 +1,122 @@
+"""Behaviour of the brief-packet helpers: packet lessons, contact sheets, provenance checks."""
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+from PIL import Image
+
+from atelier.method import packet, provenance, sheet
+
+TEMPLATE = Path(__file__).resolve().parents[1] / "docs" / "method" / "PACKET-TEMPLATE.md"
+
+
+class PacketTest(unittest.TestCase):
+    def test_lessons_number_in_order_and_keep_other_sections(self):
+        text = TEMPLATE.read_text(encoding="utf-8")
+        text = packet.add_lesson(text, "Storm, not dawn", "A warm horizon band reads as hope.")
+        text = packet.add_lesson(text, "Matte snow", "No glitter.\n  Chalky, with paper showing.")
+        lessons = text.split("## Lessons", 1)[1].split("## Rules", 1)[0]
+        self.assertIn("1. **Storm, not dawn.** A warm horizon band reads as hope.", lessons)
+        self.assertIn("2. **Matte snow.** No glitter. Chalky, with paper showing.", lessons)
+        self.assertLess(lessons.index("1. **Storm"), lessons.index("2. **Matte"))
+        self.assertIn("## Rules", text)
+        self.assertIn("## The feeling", text)
+
+    def test_continues_existing_numbering_after_wrapped_item(self):
+        text = "# P\n\n## Lessons\n\n1. **A.** one\n   still one\n2. **B.** two\n\n## Rules\n\nx\n"
+        out = packet.add_lesson(text, "C", "three")
+        self.assertIn("2. **B.** two\n3. **C.** three\n\n## Rules", out)
+
+    def test_new_lesson_goes_after_an_indented_second_paragraph(self):
+        text = "## Lessons\n\n1. **A.** one\n\n   more of one\n\n## Rules\n"
+        out = packet.add_lesson(text, "B", "two")
+        self.assertLess(out.index("more of one"), out.index("2. **B.**"))
+
+    def test_refuses_packet_without_lessons(self):
+        with self.assertRaises(ValueError):
+            packet.add_lesson("# P\n\n## Rules\n", "A", "b")
+
+
+class SheetTest(unittest.TestCase):
+    def test_rows_share_width_and_each_row_shares_height(self):
+        tall = Image.new("RGB", (160, 256), (200, 0, 0))
+        wide = Image.new("RGB", (256, 144), (0, 200, 0))
+        out = sheet.contact_sheet([[tall, tall, tall], [wide, wide, wide]], width=1000)
+        self.assertEqual(out.width, 1000)
+        # Top-left of the first picture is red, top-left of the second row is green.
+        self.assertEqual(out.getpixel((sheet.GUTTER + 2, sheet.GUTTER + 2)), (200, 0, 0))
+        row1_h = round((1000 - 4 * sheet.GUTTER) / (3 * 160 / 256))
+        self.assertEqual(out.getpixel((sheet.GUTTER + 2, 2 * sheet.GUTTER + row1_h + 2)),
+                         (0, 200, 0))
+
+    def test_empty_row_is_an_error(self):
+        with self.assertRaises(ValueError):
+            sheet.contact_sheet([[]])
+
+
+class ProvenanceTest(unittest.TestCase):
+    def _write(self, folder, source, outputs=("cover.png",)):
+        script = Path(folder) / "draw.py"
+        script.write_text(textwrap.dedent(source), encoding="utf-8")
+        import subprocess, sys
+        subprocess.run([sys.executable, "-I", script.name], cwd=folder, check=True)
+        return script, [str(Path(folder) / o) for o in outputs]
+
+    def test_deterministic_script_is_clean_and_reproduced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script, outs = self._write(tmp, """
+                import numpy as np
+                from PIL import Image
+                rng = np.random.default_rng(7)
+                Image.fromarray(rng.integers(0, 255, (32, 24, 3), dtype=np.uint8)).save("cover.png")
+            """)
+            report = provenance.check(script, outs)
+        self.assertTrue(report["clean"])
+        self.assertTrue(report["reproduced"])
+
+    def test_unseeded_script_is_not_reproduced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script, outs = self._write(tmp, """
+                import numpy as np
+                from PIL import Image
+                rng = np.random.default_rng()
+                Image.fromarray(rng.integers(0, 255, (32, 24, 3), dtype=np.uint8)).save("cover.png")
+            """)
+            report = provenance.check(script, outs)
+        self.assertFalse(report["reproduced"])
+
+    def test_scan_flags_image_reads_network_and_kit(self):
+        found = provenance.scan(textwrap.dedent("""
+            import urllib.request
+            from atelier.builders.scene_kit import Scene
+            from PIL import Image
+            ref = Image.open("photo.jpg")
+        """))
+        self.assertEqual(len(found["network"]), 1)
+        self.assertEqual(len(found["kit"]), 1)
+        self.assertEqual(len(found["image_reads"]), 1)
+
+    def test_scan_flags_aliased_nested_and_direct_image_reads(self):
+        found = provenance.scan(textwrap.dedent("""
+            import imageio.v3 as reader
+            import skimage.io
+            from PIL.Image import open as read_image
+            reader.imread("study.png")
+            skimage.io.imread("study.png")
+            read_image("study.png")
+        """))
+        self.assertEqual(len(found["image_reads"]), 3)
+
+    def test_flagged_script_is_not_rerun(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "draw.py"
+            script.write_text("import urllib.request\nopen('ran.txt', 'w').write('x')\n", encoding="utf-8")
+            report = provenance.check(script, [str(Path(tmp) / "cover.png")])
+        self.assertFalse(report["clean"])
+        self.assertIsNone(report["rerun"])
+        self.assertFalse(report["reproduced"])
+
+
+if __name__ == "__main__":
+    unittest.main()
