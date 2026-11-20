@@ -11,15 +11,29 @@ from __future__ import annotations
 
 import argparse
 import ast
-import io
 import re
 import shutil
 import sys
 import tokenize
 from pathlib import Path
 
-HANDS = {"engine", "pastel"}
-KIT_BUILDERS = {"scene_kit", "scene_regions"}
+# Every module that lived in the split folders, by name, with its new home. Names not listed here
+# (a painter's own file dropped into an old folder, or the old __init__.py) did not move.
+MOVED_FILES = {
+    "atelier.mediums": {
+        **dict.fromkeys(("engine", "pastel"), "atelier.hands"),
+        **dict.fromkeys(("drytools", "linework", "pen_svg", "photogram", "photopaint",
+                         "scene_burin", "scene_monotype", "scene_oil", "scene_pastel",
+                         "scene_pen", "scene_splat", "trois_crayons"), "atelier.kit.mediums"),
+    },
+    "atelier.builders": {
+        **dict.fromkeys(("scene_kit", "scene_regions"), "atelier.kit"),
+        **dict.fromkeys(("articulated_hand", "cheek_support", "contact_shapes", "figure",
+                         "head2", "heads", "object_kit_room", "object_room", "posable_figure",
+                         "plate_anatomy", "contact_figures", "object_bedroom",
+                         "anatomical_hand"), "atelier.checks"),
+    },
+}
 PACKAGES = {"atelier.objects": "atelier.checks.objects", "atelier.harness": "atelier.kit.harness",
             "atelier.methods": "atelier.kit.methods", "atelier.profiles": "atelier.kit.profiles",
             "atelier.brush": "atelier.hands.brush", "atelier.npr": "atelier.kit.npr"}
@@ -28,12 +42,10 @@ PACKAGES = {"atelier.objects": "atelier.checks.objects", "atelier.harness": "ate
 def new_module(dotted: str) -> str | None:
     """New dotted path for an old one, or None when it did not move."""
     parts = dotted.split(".")
-    if len(parts) >= 3 and parts[:2] == ["atelier", "builders"]:
-        home = "atelier.kit" if parts[2] in KIT_BUILDERS else "atelier.checks"
-        return ".".join([home] + parts[2:])
-    if len(parts) >= 3 and parts[:2] == ["atelier", "mediums"]:
-        home = "atelier.hands" if parts[2] in HANDS else "atelier.kit.mediums"
-        return ".".join([home] + parts[2:])
+    folder = ".".join(parts[:2])
+    if folder in MOVED_FILES:
+        home = MOVED_FILES[folder].get(parts[2]) if len(parts) >= 3 else None
+        return ".".join([home] + parts[2:]) if home else None
     for old, new in PACKAGES.items():
         if dotted == old or dotted.startswith(old + "."):
             return new + dotted[len(old):]
@@ -57,9 +69,17 @@ _SLASHED = re.compile(r"(?<![\w.\-])atelier" + _SEP + _OLD + r"(?:(?:/|\\\\|\\)"
                       r"(?P<suffix>" + _SUFFIX + r")?(?=" + _BOUNDARY + r")")
 
 
+def _stranded(dotted: str) -> bool:
+    """A name inside a split folder that is not on the moved list, so it has no new home."""
+    folder = ".".join(dotted.split(".")[:2])
+    return folder in MOVED_FILES and dotted != folder and new_module(dotted) is None
+
+
 def _from_text(module: str, items, indent: str):
     """(text, note): the statement(s) for ``from module import items``, in source order."""
     out: list[tuple[str, list[str]]] = []
+    if _stranded(module):
+        return None, f"'{module}' is not a module that moved"
     for name, asname in items:
         if name == "*":
             if module in OLD_PACKAGES:
@@ -68,6 +88,8 @@ def _from_text(module: str, items, indent: str):
             home = moved or module
         elif module in OLD_PACKAGES or module == "atelier":
             target = new_module(f"{module}.{name}")
+            if module in OLD_PACKAGES and target is None:
+                return None, f"'{module}.{name}' is not a module that moved"
             home = target.rsplit(".", 1)[0] if target else module
             if module == "atelier" and f"atelier.{name}" in OLD_PACKAGES:
                 return None, f"'from atelier import {name}': its members moved apart"
@@ -93,6 +115,8 @@ def _import_text(node, indent: str):
     for a in node.names:
         if a.name in OLD_PACKAGES:
             return None, f"'import {a.name}': its members moved apart"
+        if _stranded(a.name):
+            return None, f"'{a.name}' is not a module that moved"
         moved = new_module(a.name)
         changed |= bool(moved)
         parts.append((moved or a.name) + (f" as {a.asname}" if a.asname else ""))
@@ -103,10 +127,27 @@ def _touches_old(node) -> bool:
     names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
     if isinstance(node, ast.ImportFrom) and node.module == "atelier":
         names = [f"atelier.{a.name}" for a in node.names]
-    return any(new_module(n) or n in OLD_PACKAGES for n in names)
+    return any(new_module(n) or n in OLD_PACKAGES or _stranded(n) for n in names)
 
 
 _LINES = re.compile(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+\Z")
+_BYTE_LINES = re.compile(rb"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+\Z")
+
+
+def _nearest_ending(lines, index: int) -> str:
+    """The line ending of the closest line above ``index`` that has one, else of any line."""
+    for line in lines[index::-1] + lines[index:]:
+        ending = line[len(line.rstrip("\r\n")):]
+        if ending:
+            return ending
+    return "\n"
+
+
+def read_source(raw: bytes) -> tuple[str, str]:
+    """(text, encoding) of a Python file, honouring a BOM or coding cookie on CR, LF or CRLF lines."""
+    physical = iter(_BYTE_LINES.findall(raw))
+    encoding = tokenize.detect_encoding(lambda: next(physical, b""))[0]
+    return raw.decode(encoding), encoding
 
 
 def _col(line: str, byte_offset: int) -> int:
@@ -144,7 +185,11 @@ def rewrite(text: str, notes: list | None = None) -> str:
         start, stop = _col(head, node.col_offset), _col(tail, node.end_col_offset)
         inner = "".join(lines[first:last + 1])
         inner_comment = "#" in inner[start:len(inner) - (len(tail) - stop)]
-        if head[:start].strip() or tail[stop:].split("#")[0].strip() or inner_comment:
+        # A backslash ending the line before (or the import's own last line) joins it to another
+        # statement, as in "if ready: \\" followed by the import.
+        joined = (first > 0 and lines[first - 1].rstrip("\r\n").endswith("\\")
+                  or tail.rstrip("\r\n").endswith("\\"))
+        if head[:start].strip() or tail[stop:].split("#")[0].strip() or inner_comment or joined:
             notes.append(f"{node.lineno}: import shares its line or holds comments; edit by hand")
             keep.update(range(first, last + 1))
             continue
@@ -163,7 +208,8 @@ def rewrite(text: str, notes: list | None = None) -> str:
             keep.update(range(first, last + 1))
             continue
         newline = rest[len(rest.rstrip("\r\n")):]
-        replacement = replacement.replace("\n", newline or "\n")
+        separator = newline or _nearest_ending(lines, first)
+        replacement = replacement.replace("\n", separator)
         replacement += (f"  {comment}" if comment else "") + newline
         spans.append((first, last, replacement))
     for first, last, replacement in spans:
@@ -216,8 +262,7 @@ def main(argv=None) -> int:
         for path in sorted(p for p in Path(root).rglob("*.py") if p.is_file()):
             raw = path.read_bytes()
             try:
-                encoding = tokenize.detect_encoding(io.BytesIO(raw).readline)[0]
-                old = raw.decode(encoding)
+                old, encoding = read_source(raw)
             except (SyntaxError, LookupError, UnicodeDecodeError) as err:
                 print(f"{path}: cannot decode ({err}); left unchanged: needs a manual edit")
                 continue

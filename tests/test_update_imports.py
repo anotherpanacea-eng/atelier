@@ -154,5 +154,35 @@ class UpdateImportsTest(unittest.TestCase):
                              "from atelier.hands import pastel")
 
 
+    def test_backslash_joined_import_is_reported(self):
+        for source in ("if ready: \\\n    from atelier.mediums import pastel, drytools\n",
+                       "if ready: \\\nfrom atelier.mediums import pastel, drytools\n"):
+            notes = []
+            self.assertEqual(update_imports.rewrite(source, notes), source)
+            self.assertEqual(len(notes), 1)
+
+    def test_files_that_never_moved_keep_their_paths(self):
+        notes = []
+        source = ('A = "atelier/mediums/local_palette.py"\n'
+                  'B = "atelier/builders/__init__.py"\n'
+                  "from atelier.mediums import local_palette\n"
+                  "import atelier.builders.my_room\n")
+        self.assertEqual(update_imports.rewrite(source, notes), source)
+        self.assertEqual(len(notes), 2)
+        self.assertIn("atelier/checks/plate_anatomy.py",
+                      update_imports.rewrite('"atelier/builders/plate_anatomy.py"'))
+
+    def test_crlf_split_without_final_newline(self):
+        new = update_imports.rewrite("x = 1\r\nfrom atelier.mediums import pastel, drytools")
+        self.assertEqual(new, "x = 1\r\nfrom atelier.hands import pastel\r\n"
+                              "from atelier.kit.mediums import drytools")
+
+    def test_cr_only_file_with_coding_cookie(self):
+        raw = "#!/usr/bin/env python\r# -*- coding: latin-1 -*-\r# caf\xe9\r".encode("latin-1")
+        text, encoding = update_imports.read_source(raw)
+        self.assertEqual(encoding, "iso-8859-1")
+        self.assertIn("caf\xe9", text)
+
+
 if __name__ == "__main__":
     unittest.main()

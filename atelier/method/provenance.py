@@ -51,15 +51,31 @@ _SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
 _LOCAL = "<local>"     # a binding that is not an import (a parameter): shadows, reads nothing
 
 
+def _header(node):
+    """Expressions a function, lambda or class evaluates in its enclosing scope: decorators,
+    defaults, annotations, bases and class keywords."""
+    if isinstance(node, ast.ClassDef):
+        return node.decorator_list + node.bases + [k.value for k in node.keywords]
+    args = node.args
+    items = list(getattr(node, "decorator_list", [])) + args.defaults
+    items += [d for d in args.kw_defaults if d is not None]
+    for a in args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]:
+        if a is not None and a.annotation is not None:
+            items.append(a.annotation)
+    if getattr(node, "returns", None) is not None:
+        items.append(node.returns)
+    return items
+
+
 def _own_nodes(scope):
-    """Nodes in ``scope``'s body, not descending into nested functions or classes."""
+    """Nodes in ``scope``'s body, including the headers of nested functions and classes but not
+    their bodies."""
     body = scope.body if isinstance(scope.body, list) else [scope.body]
     stack = list(body)
     while stack:
         node = stack.pop()
         yield node
-        if not isinstance(node, _SCOPES):
-            stack.extend(ast.iter_child_nodes(node))
+        stack.extend(_header(node) if isinstance(node, _SCOPES) else ast.iter_child_nodes(node))
 
 
 def _import_bindings(node):
@@ -96,6 +112,8 @@ class _Scope:
                 self.nonlocals.update(own.names)
             elif isinstance(own, ast.Name) and isinstance(own.ctx, ast.Store):
                 self.stores.add(own.id)
+            elif isinstance(own, ast.ExceptHandler) and own.name:
+                self.stores.add(own.name)
             elif isinstance(own, _SCOPES) and not isinstance(own, ast.Lambda):
                 self.stores.add(own.name)
 
@@ -165,30 +183,20 @@ class _ScopedReads(ast.NodeVisitor):
             self.visit(child)
         self.stack.pop()
 
-    def _header(self, node):
-        args = node.args
-        items = list(getattr(node, "decorator_list", [])) + args.defaults
-        items += [d for d in args.kw_defaults if d is not None]
-        for a in args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]:
-            if a is not None and a.annotation is not None:
-                items.append(a.annotation)
-        if getattr(node, "returns", None) is not None:
-            items.append(node.returns)
-        for item in items:
-            self.visit(item)
-
     def visit_FunctionDef(self, node):
-        self._header(node)
+        for item in _header(node):
+            self.visit(item)
         self._enter(node, node.body)
 
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_Lambda(self, node):
-        self._header(node)
+        for item in _header(node):
+            self.visit(item)
         self._enter(node, [node.body])
 
     def visit_ClassDef(self, node):
-        for item in node.decorator_list + node.bases + [k.value for k in node.keywords]:
+        for item in _header(node):
             self.visit(item)
         self._enter(node, node.body)
 
@@ -201,7 +209,9 @@ class _ScopedReads(ast.NodeVisitor):
             if head in scope.globals:
                 return scope.module().bound.get(head, {head})
             if head in scope.nonlocals:
-                continue
+                owner = scope.nonlocal_owner(head)
+                origins = set(owner.bound.get(head, ()))
+                return origins | ({_LOCAL} if head in owner.stores or not origins else set())
             if head in scope.bound:
                 return scope.bound[head]
         return {head}

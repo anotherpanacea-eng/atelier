@@ -209,6 +209,37 @@ class ProvenanceTest(unittest.TestCase):
                 found = provenance.scan(textwrap.dedent(source))
                 self.assertEqual(len(found["image_reads"]), 2 if label == "annotation" else 1, label)
 
+    def test_lambdas_in_headers_and_nonlocal_owners(self):
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image
+            def paint(tone=lambda x: Image.open(x), ref: (lambda: 1) = None): pass
+            class Plate((lambda: object)()): pass
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+        found = provenance.scan(textwrap.dedent("""
+            from PIL.Image import open as read_ref
+            def outer():
+                read_ref = str
+                def inner():
+                    nonlocal read_ref
+                    return read_ref("not a file read")
+                return inner()
+        """))
+        self.assertEqual(found["image_reads"], [])
+        found = provenance.scan(textwrap.dedent("""
+            def outer():
+                try:
+                    pass
+                except Exception as read_ref:
+                    pass
+                def setup():
+                    nonlocal read_ref
+                    from PIL.Image import open as read_ref
+                setup()
+                return read_ref("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+
     def test_flagged_script_is_not_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "draw.py"
