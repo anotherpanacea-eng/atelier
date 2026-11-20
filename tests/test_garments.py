@@ -2,16 +2,16 @@ import unittest
 
 import numpy as np
 
-from atelier.builders.object_kit_room import neutral_room
-from atelier.objects import palette as P
-from atelier.objects.camera import Camera
-from atelier.objects.chair import chair
-from atelier.objects.cloth import PartNames, button, cloth, grid_normals
-from atelier.objects.geometry import Parts
-from atelier.objects.glove import glove
-from atelier.objects.kit import render_items
-from atelier.objects.shirt import _Frame, shirt_on_chair
-from atelier.objects.slip import slip
+from atelier.checks.object_kit_room import neutral_room
+from atelier.checks.objects import palette as P
+from atelier.checks.objects.camera import Camera
+from atelier.checks.objects.chair import chair
+from atelier.checks.objects.cloth import PartNames, button, cloth, grid_normals
+from atelier.checks.objects.geometry import Parts
+from atelier.checks.objects.glove import glove
+from atelier.checks.objects.kit import render_items
+from atelier.checks.objects.shirt import _Frame, shirt_on_chair
+from atelier.checks.objects.slip import slip
 
 CHAIR = chair((0.0, 0.0, .9), -20.0, back_h=1.0)
 

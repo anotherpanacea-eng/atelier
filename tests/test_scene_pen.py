@@ -8,10 +8,10 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-from atelier.builders.scene_kit import Scene, lch
-from atelier.harness.compare_pen import PARTS, OVERRIDE, fixture, compare
-from atelier.harness.scenes import _from_masks
-from atelier.mediums import linework, scene_pen
+from atelier.kit.scene_kit import Scene, lch
+from atelier.kit.harness.compare_pen import PARTS, OVERRIDE, fixture, compare
+from atelier.kit.harness.scenes import _from_masks
+from atelier.kit.mediums import linework, scene_pen
 
 
 def pixels(path):

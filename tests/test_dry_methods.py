@@ -6,11 +6,12 @@ from unittest.mock import patch
 
 import numpy as np
 
-from atelier import methods
-from atelier.builders import scene_kit
-from atelier.harness.compare_pen import fixture
-from atelier.mediums import drytools, pastel
-from atelier.mediums.engine import Canvas
+from atelier.kit import methods
+from atelier.kit import scene_kit
+from atelier.kit.harness.compare_pen import fixture
+from atelier.kit.mediums import drytools
+from atelier.hands import pastel
+from atelier.hands.engine import Canvas
 
 
 def small_scene():

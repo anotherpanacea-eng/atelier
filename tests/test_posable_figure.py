@@ -5,8 +5,8 @@ from unittest.mock import patch
 import numpy as np
 from scipy.ndimage import binary_dilation
 
-from atelier.builders import posable_figure as figure
-from atelier.builders.head2 import sitter2
+from atelier.checks import posable_figure as figure
+from atelier.checks.head2 import sitter2
 
 
 class PosableFigureTests(unittest.TestCase):

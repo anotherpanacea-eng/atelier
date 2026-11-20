@@ -1,15 +1,15 @@
 # Garment props
 
-Cloth props for the perspective object kit (`atelier/objects`): a shirt over a chair back, a
+Cloth props for the perspective object kit (`atelier/checks/objects`): a shirt over a chair back, a
 glove half inside out and a slip lying on a floor. Each builder returns an `Item`
-(`atelier.objects.kit`), uses fixed seeds and emits no dabs. Nothing else in the kit changes.
+(`atelier.checks.objects.kit`), uses fixed seeds and emits no dabs. Nothing else in the kit changes.
 
 ```python
-from atelier.objects.chair import chair
-from atelier.objects.shirt import shirt_on_chair
-from atelier.objects.glove import glove
-from atelier.objects.slip import slip
-from atelier.objects.kit import render_items
+from atelier.checks.objects.chair import chair
+from atelier.checks.objects.shirt import shirt_on_chair
+from atelier.checks.objects.glove import glove
+from atelier.checks.objects.slip import slip
+from atelier.checks.objects.kit import render_items
 
 seat = chair((0, 0, .9), -20.0, back_h=1.0)
 shirt = shirt_on_chair(seat, inside_out_sleeve="left")
@@ -18,9 +18,15 @@ silk = slip((-.4, 0, .5), -15.0, strap_break=.45, gap=.012)
 scene = render_items(camera, [seat, shirt, mitt, silk], 600, 600, extra=room)
 ```
 
+## Under the brief-packet method
+
+These are reference props in `atelier/checks/objects/`. Render one to check how cloth falls,
+folds or takes a body's weight, then let the painter draw it its own way. Never trace one.
+Painting the Scene through a kit medium is for kit work the owner asks for by name.
+
 ## Named parts
 
-Every garment's meshes are named `<name>_<part>` (`atelier.objects.cloth.PartNames`):
+Every garment's meshes are named `<name>_<part>` (`atelier.checks.objects.cloth.PartNames`):
 
 | part | shirt | glove | slip |
 |---|---|---|---|
@@ -38,7 +44,7 @@ part: `neutralize(items, NEUTRAL.with_accent(RED), accent="shirt_collar")`, then
 `scene.ids == scene.parts["shirt_lining"]` as its own surface.
 
 **Inside out.** Each cloth panel has two faces a fraction of a millimetre apart, the right face
-in its part and the reverse face in `_lining` (`atelier.objects.cloth.cloth`). Turning a section
+in its part and the reverse face in `_lining` (`atelier.checks.objects.cloth.cloth`). Turning a section
 inside out swaps which face points out, so whatever shows of an inverted section is `_lining`:
 the inside-out sleeve, the glove's turned-back wrist, the slip's lifted hem and the inside of
 every opening.
@@ -46,7 +52,7 @@ every opening.
 ## Builders
 
 - `shirt_on_chair(chair_item, *, col, lining, button_col, inside_out_sleeve="left", buttons=6,
-  length=.74, width=.52, step=.006, seed=0, name="shirt")`. Built for `atelier.objects.chair.chair`:
+  length=.74, width=.52, step=.006, seed=0, name="shirt")`. Built for `atelier.checks.objects.chair.chair`:
   it reads the chair's `rail`, `seat` and `back_dir` info. The shirt is empty and hangs by gravity:
   the yoke lies over the top rail, tented by the post tips; past the rail's ends the shoulders slide
   off and drop, and front and back fall together into a flat double layer beside each post; the
@@ -75,7 +81,7 @@ want a small step; it costs time (the shirt at `step=.005` is about 170,000 tria
 
 ## Demo
 
-`py -3.12 -m atelier.harness.compare_garments --out DIR` writes `garments.png` (a copy lives in
+`py -3.12 -m atelier.kit.harness.compare_garments --out DIR` writes `garments.png` (a copy lives in
 `docs/`) and each panel on its own. Rows, left to right:
 
 1. the shirt over the chair; its collar and buttons close up; the inside-out sleeve close up;
