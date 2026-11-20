@@ -1,9 +1,31 @@
 # atelier
 
-Procedural picture-making in plain numpy, scipy and Pillow. No models, no photographs: every picture is
-built from imagination as arrays and then drawn, mark by mark, in a simulated medium.
+Procedural picture-making in plain numpy, scipy and Pillow. No photographs and no image generation:
+every picture is invented and drawn in code, mark by mark.
 
-The package has three layers.
+## Start here: the method
+
+To make a picture, follow **[docs/method/README.md](docs/method/README.md)**, not the kit below.
+
+1. Write a **feeling brief** ([template](docs/method/PACKET-TEMPLATE.md)) and point at a **study
+   folder** of real works in the medium, kept outside this repo.
+2. Give a painter (a coding model) an **empty folder**. It writes its own paper and stroke code,
+   one script per picture. Don't run it inside this repo: with render profiles in reach it
+   describes shapes and lets a profile texture them, and the picture comes out flat.
+3. Look, then turn each note into a **lesson** in the packet (`python -m atelier.method.packet add`).
+   A fresh painter with the full packet usually beats a long steering loop.
+4. Judge on a text-free sheet (`python -m atelier.method.sheet`) and check provenance
+   (`python -m atelier.method.provenance`).
+
+Why: [docs/method/evidence.md](docs/method/evidence.md).
+
+## The kit (optional)
+
+Everything below is optional parts: utilities to borrow and mediums to study. Use a builder or a
+render profile only when the owner asks for that look on purpose. Builders are checks at most,
+never traced.
+
+The kit has three layers.
 
 | layer | where | what it does |
 |---|---|---|
