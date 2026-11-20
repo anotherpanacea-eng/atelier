@@ -40,11 +40,14 @@ def new_module(dotted: str) -> str | None:
 _FROM_PKG = re.compile(r"^([ \t]*)from (atelier\.builders|atelier\.mediums|atelier) import (.+)$", re.M)
 _DOTTED = re.compile(r"\batelier\.(?:builders|mediums|objects|harness|methods|profiles|brush|npr)"
                      r"(?:\.[A-Za-z_][A-Za-z_0-9]*)*")
-_SLASHED = re.compile(r"\batelier/(?:builders|mediums|objects|harness|profiles)(?=[/\"'])")
+_SLASHED = re.compile(r"\batelier/(?:builders|mediums|objects|harness|profiles)(?:/[A-Za-z_][A-Za-z_0-9]*)*")
 
 
 def _split_from(match) -> str:
     indent, package, names = match.groups()
+    names, hash_, comment = names.partition("#")
+    comment = f"  {hash_}{comment}" if hash_ else ""
+    names = names.rstrip()
     if "(" in names or "\\" in names:
         return match.group(0)
     groups: dict[str, list[str]] = {}
@@ -53,13 +56,25 @@ def _split_from(match) -> str:
         target = new_module(f"{package}.{base}")
         home = target.rsplit(".", 1)[0] if target else package
         groups.setdefault(home, []).append(item)
-    return "\n".join(f"{indent}from {home} import {', '.join(items)}" for home, items in groups.items())
+    return "\n".join(f"{indent}from {home} import {', '.join(items)}{comment}"
+                     for home, items in groups.items())
 
 
 def rewrite(text: str) -> str:
     text = _FROM_PKG.sub(_split_from, text)
     text = _DOTTED.sub(lambda m: new_module(m.group(0)) or m.group(0), text)
-    return _SLASHED.sub(lambda m: new_module(m.group(0).replace("/", ".")).replace(".", "/"), text)
+    return _SLASHED.sub(_slashed, text)
+
+
+def _slashed(match) -> str:
+    """atelier/mediums/pastel.py and atelier/profiles/x.json style paths; unmapped ones stay."""
+    path = match.group(0)
+    parts = path.split("/")
+    for end in range(len(parts), 1, -1):
+        moved = new_module(".".join(parts[:end]))
+        if moved:
+            return "/".join(moved.split(".") + parts[end:])
+    return path
 
 
 def main(argv=None) -> int:
