@@ -16,6 +16,7 @@ import re
 import shutil
 import sys
 import tokenize
+import unicodedata
 from pathlib import Path
 
 # Every module that lived in the split folders, by name, with its new home. Names not listed here
@@ -139,7 +140,7 @@ def _logical_starts(body: str) -> set:
     """(line, column) of every token that begins a logical line."""
     starts, fresh = set(), True
     skip = {tokenize.NL, tokenize.COMMENT, tokenize.INDENT, tokenize.DEDENT, tokenize.ENCODING}
-    for tok in tokenize.generate_tokens(io.StringIO(body).readline):
+    for tok in tokenize.generate_tokens(io.StringIO(body, newline=None).readline):
         if tok.type in skip:
             continue
         if fresh:
@@ -213,9 +214,7 @@ def rewrite(text: str, notes: list | None = None) -> str:
             keep.update(range(first, last + 1))
             continue
         segment = inner[start:len(inner) - (len(tail) - stop)]
-        spelled = [n for a in node.names for n in [*a.name.split("."), a.asname] if n]
-        spelled += node.module.split(".") if getattr(node, "module", None) else []
-        if any(not re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", segment) for n in spelled):
+        if any(unicodedata.normalize("NFKC", word) != word for word in re.findall(r"\w+", segment)):
             notes.append(f"{node.lineno}: a name in this import is spelled with characters "
                          "Python normalizes; edit by hand")
             keep.update(range(first, last + 1))
@@ -248,11 +247,29 @@ def rewrite(text: str, notes: list | None = None) -> str:
         return text
     new = bom + "".join(_paths(line) for line in lines)
     try:
-        ast.parse(new[len(bom):])
+        new_tree = ast.parse(new[len(bom):])
     except (SyntaxError, ValueError):
         notes.append("0: the rewrite would not parse, so nothing in this file was changed")
         return text
+    # A reference the text pass could not see (say, wrapped across lines inside brackets) would
+    # still name the old layout after its import moved.
+    stale = sorted({n.lineno for n in ast.walk(new_tree)
+                    if isinstance(n, ast.Attribute) and _old_reference(n)})
+    if stale:
+        notes.append(f"{stale[0]}: a reference to an old module is split across lines; edit by hand")
+        return text
     return new
+
+
+def _old_reference(node) -> bool:
+    """True for an attribute chain such as atelier.mediums.pastel.Canvas in the old layout."""
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name) or node.id != "atelier" or not parts:
+        return False
+    return re.fullmatch(_OLD, parts[-1]) is not None
 
 
 def _dotted(match) -> str:

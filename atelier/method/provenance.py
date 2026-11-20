@@ -105,7 +105,12 @@ class _Scope:
             for a in args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]:
                 if a is not None:
                     self.bound.setdefault(a.arg, set()).add(_LOCAL)
+        # Comprehension targets live in the comprehension's own scope, not this one.
+        loop_targets = {id(n) for own in _own_nodes(node) if isinstance(own, ast.comprehension)
+                        for n in ast.walk(own.target)}
         for own in _own_nodes(node):
+            if id(own) in loop_targets:
+                continue
             if isinstance(own, ast.Global):
                 self.globals.update(own.names)
             elif isinstance(own, ast.Nonlocal):

@@ -256,6 +256,22 @@ class ProvenanceTest(unittest.TestCase):
         """))
         self.assertEqual(len(found["image_reads"]), 1)
 
+    def test_comprehension_target_is_not_an_enclosing_binding(self):
+        found = provenance.scan(textwrap.dedent("""
+            def outer():
+                read_ref = None
+                def middle():
+                    names = [read_ref for read_ref in range(3)]
+                    def setup():
+                        nonlocal read_ref
+                        from PIL.Image import open as read_ref
+                    setup()
+                    return names
+                middle()
+                return read_ref("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+
     def test_flagged_script_is_not_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "draw.py"

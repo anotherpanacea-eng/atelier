@@ -209,5 +209,21 @@ class UpdateImportsTest(unittest.TestCase):
         self.assertIn("caf\xe9", text)
 
 
+    def test_wrapped_reference_holds_the_file(self):
+        notes = []
+        source = "import atelier.mediums.pastel\nC = (atelier\n     .mediums.pastel.Canvas)\n"
+        self.assertEqual(update_imports.rewrite(source, notes), source)
+        self.assertEqual(len(notes), 1)
+
+    def test_cr_only_comment_then_import(self):
+        new = update_imports.rewrite("# notes\rfrom atelier.mediums import pastel\rx = 1\r")
+        self.assertEqual(new, "# notes\rfrom atelier.hands import pastel\rx = 1\r")
+
+    def test_any_normalized_spelling_is_held(self):
+        notes = []
+        source = "from atelier.mediums import pastel as \uff50\uff41\uff53\uff54\uff45\uff4c\n"
+        self.assertEqual(update_imports.rewrite(source, notes), source)
+        self.assertEqual(len(notes), 1)
+
 if __name__ == "__main__":
     unittest.main()
