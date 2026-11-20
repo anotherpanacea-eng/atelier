@@ -7,10 +7,10 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-from atelier.builders.plate_anatomy import build_plate_figure
-from atelier.builders.posable_figure import Identity, build_figure, pointing_pose
-from atelier.mediums import trois_crayons
-from atelier.mediums.drytools import ToolSheet
+from atelier.checks.plate_anatomy import build_plate_figure
+from atelier.checks.posable_figure import Identity, build_figure, pointing_pose
+from atelier.kit.mediums import trois_crayons
+from atelier.kit.mediums.drytools import ToolSheet
 
 
 class ThreeChalkTests(unittest.TestCase):
@@ -150,7 +150,7 @@ class ThreeChalkTests(unittest.TestCase):
 
 
     def test_marks_stay_inside_soft_edged_regions(self):
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
         scene = Scene(96, 128)
         scene.parts = {"warm": 11, "grey": 12}
         scene.ids[:, :48] = 11
@@ -185,14 +185,14 @@ class ThreeChalkTests(unittest.TestCase):
 
 
     def test_accent_resolves_source_ids_and_sparse_ids_are_cheap(self):
-        from atelier.harness.scenes import head_study
+        from atelier.kit.harness.scenes import head_study
         scene = head_study(96, 128)
         self.assertTrue(hasattr(scene, "src_ids"))
         _, plain = trois_crayons.render(scene, seed=2)
         _, pushed = trois_crayons.render(scene, seed=2, accent="face")
         self.assertFalse(np.array_equal(plain, pushed))
 
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
         sparse = Scene(40, 40)
         sparse.ids[:, :20] = 100_000_000
         sparse.ids[:, 20:] = 7
@@ -202,7 +202,7 @@ class ThreeChalkTests(unittest.TestCase):
 
 
     def test_shared_native_ground_overlapping_accents_and_huge_ids(self):
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
 
         def two_regions(native=(11, 11)):
             scene = Scene(64, 64)
@@ -293,7 +293,7 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertGreater(np.ptp(m["curv"]), 0)
 
     def test_accent_is_modelled_by_its_own_light(self):
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
         scene = Scene(96, 128)
         scene.parts = {"cloth": 11}
         scene.ids[16:112, 16:80] = 11
@@ -311,7 +311,7 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertTrue(white and np.any(white[0]["y"] < 48))
 
     def test_mark_hints_strengthen_or_lose_darks_and_are_optional(self):
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
 
         def scene():
             s = Scene(96, 128)
@@ -351,7 +351,7 @@ class ThreeChalkTests(unittest.TestCase):
 
 
     def test_strokes_stay_in_their_region_and_flat_planes_cast_contact(self):
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
         scene = Scene(64, 64)
         scene.parts = {"left": 11, "right": 12}
         scene.ids[:, :32], scene.ids[:, 32:] = 11, 12
@@ -378,7 +378,7 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertGreater(tilted["contact"][:, 32:36].mean(), .3)
 
     def test_self_occlusion_shadows_only_the_far_side(self):
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
         scene = Scene(64, 64)
         scene.parts = {"sheet": 11}
         scene.ids[:] = 11
@@ -390,7 +390,7 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertLess(ctx["contact"][:, 32:].max(), .01)
 
     def test_constant_accent_keeps_its_value(self):
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
 
         def flat(lightness):
             s = Scene(48, 48)
@@ -445,7 +445,7 @@ class ThreeChalkTests(unittest.TestCase):
 
 
     def _flesh_scene(self, lightness, parts=None):
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
         s = Scene(300, 400)
         s.parts = parts or {"arm": 11}
         s.ids[25:375, 25:275] = 11
@@ -516,7 +516,7 @@ class ThreeChalkTests(unittest.TestCase):
             np.testing.assert_array_equal(plans[0][key], plans[1][key])
 
     def test_unseen_source_resolved_hair_is_not_an_error(self):
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
         scene = Scene(64, 64)
         scene.ids[16:48, 16:48] = 11
         scene.src_ids = np.where(scene.ids == 11, 1, 0).astype(np.int64)
@@ -535,7 +535,7 @@ class ThreeChalkTests(unittest.TestCase):
         np.testing.assert_allclose(own[:, :4], .4)
         np.testing.assert_allclose(own[:, 4:], .9)
 
-        from atelier.builders.scene_kit import Scene
+        from atelier.kit.scene_kit import Scene
         scene = Scene(64, 64)
         scene.ids[8:56, 8:56] = 11
         scene.src_ids = np.zeros((64, 64), np.int64)

@@ -7,9 +7,9 @@ cheek, lid, and throat separate hatch directions. It returns an ordinary
 region-only Scene.
 
 ```python
-from atelier.builders.plate_anatomy import build_plate_figure
-from atelier.builders.posable_figure import Identity, pointing_pose
-from atelier.mediums.trois_crayons import render
+from atelier.checks.plate_anatomy import build_plate_figure
+from atelier.checks.posable_figure import Identity, pointing_pose
+from atelier.kit.mediums.trois_crayons import render
 
 figure = build_plate_figure(1200, 1600, Identity(), pointing_pose())
 render(figure, "figure-chalk.png", seed=11)
@@ -40,7 +40,7 @@ the plates and strips.
 ![A and B pointing studies in three chalks](plate_anatomy/chalk-preview.png)
 
 ```sh
-python -m atelier.harness.compare_plate_anatomy --out out/plate-anatomy
+python -m atelier.kit.harness.compare_plate_anatomy --out out/plate-anatomy
 ```
 
 Keep the A/B key printed to stderr separate from the images. To

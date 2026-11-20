@@ -7,9 +7,9 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import binary_dilation
 
-from atelier.builders import plate_anatomy, posable_figure
-from atelier.harness.compare_plate_anatomy import _pen_profile
-from atelier.mediums.scene_pen import SceneStudy, draw_from_scene
+from atelier.checks import plate_anatomy, posable_figure
+from atelier.kit.harness.compare_plate_anatomy import _pen_profile
+from atelier.kit.mediums.scene_pen import SceneStudy, draw_from_scene
 
 
 class PlateAnatomyTests(unittest.TestCase):

@@ -1,18 +1,25 @@
 # Three-chalk medium
 
-`atelier.mediums.trois_crayons.render` draws a region-only Scene in red,
+`atelier.kit.mediums.trois_crayons.render` draws a region-only Scene in red,
 black and white chalk on a toned sheet, the way the medium is made: the
 paper is the middle value, and chalk is added only where the form turns
 from or toward the light.
 
 ```python
-from atelier.builders.plate_anatomy import build_plate_figure
-from atelier.builders.posable_figure import Identity, pointing_pose
-from atelier.mediums.trois_crayons import render
+from atelier.checks.plate_anatomy import build_plate_figure
+from atelier.checks.posable_figure import Identity, pointing_pose
+from atelier.kit.mediums.trois_crayons import render
 
 figure = build_plate_figure(1200, 1600, Identity(), pointing_pose())
 stats, rgb = render(figure, "figure-chalk.png", seed=11)
 ```
+
+## Under the brief-packet method
+
+This renderer draws a builder's Scene, so it lives in the kit and is opt-in: use it when the owner
+asks for this look by name. What it knows about the medium is also written up as reading in
+`atelier/hands/three_chalk.md`, which `python -m atelier.method.shelf STUDY_DIR three_chalk`
+puts in a painter's study folder.
 
 ## How a plate is drawn
 
@@ -150,7 +157,7 @@ values in `want`, `form`, `hatch`, `press` or `size`, or a non-boolean
 ## Comparison
 
 ```sh
-py -3.12 -m atelier.harness.compare_three_chalk --out out/three_chalk --docs docs
+py -3.12 -m atelier.kit.harness.compare_three_chalk --out out/three_chalk --docs docs
 ```
 
 ![Before and after crops](three-chalk.png)
