@@ -79,8 +79,33 @@ class UpdateImportsTest(unittest.TestCase):
         notes = []
         new = update_imports.rewrite(source, notes)
         self.assertEqual(len(notes), 4)
-        self.assertEqual(new.splitlines()[:5], source.splitlines()[:5])
-        self.assertEqual(new.splitlines()[5], "from atelier.checks import heads")
+        self.assertEqual(new, source)   # the whole file waits for a person
+
+    def test_a_held_import_holds_the_whole_file(self):
+        for source in ("if ready: \\\n    import atelier.mediums.pastel\nx = atelier.mediums.pastel.Canvas\n",
+                       "import atelier.mediums.pastel, atelier.mediums.mine\n"
+                       "x = atelier.mediums.pastel.Canvas\n"):
+            notes = []
+            self.assertEqual(update_imports.rewrite(source, notes), source)
+            self.assertEqual(len(notes), 1)
+
+    def test_normalized_identifiers_are_held(self):
+        notes = []
+        source = "from atelier.mediums import pastel as \uff49\uff46\n"
+        self.assertEqual(update_imports.rewrite(source, notes), source)
+        self.assertEqual(len(notes), 1)
+        notes = []
+        source = "from atelier.mediums import pastel as \u00b5\n"
+        self.assertEqual(update_imports.rewrite(source, notes), source)
+        self.assertEqual(len(notes), 1)
+
+    def test_comment_ending_in_backslash_does_not_join(self):
+        new = update_imports.rewrite("# Source folder: C:\\\nfrom atelier.mediums import pastel\n")
+        self.assertEqual(new, "# Source folder: C:\\\nfrom atelier.hands import pastel\n")
+
+    def test_folder_named_like_a_moved_file_keeps_its_path(self):
+        source = 'P = "atelier/mediums/pastel.py/notes.txt"\nQ = "atelier/methods.py/x"\n'
+        self.assertEqual(update_imports.rewrite(source), source)
 
     def test_later_alias_still_wins(self):
         new = update_imports.rewrite("from atelier.mediums import pastel, drytools as M, engine as M\n")

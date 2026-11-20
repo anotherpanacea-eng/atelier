@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import io
 import re
 import shutil
 import sys
@@ -134,6 +135,19 @@ _LINES = re.compile(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+\Z")
 _BYTE_LINES = re.compile(rb"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+\Z")
 
 
+def _logical_starts(body: str) -> set:
+    """(line, column) of every token that begins a logical line."""
+    starts, fresh = set(), True
+    skip = {tokenize.NL, tokenize.COMMENT, tokenize.INDENT, tokenize.DEDENT, tokenize.ENCODING}
+    for tok in tokenize.generate_tokens(io.StringIO(body).readline):
+        if tok.type in skip:
+            continue
+        if fresh:
+            starts.add(tok.start)
+        fresh = tok.type == tokenize.NEWLINE
+    return starts
+
+
 def _nearest_ending(lines, index: int) -> str:
     """The line ending of the closest line above ``index`` that has one, else of any line."""
     for line in lines[index::-1] + lines[index:]:
@@ -161,9 +175,10 @@ def rewrite(text: str, notes: list | None = None) -> str:
     Import statements are rewritten from Python's own parse when the rewrite is exact: the
     statement has its lines to itself and no comments inside it. Anything else that names an old
     module (a shared line, comments inside a parenthesised import, a wildcard or bare import of a
-    package whose members moved apart) is left as written and reported in ``notes``. Other text
-    (docstrings, strings, comments) maps dotted and slashed paths by whole components. A file that
-    does not parse comes back unchanged, with a note."""
+    package whose members moved apart, a name Python would normalize) is reported in ``notes``,
+    and then the whole file comes back unchanged, so references never move without their import.
+    Other text (docstrings, strings, comments) maps dotted and slashed paths by whole components.
+    A file that does not parse, or whose rewrite would not parse, comes back unchanged."""
     notes = notes if notes is not None else []
     bom = "\ufeff" if text.startswith("\ufeff") else ""
     body = text[len(bom):]
@@ -176,6 +191,11 @@ def rewrite(text: str, notes: list | None = None) -> str:
     # Python's own physical lines: str.splitlines() also breaks at form feeds and Unicode line
     # separators, which would put AST line numbers out of step with the list.
     lines = _LINES.findall(body)
+    try:
+        starts = _logical_starts(body)
+    except (tokenize.TokenError, SyntaxError):
+        notes.append("1: file does not tokenize, so nothing in it was changed")
+        return text
     spans, keep = [], set()
     for node in ast.walk(tree):
         if not isinstance(node, (ast.Import, ast.ImportFrom)) or not _touches_old(node):
@@ -185,12 +205,19 @@ def rewrite(text: str, notes: list | None = None) -> str:
         start, stop = _col(head, node.col_offset), _col(tail, node.end_col_offset)
         inner = "".join(lines[first:last + 1])
         inner_comment = "#" in inner[start:len(inner) - (len(tail) - stop)]
-        # A backslash ending the line before (or the import's own last line) joins it to another
-        # statement, as in "if ready: \\" followed by the import.
-        joined = (first > 0 and lines[first - 1].rstrip("\r\n").endswith("\\")
-                  or tail.rstrip("\r\n").endswith("\\"))
+        # An import that does not start its own logical line is joined to another statement, as
+        # in "if ready: \\" followed by the import on the next physical line.
+        joined = (node.lineno, start) not in starts
         if head[:start].strip() or tail[stop:].split("#")[0].strip() or inner_comment or joined:
             notes.append(f"{node.lineno}: import shares its line or holds comments; edit by hand")
+            keep.update(range(first, last + 1))
+            continue
+        segment = inner[start:len(inner) - (len(tail) - stop)]
+        spelled = [n for a in node.names for n in [*a.name.split("."), a.asname] if n]
+        spelled += node.module.split(".") if getattr(node, "module", None) else []
+        if any(not re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", segment) for n in spelled):
+            notes.append(f"{node.lineno}: a name in this import is spelled with characters "
+                         "Python normalizes; edit by hand")
             keep.update(range(first, last + 1))
             continue
         replacement, note = _import_text(node, head[:start])
@@ -215,8 +242,17 @@ def rewrite(text: str, notes: list | None = None) -> str:
     for first, last, replacement in spans:
         # Same number of list slots, so line numbers in ``keep`` stay valid.
         lines[first:last + 1] = [replacement] + [""] * (last - first)
-    # Map paths in the remaining text, but never inside an import left for a person.
-    return bom + "".join(line if i in keep else _paths(line) for i, line in enumerate(lines))
+    if keep:
+        # Rewriting the rest would leave references and the import they need out of step, so the
+        # whole file waits for a person.
+        return text
+    new = bom + "".join(_paths(line) for line in lines)
+    try:
+        ast.parse(new[len(bom):])
+    except (SyntaxError, ValueError):
+        notes.append("0: the rewrite would not parse, so nothing in this file was changed")
+        return text
+    return new
 
 
 def _dotted(match) -> str:
@@ -242,7 +278,8 @@ def _slashed(match) -> str:
     parts = re.split(r"/|\\\\|\\", path[:len(path) - len(suffix)])
     split = ".".join(parts[:2]) in SPLIT or ".".join(parts[:3]) in SPLIT
     if split:
-        exact = len(parts) == (2 if parts[1] == "methods" else 3)
+        after = match.string[match.end():match.end() + 1]
+        exact = len(parts) == (2 if parts[1] == "methods" else 3) and after not in ("/", "\\")
         moved = new_module(".".join(parts)) if exact and suffix == ".py" else None
         return sep.join(moved.split(".")) + suffix if moved else path
     for end in range(len(parts), 1, -1):
@@ -270,13 +307,20 @@ def main(argv=None) -> int:
             new = rewrite(old, notes)
             for note in notes:
                 print(f"{path}:{note}: needs a manual edit")
+            if notes:
+                print(f"{path}: left unchanged until those imports are fixed by hand")
             if new == old:
+                continue
+            try:
+                data = new.encode(encoding)
+            except UnicodeEncodeError as err:
+                print(f"{path}: rewrite cannot be saved as {encoding} ({err}); needs a manual edit")
                 continue
             changed += 1
             print(path)
             if args.apply:
                 shutil.copy2(path, path.with_name(path.name + ".bak"))
-                path.write_bytes(new.encode(encoding))
+                path.write_bytes(data)
     print(f"{changed} file(s) {'rewritten' if args.apply else 'would change'}", file=sys.stderr)
     return 0
 

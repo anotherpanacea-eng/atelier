@@ -240,6 +240,22 @@ class ProvenanceTest(unittest.TestCase):
         """))
         self.assertEqual(len(found["image_reads"]), 1)
 
+    def test_match_captures_own_nonlocal_names(self):
+        found = provenance.scan(textwrap.dedent("""
+            def outer(value):
+                match value:
+                    case [*read_ref]:
+                        pass
+                def middle():
+                    def setup():
+                        nonlocal read_ref
+                        from PIL.Image import open as read_ref
+                    setup()
+                middle()
+                return read_ref("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+
     def test_flagged_script_is_not_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "draw.py"

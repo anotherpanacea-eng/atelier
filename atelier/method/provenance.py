@@ -114,6 +114,10 @@ class _Scope:
                 self.stores.add(own.id)
             elif isinstance(own, ast.ExceptHandler) and own.name:
                 self.stores.add(own.name)
+            elif isinstance(own, (ast.MatchAs, ast.MatchStar)) and own.name:
+                self.stores.add(own.name)
+            elif isinstance(own, ast.MatchMapping) and own.rest:
+                self.stores.add(own.rest)
             elif isinstance(own, _SCOPES) and not isinstance(own, ast.Lambda):
                 self.stores.add(own.name)
 
