@@ -12,7 +12,7 @@ reproducible comparison sheet. Keep the existing image entry point and its outpu
 
 ## Public interface
 
-`atelier.mediums.scene_pen.draw_from_scene(scene, profile, out_path, *, parts,
+`atelier.kit.mediums.scene_pen.draw_from_scene(scene, profile, out_path, *, parts,
 seed=1, override=None)` writes RGB PNG at `(scene.W, scene.H)` and returns a small
 JSON-serializable report with size, seed, selected parts, effective override, and
 existing mark counters (hatch strokes planned before suppression) and nonzero
@@ -51,7 +51,7 @@ the Scene, supplied profile dict, part list, or override.
 
 ## Direct study and renderer seam
 
-Implement a small study adapter in `atelier/mediums/scene_pen.py`. It must not call
+Implement a small study adapter in `atelier/kit/mediums/scene_pen.py`. It must not call
 Study.__init__, image loading/saving for intermediate source data, Canny, inferred
 segmentation, or edge_tangent_flow. It supplies the fields render_pen consumes:
 W/H, g, D, F, Fs, span, chains, mag, flow and conf. There is no model or external
@@ -98,7 +98,7 @@ must appear beside the public example, not only in this spec.
 
 ## Comparison deliverable
 
-Add `python -m atelier.harness.compare_pen --out DIR` (argparse; no baseline
+Add `python -m atelier.kit.harness.compare_pen --out DIR` (argparse; no baseline
 mutation). It builds a deterministic neutral fixture containing two adjacent
 equal-value (neutral Lab L=25) named regions with different authored hatch angles
 and an opening inside one region. Use 0 and 90 degree authored angles and verify

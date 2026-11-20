@@ -34,19 +34,6 @@ def scan(source: str) -> dict:
     """Return lists of flagged imports and calls, each as 'line: text'."""
     tree = ast.parse(source)
     found = {"network": [], "kit": [], "image_reads": []}
-    # Local names bound by imports, mapped to every dotted origin they are bound to anywhere in
-    # the script, so that `import imageio.v3 as iio2` or `from PIL.Image import open as load_ref`
-    # still resolve, and an unrelated `import decimal as Image` in one function does not hide a
-    # module-level `from PIL import Image`.
-    aliases = {}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for a in node.names:
-                if a.asname:
-                    aliases.setdefault(a.asname, set()).add(a.name)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            for a in node.names:
-                aliases.setdefault(a.asname or a.name, set()).add(f"{node.module}.{a.name}")
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
@@ -56,18 +43,87 @@ def scan(source: str) -> dict:
                     found["network"].append(f"{node.lineno}: import {name}")
                 if root in KIT_MODULES:
                     found["kit"].append(f"{node.lineno}: import {name}")
-        elif isinstance(node, ast.Call):
-            name = _dotted(node.func)
-            if not name:
+    _ScopedReads(found["image_reads"]).visit(tree)
+    return found
+
+
+_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
+
+
+def _imports_in(scope) -> dict:
+    """Names bound by imports directly in ``scope`` (not in nested functions or classes), each
+    mapped to the dotted origins it is bound to there, so that `import imageio.v3 as iio2` or
+    `from PIL.Image import open as load_ref` still resolve."""
+    bound: dict[str, set] = {}
+    body = scope.body if isinstance(scope.body, list) else [scope.body]
+    stack = list(body)
+    while stack:
+        node = stack.pop()
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                if a.asname:
+                    bound.setdefault(a.asname, set()).add(a.name)
+                else:
+                    head = a.name.split(".")[0]
+                    bound.setdefault(head, set()).add(head)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            for a in node.names:
+                bound.setdefault(a.asname or a.name, set()).add(f"{node.module}.{a.name}")
+        if not isinstance(node, _SCOPES):
+            stack.extend(ast.iter_child_nodes(node))
+    return bound
+
+
+class _ScopedReads(ast.NodeVisitor):
+    """Resolve each call's head name in its own lexical scope: a local import shadows an outer
+    one only inside the function that makes it (class bodies do not enclose their methods)."""
+
+    def __init__(self, out):
+        self.out = out
+        self.stack = []
+
+    def visit_Module(self, node):
+        self.stack.append(("module", _imports_in(node)))
+        self.generic_visit(node)
+        self.stack.pop()
+
+    def _scoped(self, node, kind):
+        self.stack.append((kind, _imports_in(node)))
+        self.generic_visit(node)
+        self.stack.pop()
+
+    def visit_FunctionDef(self, node):
+        self._scoped(node, "function")
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_Lambda(self, node):
+        self._scoped(node, "function")
+
+    def visit_ClassDef(self, node):
+        self._scoped(node, "class")
+
+    def _origins(self, head):
+        innermost = len(self.stack) - 1
+        for i in range(innermost, -1, -1):
+            kind, bound = self.stack[i]
+            if kind == "class" and i != innermost:
                 continue
+            if head in bound:
+                return bound[head]
+        return {head}
+
+    def visit_Call(self, node):
+        name = _dotted(node.func)
+        if name:
             head, _, rest = name.partition(".")
-            for origin in sorted(aliases.get(head, {head})):
+            for origin in sorted(self._origins(head)):
                 full = origin + ("." + rest if rest else "")
                 *owners, method = full.split(".")
                 if method in IMAGE_READS and IMAGE_MODULES.union({"PIL"}).intersection(owners):
-                    found["image_reads"].append(f"{node.lineno}: {full}(...)")
+                    self.out.append(f"{node.lineno}: {full}(...)")
                     break
-    return found
+        self.generic_visit(node)
 
 
 def _dotted(node) -> str:

@@ -10,6 +10,7 @@ It touches only .py files and only text that names an old atelier path.
 from __future__ import annotations
 
 import argparse
+import ast
 import re
 import shutil
 import sys
@@ -37,43 +38,94 @@ def new_module(dotted: str) -> str | None:
     return None
 
 
-_FROM_PKG = re.compile(r"^([ \t]*)from (atelier\.builders|atelier\.mediums|atelier) import (.+)$", re.M)
-_DOTTED = re.compile(r"\batelier\.(?:builders|mediums|objects|harness|methods|profiles|brush|npr)"
-                     r"(?:\.[A-Za-z_][A-Za-z_0-9]*)*")
-_SLASHED = re.compile(r"\batelier/(?:builders|mediums|objects|harness|profiles)(?:/[A-Za-z_][A-Za-z_0-9]*)*")
+OLD_PACKAGES = ("atelier.builders", "atelier.mediums")
+_OLD = r"(?:builders|mediums|objects|harness|methods|profiles|brush|npr)"
+_DOTTED = re.compile(r"(?<![\w.])atelier\." + _OLD + r"(?:\.[A-Za-z_][A-Za-z_0-9]*)*(?![\w])")
+_SLASHED = re.compile(r"(?<![\w.])atelier([/\\])" + _OLD + r"(?:[/\\][A-Za-z_][A-Za-z_0-9]*)*(?![\w])")
 
 
-def _split_from(match) -> str:
-    indent, package, names = match.groups()
-    names, hash_, comment = names.partition("#")
-    comment = f"  {hash_}{comment}" if hash_ else ""
-    names = names.rstrip()
-    if "(" in names or "\\" in names:
-        return match.group(0)
-    groups: dict[str, list[str]] = {}
-    for item in (n.strip() for n in names.split(",")):
-        base = item.split(" as ")[0].strip()
-        target = new_module(f"{package}.{base}")
-        home = target.rsplit(".", 1)[0] if target else package
-        groups.setdefault(home, []).append(item)
-    return "\n".join(f"{indent}from {home} import {', '.join(items)}{comment}"
-                     for home, items in groups.items())
+def _import_text(node, indent: str) -> str | None:
+    """New source for one import statement, or None when it does not change."""
+    if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+        items = [(a.name, a.asname) for a in node.names]
+        if node.module in OLD_PACKAGES or node.module == "atelier":
+            groups: dict[str, list[str]] = {}
+            for name, asname in items:
+                target = new_module(f"{node.module}.{name}")
+                home = target.rsplit(".", 1)[0] if target else node.module
+                groups.setdefault(home, []).append(name + (f" as {asname}" if asname else ""))
+            if list(groups) == [node.module]:
+                return None
+        else:
+            moved = new_module(node.module)
+            if not moved:
+                return None
+            groups = {moved: [n + (f" as {a}" if a else "") for n, a in items]}
+        return "\n".join(f"{indent}from {home} import {', '.join(names)}"
+                         for home, names in groups.items())
+    if isinstance(node, ast.Import):
+        parts, changed = [], False
+        for a in node.names:
+            moved = new_module(a.name)
+            changed |= bool(moved)
+            parts.append((moved or a.name) + (f" as {a.asname}" if a.asname else ""))
+        return f"{indent}import {', '.join(parts)}" if changed else None
+    return None
 
 
-def rewrite(text: str) -> str:
-    text = _FROM_PKG.sub(_split_from, text)
-    text = _DOTTED.sub(lambda m: new_module(m.group(0)) or m.group(0), text)
-    return _SLASHED.sub(_slashed, text)
+def _needs_review(node) -> list[str]:
+    """Imports the tool cannot map on its own: a bare old package whose members moved apart."""
+    if isinstance(node, ast.Import):
+        return [a.name for a in node.names if a.name in OLD_PACKAGES]
+    return []
+
+
+def rewrite(text: str, notes: list | None = None) -> str:
+    """``text`` with old atelier imports and paths moved to the role layout.
+
+    Import statements are rewritten from Python's own parse (parenthesised and multi-line
+    imports included); other text (docstrings, strings, comments) maps dotted and slashed paths
+    by whole components. Imports needing a person go into ``notes``."""
+    lines = text.splitlines(keepends=True)
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        tree = None
+    spans = []
+    if tree is not None:
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.Import, ast.ImportFrom)):
+                continue
+            if notes is not None:
+                notes.extend(f"{node.lineno}: import {n} (members moved to different folders)"
+                             for n in _needs_review(node))
+            first, last = node.lineno - 1, node.end_lineno - 1
+            head, tail = lines[first], lines[last]
+            if head[:node.col_offset].strip() or tail[node.end_col_offset:].split("#")[0].strip():
+                continue    # shares its line with other statements; leave it to the text pass
+            replacement = _import_text(node, head[:node.col_offset])
+            if replacement is None:
+                continue
+            rest = tail[node.end_col_offset:]
+            comment = rest.rstrip("\r\n").strip()
+            newline = rest[len(rest.rstrip("\r\n")):] or ""
+            replacement += (f"  {comment}" if comment else "") + newline
+            spans.append((first, last, replacement))
+    for first, last, replacement in sorted(spans, reverse=True):
+        lines[first:last + 1] = [replacement]
+    out = "".join(lines)
+    out = _DOTTED.sub(lambda m: new_module(m.group(0)) or m.group(0), out)
+    return _SLASHED.sub(_slashed, out)
 
 
 def _slashed(match) -> str:
-    """atelier/mediums/pastel.py and atelier/profiles/x.json style paths; unmapped ones stay."""
-    path = match.group(0)
-    parts = path.split("/")
+    """atelier/mediums/pastel.py and atelier\\profiles\\x.json style paths; unmapped ones stay."""
+    path, sep = match.group(0), match.group(1)
+    parts = re.split(r"[/\\]", path)
     for end in range(len(parts), 1, -1):
         moved = new_module(".".join(parts[:end]))
         if moved:
-            return "/".join(moved.split(".") + parts[end:])
+            return sep.join(moved.split(".") + parts[end:])
     return path
 
 
@@ -86,7 +138,10 @@ def main(argv=None) -> int:
     for root in args.dirs:
         for path in sorted(Path(root).rglob("*.py")):
             old = path.read_text(encoding="utf-8", errors="surrogateescape")
-            new = rewrite(old)
+            notes: list[str] = []
+            new = rewrite(old, notes)
+            for note in notes:
+                print(f"{path}:{note}: needs a manual edit")
             if new == old:
                 continue
             changed += 1

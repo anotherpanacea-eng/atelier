@@ -95,4 +95,4 @@ Everything here is opt-in. With none of it, renders are byte-for-byte what they 
 `atelier.checks.object_kit_room` use all of it. `python -m atelier.kit.harness.compare_object_lamps
 --out DIR` regenerates `docs/object_kit_lamps.png` (flat layouts, before and after).
 
-![Default object kit interior and close-ups, then the lamp-lit neutral version](../../docs/object_kit_lamps.png)
+![Default object kit interior and close-ups, then the lamp-lit neutral version](../../../docs/object_kit_lamps.png)

@@ -3,7 +3,7 @@
     python -m atelier.method.shelf STUDY_DIR [engine pastel ...]
 
 With no names, every hand is copied. A module lands as ``<name>.py.txt`` under ``STUDY_DIR/hands/``,
-a package as ``<name>/<file>.py.txt`` and a written note (``<name>.md``) as itself,
+a package as ``<name>/<path>.py.txt`` (subfolders kept) and a written note (``<name>.md``) as itself,
 with a note on top, so the painter reads how a medium behaves (how paint drags, how a stick
 catches the tooth) without a module it could import. Nothing from ``checks`` or ``kit`` is
 shelved: render profiles in reach make a painter describe shapes instead of drawing them.
@@ -28,7 +28,9 @@ def available() -> list[str]:
 def _sources(name):
     """(relative output name, source path) for one hand."""
     if (HANDS / name).is_dir():
-        return [(f"{name}/{p.name}.txt", p) for p in sorted((HANDS / name).glob("*.py"))]
+        root = HANDS / name
+        return [(f"{name}/{p.relative_to(root).as_posix()}.txt", p)
+                for p in sorted(root.rglob("*.py")) if "__pycache__" not in p.parts]
     found = []
     if (HANDS / f"{name}.py").is_file():
         found.append((f"{name}.py.txt", HANDS / f"{name}.py"))

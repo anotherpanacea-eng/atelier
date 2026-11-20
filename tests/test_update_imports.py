@@ -39,6 +39,31 @@ class UpdateImportsTest(unittest.TestCase):
         self.assertIn("atelier/kit/mediums/scene_splat.py", new)
         self.assertIn("and atelier/mediums.", new)
 
+    def test_parenthesised_and_tab_separated_imports(self):
+        new = update_imports.rewrite("from atelier.mediums import (pastel,\n    drytools)\n"
+                                     "from atelier.mediums import pastel\tas P\n")
+        self.assertIn("from atelier.hands import pastel\n", new)
+        self.assertIn("from atelier.kit.mediums import drytools\n", new)
+        self.assertIn("from atelier.hands import pastel as P\n", new)
+        for line in new.splitlines():
+            exec(line, {})
+
+    def test_bare_old_package_import_is_reported(self):
+        notes = []
+        update_imports.rewrite("import atelier.builders\nimport atelier.harness.run as run\n", notes)
+        self.assertEqual(len(notes), 1)
+        self.assertIn("atelier.builders", notes[0])
+        self.assertIn("import atelier.kit.harness.run as run",
+                      update_imports.rewrite("import atelier.harness.run as run\n"))
+
+    def test_paths_match_whole_components_and_both_separators(self):
+        new = update_imports.rewrite('A = "atelier/objects_local/assets.json"\n'
+                                     'B = "atelier/methods.py"\n'
+                                     'C = r"atelier\\profiles\\pastel_scene.json"\n')
+        self.assertIn("atelier/objects_local/assets.json", new)
+        self.assertIn("atelier/kit/methods.py", new)
+        self.assertIn(r"atelier\kit\profiles\pastel_scene.json", new)
+
     def test_unrelated_text_is_left_alone(self):
         text = "from atelier.method import sheet\nimport numpy as np\n"
         self.assertEqual(update_imports.rewrite(text), text)

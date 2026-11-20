@@ -38,7 +38,7 @@ Where each module now lives:
   oil pastel, a scraper, a glim stick) chosen by rule for a scene, then drawn.
 - `linework.py`: line and print from a picture: the `pen` hand (contour, hatching, ink wash, red chalk)
   and the `burin` hand (engraved lines, cross-hatching, stipple, plate tone, platemark, leader lines).
-- `photogram.py`: cameraless contact prints from flat shapes (`builders/contact_shapes.py`: hands,
+- `photogram.py`: cameraless contact prints from flat shapes (`atelier/checks/contact_shapes.py`: hands,
   lace, a key, a folded sheet, any mask): penumbra by lift, multiple exposures, paper negative or
   positive, hand-brushed developer and an after-print accent tint. See `docs/photogram.md`.
 

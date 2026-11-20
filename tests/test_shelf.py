@@ -20,6 +20,21 @@ class ShelfTest(unittest.TestCase):
                     self.assertTrue(text.startswith(shelf.NOTE))
             self.assertEqual(list(Path(tmp).rglob("*.py")), [])
 
+    def test_package_subfolders_are_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hands = Path(tmp) / "hands_src"
+            (hands / "marks" / "inner").mkdir(parents=True)
+            (hands / "marks" / "__init__.py").write_text("", encoding="utf-8")
+            (hands / "marks" / "inner" / "strokes.py").write_text("x = 1\n", encoding="utf-8")
+            old = shelf.HANDS
+            shelf.HANDS = hands
+            try:
+                written = shelf.shelve(Path(tmp) / "study", ["marks"])
+            finally:
+                shelf.HANDS = old
+            names = {p.relative_to(Path(tmp) / "study" / "hands").as_posix() for p in written}
+            self.assertIn("marks/inner/strokes.py.txt", names)
+
     def test_only_named_hands_and_only_hands(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual([p.name for p in shelf.shelve(tmp, ["pastel"])], ["pastel.py.txt"])

@@ -1,7 +1,7 @@
 # Camera and perspective object kit
 
-Add an opt-in perspective kit under `atelier/objects` and a new
-`atelier/builders/object_room.py` builder. Existing Scene construction,
+Add an opt-in perspective kit under `atelier/checks/objects` and a new
+`atelier/checks/object_room.py` builder. Existing Scene construction,
 dab settling and all original builders stay byte-identical.
 
 ## Interfaces and coordinates
@@ -27,7 +27,7 @@ the light, with world directional shading and opaque cast shadows.
 Offset shadow origins along the light ray and test positive shadow distance
 independent of the camera near plane.
 
-In `atelier.objects.room` expose `wall(z=...,width=...,height=...)`,
+In `atelier.checks.objects.room` expose `wall(z=...,width=...,height=...)`,
 `floor(size=...)`, `table(x=...,z=...,width=...,depth=...,height=...)`,
 `bowl(x=...,y=...,z=...,radius=...)`, `lamp(x=...,y=...,z=...,height=...)`,
 and `wire(points,radius=...,name="wire")`. These build a wall and floor,
@@ -59,7 +59,7 @@ or cast shadow. Convert shaded linear RGB back to sRGB before Lab.
 
 ## Acceptance
 
-`python -m atelier.harness.compare_room --out DIR` saves two views of the
+`python -m atelier.kit.harness.compare_room --out DIR` saves two views of the
 same metre-layout, matched crops of wire overlap and the transparent pane,
 and a pastel render of the opaque layout. Track
 `docs/object_room_comparison.png`. Show the full wire as a distinct overlay

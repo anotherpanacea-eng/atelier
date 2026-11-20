@@ -14,4 +14,4 @@ dependencies = ["numpy", "scipy", "Pillow"]
 include = ["atelier*"]
 
 [tool.setuptools.package-data]
-atelier = ["kit/profiles/*.json", "kit/harness/expected*.json", "checks/objects/README.md"]
+atelier = ["kit/profiles/*.json", "kit/harness/expected*.json", "checks/objects/README.md", "hands/*.md"]

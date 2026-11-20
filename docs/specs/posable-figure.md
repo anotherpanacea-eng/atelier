@@ -1,6 +1,6 @@
 # Reusable figure identity and pose
 
-Add `atelier.builders.posable_figure` as a new builder based on the
+Add `atelier.checks.posable_figure` as a new builder based on the
 articulated hands branch. Keep every original builder unchanged.
 Use a clothed torso height field and authored joint paths for two arms.
 Reuse `head2.sitter2` and `articulated_hand.build_hand`.
@@ -53,7 +53,7 @@ opaque feature. Subpixel features may fail the hard mask cutoff.
 
 ## Proof
 
-Run `python -m atelier.harness.compare_figure --out DIR` for the same
+Run `python -m atelier.kit.harness.compare_figure --out DIR` for the same
 identity in two poses, matched face and hand crops and a pen or pastel
 preview via an existing renderer. Track `docs/posable_figure_comparison.png`.
 Verify exact face identity on unobstructed layout pixels and a changed

@@ -130,6 +130,22 @@ class ProvenanceTest(unittest.TestCase):
         """))
         self.assertEqual(len(found["image_reads"]), 1)
 
+    def test_local_import_shadows_only_inside_its_function(self):
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image
+            def settings():
+                import json as Image
+                return Image.load(open("settings.json"))
+        """))
+        self.assertEqual(found["image_reads"], [])
+        found = provenance.scan(textwrap.dedent("""
+            import json as Image
+            def reference():
+                from PIL import Image
+                return Image.open("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+
     def test_flagged_script_is_not_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "draw.py"

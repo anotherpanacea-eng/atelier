@@ -1,6 +1,6 @@
 # Direct Scene to burin
 
-Add `atelier.mediums.scene_burin.draw_from_scene(scene, out_path, *,
+Add `atelier.kit.mediums.scene_burin.draw_from_scene(scene, out_path, *,
 parts, seed=1)`. This path cuts an engraved plate from authored visible forms.
 Use the existing burin hand, its engraved ground, ink, frame and mark
 modulation. The image entry point retains its traced-image behavior.
@@ -41,7 +41,7 @@ clip marks, even an entire selected part at a very wide aspect ratio. A
 plate-only result is valid under those bounds. It has no subject contours
 or modeling. Existing plate and frame rules may remain.
 
-Add `python -m atelier.harness.compare_burin --out DIR` and a tracked
+Add `python -m atelier.kit.harness.compare_burin --out DIR` and a tracked
 `docs/scene_burin_comparison.png`. Show a side-by-side comparison of inferred image burin and authored Scene
 burin of two adjoining equal-tone regions, with a hole and different
 hatch angles, using fixed settings at the same size and a matched crop.
