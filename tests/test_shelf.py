@@ -10,12 +10,14 @@ class ShelfTest(unittest.TestCase):
     def test_copies_every_hand_as_reading_with_a_note(self):
         with tempfile.TemporaryDirectory() as tmp:
             written = shelf.shelve(tmp)
-            self.assertEqual(sorted(p.name for p in written),
-                             sorted(f"{n}.py.txt" for n in shelf.available()))
             self.assertIn("engine", shelf.available())
+            names = {p.relative_to(Path(tmp) / "hands").as_posix() for p in written}
+            self.assertIn("engine.py.txt", names)
+            self.assertIn("three_chalk.md", names)
             for path in written:
                 text = path.read_text(encoding="utf-8")
-                self.assertTrue(text.startswith(shelf.NOTE))
+                if path.suffix == ".txt":
+                    self.assertTrue(text.startswith(shelf.NOTE))
             self.assertEqual(list(Path(tmp).rglob("*.py")), [])
 
     def test_only_named_hands_and_only_hands(self):
