@@ -14,6 +14,7 @@ class ShelfTest(unittest.TestCase):
             names = {p.relative_to(Path(tmp) / "hands").as_posix() for p in written}
             self.assertIn("engine.py.txt", names)
             self.assertIn("three_chalk.md", names)
+            self.assertIn("brush/canvas.py.txt", names)
             for path in written:
                 text = path.read_text(encoding="utf-8")
                 if path.suffix == ".txt":
