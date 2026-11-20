@@ -246,5 +246,12 @@ class UpdateImportsTest(unittest.TestCase):
         self.assertEqual(update_imports.rewrite(source, notes), source)
         self.assertEqual(len(notes), 1)
 
+    def test_path_from_package_file_holds_the_file(self):
+        notes = []
+        source = ("import atelier\nfrom atelier.mediums import pastel\n"
+                  "P = Path(atelier.__file__).with_name('profiles') / 'pastel_scene.json'\n")
+        self.assertEqual(update_imports.rewrite(source, notes), source)
+        self.assertTrue(notes[0].startswith("3:"), notes)
+
 if __name__ == "__main__":
     unittest.main()

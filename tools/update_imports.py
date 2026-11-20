@@ -264,6 +264,15 @@ def rewrite(text: str, notes: list | None = None) -> str:
         notes.append(f"{line}: a reference still names an old module (wrapped across lines or "
                      "through an alias of atelier); edit by hand")
         return text
+    if new != text:
+        # Paths built from the package folder (say .with_name("profiles")) cannot be read safely.
+        built = sorted(n.lineno for n in ast.walk(tree) if isinstance(n, ast.Attribute)
+                       and n.attr == "__file__" and isinstance(n.value, ast.Name)
+                       and n.value.id in roots)
+        if built:
+            notes.append(f"{built[0]}: builds a path from atelier.__file__, which may name a "
+                         "folder that moved; edit by hand")
+            return text
     return new
 
 

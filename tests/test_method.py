@@ -280,6 +280,12 @@ class ProvenanceTest(unittest.TestCase):
             refs = [im.open(p) for p in ["a.jpg"]]
         """))
         self.assertEqual(len(found["image_reads"]), 1)
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image as im
+            layers = {}
+            [None for layers[im.open("ref.png").size] in [1]]
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
 
     def test_flagged_script_is_not_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:

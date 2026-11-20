@@ -234,7 +234,7 @@ class _ScopedReads(ast.NodeVisitor):
         scope.node, scope.parent, scope.kind = node, self.stack[-1], "function"
         scope.stores, scope.globals, scope.nonlocals = set(), set(), set()
         scope.bound = {n.id: {_LOCAL} for g in node.generators for n in ast.walk(g.target)
-                       if isinstance(n, ast.Name)}
+                       if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
         self.stack.append(scope)
         self.visit(first.target)
         for item in first.ifs:
