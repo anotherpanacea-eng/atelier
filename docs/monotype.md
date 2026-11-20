@@ -1,12 +1,12 @@
 # Monotype and mezzotint
 
-`atelier.mediums.scene_monotype` prints a kit Scene by taking ink away. It does not filter the
+`atelier.kit.mediums.scene_monotype` prints a kit Scene by taking ink away. It does not filter the
 Scene's picture. It builds an inked plate, wipes, lifts and scratches it with simulated tools,
 then prints it once onto paper.
 
 ```python
-from atelier.builders import object_kit_room as R
-from atelier.mediums.scene_monotype import render_monotype
+from atelier.checks import object_kit_room as R
+from atelier.kit.mediums.scene_monotype import render_monotype
 
 scene = R.lamp_interior_scene(580, 435)
 rgb = render_monotype(scene, "monotype", seed=1, accent=("drape", (176, 34, 30)))  # H x W x 3 uint8
@@ -86,7 +86,7 @@ byte-identical to the print without the accent. The tests check both.
 
 ## Comparison
 
-`python -m atelier.harness.compare_monotype --out out/monotype` regenerates
+`python -m atelier.kit.harness.compare_monotype --out out/monotype` regenerates
 [monotype_comparison.png](monotype_comparison.png). It shows the lamp-lit interior and the lamp
 still life in scene pastel (grey sticks on a grey card), monotype and mezzotint, with enlarged
 details. At 580 x 435 a monotype takes about 5 to 7 s and a mezzotint about 10 to 11 s on one core.

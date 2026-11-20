@@ -3,8 +3,8 @@ import unittest
 import numpy as np
 from scipy import ndimage
 
-from atelier.builders import object_kit_room as R
-from atelier.mediums import scene_monotype as MT
+from atelier.checks import object_kit_room as R
+from atelier.kit.mediums import scene_monotype as MT
 
 W, H = 160, 120
 NEUTRAL = (235, 235, 235)

@@ -3,8 +3,8 @@
 ```python
 from dataclasses import replace
 
-from atelier.builders.posable_figure import Identity, build_figure, raised_palm_pose
-from atelier.builders.scene_kit import render
+from atelier.checks.posable_figure import Identity, build_figure, raised_palm_pose
+from atelier.kit.scene_kit import render
 
 sitter = Identity(face_w=.38, jaw=.3, hair="loose", glasses=True)
 pose = raised_palm_pose()
@@ -26,7 +26,7 @@ through `scene.parts` and `scene.ids`. Joint and digit positions are in
 Joint and digit z values share the same scene origin and scale; digit
 landmarks describe the articulated joints that generate the hand mask.
 
-Run `python -m atelier.harness.compare_figure --out out/figure_comparison`
+Run `python -m atelier.kit.harness.compare_figure --out out/figure_comparison`
 for two rendered poses and matched face and hand details from their layouts.
 
 ![Pastel gestures and layout details](posable_figure_comparison.png)
