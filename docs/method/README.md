@@ -33,8 +33,9 @@ The evidence is in [evidence.md](evidence.md).
 6. **Prefer a fresh painter with the full packet** over a long steering loop on one painter. If a
    round only needs one narrow fix (a gate, a wall), do that one fix and stop.
 7. **Check provenance** with `python -m atelier.method.provenance draw.py --output cover.png`: a
-   static scan for image loads, network calls and kit imports, then a rerun in a clean folder that
-   must reproduce the output pixel for pixel.
+   static scan for image loads, network calls and kit imports, then, only if the scan is clean, a
+   rerun in a fresh folder that must reproduce the output pixel for pixel. The scan is a reading
+   aid, not a sandbox, and the rerun has the checker's own access: read the script first.
 
 ## Running a coding model as the painter
 

@@ -13,7 +13,8 @@ the session log.
 ## Working on the repo
 
 - Generic only. No pen names, imprint names, book or character names, the owner's prompts or
-  briefs, manuscript text or source images. Grep the tree and the history before every push.
+  briefs, manuscript text or source images. Before every push, grep the tree and every
+  commit the push would newly publish, including commit messages.
 - New helpers that support the method go in `atelier/method/`. New builders and mediums go in new
   files; keep existing plates reproducible against the harness.
 - Tests protect behaviour, contracts, reproduced bugs or stable safety boundaries. Run

@@ -32,6 +32,14 @@ def scan(source: str) -> dict:
     """Return lists of flagged imports and calls, each as 'line: text'."""
     tree = ast.parse(source)
     found = {"network": [], "kit": [], "image_reads": []}
+    # Local names bound by imports, mapped to their dotted origin, so that
+    # `import imageio.v3 as iio2` or `from PIL.Image import open as load_ref` still resolve.
+    aliases = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            aliases.update({a.asname: a.name for a in node.names if a.asname})
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            aliases.update({a.asname or a.name: f"{node.module}.{a.name}" for a in node.names})
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
@@ -41,22 +49,46 @@ def scan(source: str) -> dict:
                     found["network"].append(f"{node.lineno}: import {name}")
                 if root in KIT_MODULES:
                     found["kit"].append(f"{node.lineno}: import {name}")
-        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-            owner = node.func.value
-            owner_name = owner.id if isinstance(owner, ast.Name) else getattr(owner, "attr", "")
-            if node.func.attr in IMAGE_READS and owner_name in IMAGE_MODULES:
-                found["image_reads"].append(f"{node.lineno}: {owner_name}.{node.func.attr}(...)")
+        elif isinstance(node, ast.Call):
+            name = _dotted(node.func)
+            if not name:
+                continue
+            head, _, rest = name.partition(".")
+            name = aliases.get(head, head) + ("." + rest if rest else "")
+            *owners, method = name.split(".")
+            if method in IMAGE_READS and IMAGE_MODULES.union({"PIL"}).intersection(owners):
+                found["image_reads"].append(f"{node.lineno}: {name}(...)")
     return found
 
 
-def pixel_hash(path: Path) -> str:
-    with Image.open(path) as im:
-        im = im.convert("RGBA")
-        return hashlib.sha256(f"{im.size}".encode() + im.tobytes()).hexdigest()
+def _dotted(node) -> str:
+    """'a.b.c' for a Name/Attribute chain, '' for anything else."""
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return ""
+    parts.append(node.id)
+    return ".".join(reversed(parts))
+
+
+def pixel_hash(path: Path) -> str | None:
+    """Hash of the decoded pixels at full depth, or None if the file will not decode."""
+    try:
+        with Image.open(path) as im:
+            if im.mode not in {"I", "F"} and not im.mode.startswith("I;16"):
+                im = im.convert("RGBA")
+            return hashlib.sha256(f"{im.mode}:{im.size}".encode() + im.tobytes()).hexdigest()
+    except OSError:
+        return None
 
 
 def rerun(script: Path, outputs, timeout=3600) -> dict:
     """Run ``script`` alone in a fresh folder; compare each output's pixels with the original."""
+    root = script.resolve().parent
+    originals = [(root / out).resolve() for out in outputs]
+    relatives = [original.relative_to(root) for original in originals]
     result = {"outputs": {}, "returncode": None}
     with tempfile.TemporaryDirectory(prefix="atelier-provenance-") as tmp:
         copy = Path(tmp) / script.name
@@ -66,13 +98,12 @@ def rerun(script: Path, outputs, timeout=3600) -> dict:
         result["returncode"] = proc.returncode
         if proc.returncode:
             result["stderr"] = proc.stderr[-2000:]
-        for out in outputs:
-            original = Path(out)
-            fresh = Path(tmp) / original.name
+        for original, relative in zip(originals, relatives):
+            fresh = Path(tmp) / relative
             entry = {"original": pixel_hash(original) if original.exists() else None,
                      "rerun": pixel_hash(fresh) if fresh.exists() else None}
             entry["match"] = entry["original"] is not None and entry["original"] == entry["rerun"]
-            result["outputs"][original.name] = entry
+            result["outputs"][relative.as_posix()] = entry
     return result
 
 
@@ -80,10 +111,13 @@ def check(script, outputs, timeout=3600) -> dict:
     script = Path(script)
     report = {"script": script.name, "lines": len(script.read_text(encoding="utf-8").splitlines()),
               "scan": scan(script.read_text(encoding="utf-8"))}
-    report["rerun"] = rerun(script, outputs, timeout=timeout)
     report["clean"] = not any(report["scan"].values())
-    report["reproduced"] = (report["rerun"]["returncode"] == 0 and bool(outputs)
-                            and all(e["match"] for e in report["rerun"]["outputs"].values()))
+    report["rerun"], report["reproduced"] = None, False
+    if report["clean"]:  # never execute a script the scan has flagged
+        result = rerun(script, outputs, timeout=timeout)
+        report["rerun"] = result
+        report["reproduced"] = (result["returncode"] == 0 and bool(outputs)
+                                and all(e["match"] for e in result["outputs"].values()))
     return report
 
 
@@ -91,7 +125,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("script")
     ap.add_argument("--output", action="append", default=[], required=True,
-                    help="an image the script writes into its working folder (repeatable)")
+                    help="an image the script writes, as a path under the script's folder (repeatable)")
     ap.add_argument("--json", help="also write the report here")
     ap.add_argument("--timeout", type=int, default=3600)
     args = ap.parse_args(argv)

@@ -34,8 +34,12 @@ def add_lesson(text: str, title: str, body: str) -> str:
     if numbers:
         # After the last item and any lines that continue it.
         at = numbers[-1][0] + 1
-        while at < end and lines[at].strip() and not _ITEM.match(lines[at]):
-            at += 1
+        # Indented lines, even after a blank line, still belong to the last item.
+        for i in range(at, end):
+            if lines[i].strip():
+                if i > at and not lines[i].startswith((" ", "\t")):
+                    break
+                at = i + 1
     else:
         at = end
         while at - 1 > start and not lines[at - 1].strip():

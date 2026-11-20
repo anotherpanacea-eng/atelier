@@ -28,6 +28,11 @@ class PacketTest(unittest.TestCase):
         out = packet.add_lesson(text, "C", "three")
         self.assertIn("2. **B.** two\n3. **C.** three\n\n## Rules", out)
 
+    def test_new_lesson_goes_after_an_indented_second_paragraph(self):
+        text = "## Lessons\n\n1. **A.** one\n\n   more of one\n\n## Rules\n"
+        out = packet.add_lesson(text, "B", "two")
+        self.assertLess(out.index("more of one"), out.index("2. **B.**"))
+
     def test_refuses_packet_without_lessons(self):
         with self.assertRaises(ValueError):
             packet.add_lesson("# P\n\n## Rules\n", "A", "b")
@@ -91,6 +96,26 @@ class ProvenanceTest(unittest.TestCase):
         self.assertEqual(len(found["network"]), 1)
         self.assertEqual(len(found["kit"]), 1)
         self.assertEqual(len(found["image_reads"]), 1)
+
+    def test_scan_flags_aliased_nested_and_direct_image_reads(self):
+        found = provenance.scan(textwrap.dedent("""
+            import imageio.v3 as reader
+            import skimage.io
+            from PIL.Image import open as read_image
+            reader.imread("study.png")
+            skimage.io.imread("study.png")
+            read_image("study.png")
+        """))
+        self.assertEqual(len(found["image_reads"]), 3)
+
+    def test_flagged_script_is_not_rerun(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "draw.py"
+            script.write_text("import urllib.request\nopen('ran.txt', 'w').write('x')\n", encoding="utf-8")
+            report = provenance.check(script, [str(Path(tmp) / "cover.png")])
+        self.assertFalse(report["clean"])
+        self.assertIsNone(report["rerun"])
+        self.assertFalse(report["reproduced"])
 
 
 if __name__ == "__main__":
