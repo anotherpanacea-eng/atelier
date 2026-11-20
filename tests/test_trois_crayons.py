@@ -7,9 +7,9 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-from atelier.builders.posable_figure import Identity, build_figure, pointing_pose
-from atelier.mediums import trois_crayons
-from atelier.mediums.drytools import ToolSheet
+from atelier.checks.posable_figure import Identity, build_figure, pointing_pose
+from atelier.kit.mediums import trois_crayons
+from atelier.kit.mediums.drytools import ToolSheet
 
 
 class ThreeChalkTests(unittest.TestCase):

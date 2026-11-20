@@ -21,9 +21,9 @@ the hollow under the lower lip, the hairline and the shadow under the
 chin, with softer brows.
 
 ```python
-from atelier.builders.plate_anatomy import build_plate_figure
-from atelier.builders.posable_figure import Identity, pointing_pose
-from atelier.mediums.trois_crayons import render
+from atelier.checks.plate_anatomy import build_plate_figure
+from atelier.checks.posable_figure import Identity, pointing_pose
+from atelier.kit.mediums.trois_crayons import render
 
 figure = build_plate_figure(1200, 1600, Identity(), pointing_pose())
 render(figure, "figure-chalk.png", seed=11)
@@ -38,6 +38,13 @@ carry the half-tones. `ink_scene(figure)` merges the native
 IDs into one silhouette. `ink_scene(figure, split=True)` lets the
 pen trace boundaries among hair, face and hands, torso, and arms.
 Both builders group the sleeve and forearm together for this view.
+
+## Under the brief-packet method
+
+The full-plate figure and its hands and face planes live in `atelier/checks/`. Render one to check a proportion or how light falls across the face and hands, then let the
+painter draw it its own way. Never trace one, and never hand it to a painter as the picture.
+Rendering through `atelier.kit.mediums.trois_crayons` or another kit medium is for kit work the
+owner asks for by name.
 
 ## Compare at plate size
 
@@ -54,7 +61,7 @@ the plates and strips.
 ![A and B pointing studies in three chalks](plate_anatomy/chalk-preview.png)
 
 ```sh
-python -m atelier.harness.compare_plate_anatomy --out out/plate-anatomy
+python -m atelier.kit.harness.compare_plate_anatomy --out out/plate-anatomy
 ```
 
 Keep the A/B key printed to stderr separate from the images. To

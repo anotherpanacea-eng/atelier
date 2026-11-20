@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from atelier.builders import anatomical_hand as ah
-from atelier.builders import cheek_support, plate_anatomy, posable_figure
+from atelier.checks import anatomical_hand as ah
+from atelier.checks import cheek_support, plate_anatomy, posable_figure
 
 
 LIGHT = np.array((-.49, -.40, .77))

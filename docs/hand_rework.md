@@ -1,6 +1,6 @@
 # Anatomical hands
 
-`atelier.builders.anatomical_hand` builds a hand from blended anatomical
+`atelier.checks.anatomical_hand` builds a hand from blended anatomical
 masses (rounded-box phalanges necked at the joints, a palm of thenar,
 hypothenar and pad row around a hollow, a thumb rooted in the thenar
 mound, a wrist box easing into the forearm) and draws it by sphere
@@ -13,10 +13,17 @@ hand from the palm and the cup and pinch from the side; legacy and
 anatomical hands at plate size, cropped from the two figure poses (each
 legacy crop is followed by its anatomical counterpart).
 
+## Under the brief-packet method
+
+The anatomical hands live in `atelier/checks/`. Render one to check a proportion or how a hand turns, grips or rests, then let the
+painter draw it its own way. Never trace one, and never hand it to a painter as the picture.
+Rendering through `atelier.kit.mediums.trois_crayons` or another kit medium is for kit work the
+owner asks for by name.
+
 ## Use in a builder
 
 ```python
-from atelier.builders import anatomical_hand as ah, plate_anatomy, posable_figure
+from atelier.checks import anatomical_hand as ah, plate_anatomy, posable_figure
 
 style = ah.HandStyle(age="old", seed=2, gestures=(("left", "cup"),))
 scene = plate_anatomy.build_plate_figure(1200, 1600, posable_figure.Identity(),
@@ -53,4 +60,4 @@ the knuckles.
 
 ## Demo
 
-    py -3.12 -m atelier.harness.compare_hand_rework --out docs/hand_rework.png
+    py -3.12 -m atelier.kit.harness.compare_hand_rework --out docs/hand_rework.png

@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from atelier.harness import compare, run
+from atelier.kit.harness import compare, run
 
 
 class HarnessVerificationTests(unittest.TestCase):
