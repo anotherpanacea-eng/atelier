@@ -272,6 +272,15 @@ class ProvenanceTest(unittest.TestCase):
         """))
         self.assertEqual(len(found["image_reads"]), 1)
 
+    def test_comprehension_names_shadow_outer_imports(self):
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image as im
+            layers = [im.new("RGB", (4, 4)) for _ in range(2)]
+            pixels = [im.load() for im in layers]
+            refs = [im.open(p) for p in ["a.jpg"]]
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+
     def test_flagged_script_is_not_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = Path(tmp) / "draw.py"

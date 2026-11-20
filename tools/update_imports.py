@@ -214,7 +214,7 @@ def rewrite(text: str, notes: list | None = None) -> str:
             keep.update(range(first, last + 1))
             continue
         segment = inner[start:len(inner) - (len(tail) - stop)]
-        if any(unicodedata.normalize("NFKC", word) != word for word in re.findall(r"\w+", segment)):
+        if unicodedata.normalize("NFKC", segment) != segment:
             notes.append(f"{node.lineno}: a name in this import is spelled with characters "
                          "Python normalizes; edit by hand")
             keep.update(range(first, last + 1))
@@ -253,21 +253,28 @@ def rewrite(text: str, notes: list | None = None) -> str:
         return text
     # A reference the text pass could not see (say, wrapped across lines inside brackets) would
     # still name the old layout after its import moved.
+    roots = {"atelier"} | {a.asname for n in ast.walk(new_tree) if isinstance(n, ast.Import)
+                           for a in n.names if a.name == "atelier" and a.asname}
     stale = sorted({n.lineno for n in ast.walk(new_tree)
-                    if isinstance(n, ast.Attribute) and _old_reference(n)})
+                    if isinstance(n, ast.Attribute) and _old_reference(n, roots)})
     if stale:
-        notes.append(f"{stale[0]}: a reference to an old module is split across lines; edit by hand")
+        # Each list slot is one original line; a split import fills its slot with two.
+        original = [i + 1 for i, slot in enumerate(lines) for _ in _LINES.findall(slot)]
+        line = original[stale[0] - 1] if stale[0] <= len(original) else stale[0]
+        notes.append(f"{line}: a reference still names an old module (wrapped across lines or "
+                     "through an alias of atelier); edit by hand")
         return text
     return new
 
 
-def _old_reference(node) -> bool:
-    """True for an attribute chain such as atelier.mediums.pastel.Canvas in the old layout."""
+def _old_reference(node, roots=("atelier",)) -> bool:
+    """True for an attribute chain such as atelier.mediums.pastel.Canvas in the old layout, read
+    from ``atelier`` or any name it was imported as."""
     parts = []
     while isinstance(node, ast.Attribute):
         parts.append(node.attr)
         node = node.value
-    if not isinstance(node, ast.Name) or node.id != "atelier" or not parts:
+    if not isinstance(node, ast.Name) or node.id not in roots or not parts:
         return False
     return re.fullmatch(_OLD, parts[-1]) is not None
 

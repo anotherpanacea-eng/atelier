@@ -225,5 +225,26 @@ class UpdateImportsTest(unittest.TestCase):
         self.assertEqual(update_imports.rewrite(source, notes), source)
         self.assertEqual(len(notes), 1)
 
+    def test_alias_of_atelier_holds_the_file(self):
+        notes = []
+        source = ("import atelier as studio\nimport atelier.mediums.pastel\n"
+                  "C = studio.mediums.pastel.Canvas\n")
+        self.assertEqual(update_imports.rewrite(source, notes), source)
+        self.assertEqual(len(notes), 1)
+        self.assertTrue(notes[0].startswith("3:"))
+
+    def test_held_reference_reports_its_source_line(self):
+        notes = []
+        source = ("from atelier.mediums import pastel, drytools\nimport atelier.mediums.pastel\n"
+                  "C = (atelier\n     .mediums.pastel.Canvas)\n")
+        self.assertEqual(update_imports.rewrite(source, notes), source)
+        self.assertTrue(notes[0].startswith("3:"), notes)
+
+    def test_decomposed_accent_is_held(self):
+        notes = []
+        source = "from atelier.mediums import pastel as cafe\u0301\n"
+        self.assertEqual(update_imports.rewrite(source, notes), source)
+        self.assertEqual(len(notes), 1)
+
 if __name__ == "__main__":
     unittest.main()

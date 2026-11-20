@@ -225,6 +225,29 @@ class _ScopedReads(ast.NodeVisitor):
                 return scope.bound[head]
         return {head}
 
+    def _comprehension(self, node):
+        """The first iterable runs in the enclosing scope; the loop names shadow outer imports
+        for the rest of the comprehension."""
+        first, *later = node.generators
+        self.visit(first.iter)
+        scope = _Scope.__new__(_Scope)
+        scope.node, scope.parent, scope.kind = node, self.stack[-1], "function"
+        scope.stores, scope.globals, scope.nonlocals = set(), set(), set()
+        scope.bound = {n.id: {_LOCAL} for g in node.generators for n in ast.walk(g.target)
+                       if isinstance(n, ast.Name)}
+        self.stack.append(scope)
+        self.visit(first.target)
+        for item in first.ifs:
+            self.visit(item)
+        for gen in later:
+            self.visit(gen)
+        for part in ("elt", "key", "value"):
+            if getattr(node, part, None) is not None:
+                self.visit(getattr(node, part))
+        self.stack.pop()
+
+    visit_ListComp = visit_SetComp = visit_DictComp = visit_GeneratorExp = _comprehension
+
     def visit_Call(self, node):
         name = _dotted(node.func)
         if name:
