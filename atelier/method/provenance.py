@@ -24,7 +24,9 @@ from PIL import Image
 NETWORK_MODULES = {"urllib", "http", "socket", "requests", "httpx", "aiohttp", "ftplib",
                    "smtplib"}
 KIT_MODULES = {"atelier"}
-IMAGE_READS = {"open", "imread", "imread_unchanged", "load", "frombuffer", "read_image"}
+# Reads from a file or URL only. Image.frombuffer and friends build a picture from in-memory
+# pixels, which is how a procedural script saves its own work, so they are not flagged.
+IMAGE_READS = {"open", "imread", "imread_unchanged", "load", "read_image"}
 IMAGE_MODULES = {"Image", "cv2", "imageio", "iio", "skimage", "plt", "matplotlib", "torchvision"}
 
 
@@ -32,14 +34,19 @@ def scan(source: str) -> dict:
     """Return lists of flagged imports and calls, each as 'line: text'."""
     tree = ast.parse(source)
     found = {"network": [], "kit": [], "image_reads": []}
-    # Local names bound by imports, mapped to their dotted origin, so that
-    # `import imageio.v3 as iio2` or `from PIL.Image import open as load_ref` still resolve.
+    # Local names bound by imports, mapped to every dotted origin they are bound to anywhere in
+    # the script, so that `import imageio.v3 as iio2` or `from PIL.Image import open as load_ref`
+    # still resolve, and an unrelated `import decimal as Image` in one function does not hide a
+    # module-level `from PIL import Image`.
     aliases = {}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            aliases.update({a.asname: a.name for a in node.names if a.asname})
+            for a in node.names:
+                if a.asname:
+                    aliases.setdefault(a.asname, set()).add(a.name)
         elif isinstance(node, ast.ImportFrom) and node.module:
-            aliases.update({a.asname or a.name: f"{node.module}.{a.name}" for a in node.names})
+            for a in node.names:
+                aliases.setdefault(a.asname or a.name, set()).add(f"{node.module}.{a.name}")
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
@@ -54,10 +61,12 @@ def scan(source: str) -> dict:
             if not name:
                 continue
             head, _, rest = name.partition(".")
-            name = aliases.get(head, head) + ("." + rest if rest else "")
-            *owners, method = name.split(".")
-            if method in IMAGE_READS and IMAGE_MODULES.union({"PIL"}).intersection(owners):
-                found["image_reads"].append(f"{node.lineno}: {name}(...)")
+            for origin in sorted(aliases.get(head, {head})):
+                full = origin + ("." + rest if rest else "")
+                *owners, method = full.split(".")
+                if method in IMAGE_READS and IMAGE_MODULES.union({"PIL"}).intersection(owners):
+                    found["image_reads"].append(f"{node.lineno}: {full}(...)")
+                    break
     return found
 
 
