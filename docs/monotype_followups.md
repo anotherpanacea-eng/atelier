@@ -1,11 +1,11 @@
 # Monotype follow-ups
 
-Six fixes and options for `atelier.mediums.scene_monotype`, found by printing test plates. The
+Six fixes and options for `atelier.kit.mediums.scene_monotype`, found by printing test plates. The
 spec is [specs/monotype-followups.md](specs/monotype-followups.md). The medium itself is described
 in [monotype.md](monotype.md).
 
 ```python
-from atelier.mediums.scene_monotype import render_monotype
+from atelier.kit.mediums.scene_monotype import render_monotype
 
 rgb = render_monotype(scene, "monotype", seed=1, accent=("drape", (176, 34, 30)), accent_mode="tint")
 rgb = render_monotype(scene, "monotype", seed=1, skin_parts=("hand", "arm"))
@@ -72,7 +72,7 @@ rgb = render_monotype(scene, "monotype", seed=1, openings="window")
 
 ## Comparison sheet
 
-`py -3.12 -m atelier.harness.compare_monotype_followups --out out/monotype_followups` writes
+`py -3.12 -m atelier.kit.harness.compare_monotype_followups --out out/monotype_followups` writes
 the sheet into `--out`; [monotype_followups.png](monotype_followups.png) here is a copy. It has
 no text. Rows, top to bottom, each before then after:
 

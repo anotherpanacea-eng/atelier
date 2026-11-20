@@ -9,10 +9,10 @@ from xml.etree import ElementTree as ET
 import numpy as np
 from PIL import Image
 
-from atelier.builders.scene_kit import layout_image
-from atelier.harness.compare_pen import PARTS, fixture
-from atelier.mediums import linework, scene_pen
-from atelier.mediums.pen_svg import SVG_NS, PenPaths, stroke_runs
+from atelier.kit.scene_kit import layout_image
+from atelier.kit.harness.compare_pen import PARTS, fixture
+from atelier.kit.mediums import linework, scene_pen
+from atelier.kit.mediums.pen_svg import SVG_NS, PenPaths, stroke_runs
 
 
 NS = {"s": SVG_NS}

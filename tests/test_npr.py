@@ -1,13 +1,13 @@
 import numpy as np
 import pytest
 
-from atelier.npr import exemplar as E
-from atelier.npr import guides as G
-from atelier.npr import lines as L
-from atelier.npr import mesh as M
-from atelier.npr import route as R
-from atelier.npr import tone as T
-from atelier.npr.synth import synthesize
+from atelier.kit.npr import exemplar as E
+from atelier.kit.npr import guides as G
+from atelier.kit.npr import lines as L
+from atelier.kit.npr import mesh as M
+from atelier.kit.npr import route as R
+from atelier.kit.npr import tone as T
+from atelier.kit.npr.synth import synthesize
 
 
 def sphere(h=80, w=80, r=30, cx=40, cy=40):

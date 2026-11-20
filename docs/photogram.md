@@ -1,7 +1,7 @@
 # Photogram (cameraless contact print)
 
-`atelier/mediums/photogram.py` makes contact prints: objects lie on photographic paper, a lamp
-exposes it, and the paper is developed by hand. `atelier/builders/contact_shapes.py` builds the
+`atelier/kit/mediums/photogram.py` makes contact prints: objects lie on photographic paper, a lamp
+exposes it, and the paper is developed by hand. `atelier/checks/contact_shapes.py` builds the
 flat objects. Everything is in millimetres, seen straight down.
 
 ![Two hands, one moved between exposures; a lace strip; a key (positive); a folded translucent sheet](photogram.png)
@@ -17,8 +17,8 @@ of tracing paper with one corner folded over and a torn lower edge.
 ## Usage
 
 ```python
-from atelier.builders.contact_shapes import Plate, hand, key
-from atelier.mediums.photogram import Exposure, accent, print_photogram
+from atelier.checks.contact_shapes import Plate, hand, key
+from atelier.kit.mediums.photogram import Exposure, accent, print_photogram
 
 P = Plate(400, 300, ppm=4.5)                       # paper size in mm, pixels per mm
 still = hand(P, (104, 262), 9, side="left", palm="down", spread=.4, name="still")
@@ -30,7 +30,7 @@ rgb = accent(prt, "still", color=(198, 120, 96), strength=.32)   # or "still.rin
 
 `print_photogram(..., mode="positive")` prints the paper negative through its own paper base onto
 a second sheet, so objects come out dark on a light ground (not mirrored).
-`python -m atelier.harness.compare_photogram --out docs/photogram.png` rebuilds the sheet above
+`python -m atelier.kit.harness.compare_photogram --out docs/photogram.png` rebuilds the sheet above
 (about two minutes); `--plates DIR` also writes each plate at full size.
 
 ## Shapes

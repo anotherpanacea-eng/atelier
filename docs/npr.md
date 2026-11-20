@@ -1,6 +1,6 @@
 # NPR route
 
-`atelier/npr/` draws a builder's depth map with published non-photorealistic rendering methods
+`atelier/kit/npr/` draws a builder's depth map with published non-photorealistic rendering methods
 instead of a hand-written mark engine: lines from 3D, StyLit-style guidance passes, X-Toon tone
 masses, curvature-guided hatching direction, and guided example-based synthesis that copies every
 mark from an exemplar drawing.
@@ -12,11 +12,18 @@ X-Toon tone (three values), hatching orientation from principal curvature (hue =
 saturation = coherence) and its lost-and-found lines. Bottom: the hand, a still life, and a 2x crop
 of the hand, all drawn by guided synthesis from the exemplar.
 
+## Under the brief-packet method
+
+This route lives in the kit and is opt-in. Guided synthesis copies every mark from an exemplar
+drawing, and the method forbids copying for a packet picture, so use it only when the owner asks
+for this look by name. Its guides (light/shadow split, X-Toon tone, curvature hatching
+direction, lost-and-found lines) can still serve as a check on a painter's light.
+
 ## Usage
 
 ```python
 import numpy as np
-from atelier.npr import exemplar as E, route
+from atelier.kit.npr import exemplar as E, route
 
 drawing = np.asarray(Image.open("my_chalk_study.png").convert("RGB"), np.float32) / 255
 ex = E.drawing_guides(E.rotations(drawing))        # rotated copies: strokes in every direction
@@ -39,7 +46,7 @@ Image.fromarray(res.rgb).save("drawn.png")
 ## Blender (optional)
 
 Found through `ATELIER_BLENDER`, then `PATH`, then the usual Windows install folder. Run headless
-as a subprocess with `atelier/npr/blender_freestyle.py`: the depth map becomes a grid mesh (cut
+as a subprocess with `atelier/kit/npr/blender_freestyle.py`: the depth map becomes a grid mesh (cut
 across depth jumps), drawn by Freestyle with an orthographic camera matched to the raster.
 Silhouettes and borders, creases and suggestive contours come back as separate alphas. Strokes are
 fitted with Bézier curves and tapered. `smooth` (px) smooths the surface first so small bumps do not
@@ -68,4 +75,4 @@ Freestyle lines at one vertex per pixel take about 10 seconds.
 
 ## Demo
 
-    py -3.12 -m atelier.harness.compare_npr
+    py -3.12 -m atelier.kit.harness.compare_npr
