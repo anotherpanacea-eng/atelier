@@ -15,8 +15,13 @@ the session log.
 - Generic only. No pen names, imprint names, book or character names, the owner's prompts or
   briefs, manuscript text or source images. Before every push, grep the tree and every
   commit the push would newly publish, including commit messages.
-- New helpers that support the method go in `atelier/method/`. New builders and mediums go in new
-  files; keep existing plates reproducible against the harness.
+- The package is grouped by role: `atelier/method/` (the front door), `atelier/hands/` (mark models
+  to read), `atelier/checks/` (builders, never traced) and `atelier/kit/` (Scene pipeline, render
+  profiles, harness; opt-in). Put new work in the folder that matches its job under the method.
+- New helpers that support the method go in `atelier/method/`. New builders go in `atelier/checks/`
+  and new mediums in new files; keep existing plates reproducible against the harness.
+- Artists outside the repo import these modules by path. When a module moves, update their imports
+  in the same change.
 - Tests protect behaviour, contracts, reproduced bugs or stable safety boundaries. Run
   `python -m pytest -q` (about five minutes) before pushing.
 - PRs open as drafts and merge with a merge commit, never squash.

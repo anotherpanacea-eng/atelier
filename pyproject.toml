@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "atelier"
 version = "0.1.0"
-description = "Procedural picture-making: builders (what is in a picture), mediums (how marks go down) and a regression harness."
+description = "Procedural picture-making: the brief-packet method, mark models to read, optional checks and the old Scene kit."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy", "scipy", "Pillow"]
@@ -14,4 +14,4 @@ dependencies = ["numpy", "scipy", "Pillow"]
 include = ["atelier*"]
 
 [tool.setuptools.package-data]
-atelier = ["profiles/*.json", "harness/expected.json", "objects/README.md"]
+atelier = ["kit/profiles/*.json", "kit/harness/expected*.json", "checks/objects/README.md", "hands/*.md"]

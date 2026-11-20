@@ -3,9 +3,9 @@ import unittest
 import numpy as np
 from scipy import ndimage as ndi
 
-from atelier.builders.contact_shapes import (ContactShape, Plate, folded_sheet, from_mask, hand,
+from atelier.checks.contact_shapes import (ContactShape, Plate, folded_sheet, from_mask, hand,
                                              key, lace_strip)
-from atelier.mediums.photogram import Exposure, accent, expose, penumbra, print_photogram
+from atelier.kit.mediums.photogram import Exposure, accent, expose, penumbra, print_photogram
 
 
 def _disc(plate, c, r):
@@ -190,7 +190,7 @@ class ObjectTests(unittest.TestCase):
 class ReviewRegressionTests(unittest.TestCase):
     def test_hand_is_stable_across_processes(self):
         import subprocess, sys
-        code = ("from atelier.builders.contact_shapes import Plate, hand;"
+        code = ("from atelier.checks.contact_shapes import Plate, hand;"
                 "h = hand(Plate(80, 90, ppm=2), (40, 85), length=.4, name='x');"
                 "print(round(float(h.lift.sum()), 3))")
         outs = {subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,

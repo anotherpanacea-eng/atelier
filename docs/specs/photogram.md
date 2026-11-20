@@ -1,7 +1,7 @@
 # Photogram (cameraless contact print)
 
-Add a photogram medium, `atelier/mediums/photogram.py`, and a builder for flat
-contact shapes, `atelier/builders/contact_shapes.py`. A photogram is made with
+Add a photogram medium, `atelier/kit/mediums/photogram.py`, and a builder for flat
+contact shapes, `atelier/checks/contact_shapes.py`. A photogram is made with
 no camera: objects lie on (or hover just above) a sheet of photographic paper,
 a light above exposes the sheet, and the paper is developed. Everything is
 seen straight down, in millimetres.
@@ -102,7 +102,7 @@ perspective objects, 3D rendering of hands. Shapes are flat with height maps.
   wrist, and the printed edge is measurably steeper at the pads.
 - Accent changes pixels only inside the named part.
 - Determinism for equal seeds. The legacy harness still reproduces all cases.
-- `python -m atelier.harness.compare_photogram` writes `docs/photogram.png`,
+- `python -m atelier.kit.harness.compare_photogram` writes `docs/photogram.png`,
   a sheet with five plates and no text: a tented hand in one exposure (sharp
   pads, soft thumb and wrist), two hands (one moved between two
   exposures), a lace strip, a key, and a folded translucent sheet.

@@ -7,7 +7,7 @@ authored side glance. Use one anatomical right hand at screen left.
 
 ## Builder contract
 
-Implement `atelier.builders.cheek_support.build_cheek_pose(width, height,
+Implement `atelier.checks.cheek_support.build_cheek_pose(width, height,
 identity, *, support="rest", seed=3)`. Accept integer dimensions at least
 64, a nonnegative integer seed, `support="touch"` or `"rest"`, and a
 `posable_figure.Identity`. Use its existing type and range checks, then
@@ -75,7 +75,7 @@ even if occluded or outside the sheet.
   Check comparable per-pixel depths and a visible arm/hand seam near
   the wrist. The forearm is nearer vertical in `rest`. Inspect the
   illustrated sense of weight on the plate.
-- Provide `python -m atelier.harness.compare_cheek_pose --out DIR`,
+- Provide `python -m atelier.kit.harness.compare_cheek_pose --out DIR`,
   with a committed side-by-side of the actual builder's two modes and
   identically framed cheek, wrist and forearm crops. Inspect the normal
   pastel render at least once. Explain the opt-in API and the pose's range.

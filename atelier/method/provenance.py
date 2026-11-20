@@ -24,7 +24,9 @@ from PIL import Image
 NETWORK_MODULES = {"urllib", "http", "socket", "requests", "httpx", "aiohttp", "ftplib",
                    "smtplib"}
 KIT_MODULES = {"atelier"}
-IMAGE_READS = {"open", "imread", "imread_unchanged", "load", "frombuffer", "read_image"}
+# Reads from a file or URL only. Image.frombuffer and friends build a picture from in-memory
+# pixels, which is how a procedural script saves its own work, so they are not flagged.
+IMAGE_READS = {"open", "imread", "imread_unchanged", "load", "read_image"}
 IMAGE_MODULES = {"Image", "cv2", "imageio", "iio", "skimage", "plt", "matplotlib", "torchvision"}
 
 
@@ -32,14 +34,6 @@ def scan(source: str) -> dict:
     """Return lists of flagged imports and calls, each as 'line: text'."""
     tree = ast.parse(source)
     found = {"network": [], "kit": [], "image_reads": []}
-    # Local names bound by imports, mapped to their dotted origin, so that
-    # `import imageio.v3 as iio2` or `from PIL.Image import open as load_ref` still resolve.
-    aliases = {}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            aliases.update({a.asname: a.name for a in node.names if a.asname})
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            aliases.update({a.asname or a.name: f"{node.module}.{a.name}" for a in node.names})
     for node in ast.walk(tree):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
@@ -49,16 +43,222 @@ def scan(source: str) -> dict:
                     found["network"].append(f"{node.lineno}: import {name}")
                 if root in KIT_MODULES:
                     found["kit"].append(f"{node.lineno}: import {name}")
-        elif isinstance(node, ast.Call):
-            name = _dotted(node.func)
-            if not name:
-                continue
-            head, _, rest = name.partition(".")
-            name = aliases.get(head, head) + ("." + rest if rest else "")
-            *owners, method = name.split(".")
-            if method in IMAGE_READS and IMAGE_MODULES.union({"PIL"}).intersection(owners):
-                found["image_reads"].append(f"{node.lineno}: {name}(...)")
+    _ScopedReads(found["image_reads"]).visit(tree)
     return found
+
+
+_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
+_LOCAL = "<local>"     # a binding that is not an import (a parameter): shadows, reads nothing
+
+
+def _header(node):
+    """Expressions a function, lambda or class evaluates in its enclosing scope: decorators,
+    defaults, annotations, bases and class keywords."""
+    if isinstance(node, ast.ClassDef):
+        return node.decorator_list + node.bases + [k.value for k in node.keywords]
+    args = node.args
+    items = list(getattr(node, "decorator_list", [])) + args.defaults
+    items += [d for d in args.kw_defaults if d is not None]
+    for a in args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]:
+        if a is not None and a.annotation is not None:
+            items.append(a.annotation)
+    if getattr(node, "returns", None) is not None:
+        items.append(node.returns)
+    return items
+
+
+def _own_nodes(scope):
+    """Nodes in ``scope``'s body, including the headers of nested functions and classes but not
+    their bodies."""
+    body = scope.body if isinstance(scope.body, list) else [scope.body]
+    stack = list(body)
+    while stack:
+        node = stack.pop()
+        yield node
+        stack.extend(_header(node) if isinstance(node, _SCOPES) else ast.iter_child_nodes(node))
+
+
+def _import_bindings(node):
+    """(name, dotted origin) pairs an import statement binds, so that
+    `import imageio.v3 as iio2` or `from PIL.Image import open as load_ref` still resolve."""
+    if isinstance(node, ast.Import):
+        for a in node.names:
+            yield (a.asname, a.name) if a.asname else (a.name.split(".")[0], a.name.split(".")[0])
+    elif isinstance(node, ast.ImportFrom) and node.module:
+        for a in node.names:
+            yield a.asname or a.name, f"{node.module}.{a.name}"
+
+
+class _Scope:
+    """One lexical scope: what it binds itself and what it declares global or nonlocal."""
+
+    def __init__(self, node, parent):
+        self.node, self.parent = node, parent
+        self.kind = ("module" if isinstance(node, ast.Module)
+                     else "class" if isinstance(node, ast.ClassDef) else "function")
+        self.bound: dict[str, set] = {}
+        self.stores: set[str] = set()
+        self.globals: set[str] = set()
+        self.nonlocals: set[str] = set()
+        if self.kind == "function":
+            args = node.args
+            for a in args.posonlyargs + args.args + args.kwonlyargs + [args.vararg, args.kwarg]:
+                if a is not None:
+                    self.bound.setdefault(a.arg, set()).add(_LOCAL)
+        # Comprehension targets live in the comprehension's own scope, not this one.
+        loop_targets = {id(n) for own in _own_nodes(node) if isinstance(own, ast.comprehension)
+                        for n in ast.walk(own.target)}
+        for own in _own_nodes(node):
+            if id(own) in loop_targets:
+                continue
+            if isinstance(own, ast.Global):
+                self.globals.update(own.names)
+            elif isinstance(own, ast.Nonlocal):
+                self.nonlocals.update(own.names)
+            elif isinstance(own, ast.Name) and isinstance(own.ctx, ast.Store):
+                self.stores.add(own.id)
+            elif isinstance(own, ast.ExceptHandler) and own.name:
+                self.stores.add(own.name)
+            elif isinstance(own, (ast.MatchAs, ast.MatchStar)) and own.name:
+                self.stores.add(own.name)
+            elif isinstance(own, ast.MatchMapping) and own.rest:
+                self.stores.add(own.rest)
+            elif isinstance(own, _SCOPES) and not isinstance(own, ast.Lambda):
+                self.stores.add(own.name)
+
+    def module(self):
+        scope = self
+        while scope.parent is not None:
+            scope = scope.parent
+        return scope
+
+    def nonlocal_owner(self, name):
+        """The enclosing function scope that owns ``name`` for a ``nonlocal`` declaration."""
+        scope, fallback = self.parent, None
+        while scope is not None and scope.kind != "module":
+            if scope.kind == "function":
+                fallback = fallback or scope
+                if name not in scope.nonlocals and (name in scope.bound or name in scope.stores):
+                    return scope
+            scope = scope.parent
+        return fallback or self.module()
+
+
+def _scopes(tree):
+    """{id(node): _Scope} for the module and every function, lambda and class in it, with each
+    import attached to the scope that owns the name it binds (``global`` goes to the module,
+    ``nonlocal`` to the enclosing function that owns the name)."""
+    scopes = {id(tree): _Scope(tree, None)}
+    stack = [(tree, scopes[id(tree)])]
+    while stack:
+        node, scope = stack.pop()
+        for own in _own_nodes(node):
+            if isinstance(own, _SCOPES):
+                child = _Scope(own, scope)
+                scopes[id(own)] = child
+                stack.append((own, child))
+    for scope in scopes.values():
+        for own in _own_nodes(scope.node):
+            for name, origin in _import_bindings(own):
+                if name in scope.globals:
+                    owner = scope.module()
+                elif name in scope.nonlocals:
+                    owner = scope.nonlocal_owner(name)
+                else:
+                    owner = scope
+                owner.bound.setdefault(name, set()).add(origin)
+    return scopes
+
+
+class _ScopedReads(ast.NodeVisitor):
+    """Resolve each call's head name in its own lexical scope: a local import or parameter
+    shadows an outer import only inside its function (class bodies do not enclose their
+    methods); decorators, defaults, annotations and class bases belong to the enclosing scope;
+    a name declared ``global`` resolves at module level and one declared ``nonlocal`` in the
+    enclosing function."""
+
+    def __init__(self, out):
+        self.out = out
+        self.stack = []
+        self.scopes = {}
+
+    def visit_Module(self, node):
+        self.scopes = _scopes(node)
+        self._enter(node, node.body)
+
+    def _enter(self, node, body):
+        self.stack.append(self.scopes[id(node)])
+        for child in body:
+            self.visit(child)
+        self.stack.pop()
+
+    def visit_FunctionDef(self, node):
+        for item in _header(node):
+            self.visit(item)
+        self._enter(node, node.body)
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_Lambda(self, node):
+        for item in _header(node):
+            self.visit(item)
+        self._enter(node, [node.body])
+
+    def visit_ClassDef(self, node):
+        for item in _header(node):
+            self.visit(item)
+        self._enter(node, node.body)
+
+    def _origins(self, head):
+        innermost = len(self.stack) - 1
+        for i in range(innermost, -1, -1):
+            scope = self.stack[i]
+            if scope.kind == "class" and i != innermost:
+                continue
+            if head in scope.globals:
+                return scope.module().bound.get(head, {head})
+            if head in scope.nonlocals:
+                owner = scope.nonlocal_owner(head)
+                origins = set(owner.bound.get(head, ()))
+                return origins | ({_LOCAL} if head in owner.stores or not origins else set())
+            if head in scope.bound:
+                return scope.bound[head]
+        return {head}
+
+    def _comprehension(self, node):
+        """The first iterable runs in the enclosing scope; the loop names shadow outer imports
+        for the rest of the comprehension."""
+        first, *later = node.generators
+        self.visit(first.iter)
+        scope = _Scope.__new__(_Scope)
+        scope.node, scope.parent, scope.kind = node, self.stack[-1], "function"
+        scope.stores, scope.globals, scope.nonlocals = set(), set(), set()
+        scope.bound = {n.id: {_LOCAL} for g in node.generators for n in ast.walk(g.target)
+                       if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+        self.stack.append(scope)
+        self.visit(first.target)
+        for item in first.ifs:
+            self.visit(item)
+        for gen in later:
+            self.visit(gen)
+        for part in ("elt", "key", "value"):
+            if getattr(node, part, None) is not None:
+                self.visit(getattr(node, part))
+        self.stack.pop()
+
+    visit_ListComp = visit_SetComp = visit_DictComp = visit_GeneratorExp = _comprehension
+
+    def visit_Call(self, node):
+        name = _dotted(node.func)
+        if name:
+            head, _, rest = name.partition(".")
+            for origin in sorted(self._origins(head) - {_LOCAL}):
+                full = origin + ("." + rest if rest else "")
+                *owners, method = full.split(".")
+                if method in IMAGE_READS and IMAGE_MODULES.union({"PIL"}).intersection(owners):
+                    self.out.append(f"{node.lineno}: {full}(...)")
+                    break
+        self.generic_visit(node)
 
 
 def _dotted(node) -> str:

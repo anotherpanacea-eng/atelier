@@ -45,9 +45,15 @@ The evidence is in [evidence.md](evidence.md).
 - Keep the owner's private context (titles, names, manuscript text) in the packet on the owner's
   machine, never in this repo.
 
-## Where the kit fits
+## Where the rest of the repo fits
 
-The builders, mediums and harness in this repo are optional parts. A painter may borrow a utility
-(colour conversion, a contact sheet) or study a medium's code for ideas. It should not hand its
-picture to `scene_kit.render` or another render profile unless the owner asks for that look on
-purpose. Builders are checks at most, never traced.
+- **Hands** (`atelier/hands/`): mark models to read. Put them in the study folder with
+  `python -m atelier.method.shelf STUDY_DIR [names]`. They arrive as `.py.txt` reading, so the
+  painter learns how paint drags or a stick catches the tooth and still writes its own code.
+- **Checks** (`atelier/checks/`): builders for heads, hands, figures, contact, rooms and objects.
+  Render one to check a proportion, a light direction or where things stand. Never trace one and
+  never hand it to the painter as the picture.
+- **Kit** (`atelier/kit/`): the Scene/region pipeline, render profiles and the md5 harness. Use it
+  only when the owner asks for that look by name. Don't shelve it.
+
+A painter's script imports none of these; `provenance` flags any `atelier` import.

@@ -41,7 +41,7 @@ Scene layout, saved hash expectations or legacy distribution.
 
 ## Methods library
 
-Provide plain callables in `atelier/methods.py`, with exact inputs, a
+Provide plain callables in `atelier/kit/methods.py`, with exact inputs, a
 meaningful adjustment and a control. Reuse existing artist operations.
 
 - `lifted_charcoal(sheet, light_mask, amount=.8)` lifts the light mask
@@ -62,7 +62,7 @@ meaningful adjustment and a control. Reuse existing artist operations.
   pen prefers authored hatch and falls back to form. Compare two spacings
   with otherwise identical settings. Resolve bundled profiles by package path.
 
-Add `python -m atelier.harness.compare_methods --out DIR` with a
+Add `python -m atelier.kit.harness.compare_methods --out DIR` with a
 control/candidate row for each method and a named-region finish row. Track
 `docs/dry_methods_comparison.png`. Include images and
 settings with a brief method guide. Test that forced graphite traces the

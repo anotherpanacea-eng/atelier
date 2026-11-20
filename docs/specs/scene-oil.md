@@ -8,7 +8,7 @@ separate slices because their rendering stages and inputs differ.
 
 ## Contract
 
-Add `atelier.mediums.scene_oil.paint_from_scene(scene, profile, out_path, *,
+Add `atelier.kit.mediums.scene_oil.paint_from_scene(scene, profile, out_path, *,
 parts, focus=(), seed=1, study_path=None, trace_dir=None)`. The output is
 an RGB PNG at the native Scene dimensions. The oil profile uses the same
 dict, path or name conventions as `photopaint.paint_from_image`. Reuse the
@@ -62,7 +62,7 @@ placement and study tone.
 
 ## Proof
 
-Add `python -m atelier.harness.compare_oil --out DIR` with a fixed seed,
+Add `python -m atelier.kit.harness.compare_oil --out DIR` with a fixed seed,
 procedural portrait or small object, subtle named feature, and reviewed
 comparison in docs with fixed crops and study maps.
 Hold Scene, profile, dimensions and seed constant across focused and

@@ -6,8 +6,8 @@ from unittest.mock import patch
 import numpy as np
 from scipy.ndimage import binary_dilation
 
-from atelier.builders import cheek_support
-from atelier.builders.posable_figure import Identity
+from atelier.checks import cheek_support
+from atelier.checks.posable_figure import Identity
 
 
 class CheekSupportTests(unittest.TestCase):

@@ -5,7 +5,7 @@ lattice orientation per passage. Give the same palette and stroke sequence an
 opt-in source of authored region labels and form. This is distinct from the
 existing scene-pastel and dry-tool engines.
 
-Add `atelier.mediums.scene_pastel.paint_from_scene(scene, profile, out_path, *,
+Add `atelier.kit.mediums.scene_pastel.paint_from_scene(scene, profile, out_path, *,
 parts, seed=1, keep=False)`. Output RGB PNG at native Scene dimensions.
 Write PNG explicitly and accept string/path-like destinations. Use a
 picture-to-pastel-compatible profile (bundled `pastel_photo` or compatible

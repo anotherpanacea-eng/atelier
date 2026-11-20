@@ -1,13 +1,13 @@
 # Articulated hand builder
 
-The shared hand builder in `atelier/builders/heads.py` uses two nearly uniform
+The shared hand builder in `atelier/checks/heads.py` uses two nearly uniform
 capsules per finger, one fixed thumb segment and flat tones. Add a procedural
 alternative for studies and future figures. The first deliverable is a hand
 builder plus a comparison plate of four gestures.
 
 ## Interface
 
-`atelier.builders.articulated_hand.build_hand(width, height, x, y, scale, *,
+`atelier.checks.articulated_hand.build_hand(width, height, x, y, scale, *,
 pose="open", side="right", angle=0, yaw=0, forearm=0.8,
 light=(-0.45, -0.55, 1.0))` returns a dictionary:
 
@@ -34,7 +34,7 @@ the frame returns empty image fields with its projected joints. No RNG.
 For example, render the left pointing hand on a 320 × 268 canvas:
 
 ```python
-from atelier.builders.articulated_hand import build_hand
+from atelier.checks.articulated_hand import build_hand
 
 hand = build_hand(320, 268, 163, 178, 75, pose="point", side="left", yaw=-15)
 ```
@@ -63,7 +63,7 @@ learned model, reference asset, new dependency, or existing figure integration.
 
 ## Comparison and acceptance
 
-Run `python -m atelier.harness.compare_hands --out out/hands` to create a labeled
+Run `python -m atelier.kit.harness.compare_hands --out out/hands` to create a labeled
 PNG, with one row per pose and original/new columns. The originals use the
 closest available curl/spread control, whose limits are part of the baseline.
 Use the old forearm root at local (0, .95) as the wrist proxy, and align

@@ -89,7 +89,7 @@ class ProvenanceTest(unittest.TestCase):
     def test_scan_flags_image_reads_network_and_kit(self):
         found = provenance.scan(textwrap.dedent("""
             import urllib.request
-            from atelier.builders.scene_kit import Scene
+            from atelier.kit.scene_kit import Scene
             from PIL import Image
             ref = Image.open("photo.jpg")
         """))
@@ -107,6 +107,185 @@ class ProvenanceTest(unittest.TestCase):
             read_image("study.png")
         """))
         self.assertEqual(len(found["image_reads"]), 3)
+
+    def test_in_memory_picture_is_clean_and_reproduced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script, outs = self._write(tmp, """
+                import numpy as np
+                from PIL import Image
+                px = np.random.default_rng(3).integers(0, 255, (32, 24, 3), dtype=np.uint8)
+                Image.frombuffer("RGB", (24, 32), px.tobytes(), "raw", "RGB", 0, 1).save("cover.png")
+            """)
+            report = provenance.check(script, outs)
+        self.assertTrue(report["clean"])
+        self.assertTrue(report["reproduced"])
+
+    def test_local_rebinding_does_not_hide_a_module_level_read(self):
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image
+            def money():
+                import decimal as Image
+                return Image.Decimal("1")
+            ref = Image.open("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+
+    def test_local_import_shadows_only_inside_its_function(self):
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image
+            def settings():
+                import json as Image
+                return Image.load(open("settings.json"))
+        """))
+        self.assertEqual(found["image_reads"], [])
+        found = provenance.scan(textwrap.dedent("""
+            import json as Image
+            def reference():
+                from PIL import Image
+                return Image.open("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+
+    def test_defaults_decorators_and_globals_resolve_in_the_right_scope(self):
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image
+            def settings(ref=Image.open("photo.jpg")):
+                import json as Image
+                return ref
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+        found = provenance.scan(textwrap.dedent("""
+            def setup():
+                global read_ref
+                from PIL.Image import open as read_ref
+            setup()
+            read_ref("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image
+            def paint(Image):
+                return Image.open("not a file read")
+        """))
+        self.assertEqual(found["image_reads"], [])
+
+    def test_class_nested_and_nonlocal_declarations_resolve(self):
+        cases = {
+            "class global": """
+                class Setup:
+                    global read_ref
+                    from PIL.Image import open as read_ref
+                read_ref("photo.jpg")
+            """,
+            "nested global": """
+                def outer(read_ref):
+                    def inner():
+                        global read_ref
+                        from PIL.Image import open as read_ref
+                    inner()
+                    def later():
+                        global read_ref
+                        return read_ref("photo.jpg")
+                    return later()
+            """,
+            "nonlocal": """
+                def outer():
+                    read_ref = None
+                    def setup():
+                        nonlocal read_ref
+                        from PIL.Image import open as read_ref
+                    setup()
+                    return read_ref("photo.jpg")
+            """,
+            "annotation": """
+                from PIL import Image
+                def paint(ref: type(Image.open("photo.jpg"))) -> type(Image.open("b.jpg")):
+                    import json as Image
+                    return ref
+            """,
+        }
+        for label, source in cases.items():
+            with self.subTest(label):
+                found = provenance.scan(textwrap.dedent(source))
+                self.assertEqual(len(found["image_reads"]), 2 if label == "annotation" else 1, label)
+
+    def test_lambdas_in_headers_and_nonlocal_owners(self):
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image
+            def paint(tone=lambda x: Image.open(x), ref: (lambda: 1) = None): pass
+            class Plate((lambda: object)()): pass
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+        found = provenance.scan(textwrap.dedent("""
+            from PIL.Image import open as read_ref
+            def outer():
+                read_ref = str
+                def inner():
+                    nonlocal read_ref
+                    return read_ref("not a file read")
+                return inner()
+        """))
+        self.assertEqual(found["image_reads"], [])
+        found = provenance.scan(textwrap.dedent("""
+            def outer():
+                try:
+                    pass
+                except Exception as read_ref:
+                    pass
+                def setup():
+                    nonlocal read_ref
+                    from PIL.Image import open as read_ref
+                setup()
+                return read_ref("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+
+    def test_match_captures_own_nonlocal_names(self):
+        found = provenance.scan(textwrap.dedent("""
+            def outer(value):
+                match value:
+                    case [*read_ref]:
+                        pass
+                def middle():
+                    def setup():
+                        nonlocal read_ref
+                        from PIL.Image import open as read_ref
+                    setup()
+                middle()
+                return read_ref("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+
+    def test_comprehension_target_is_not_an_enclosing_binding(self):
+        found = provenance.scan(textwrap.dedent("""
+            def outer():
+                read_ref = None
+                def middle():
+                    names = [read_ref for read_ref in range(3)]
+                    def setup():
+                        nonlocal read_ref
+                        from PIL.Image import open as read_ref
+                    setup()
+                    return names
+                middle()
+                return read_ref("photo.jpg")
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+
+    def test_comprehension_names_shadow_outer_imports(self):
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image as im
+            layers = [im.new("RGB", (4, 4)) for _ in range(2)]
+            pixels = [im.load() for im in layers]
+            refs = [im.open(p) for p in ["a.jpg"]]
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
+        found = provenance.scan(textwrap.dedent("""
+            from PIL import Image as im
+            layers = {}
+            [None for layers[im.open("ref.png").size] in [1]]
+        """))
+        self.assertEqual(len(found["image_reads"]), 1)
 
     def test_flagged_script_is_not_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:

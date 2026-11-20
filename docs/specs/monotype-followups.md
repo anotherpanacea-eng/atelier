@@ -2,7 +2,7 @@
 
 Test plates printed with `scene_monotype` showed six faults that a parameter change cannot fix.
 This slice fixes them in the medium itself and adds three options. It builds on the monotype
-medium (draft PR #19) and changes only `atelier/mediums/scene_monotype.py`, its docs and tests.
+medium (draft PR #19) and changes only `atelier/kit/mediums/scene_monotype.py`, its docs and tests.
 
 ## Goal
 
