@@ -43,6 +43,9 @@ buffer, then paints patches and highlights with the same light. No builder emits
 | `shoe` | `shoe(at, yaw, tipped=...)` | a court shoe lofted from 15 stations, lined, upright or on its side, with a rim light |
 | `glass` | `drinking_glass(at)` | pane walls, thick base, drink, painted rim, rim and side highlight paths |
 | `bottle` | `pill_bottle(at, yaw)` | a bottle on its side: flat base, shoulder, neck, fluted cap, wrapped label, pill solids |
+| `shirt` | `shirt_on_chair(chair_item)` | a shirt over a chair back: buttoned placket, collar, cuffs, one sleeve inside out (see `docs/garments.md`) |
+| `glove` | `glove(at, yaw, turned=.5)` | a glove lying flat, its wrist turned back over the palm |
+| `slip` | `slip(at, yaw, strap_break=None)` | a silk slip on a floor with ribbon straps; one strap can break into frayed ends |
 
 Two shared primitives replace single marks. `highlight.HighlightPath` is a curve on a
 surface with its normals; its strength comes from the light and eye and is zero on the
@@ -96,3 +99,10 @@ Everything here is opt-in. With none of it, renders are byte-for-byte what they 
 --out DIR` regenerates `docs/object_kit_lamps.png` (flat layouts, before and after).
 
 ![Default object kit interior and close-ups, then the lamp-lit neutral version](../../../docs/object_kit_lamps.png)
+
+## Bedding
+
+`atelier.checks.objects.bedding.bed(...)` builds a bed, its fitted sheet, one cover and pillows, with
+tucked or thrown-back covers, creases and rumples, and hollows, mounds and pillow dents from an
+optional capsule-chain `Body` pose. Render it with `atelier.checks.objects.softshade.soft_render` for
+smooth cloth under lamps. See [docs/bedding.md](../../../docs/bedding.md).
