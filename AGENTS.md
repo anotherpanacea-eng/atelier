@@ -1,5 +1,12 @@
 # AGENTS.md: atelier
 
+## Routes
+
+The README's "What are you making?" table sends each job to one workflow (`docs/routes/`). Plates
+follow the method below; teaching diagrams use the Pele skill; drawings from 3D use the opt-in NPR
+kit; generated images are references only and never enter a plate. Skills live in `skills/`, one
+folder each, and ship as the `atelier-skills` plugin (`.claude-plugin/`).
+
 ## Making a picture
 
 Follow [docs/method/README.md](docs/method/README.md). In short: feeling brief plus lessons (a
@@ -12,6 +19,8 @@ the session log.
 
 ## Working on the repo
 
+- New visual skills go in `skills/<name>/SKILL.md`, with a route page in `docs/routes/` when they
+  add a job.
 - Generic only. No pen names, imprint names, book or character names, the owner's prompts or
   briefs, manuscript text or source images. Before every push, grep the tree and every
   commit the push would newly publish, including commit messages.

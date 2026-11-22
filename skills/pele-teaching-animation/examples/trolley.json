@@ -1,0 +1,2 @@
+{"title":"Trolley: Switch vs Footbridge","theme":"chalk","mermaid":["flowchart LR","  T((Trolley))","  Q{Divert or push?}","  S[Switch: 1 dies, 5 saved]:::green","  F[Footbridge: push 1, 5 saved]:::red","  T --> Q","  Q -->|switch| S","  Q -->|push| F"],
+"steps":[{"caption":"A runaway trolley.","draws":["T"]},{"caption":"Two ways to save five.","draws":["T>Q","Q"]},{"caption":"Most say yes to the switch...","draws":["Q>S","S"]},{"caption":"...and no to the push. Why the difference?","draws":["Q>F","F","!F"]}]}

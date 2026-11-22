@@ -1,0 +1,16 @@
+{
+  "name": "atelier-skills",
+  "owner": {
+    "name": "anotherpanacea"
+  },
+  "metadata": {
+    "description": "Visual art skills from the atelier repo. One plugin carries every skill in skills/."
+  },
+  "plugins": [
+    {
+      "name": "atelier-skills",
+      "source": "./",
+      "description": "Every skill in atelier's skills/ folder."
+    }
+  ]
+}
