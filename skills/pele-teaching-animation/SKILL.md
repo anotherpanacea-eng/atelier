@@ -6,8 +6,8 @@ description: Make a hand-drawn diagram that draws itself step by step (Pele layo
 # Pele teaching animation
 
 Turn a Mermaid flowchart and a list of steps into a pencil-drawn diagram that draws itself one step at a
-time, with a caption per step. Built for Joshua's teaching (argument maps, decision trees, concept chains,
-"how X leads to Y" diagrams for PHIL-120 and other courses) and for Learning Garden style how-tos.
+time, with a caption per step. Built for teaching (argument maps, decision trees, concept chains, "how X
+leads to Y" diagrams for a course) and for drawn how-tos.
 
 Pele (Obsidian's MIT Mermaid renderer, pinned 1.10.0) lays the diagram out at authoring time. The script
 then redraws every box, arrow and label as seeded pencil strokes and Hershey single-stroke letters, so the
@@ -35,7 +35,7 @@ From `diagram.json` the script writes, next to it or into `--out DIR`:
    For MP4 you also need `ffmpeg` and Playwright with Chromium. Cloud containers have both preinstalled
    (`require('playwright')` works; never run `playwright install`). The script loads Playwright with
    `createRequire`, so a global install is found.
-2. **Draft the diagram with Joshua's content.** Ask for (or draft from his course materials) the claims,
+2. **Draft the diagram with the owner's content.** Ask for (or draft from their course materials) the claims,
    then write `diagram.json` (format below). Keep each box to one claim of about 15 words or fewer, and
    each caption to one sentence. Six to eight steps is a good ceiling for one diagram; split bigger
    arguments into two.
@@ -48,9 +48,8 @@ From `diagram.json` the script writes, next to it or into `--out DIR`:
    right box. Pele chooses node order to reduce crossings, so sibling premises may not appear in source
    order; reword or regroup if the order matters.
 5. **Deliver** the HTML (the main teaching object), the still SVG and the step SVGs, plus the MP4 if asked.
-   In a project thread, save under `/mnt/project-files/<topic>/` and attach. Course materials live in
-   Dropbox `20-29 Teaching/21 Courses/...`; put a copy beside the lecture's materials when Joshua wants it
-   filed there.
+   In a project thread, save under `/mnt/project-files/<topic>/` and attach. File a copy beside the
+   lecture's materials when the owner asks for it.
 
 ## diagram.json
 
@@ -101,7 +100,7 @@ From `diagram.json` the script writes, next to it or into `--out DIR`:
   - a mark: `"!P2"` hand-circles node P2 in the accent colour (red on paper, yellow on chalk); use it for
     "this is the premise under attack" or "this is the equivocation".
 - `steps[].caption`: shown under the drawing as real text (any characters). `steps[].hold`: seconds the MP4
-  rests after this step (default `rest`, 1.2 s); raise it where Joshua will talk over the video.
+  rests after this step (default `rest`, 1.2 s); raise it where the teacher will talk over the video.
 - Optional top level: `id` (defaults to the file name; letters, digits, `-`, `_` and `.` only, since it names the output files), `title`, `alt` (describe the finished picture for
   screen readers), `theme` (`paper` default, `chalk` for a dark chalkboard), `seed`, `fontSize` (24),
   `wrap` (label wrap width, 260), `maxWidth` (diagram width Pele may use, 1600; lower it to force a more
@@ -126,8 +125,22 @@ From `diagram.json` the script writes, next to it or into `--out DIR`:
 
 Pele 1.10.0 is MIT (Obsidian, kepano); `hersheytext` 2.0.0 is MIT (James T), carrying A. V. Hershey's
 1967 public letterforms. Both run at authoring time only; outputs contain only generated path data. If an
-output ships inside a public repo, add a NOTICE line naming both, as learning-garden's
-`dist/drawn-howtos-license.txt` does.
+output ships inside a public repo, add a NOTICE line naming both.
+
+The script below adapts code from Learning Garden's drawn how-to builder
+(`scripts/drawn-howtos/build.mjs`), which carries this notice:
+
+> MIT License. Copyright (c) 2026 The Learning Garden contributors. Permission is hereby granted, free
+> of charge, to any person obtaining a copy of this software and associated documentation files (the
+> "Software"), to deal in the Software without restriction, including without limitation the rights to
+> use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+> permit persons to whom the Software is furnished to do so, subject to the following conditions: The
+> above copyright notice and this permission notice shall be included in all copies or substantial
+> portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+> PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+> CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## The script (`pele-draw.mjs`)
 

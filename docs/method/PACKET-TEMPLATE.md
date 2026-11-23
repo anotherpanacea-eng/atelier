@@ -28,3 +28,6 @@ Draw each shape as its own shape: don't make one by mirroring or rotating anothe
 Paint marks, not a computed picture: don't encode an image in masks, amounts or proportions.
 Judge a new mixture or mark as a small trial laid on the paper it will go on, beside the marks
 already there.
+<The last three rules are adapted from stillwet's painting brief (Alice,
+[claude-paint](https://github.com/aliceisjustplaying/claude-paint) and https://stillwet.art,
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; changes made).>

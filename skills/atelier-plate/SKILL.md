@@ -9,6 +9,9 @@ Make a picture the way Atelier's method says: a painter (a coding model) writes 
 stroke code from scratch in an empty folder, guided by a feeling brief and a study folder. The full
 method is `docs/method/README.md` in the atelier repo; this skill is the short form.
 
+The `python -m atelier...` commands below are the owner's tools, run from an atelier checkout (or
+after `pip install -e <atelier checkout>`). The painter's own folder never needs them.
+
 ## Steps
 
 1. **Packet.** Write a feeling brief from `docs/method/PACKET-TEMPLATE.md`: a mood or small story
@@ -20,7 +23,8 @@ method is `docs/method/README.md` in the atelier repo; this skill is the short f
    Atelier's mark models as `.py.txt` reading.
 3. **Empty folder.** Run the painter in a new empty folder with read access to the study folder and
    write access to its own folder only. Name the model explicitly, also when resuming.
-4. **Judge.** `python -m atelier.method.sheet` makes a text-free contact sheet. Judge at cover size
+4. **Judge.** `python -m atelier.method.sheet sheet.jpg --row plate.png --row study1.jpg study2.jpg`
+   makes a text-free contact sheet, one `--row` per row of pictures. Judge at cover size
    and in close crops before reading any painter notes.
 5. **Lessons.** Turn each owner note into a lesson:
    `python -m atelier.method.packet add PACKET.md "Title" "What to want, and why"`.
