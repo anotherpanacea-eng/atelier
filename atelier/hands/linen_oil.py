@@ -1,6 +1,6 @@
 """
 linen_oil.py -- an oil-on-linen medium a coding painter wrote from scratch in an empty folder
-(Gemini Neon, November 2026), kept as reading. The owner rated its third round highly. See
+(November 2026), kept as reading. The owner rated its third round highly. See
 linen_oil.md for what to study in it. The original docstring follows.
 
 medium.py — From-scratch physical oil-on-linen painting engine (v2).

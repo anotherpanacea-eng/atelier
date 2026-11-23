@@ -21,3 +21,18 @@ your own.
 - **Small figures are a handful of loaded dabs.** A coat mass that is fullest at the shoulders, a
   soft head set into it, two short tapering legs into a wet contact shadow, one sliver of rim light.
   Figure construction (rectangles, separate limbs, rim bars) made stiff boxes.
+
+## Known faults
+
+The code is kept as the painter wrote it. A review found these faults; avoid them in your own:
+
+- `render()` draws from the same random generator as the brushes, so previewing a canvas changes the
+  strokes laid after it. Give finishing passes their own generator.
+- Taper is applied twice: the widest taper widens the stroke's normal, then the local taper scales
+  it again, so tapers above 1 paint far wider than asked (flat hog, knife and filbert).
+- The filbert's end fades grow with stroke length while its working patch is padded by width only,
+  so long strokes can end in a hard cut at the patch edge.
+- The wet drag pulls paint that has dried, and keeps a third of its strength over dry ground.
+- The filbert clamps relief over its whole working patch, flattening impasto it never touched.
+- Scratching cuts relief to zero but leaves coverage full, so later dry strokes treat the groove as
+  still painted.

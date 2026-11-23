@@ -1,5 +1,6 @@
 """The painter-written oil medium on the hands shelf still runs as its note describes: the same seed
 paints the same pixels, and a loaded stroke lays paint only where the brush went."""
+import tempfile
 import unittest
 
 import numpy as np
@@ -24,5 +25,7 @@ class LinenOilTest(unittest.TestCase):
         self.assertGreater(c.coverage[36:44, 70:130].mean(), 0.2)
         self.assertEqual(c.coverage[120:, :].max(), 0.0)
 
-    def test_it_is_on_the_shelf_as_reading_with_its_note(self):
-        self.assertIn("linen_oil", shelf.available())
+    def test_it_is_shelved_as_reading_with_its_note(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            names = {p.name for p in shelf.shelve(tmp, ["linen_oil"])}
+        self.assertEqual(names, {"linen_oil.py.txt", "linen_oil.md"})
