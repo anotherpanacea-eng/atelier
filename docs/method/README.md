@@ -25,8 +25,8 @@ The evidence is in [evidence.md](evidence.md).
 3. **Give the painter an empty folder.** Do not run the painter inside this repo. With the kit in
    reach, a capable model will describe shapes and let a render profile texture them, and the
    picture comes out flat and filter-like. In an empty folder it has to draw.
-4. **One shot, then look.** Make a contact sheet with `python -m atelier.method.sheet` and judge at
-   cover size and at close crop.
+4. **One shot, then look.** Make a contact sheet with `python -m atelier.method.sheet --crops 3` and
+   judge at cover size and at the close crops it chose, before reading any painter notes.
 5. **Turn each owner note into a lesson.** Add it to the packet with
    `python -m atelier.method.packet add PACKET.md "Title" "What to do, and why"`. Phrase the lesson as
    what to want and why, not as a fix to one picture. Offer brainstorms as a menu, never as a spec.
@@ -36,6 +36,26 @@ The evidence is in [evidence.md](evidence.md).
    static scan for image loads, network calls and kit imports, then, only if the scan is clean, a
    rerun in a fresh folder that must reproduce the output pixel for pixel. The scan is a reading
    aid, not a sandbox, and the rerun has the checker's own access: read the script first.
+
+## Looking and measuring
+
+The painter uses these on its own output after each campaign; the owner uses them when judging.
+They read pictures and never draw into one, so the painter's script still imports nothing.
+
+- `python -m atelier.method.look PLATE --mode value|squint|edges|mirror|grid --out VIEW.png`:
+  grays, a squint, hard edges orange and soft ones blue, a mirror, a grid.
+  `--survey DIR` writes full-detail tiles (a whole view hides beads and stray marks);
+  `--compare BEFORE` sets the last version beside this one.
+- `python -m atelier.method.manner STUDY.jpg --against PLATE.png`: measures a study work and the
+  plate with one ruler (palette, tone inside a patch, hard and soft edges, mark direction). Measure
+  the study works before painting.
+- `python -m atelier.method.monotony strokes.jsonl`: if the painter's script writes a stroke log
+  (one JSON object per stroke, at least `points`), shows which attributes are the same everywhere
+  and whether stroke places look like a grid.
+- `python -m atelier.method.sheet OUT.jpg --row a.png b.png --crops 3`: the text-free sheet plus
+  close crops whose windows the script chooses.
+
+Why these tools exist, and the rules for adding more: [principles.md](principles.md).
 
 ## Running a coding model as the painter
 

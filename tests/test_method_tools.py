@@ -1,0 +1,115 @@
+"""Behaviour of the looking and measuring tools: crops, edges, survey, manner ruler, monotony mirror."""
+import random
+import unittest
+
+import numpy as np
+from PIL import Image
+
+from atelier.method import look, manner, monotony, sheet
+
+
+def step_image(blur=0):
+    a = np.zeros((400, 400, 3))
+    a[:, 200:] = 1.0
+    if blur:
+        from scipy import ndimage
+        a = np.stack([ndimage.gaussian_filter(a[..., k], blur) for k in range(3)], 2)
+    return a
+
+
+def hatched(angle_deg, size=400, period=8):
+    y, x = np.mgrid[0:size, 0:size].astype(float)
+    t = np.radians(angle_deg)
+    # Stripes running along angle_deg: the coordinate across them is the normal component.
+    across = -x * np.sin(t) + y * np.cos(t)
+    v = 0.5 + 0.5 * np.sin(2 * np.pi * across / period)
+    return np.repeat(v[..., None], 3, 2)
+
+
+class CropTest(unittest.TestCase):
+    def test_same_seed_same_windows_inside_the_picture(self):
+        a, b = sheet.crop_windows(4, 7), sheet.crop_windows(4, 7)
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, sheet.crop_windows(4, 8))
+        for l, t, r, btm in a:
+            self.assertTrue(0 <= l < r <= 1 and 0 <= t < btm <= 1)
+
+    def test_each_window_cuts_the_same_place_from_every_picture(self):
+        big = Image.new("RGB", (800, 600), (10, 20, 30))
+        small = big.resize((400, 300))
+        rows = sheet.crop_rows([big, small], sheet.crop_windows(2, 3))
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertEqual(row[0].width, 2 * row[1].width)
+
+    def test_sheet_gets_one_row_per_crop(self):
+        im = Image.new("RGB", (300, 200), (200, 100, 50))
+        rows = [[im, im]] + sheet.crop_rows([im, im], sheet.crop_windows(3, 1))
+        out = sheet.contact_sheet(rows, width=600)
+        self.assertGreater(out.height, sheet.contact_sheet([[im, im]], width=600).height)
+
+
+class LookTest(unittest.TestCase):
+    def test_a_sharp_step_is_a_hard_edge_and_a_blurred_one_is_soft(self):
+        hard, soft, _ = look.edge_cells(step_image())
+        self.assertGreater(hard.sum(), 0)
+        self.assertEqual(soft.sum(), 0)
+        hard, soft, _ = look.edge_cells(step_image(blur=8))
+        self.assertGreater(soft.sum(), hard.sum())
+
+    def test_survey_tiles_cover_the_picture_at_full_detail(self):
+        a = np.zeros((1600, 2400, 3))
+        tiles = look.survey(a, tile=1200)
+        self.assertEqual(len(tiles), 4)
+        self.assertEqual(sum(t.shape[0] * t.shape[1] for _, t in tiles), 1600 * 2400)
+
+    def test_views_keep_the_picture_size(self):
+        a = step_image()
+        for mode in look.MODES.values():
+            self.assertEqual(mode(a).shape, a.shape)
+
+
+class MannerTest(unittest.TestCase):
+    def test_a_picture_against_itself_differs_by_nothing(self):
+        m = manner.measure(hatched(30))
+        diff = manner.difference(m, m)
+        for group in diff.values():
+            for v in group.values():
+                self.assertIn(v, (0, 0.0, None))
+
+    def test_a_flat_field_is_one_mix_with_no_tone_in_the_patch(self):
+        m = manner.measure(np.full((200, 300, 3), 0.5))
+        self.assertEqual(m["palette"]["mixes90"], 1)
+        self.assertAlmostEqual(m["tone_in_patch"]["p90"], 0, places=3)
+
+    def test_direction_follows_the_hatching(self):
+        for angle in (0, 45, 90, 135):
+            got = manner.measure(hatched(angle))["direction"]["dominant"]
+            turn = abs((got - angle + 90) % 180 - 90)
+            self.assertLess(turn, 16, (angle, got))
+
+
+class MonotonyTest(unittest.TestCase):
+    def test_stamped_strokes_on_a_grid_read_as_the_same_everywhere(self):
+        strokes = [{"points": [[x, y], [x + 20, y]], "width": 4, "pressure": 0.5}
+                   for x in range(0, 400, 40) for y in range(0, 400, 40)]
+        m = monotony.mirror(strokes)
+        for name in ("length", "angle", "width", "pressure"):
+            self.assertEqual(m[name], 1.0)
+        self.assertLess(m["placement"]["nn_spread"], 0.05)
+        self.assertGreater(m["placement"]["clark_evans"], 1.5)
+
+    def test_varied_strokes_at_chance_places_read_as_varied(self):
+        rng = random.Random(4)
+        strokes = []
+        for _ in range(120):
+            x, y = rng.uniform(0, 400), rng.uniform(0, 400)
+            ang, ln = rng.uniform(0, np.pi), rng.uniform(4, 120)
+            ex, ey = x + ln * np.cos(ang), y + ln * np.sin(ang)
+            sag = rng.uniform(0, 0.6) * ln
+            mid = [(x + ex) / 2 - sag * np.sin(ang), (y + ey) / 2 + sag * np.cos(ang)]
+            strokes.append({"points": [[x, y], mid, [ex, ey]],
+                            "width": rng.uniform(1, 30), "pressure": rng.uniform(0.1, 1)})
+        m = monotony.mirror(strokes)
+        self.assertEqual(m["same_everywhere"], [])
+        self.assertGreater(m["placement"]["nn_spread"], 0.3)

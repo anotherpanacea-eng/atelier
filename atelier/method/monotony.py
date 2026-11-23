@@ -1,0 +1,133 @@
+"""A monotony mirror: what a set of strokes has in common, and whether their places look like a grid.
+
+    python -m atelier.method.monotony strokes.jsonl
+    python -m atelier.method.monotony strokes.jsonl --group passage
+
+It reads an optional stroke log a painter writes from its own code, one JSON object per stroke:
+
+    {"points": [[x, y], ...], "width": 6, "color": [r, g, b], "pressure": 0.7, "load": 0.4,
+     "passage": "sky"}
+
+Only "points" is required. "pressure" may be a number or a list along the stroke; "color" is sRGB
+0..255. Any other key can group strokes (``--group``). The painter's script writes the log itself;
+it imports nothing from atelier.
+
+A hand never repeats: no two strokes carry the same load, pressure, length or angle. For each
+attribute the mirror prints its narrowness, 1 - ln(n_eff) / ln(min(6, n)), where n_eff is
+exp(entropy) of the attribute's binned values: 0 means as varied as the count allows, 1 means the
+same everywhere. Placement is the Clark-Evans ratio of stroke centres (about 1 for chance, above 1
+for even spacing, below 1 for clumps) and the spread of nearest-neighbour distances (near 0 for a
+grid). It states facts and says nothing about what to do.
+
+The idea comes from aibrush's monotony mirror (github.com/neokrasav4ik/aibrush); this code is
+written fresh.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from collections import defaultdict
+
+import numpy as np
+from scipy.spatial import cKDTree
+
+SAME = 0.8  # narrowness at or above which an attribute is reported as the same everywhere
+BEND_EDGES = [1.0, 1.05, 1.15, 1.35, 1.7]
+
+
+def _features(stroke):
+    p = np.asarray(stroke["points"], float).reshape(-1, 2)
+    seg = np.diff(p, axis=0)
+    length = float(np.hypot(seg[:, 0], seg[:, 1]).sum()) if len(p) > 1 else 0.0
+    chord_v = p[-1] - p[0]
+    chord = float(np.hypot(*chord_v))
+    f = {"length": length,
+         "angle": float(np.degrees(np.arctan2(chord_v[1], chord_v[0])) % 180) if chord > 0 else None,
+         "bend": length / chord if chord > 0 else None,
+         "centre": p.mean(axis=0)}
+    if "width" in stroke:
+        f["width"] = float(stroke["width"])
+    if "pressure" in stroke:
+        f["pressure"] = float(np.mean(stroke["pressure"]))
+    if "load" in stroke:
+        f["load"] = float(stroke["load"])
+    if "color" in stroke:
+        f["color"] = tuple(int(c) // 24 for c in stroke["color"][:3])
+    return f
+
+
+def _bin(name, v):
+    if name in ("length", "width"):
+        return math.floor(math.log(max(v, 1e-6), math.sqrt(2)))
+    if name == "angle":
+        return int(v // 15)
+    if name == "bend":
+        return int(np.searchsorted(BEND_EDGES, v, side="right"))
+    if name in ("pressure", "load"):
+        return round(v * 10)
+    return v  # colour: already stepped
+
+
+def narrowness(values, name):
+    vals = [v for v in values if v is not None]
+    n = len(vals)
+    if n < 2:
+        return None
+    _, counts = np.unique([str(_bin(name, v)) for v in vals], return_counts=True)
+    p = counts / counts.sum()
+    n_eff = math.exp(-(p * np.log(p)).sum())
+    return round(max(0.0, min(1.0, 1 - math.log(n_eff) / math.log(min(6, n)))), 3)
+
+
+def placement(centres):
+    c = np.asarray(centres, float)
+    n = len(c)
+    if n < 3:
+        return None
+    span = c.max(axis=0) - c.min(axis=0)
+    area = float(np.prod(np.maximum(span, 1e-9)))
+    d, _ = cKDTree(c).query(c, k=2)
+    nn = d[:, 1]
+    expected = 0.5 * math.sqrt(area / n)
+    return {"clark_evans": round(float(nn.mean() / expected), 3),
+            "nn_spread": round(float(nn.std() / nn.mean()), 3) if nn.mean() > 0 else 0.0}
+
+
+ATTRIBUTES = ("length", "angle", "bend", "width", "pressure", "load", "color")
+
+
+def mirror(strokes):
+    feats = [_features(s) for s in strokes]
+    out = {"strokes": len(feats)}
+    for name in ATTRIBUTES:
+        vals = [f.get(name) for f in feats if name in f]
+        if vals:
+            out[name] = narrowness(vals, name)
+    out["placement"] = placement([f["centre"] for f in feats])
+    out["same_everywhere"] = [a for a in ATTRIBUTES if out.get(a) is not None and out[a] >= SAME]
+    return out
+
+
+def read(path):
+    with open(path, encoding="utf-8") as fh:
+        return [json.loads(line) for line in fh if line.strip()]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("log")
+    ap.add_argument("--group", help="a key in the log that names a passage or layer")
+    args = ap.parse_args(argv)
+    strokes = read(args.log)
+    if not args.group:
+        print(json.dumps(mirror(strokes), indent=1))
+        return
+    groups = defaultdict(list)
+    for s in strokes:
+        groups[str(s.get(args.group, "-"))].append(s)
+    print(json.dumps({g: mirror(ss) for g, ss in sorted(groups.items())}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
