@@ -89,8 +89,10 @@ def edge_cells(srgb, cell=None):
         take = lambda k: np.take(P, np.arange(2 + k, 2 + k + C.shape[axis]), axis=axis)
         drop = np.abs(take(2) - take(-2))
         step = np.max(np.abs(np.stack([take(k + 1) - take(k) for k in (-2, -1, 0, 1)])), axis=0)
-        edge = drop >= EDGE_DROP
-        is_hard = edge & (step >= HARD_SHARE * drop)
+        # a large single step counts even when the steps around it cancel (alternating bands)
+        strength = np.maximum(drop, step)
+        edge = strength >= EDGE_DROP
+        is_hard = edge & (step >= HARD_SHARE * strength)
         hard |= is_hard
         soft |= edge & ~is_hard
     soft &= ~hard
@@ -157,6 +159,8 @@ def main(argv=None):
     if args.survey:
         out = Path(args.survey)
         out.mkdir(parents=True, exist_ok=True)
+        for old in out.glob("tile-*.png"):
+            old.unlink()
         for i, (box, tile) in enumerate(survey(pic), 1):
             path = out / f"tile-{i:02d}.png"
             to_image(tile).save(path)
@@ -164,6 +168,9 @@ def main(argv=None):
         return
     if not args.out:
         ap.error("--out is required with --mode or --compare")
+    inputs = [args.image] + ([args.compare] if args.compare else [])
+    if any(Path(args.out).resolve() == Path(i).resolve() for i in inputs):
+        ap.error("--out must not be one of the input pictures")
     if args.compare:
         result = compare(load(args.compare), pic)
     elif args.mode:

@@ -2,8 +2,9 @@
 
 Read this before building a hand, a check or a medium, and before writing a packet. It is adapted
 from the principles page of stillwet's paint studio (Alice, [claude-paint](https://github.com/aliceisjustplaying/claude-paint),
-`notes/principles.md`, CC BY 4.0) and from the advice a painter left in
-[aibrush](https://github.com/neokrasav4ik/aibrush), reworded here.
+`notes/principles.md`, CC BY 4.0, changes made). The section on deciding before automating is
+written fresh from an idea in [aibrush](https://github.com/neokrasav4ik/aibrush); none of its text
+is used.
 
 ## Tools give physics and constraints, the painter decides
 
@@ -28,19 +29,18 @@ uneven; paint runs dry mid-stroke. Variation has to come from the hand, the mate
 painter's choices at every scale. Noise sprinkled on a perfect result is still a formula.
 `python -m atelier.method.monotony` shows where a set of strokes has gone the same everywhere.
 
-## Don't build a machine that paints the picture
+## Decide before you automate
 
-The first thing a coding model wants to build is an automaton: compare the canvas to a target and
-lay a stroke wherever they differ. It works within an hour, a number keeps rising, and the result
-is a coloring-book fill. Decide in words first what is primary and secondary, the order of work,
-which tool paints each part and which way, where paint is thick or thin and where edges are hard or
-soft. Every stroke should have a reason you can name.
+A loop that measures the gap between canvas and goal and paints wherever the gap is largest is easy
+to write and pleasant to watch improve. Its pictures look filled in, because no one chose anything.
+Before code lays a stroke, the painter should already know which parts lead and which follow, which
+tool and direction each part gets, where paint sits thick and where edges stay sharp, and should be
+able to say why for any stroke.
 
-- One recipe for the whole sheet means nobody decided. Paint different things differently.
-- The number confirms the eye and never replaces it. A dead sheet and a living one can measure alike.
-- The first result that works is a draft of the method. Write the list of weak spots honestly before
-  calling it finished; a short list means you didn't look hard enough.
-- Try each decision on a fragment, two or three ways side by side, before it goes on the sheet.
+- Different subjects get different handling. One rule applied everywhere is a sign of no decision.
+- Measurements check what the eye saw. Two pictures can score the same while only one is alive.
+- A first version that runs is a sketch of the method. List its weak places plainly before stopping.
+- Test a choice on a small patch, in two or three versions side by side, before using it at scale.
 
 ## Against reward hacking
 

@@ -53,24 +53,23 @@ def contact_sheet(rows, width=2000, gutter=GUTTER, background=BACKGROUND):
 
 
 def crop_windows(n, seed, size=0.25):
-    """``n`` square-ish windows as (left, top, right, bottom) shares of a picture, ``size`` of its
-    shorter side wide, placed by ``seed`` alone."""
+    """``n`` square windows placed by ``seed`` alone: (x, y, size), where x and y are where the
+    window's centre falls along the room left for it (0 = left or top, 1 = right or bottom) and
+    ``size`` is its side as a share of the picture's shorter side."""
     rng = random.Random(seed)
-    return [(x, y, x + size, y + size) for x, y in
-            ((rng.uniform(0, 1 - size), rng.uniform(0, 1 - size)) for _ in range(n))]
+    return [(rng.random(), rng.random(), size) for _ in range(n)]
 
 
 def crop_rows(images, windows):
     """One row per window, holding that window cut from every image."""
     images = [im if isinstance(im, Image.Image) else Image.open(im) for im in images]
     rows = []
-    for left, top, right, bottom in windows:
+    for fx, fy, size in windows:
         row = []
         for im in images:
-            side = min(im.width, im.height)
-            w = h = (right - left) * side
-            x, y = left * (im.width - w) / (1 - (right - left)), top * (im.height - h) / (1 - (bottom - top))
-            row.append(im.crop((round(x), round(y), round(x + w), round(y + h))))
+            side = max(1, round(size * min(im.width, im.height)))
+            x, y = round(fx * (im.width - side)), round(fy * (im.height - side))
+            row.append(im.crop((x, y, x + side, y + side)))
         rows.append(row)
     return rows
 

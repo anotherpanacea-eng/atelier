@@ -12,7 +12,7 @@ Only "points" is required. "pressure" may be a number or a list along the stroke
 0..255. Any other key can group strokes (``--group``). The painter's script writes the log itself;
 it imports nothing from atelier.
 
-A hand never repeats: no two strokes carry the same load, pressure, length or angle. For each
+Strokes laid by a person differ from one another in load, pressure, length and angle. For each
 attribute the mirror prints its narrowness, 1 - ln(n_eff) / ln(min(6, n)), where n_eff is
 exp(entropy) of the attribute's binned values: 0 means as varied as the count allows, 1 means the
 same everywhere. Placement is the Clark-Evans ratio of stroke centres (about 1 for chance, above 1
@@ -86,11 +86,12 @@ def placement(centres):
     if n < 3:
         return None
     span = c.max(axis=0) - c.min(axis=0)
-    area = float(np.prod(np.maximum(span, 1e-9)))
+    area = float(np.prod(span))
     d, _ = cKDTree(c).query(c, k=2)
     nn = d[:, 1]
-    expected = 0.5 * math.sqrt(area / n)
-    return {"clark_evans": round(float(nn.mean() / expected), 3),
+    # the ratio needs an area: centres on one line (or one point) leave it undefined
+    clark_evans = round(float(nn.mean() / (0.5 * math.sqrt(area / n))), 3) if area > 0 else None
+    return {"clark_evans": clark_evans,
             "nn_spread": round(float(nn.std() / nn.mean()), 3) if nn.mean() > 0 else 0.0}
 
 

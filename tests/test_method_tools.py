@@ -1,5 +1,7 @@
 """Behaviour of the looking and measuring tools: crops, edges, survey, manner ruler, monotony mirror."""
 import random
+import tempfile
+from pathlib import Path
 import unittest
 
 import numpy as np
@@ -31,8 +33,8 @@ class CropTest(unittest.TestCase):
         a, b = sheet.crop_windows(4, 7), sheet.crop_windows(4, 7)
         self.assertEqual(a, b)
         self.assertNotEqual(a, sheet.crop_windows(4, 8))
-        for l, t, r, btm in a:
-            self.assertTrue(0 <= l < r <= 1 and 0 <= t < btm <= 1)
+        for x, y, size in a:
+            self.assertTrue(0 <= x <= 1 and 0 <= y <= 1 and 0 < size <= 1)
 
     def test_each_window_cuts_the_same_place_from_every_picture(self):
         big = Image.new("RGB", (800, 600), (10, 20, 30))
@@ -113,3 +115,30 @@ class MonotonyTest(unittest.TestCase):
         m = monotony.mirror(strokes)
         self.assertEqual(m["same_everywhere"], [])
         self.assertGreater(m["placement"]["nn_spread"], 0.3)
+
+
+class ReviewRegressionTest(unittest.TestCase):
+    def test_look_refuses_to_write_over_its_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "pic.png"
+            Image.new("RGB", (40, 30), (200, 100, 50)).save(src)
+            before = src.read_bytes()
+            with self.assertRaises(SystemExit):
+                look.main([str(src), "--mode", "value", "--out", str(src)])
+            self.assertEqual(src.read_bytes(), before)
+
+    def test_alternating_bands_still_read_as_edges(self):
+        band = np.repeat(np.tile([0.0, 0.0, 1.0, 1.0], 40), 4)
+        pic = np.repeat(np.repeat(band[None, :, None], 64, axis=0), 3, axis=2)
+        hard, soft, _ = look.edge_cells(pic, cell=4)
+        self.assertGreater(hard[:, 4:-4].mean(), 0.3)
+
+    def test_crops_cover_the_same_square_on_portrait_and_landscape_and_never_vanish(self):
+        wide, tall, tiny = (Image.new("RGB", s) for s in ((400, 200), (200, 400), (2, 2)))
+        for row in sheet.crop_rows([wide, tall, tiny], sheet.crop_windows(5, 1)):
+            self.assertEqual(row[0].size, (50, 50))
+            self.assertEqual(row[1].size, (50, 50))
+            self.assertGreater(min(row[2].size), 0)
+
+    def test_centres_on_one_line_have_no_clark_evans_ratio(self):
+        self.assertIsNone(monotony.placement([[0, 0], [10, 0], [20, 0]])["clark_evans"])
