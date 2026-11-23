@@ -31,5 +31,19 @@ What did not work, so you need not repeat it:
 - The plain-weave canvas is periodic. Another painter's notes found that any periodic weave reads as
   a dot grid; keep grain inside the stroke instead (see the linen_oil note).
 
+Known faults (the code is kept as it was; a review found these):
+
+- `paint()` fails with the defaults when there is no sky mask and no depth past 0.9: the horizon
+  colour is a median of nothing, and the NaNs spread everywhere.
+- `brush.render` paints by perpendicular distance only, so marks run a little past both ends of each
+  segment and blunt the tapered tip.
+- The fine pass tests a grid cell's centre against the masks but starts at the worst pixel anywhere in
+  the cell, so a stroke can start on masked sky or water.
+- `lic()` keeps each pixel's starting direction for every step, so its grain runs straight through a
+  curved field instead of following it.
+- `km.gamut_lut` caches one table whatever `n` is asked for, and `weave()` needs an `rng` although it
+  defaults to none.
+- `paint_layer()` is unused; the driver uses `trace_layer()` and `render_group()`.
+
 Needs numpy, scipy, opencv-python and numba. It is reading on the shelf and is never imported.
 """
