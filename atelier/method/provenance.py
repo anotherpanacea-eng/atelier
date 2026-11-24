@@ -12,18 +12,22 @@ decoded pixels of each named output with the original. The report opens with a `
 read, or the folder holds links or compiled modules the rerun would not copy), "rerun failed" or
 "mismatch". Exit status 0 means pass, 1 otherwise. A painter's script needs no ``sys.path`` edits
 (its own folder is importable), so any edit is flagged for a person to read.
+
+What it cannot see: the scan follows names within one file, so a reader passed between modules
+through a data structure, a computed module name, or ``exec`` of a string goes unflagged. Painters
+here are cooperating models, and the check exists to catch habits (a texture loaded from disk, a
+borrowed kit), not a determined adversary. Read the script; the verdict supports that reading.
 """
 from __future__ import annotations
 
 import argparse
 import ast
 import hashlib
-import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
-import tokenize
 from pathlib import Path
 
 from PIL import Image
@@ -48,36 +52,75 @@ def _check_module(name, lineno, found, how="import"):
         found["kit"].append(f"{lineno}: {how} {name}")
 
 
-def scan(source: str) -> dict:
-    """Return lists of flagged imports and calls, each as 'line: text'.
+READER_OWNERS = IMAGE_MODULES | {"PIL"}
+PATH_MUTATORS = {"insert", "append", "extend", "remove", "pop", "clear", "__setitem__", "__iadd__"}
+PATH_APIS = {"site.addsitedir", "site.main", "pkgutil.extend_path"}
 
-    Besides calls that read images, it flags importing an image-reading function by name (so an
-    engine cannot re-export one under another name unseen), literal dynamic imports of the modules
-    it checks, and any change to ``sys.path`` (the rerun must not reach back to the original
-    folder)."""
+
+def _reader_name(dotted: str) -> bool:
+    """True for a dotted name that ends in an image-reading call of a known reader module."""
+    *owners, last = dotted.split(".")
+    return last in IMAGE_READS and bool(READER_OWNERS & set(owners))
+
+
+def scan(source) -> dict:
+    """Return lists of flagged imports and calls, each as 'line: text'. ``source`` is the file's
+    bytes (decoded as Python decodes them) or text.
+
+    Besides calls that read images, it flags taking hold of an image reader without calling it
+    (importing one by name, binding one to another name, or a ``*`` import from a reader module),
+    literal dynamic imports of the modules it checks, and changes to Python's import path
+    (``sys.path`` edits under any import spelling, ``site.addsitedir`` and similar). It follows
+    names within one file only; see the module notes on what it cannot see."""
     tree = ast.parse(source)
     found = {kind: [] for kind in FLAGS}
+    path_names = {"sys.path"}          # spellings that mean sys.path in this file
+    importers = {"importlib.import_module", "import_module", "__import__"}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for a in node.names:
                 _check_module(a.name, node.lineno, found)
+                if a.name == "sys" and a.asname:
+                    path_names.add(f"{a.asname}.path")
+                if a.name == "importlib" and a.asname:
+                    importers.add(f"{a.asname}.import_module")
         elif isinstance(node, ast.ImportFrom):
+            if node.level:            # the painter's own modules, never a reader API
+                continue
             module = node.module or ""
             _check_module(module, node.lineno, found)
-            owners = set(module.split("."))
             for a in node.names:
-                if a.name in IMAGE_READS and IMAGE_MODULES.union({"PIL"}) & owners:
+                bound = a.asname or a.name
+                if module == "sys" and a.name == "path":
+                    path_names.add(bound)
+                if module == "importlib" and a.name == "import_module":
+                    importers.add(bound)
+                if module in ("site", "pkgutil"):
+                    found["import_path"].append(f"{node.lineno}: from {module} import {a.name}")
+                if READER_OWNERS & set(module.split(".")) and (a.name in IMAGE_READS or a.name == "*"):
                     found["reader_imports"].append(f"{node.lineno}: from {module} import {a.name}")
-        elif isinstance(node, ast.Call):
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
             func = _dotted(node.func)
-            if (func.split(".")[-1] in ("import_module", "__import__") and node.args
-                    and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
-                name = node.args[0].value
-                _check_module(name, node.lineno, found, how="dynamic import")
-                if set(name.split(".")) & IMAGE_MODULES.union({"PIL"}):
-                    found["reader_imports"].append(f"{node.lineno}: dynamic import {name}")
-        if isinstance(node, (ast.Attribute, ast.Name)) and _dotted(node) == "sys.path":
-            found["import_path"].append(f"{node.lineno}: sys.path")
+            arg = node.args[0] if node.args else next(
+                (k.value for k in node.keywords if k.arg == "name"), None)
+            if func in importers and isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                _check_module(arg.value, node.lineno, found, how="dynamic import")
+                if READER_OWNERS & set(arg.value.split(".")):
+                    found["reader_imports"].append(f"{node.lineno}: dynamic import {arg.value}")
+            if func in PATH_APIS:
+                found["import_path"].append(f"{node.lineno}: {func}(...)")
+            head, _, method = func.rpartition(".")
+            if head in path_names and method in PATH_MUTATORS:
+                found["import_path"].append(f"{node.lineno}: {func}(...)")
+        elif isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            for target in targets:
+                base = target.value if isinstance(target, ast.Subscript) else target
+                if _dotted(base) in path_names:
+                    found["import_path"].append(f"{node.lineno}: assigns {_dotted(base)}")
+            if node.value is not None and _reader_name(_dotted(node.value)):
+                found["reader_imports"].append(f"{node.lineno}: binds {_dotted(node.value)}")
     _ScopedReads(found["image_reads"]).visit(tree)
     return found
 
@@ -319,53 +362,68 @@ def pixel_hash(path: Path) -> str | None:
         return None
 
 
-PRUNE = {"__pycache__", ".git", ".venv", "venv", "env", "site-packages", "node_modules"}
 # Module files Python could import ahead of, or instead of, a .py file; the rerun does not copy them.
 UNCOPIED = {".pyc", ".pyd", ".so", ".dll", ".dylib", ".pth"}
 
 
+def _is_link(p: Path) -> bool:
+    return p.is_symlink() or (hasattr(os.path, "isjunction") and os.path.isjunction(p))
+
+
+def _is_environment(p: Path) -> bool:
+    """A virtual environment or installed-package tree, recognised by its structure."""
+    return (p / "pyvenv.cfg").is_file() or p.name in ("site-packages", "node_modules", ".git")
+
+
 def inventory(script: Path) -> dict:
     """Read the painter's folder once: the script and every other ``.py`` file under it (skipping
-    caches and environments), plus anything the rerun cannot faithfully copy."""
+    virtual environments), plus anything the rerun cannot faithfully copy."""
     script = Path(script)
-    root = script.resolve().parent
-    out = {"root": root, "files": {}, "skipped": []}
-    if script.is_symlink():
-        out["skipped"].append(f"{script.name}: the script is a link")
+    name = script.name
+    out = {"root": None, "files": {}, "skipped": [], "unreadable": [], "order": [name]}
+    if _is_link(script):
+        out["skipped"].append(f"{name}: the script is a link")
+        return out
+    root = script.absolute().parent
+    out["root"] = root
+    try:
+        out["files"][name] = script.read_bytes()
+    except OSError as err:
+        out["unreadable"].append(f"{name}: {type(err).__name__}")
+        return out
     walk = [root]
     while walk:
         folder = walk.pop()
-        for p in sorted(folder.iterdir()):
+        try:
+            entries = sorted(folder.iterdir())
+        except OSError as err:
+            out["unreadable"].append(f"{folder.relative_to(root).as_posix()}: {type(err).__name__}")
+            continue
+        for p in entries:
             rel = p.relative_to(root).as_posix()
-            if p.is_dir():
-                if p.name in PRUNE or p.name.endswith(".egg-info"):
-                    continue
-                if p.is_symlink():
-                    out["skipped"].append(f"{rel}: linked folder")
-                    continue
-                walk.append(p)
-            elif p.suffix == ".py":
-                if p.is_symlink():
-                    out["skipped"].append(f"{rel}: linked file")
-                    continue
-                out["files"][rel] = p.read_bytes()
-            elif p.suffix in UNCOPIED:
-                out["skipped"].append(f"{rel}: compiled or path file")
-    name = script.name
+            try:
+                if _is_link(p):
+                    out["skipped"].append(f"{rel}: link")
+                elif p.is_dir():
+                    # __pycache__: the rerun writes fresh sources, so old caches do not apply there
+                    if p.name != "__pycache__" and not _is_environment(p):
+                        walk.append(p)
+                elif p.suffix in (".py", ".pyw"):
+                    if p.parent == root and p.name.lower() == name.lower():
+                        continue  # the script itself, already read
+                    out["files"][rel] = p.read_bytes()
+                elif p.suffix in UNCOPIED:
+                    out["skipped"].append(f"{rel}: compiled or path file")
+            except OSError as err:
+                out["unreadable"].append(f"{rel}: {type(err).__name__}")
     out["order"] = [name] + sorted(k for k in out["files"] if k != name)
     return out
-
-
-def _source_text(data: bytes) -> str:
-    """Decode as Python would: a BOM or coding cookie wins, else UTF-8."""
-    return tokenize.TextIOWrapper(io.BytesIO(data), encoding=tokenize.detect_encoding(
-        io.BytesIO(data).readline)[0]).read()
 
 
 def rerun(script: Path, outputs, files, timeout=3600) -> dict:
     """Write ``files`` (the bytes that were scanned) into a fresh folder, run the script there and
     compare each output's pixels with the original."""
-    root = Path(script).resolve().parent
+    root = Path(script).absolute().parent
     originals = [(root / out).resolve() for out in outputs]
     relatives = [original.relative_to(root) for original in originals]
     result = {"outputs": {}, "returncode": None}
@@ -397,13 +455,13 @@ def check(script, outputs, timeout=3600) -> dict:
     inv = inventory(script)
     files = inv["files"]
     found = {kind: [] for kind in FLAGS}
-    unreadable = []
+    unreadable = list(inv["unreadable"])
     for rel in inv["order"]:
         if rel not in files:
-            unreadable.append(f"{rel}: missing or not readable")
             continue
         try:
-            hits = scan(_source_text(files[rel]))
+            compile(files[rel], rel, "exec", dont_inherit=True)  # what Python itself accepts
+            hits = scan(files[rel])
         except (SyntaxError, UnicodeDecodeError, ValueError) as err:
             unreadable.append(f"{rel}: {type(err).__name__}: {err}")
             continue

@@ -134,10 +134,10 @@ class ProvenanceTest(unittest.TestCase):
             """)
             report = provenance.check(script, outs)
         self.assertEqual(report["verdict"], "rerun failed")
-        self.assertIn("palette.txt", report["rerun"]["stderr"])
+        self.assertIn("FileNotFoundError", report["rerun"]["stderr"].strip().splitlines()[-1])
+        self.assertIn("palette.txt", report["rerun"]["stderr"].strip().splitlines()[-1])
 
     def test_cli_reports_a_flagged_script_and_exits_1(self):
-        import contextlib, io
         with tempfile.TemporaryDirectory() as tmp:
             script, outs = self._write(tmp, """
                 import numpy as np
@@ -145,11 +145,12 @@ class ProvenanceTest(unittest.TestCase):
                 Image.fromarray(np.zeros((8, 8, 3), np.uint8)).save("cover.png")
             """)
             (Path(tmp) / "net.py").write_text("import urllib.request\n", encoding="utf-8")
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
-                code = provenance.main([str(script), "--output", "cover.png"])
-        self.assertEqual(code, 1)
-        self.assertIn("FLAGGED", err.getvalue())
+            import subprocess, sys
+            proc = subprocess.run([sys.executable, "-m", "atelier.method.provenance", str(script),
+                                   "--output", "cover.png"], capture_output=True, text=True,
+                                  cwd=Path(__file__).resolve().parents[1])
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(proc.stderr.strip(), "provenance: FLAGGED")
 
     def test_reexported_readers_dynamic_imports_and_path_changes_are_flagged(self):
         found = provenance.scan(textwrap.dedent("""
@@ -163,6 +164,42 @@ class ProvenanceTest(unittest.TestCase):
         self.assertEqual(len(found["import_path"]), 1)
         self.assertEqual(len(found["network"]), 1)
 
+    def test_aliased_path_edits_and_reader_bindings_are_flagged_but_reads_are_not(self):
+        found = provenance.scan(textwrap.dedent("""
+            import sys
+            from sys import path as search_path
+            from importlib import import_module as load
+            from PIL import Image
+            from .imageio import settings
+            search_path.insert(0, "..")
+            snapshot = tuple(sys.path)
+            load_texture = Image.open
+            load(name="PIL.Image")
+        """))
+        self.assertEqual(found["import_path"], ["7: search_path.insert(...)"])
+        self.assertEqual(len(found["reader_imports"]), 2)
+
+    def test_the_rerun_runs_the_bytes_that_were_scanned(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._engine(tmp, """
+                import numpy as np
+                def paint(seed):
+                    return np.full((8, 8, 3), 40, np.uint8)
+            """)
+            script, outs = self._write(tmp, """
+                from PIL import Image
+                import engine
+                Image.fromarray(engine.paint(5)).save("cover.png")
+            """)
+            inv = provenance.inventory(script)
+            self._engine(tmp, """
+                def paint(seed):
+                    raise SystemExit("changed after the scan")
+            """)
+            result = provenance.rerun(script, outs, inv["files"])
+        self.assertEqual(result["returncode"], 0)
+        self.assertTrue(all(e["match"] for e in result["outputs"].values()))
+
     def test_environments_are_skipped_and_unreadable_files_are_unverified(self):
         with tempfile.TemporaryDirectory() as tmp:
             script, outs = self._write(tmp, """
@@ -174,8 +211,13 @@ class ProvenanceTest(unittest.TestCase):
             script.write_bytes(script.read_text(encoding="utf-8").encode("latin-1"))
             venv = Path(tmp) / ".venv" / "lib"
             venv.mkdir(parents=True)
+            (Path(tmp) / ".venv" / "pyvenv.cfg").write_text("home = x\n", encoding="utf-8")
             (venv / "dep.py").write_text("import urllib.request\n", encoding="utf-8")
-            self.assertEqual(provenance.check(script, outs)["verdict"], "pass")
+            (Path(tmp) / "env").mkdir()
+            (Path(tmp) / "env" / "__init__.py").write_text("FLAT = 1\n", encoding="utf-8")
+            first = provenance.check(script, outs)
+            self.assertEqual(first["verdict"], "pass")
+            self.assertIn("env/__init__.py", first["files"])
             (Path(tmp) / "broken.py").write_text("def (:\n", encoding="utf-8")
             report = provenance.check(script, outs)
         self.assertEqual(report["verdict"], "unverified")
@@ -193,6 +235,7 @@ class ProvenanceTest(unittest.TestCase):
             """)
             report = provenance.check(script, outs, timeout=1)
         self.assertEqual(report["verdict"], "rerun failed")
+        self.assertEqual(report["rerun"]["returncode"], "timeout")
 
     def test_scan_flags_image_reads_network_and_kit(self):
         found = provenance.scan(textwrap.dedent("""
