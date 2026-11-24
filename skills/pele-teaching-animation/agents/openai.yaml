@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pele teaching animation"
+  short_description: "Hand-drawn diagrams that draw themselves step by step, for slides, LMS pages and video"
+  default_prompt: "Use $pele-teaching-animation to turn this argument or process into a step-by-step drawn diagram."

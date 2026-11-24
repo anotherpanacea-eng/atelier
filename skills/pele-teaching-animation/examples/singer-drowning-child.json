@@ -1,0 +1,30 @@
+{
+  "title": "Singer: Famine, Affluence, and Morality",
+  "alt": "Argument map. Three premises lead to the conclusion that we ought to give to famine relief. A demandingness objection attacks premise two, and a reply answers the objection.",
+  "theme": "paper",
+  "mermaid": [
+    "flowchart TD",
+    "  P1[Suffering and death from lack of food are bad]",
+    "  P2[If we can prevent something bad without sacrificing anything of comparable moral importance, we ought to]",
+    "  P3[We can prevent famine deaths by giving, at little cost]",
+    "  C([So we ought to give to famine relief]):::blue",
+    "  O[/Too demanding: morality cannot ask that much/]:::red",
+    "  R[/Singer: our intuitions track custom, not morality/]:::green",
+    "  P1 --> C",
+    "  P2 --> C",
+    "  P3 --> C",
+    "  O -.->|objects to| P2",
+    "  R -.->|replies| O",
+    "  classDef blue fill:#cfe0f5",
+    "  classDef red fill:#f6d2cc",
+    "  classDef green fill:#d6ecd2"
+  ],
+  "steps": [
+    {"caption": "Premise 1: suffering and death from lack of food are bad.", "draws": ["P1"]},
+    {"caption": "Premise 2, the principle: prevent bad things when the cost is not comparable.", "draws": ["P2"]},
+    {"caption": "Premise 3, the fact: giving can prevent famine deaths at little cost.", "draws": ["P3"]},
+    {"caption": "Together the premises yield the conclusion: we ought to give.", "draws": ["P1>C", "P2>C", "P3>C", "C"]},
+    {"caption": "The demandingness objection targets Premise 2.", "draws": ["O", "O>P2", "!P2"], "hold": 2},
+    {"caption": "Singer replies that the objection mistakes custom for morality.", "draws": ["R", "R>O"]}
+  ]
+}
