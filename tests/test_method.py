@@ -60,7 +60,7 @@ class ProvenanceTest(unittest.TestCase):
         script = Path(folder) / "draw.py"
         script.write_text(textwrap.dedent(source), encoding="utf-8")
         import subprocess, sys
-        subprocess.run([sys.executable, "-I", script.name], cwd=folder, check=True)
+        subprocess.run([sys.executable, "-E", "-s", script.name], cwd=folder, check=True)
         return script, [str(Path(folder) / o) for o in outputs]
 
     def test_deterministic_script_is_clean_and_reproduced(self):
@@ -85,6 +85,157 @@ class ProvenanceTest(unittest.TestCase):
             """)
             report = provenance.check(script, outs)
         self.assertFalse(report["reproduced"])
+
+    def _engine(self, folder, source):
+        (Path(folder) / "engine.py").write_text(textwrap.dedent(source), encoding="utf-8")
+
+    def test_painter_engine_module_is_copied_and_reproduced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._engine(tmp, """
+                import numpy as np
+                def paint(seed):
+                    return np.random.default_rng(seed).integers(0, 255, (32, 24, 3), dtype=np.uint8)
+            """)
+            script, outs = self._write(tmp, """
+                from PIL import Image
+                import engine
+                Image.fromarray(engine.paint(5)).save("cover.png")
+            """)
+            report = provenance.check(script, outs)
+        self.assertEqual(report["verdict"], "pass")
+        self.assertIn("engine.py", report["files"])
+
+    def test_image_read_hidden_in_an_engine_module_is_flagged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Image.new("RGB", (24, 32)).save(Path(tmp) / "photo.png")
+            self._engine(tmp, """
+                import numpy as np
+                from PIL import Image
+                def paint(seed):
+                    return np.asarray(Image.open("photo.png"))
+            """)
+            script, outs = self._write(tmp, """
+                from PIL import Image
+                import engine
+                Image.fromarray(engine.paint(5)).save("cover.png")
+            """)
+            report = provenance.check(script, outs)
+        self.assertEqual(report["verdict"], "flagged")
+        self.assertTrue(report["scan"]["image_reads"][0].startswith("engine.py:"))
+
+    def test_a_crashed_rerun_says_so(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "palette.txt").write_text("200 100 50", encoding="utf-8")
+            script, outs = self._write(tmp, """
+                import numpy as np
+                from PIL import Image
+                rgb = [int(v) for v in open("palette.txt").read().split()]
+                Image.fromarray(np.full((32, 24, 3), rgb, dtype=np.uint8)).save("cover.png")
+            """)
+            report = provenance.check(script, outs)
+        self.assertEqual(report["verdict"], "rerun failed")
+        self.assertIn("FileNotFoundError", report["rerun"]["stderr"].strip().splitlines()[-1])
+        self.assertIn("palette.txt", report["rerun"]["stderr"].strip().splitlines()[-1])
+
+    def test_cli_reports_a_flagged_script_and_exits_1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script, outs = self._write(tmp, """
+                import numpy as np
+                from PIL import Image
+                Image.fromarray(np.zeros((8, 8, 3), np.uint8)).save("cover.png")
+            """)
+            (Path(tmp) / "net.py").write_text("import urllib.request\n", encoding="utf-8")
+            import subprocess, sys
+            proc = subprocess.run([sys.executable, "-m", "atelier.method.provenance", str(script),
+                                   "--output", "cover.png"], capture_output=True, text=True,
+                                  cwd=Path(__file__).resolve().parents[1])
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(proc.stderr.strip(), "provenance: FLAGGED")
+
+    def test_reexported_readers_dynamic_imports_and_path_changes_are_flagged(self):
+        found = provenance.scan(textwrap.dedent("""
+            import sys, importlib
+            from PIL.Image import open as load_texture
+            sys.path.insert(0, "..")
+            importlib.import_module("PIL.Image")
+            importlib.import_module("urllib.request")
+        """))
+        self.assertEqual(len(found["reader_imports"]), 2)
+        self.assertEqual(len(found["import_path"]), 1)
+        self.assertEqual(len(found["network"]), 1)
+
+    def test_aliased_path_edits_and_reader_bindings_are_flagged_but_reads_are_not(self):
+        found = provenance.scan(textwrap.dedent("""
+            import sys
+            from sys import path as search_path
+            from importlib import import_module as load
+            from PIL import Image
+            from .imageio import settings
+            search_path.insert(0, "..")
+            snapshot = tuple(sys.path)
+            load_texture = Image.open
+            load(name="PIL.Image")
+        """))
+        self.assertEqual(found["import_path"], ["7: search_path.insert(...)"])
+        self.assertEqual(len(found["reader_imports"]), 2)
+
+    def test_the_rerun_runs_the_bytes_that_were_scanned(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._engine(tmp, """
+                import numpy as np
+                def paint(seed):
+                    return np.full((8, 8, 3), 40, np.uint8)
+            """)
+            script, outs = self._write(tmp, """
+                from PIL import Image
+                import engine
+                Image.fromarray(engine.paint(5)).save("cover.png")
+            """)
+            inv = provenance.inventory(script)
+            self._engine(tmp, """
+                def paint(seed):
+                    raise SystemExit("changed after the scan")
+            """)
+            result = provenance.rerun(script, outs, inv["files"])
+        self.assertEqual(result["returncode"], 0)
+        self.assertTrue(all(e["match"] for e in result["outputs"].values()))
+
+    def test_environments_are_skipped_and_unreadable_files_are_unverified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script, outs = self._write(tmp, """
+                # -*- coding: latin-1 -*-
+                import numpy as np
+                from PIL import Image
+                Image.fromarray(np.zeros((8, 8, 3), np.uint8)).save("cover.png")  # caf\xe9
+            """)
+            script.write_bytes(script.read_text(encoding="utf-8").encode("latin-1"))
+            venv = Path(tmp) / ".venv" / "lib"
+            venv.mkdir(parents=True)
+            (Path(tmp) / ".venv" / "pyvenv.cfg").write_text("home = x\n", encoding="utf-8")
+            (venv / "dep.py").write_text("import urllib.request\n", encoding="utf-8")
+            (Path(tmp) / "env").mkdir()
+            (Path(tmp) / "env" / "__init__.py").write_text("FLAT = 1\n", encoding="utf-8")
+            first = provenance.check(script, outs)
+            self.assertEqual(first["verdict"], "pass")
+            self.assertIn("env/__init__.py", first["files"])
+            (Path(tmp) / "broken.py").write_text("def (:\n", encoding="utf-8")
+            report = provenance.check(script, outs)
+        self.assertEqual(report["verdict"], "unverified")
+        self.assertTrue(report["unreadable"][0].startswith("broken.py:"))
+
+    def test_a_rerun_that_runs_out_of_time_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script, outs = self._write(tmp, """
+                import os, time
+                import numpy as np
+                from PIL import Image
+                if "atelier-provenance" in os.getcwd():
+                    time.sleep(30)
+                Image.fromarray(np.zeros((8, 8, 3), np.uint8)).save("cover.png")
+            """)
+            report = provenance.check(script, outs, timeout=1)
+        self.assertEqual(report["verdict"], "rerun failed")
+        self.assertEqual(report["rerun"]["returncode"], "timeout")
 
     def test_scan_flags_image_reads_network_and_kit(self):
         found = provenance.scan(textwrap.dedent("""
