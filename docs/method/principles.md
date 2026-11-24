@@ -27,7 +27,8 @@ Checklist for anything new:
 A hand never repeats: no two strokes carry the same load, pressure, length or angle; mixes are
 uneven; paint runs dry mid-stroke. Variation has to come from the hand, the materials and the
 painter's choices at every scale. Noise sprinkled on a perfect result is still a formula.
-`python -m atelier.method.monotony` shows where a set of strokes has gone the same everywhere.
+`python -m atelier.method.monotony` shows where a set of strokes has gone the same everywhere. That
+is a fact to look at in the picture: a passage laid in one width and direction can be right.
 
 ## Decide before you automate
 

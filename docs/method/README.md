@@ -43,15 +43,19 @@ The painter uses these on its own output after each campaign; the owner uses the
 They read pictures and never draw into one, so the painter's script still imports nothing.
 
 - `python -m atelier.method.look PLATE --mode value|squint|edges|mirror|grid --out VIEW.png`:
-  grays, a squint, hard edges orange and soft ones blue, a mirror, a grid.
+  grays, a squint, hard edges orange and soft ones blue (colour edges count; the threshold follows
+  the picture's own range of lightness), a mirror, a grid.
   `--survey DIR` writes full-detail tiles (a whole view hides beads and stray marks);
   `--compare BEFORE` sets the last version beside this one.
-- `python -m atelier.method.manner STUDY.jpg --against PLATE.png`: measures a study work and the
-  plate with one ruler (palette, tone inside a patch, hard and soft edges, mark direction). Measure
-  the study works before painting.
+- `python -m atelier.method.manner PLATE.png --against STUDY1.jpg STUDY2.jpg`: measures the plate
+  and the study works with one ruler (palette, tone inside a patch, colour and warmth, hard and soft
+  edges, mark direction) and prints them side by side, each number with its range across the
+  picture's quarters. The numbers describe and are never targets. Measure the study works before
+  painting.
 - `python -m atelier.method.monotony strokes.jsonl`: if the painter's script writes a stroke log
-  (one JSON object per stroke, at least `points`), shows which attributes are the same everywhere
-  and whether stroke places look like a grid.
+  (one JSON object per stroke, at least `points`), shows which attributes are the same everywhere,
+  the share of bent strokes, and whether stroke places look like a grid. These are facts, not
+  faults.
 - `python -m atelier.method.sheet OUT.jpg --row a.png b.png --crops 3`: the text-free sheet plus
   close crops whose windows the script chooses.
 

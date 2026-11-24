@@ -1,18 +1,26 @@
-"""A manner ruler: measure a study work and a canvas the same way, and print the difference.
+"""A manner ruler: measure study works and a canvas the same way, and print them side by side.
 
     python -m atelier.method.manner STUDY.jpg                 # measure one picture
-    python -m atelier.method.manner STUDY.jpg --against plate.png
+    python -m atelier.method.manner plate.png --against STUDY1.jpg STUDY2.jpg
 
 Measure the study works first, before painting, to learn the manner in numbers; measure the plate
-afterwards with the same ruler. The numbers confirm the eye; they don't replace it, and a plate
-can match every number and still be dead. Pictures are scaled to WORK px on the long side first,
-so sizes compare.
+afterwards with the same ruler. The numbers describe; they are not targets. They confirm what the
+eye saw, a plate can match every number and still be dead, and a number pushed toward a study's
+value by any means that works (scattered hard marks raise every count here) makes the picture
+worse. So the tool prints each picture's numbers side by side, with no difference between them,
+and beside each number the range it takes across the picture's four quarters: the studies differ
+from one another and from quarter to quarter, and so may the plate. Pictures are scaled to WORK px
+on the long side first, so sizes compare.
 
 - palette: OKLab colour, lightly blurred, in steps; ``mixes90`` is how many steps cover 90% of the
   picture, ``effective`` is exp(entropy) of the step shares.
 - tone_in_patch: spread (std) of lightness inside a small window, at the 10th, 50th and 90th
   percentile of places: low means flat fills, high means broken colour.
 - edges: share of cells that are edges, and the share of those that are hard (see ``look``).
+- colour: OKLab chroma at the 50th and 90th percentile of places; ``warm`` and ``cool``, the
+  shares of the coloured places (chroma above COLOURED) whose hue lies in the reds to yellows or
+  the greens-blue to violets; ``broken``, the median spread of hue and chroma (a and b) inside a
+  small window, x100, which stays high where colour breaks at one lightness.
 - direction: the way marks run (across the lightness gradient), from the structure tensor:
   ``dominant`` angle in degrees (0 along x, 90 down y), ``spread`` (how many 15 degree bins carry
   the marks, out of 12) and ``coherence`` (0 no direction, 1 all one way).
@@ -35,6 +43,11 @@ WORK = 1000
 L_STEP, AB_STEP = 0.04, 0.02
 PATCH = 0.02          # tone window as a share of the long side
 DIRECTION_BINS = 12
+COLOURED = 0.03       # OKLab chroma above which a place counts as coloured
+WARM_HUES = ((0.0, 115.0), (345.0, 360.0))   # OKLab hue degrees: reds, oranges, yellows
+COOL_HUES = ((160.0, 300.0),)                 # cyans, blues, violets
+NOTE = ("These numbers describe; they are not targets. Read them beside the pictures, never "
+        "instead of them, and never change a plate only to move a number.")
 
 
 def _work(image):
@@ -73,6 +86,29 @@ def tone_in_patch(srgb):
     return {"p10": round(float(p10), 2), "p50": round(float(p50), 2), "p90": round(float(p90), 2)}
 
 
+def _in(h, spans):
+    return np.any([(h >= lo) & (h < hi) for lo, hi in spans], axis=0)
+
+
+def colour(srgb):
+    lab = look.oklab(srgb)
+    a, b = lab[..., 1], lab[..., 2]
+    chroma = np.hypot(a, b)
+    hue = np.degrees(np.arctan2(b, a)) % 360
+    coloured = chroma > COLOURED
+    n = int(coloured.sum())
+    size = max(3, round(PATCH * max(a.shape)))
+    spread = 0
+    for ch in (a, b):
+        m = ndimage.uniform_filter(ch, size)
+        spread = spread + np.maximum(ndimage.uniform_filter(ch * ch, size) - m * m, 0)
+    p50, p90 = np.percentile(chroma, [50, 90])
+    return {"chroma_p50": round(float(p50), 3), "chroma_p90": round(float(p90), 3),
+            "warm": round(float(_in(hue[coloured], WARM_HUES).sum() / n), 3) if n else 0.0,
+            "cool": round(float(_in(hue[coloured], COOL_HUES).sum() / n), 3) if n else 0.0,
+            "broken": round(float(np.median(np.sqrt(spread))) * 100, 2)}
+
+
 def edge_stats(srgb):
     hard, soft, _ = look.edge_cells(srgb)
     n = hard.size
@@ -102,42 +138,42 @@ def direction(srgb):
             "coherence": round(float((coherence * energy).sum() / energy.sum()), 3)}
 
 
+def _numbers(a):
+    return {"palette": palette(a), "tone_in_patch": tone_in_patch(a), "colour": colour(a),
+            "edges": edge_stats(a), "direction": direction(a)}
+
+
 def measure(image):
+    return _numbers(_work(image))
+
+
+def quarters(image):
+    """The range, [low, high], each number takes across the picture's four quarters."""
     a = _work(image)
-    return {"palette": palette(a), "tone_in_patch": tone_in_patch(a), "edges": edge_stats(a),
-            "direction": direction(a)}
-
-
-def difference(a, b):
-    """``b`` minus ``a`` for every number the two measures share (direction angle as the
-    smaller turn between them)."""
+    h, w = a.shape[0] // 2, a.shape[1] // 2
+    parts = [_numbers(a[y:y + h, x:x + w]) for y in (0, h) for x in (0, w)]
     out = {}
-    for group, values in a.items():
+    for group, values in parts[0].items():
         out[group] = {}
-        for key, va in values.items():
-            vb = b[group][key]
-            if va is None or vb is None:
-                out[group][key] = None
-            elif group == "direction" and key == "dominant":
-                d = (vb - va + 90) % 180 - 90
-                out[group][key] = round(d, 1)
-            else:
-                out[group][key] = round(vb - va, 4)
+        for key in values:
+            vs = [p[group][key] for p in parts if p[group][key] is not None]
+            out[group][key] = [min(vs), max(vs)] if vs else None
     return out
+
+
+def describe(image):
+    return {"whole": measure(image), "quarters": quarters(image)}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("image")
-    ap.add_argument("--against", help="a second picture, measured the same way")
+    ap.add_argument("--against", nargs="+", default=[], help="more pictures, measured the same way")
     args = ap.parse_args(argv)
-    first = measure(args.image)
-    if not args.against:
-        print(json.dumps(first, indent=1))
-        return
-    second = measure(args.against)
-    print(json.dumps({"first": first, "second": second,
-                      "second_minus_first": difference(first, second)}, indent=1))
+    pictures = {}
+    for path in [args.image] + args.against:
+        pictures[path] = describe(path)
+    print(json.dumps({"note": NOTE, "pictures": pictures}, indent=1))
 
 
 if __name__ == "__main__":

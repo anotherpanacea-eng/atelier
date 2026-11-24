@@ -222,6 +222,7 @@ class ProvenanceTest(unittest.TestCase):
             report = provenance.check(script, outs)
         self.assertEqual(report["verdict"], "unverified")
         self.assertTrue(report["unreadable"][0].startswith("broken.py:"))
+        self.assertFalse(report["clean"])  # a scan that could not read a file is not clean
 
     def test_a_rerun_that_runs_out_of_time_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

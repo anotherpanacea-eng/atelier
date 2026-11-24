@@ -471,7 +471,8 @@ def check(script, outputs, timeout=3600) -> dict:
     report = {"verdict": None, "script": script.name, "files": inv["order"],
               "lines": sum(data.count(b"\n") for data in files.values()),
               "scan": found, "unreadable": unreadable, "skipped": inv["skipped"]}
-    report["clean"] = not any(found.values())
+    # clean means the scan saw everything that runs and found nothing
+    report["clean"] = not any(found.values()) and not unreadable and not inv["skipped"]
     report["rerun"], report["reproduced"] = None, False
     if unreadable or inv["skipped"]:
         report["verdict"] = "unverified"  # the rerun would not run what the original ran

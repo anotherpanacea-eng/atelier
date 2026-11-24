@@ -8,7 +8,7 @@ It reads an optional stroke log a painter writes from its own code, one JSON obj
     {"points": [[x, y], ...], "width": 6, "color": [r, g, b], "pressure": 0.7, "load": 0.4,
      "passage": "sky"}
 
-Only "points" is required; "bend" is measured only on strokes with at least four logged points.
+Only "points" is required; "bent" is measured only on strokes with at least four logged points.
 "pressure" may be a number or a list along the stroke; "color" is sRGB 0..255 (a log written
 entirely in 0..1 is rescaled). Any other key can group strokes (``--group``). The painter's script
 writes the log itself; it imports nothing from atelier.
@@ -16,9 +16,12 @@ writes the log itself; it imports nothing from atelier.
 Strokes laid by a person differ from one another in load, pressure, length and angle. For each
 attribute the mirror prints its narrowness, 1 - ln(n_eff) / ln(min(6, n)), where n_eff is
 exp(entropy) of the attribute's binned values: 0 means as varied as the count allows, 1 means the
-same everywhere. Placement is the Clark-Evans ratio of stroke centres (about 1 for chance, above 1
+same everywhere. "bent" is different: it is the share of strokes whose path runs at least 5% longer
+than their chord, since most strokes a person lays are near straight and a narrow bend says nothing.
+Placement is the Clark-Evans ratio of stroke centres (about 1 for chance, above 1
 for even spacing, below 1 for clumps) and the spread of nearest-neighbour distances (near 0 for a
-grid). It states facts and says nothing about what to do.
+grid). It states facts and says nothing about what to do: a passage laid in one width and one
+direction can be exactly right, so look at the picture before changing any stroke.
 
 The idea comes from aibrush's monotony mirror (github.com/neokrasav4ik/aibrush); this code is
 written fresh.
@@ -34,7 +37,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 SAME = 0.8  # narrowness at or above which an attribute is reported as the same everywhere
-BEND_EDGES = [1.0, 1.05, 1.15, 1.35, 1.7]
+BENT = 1.05  # path length over chord at or above which a stroke counts as bent
 BEND_POINTS = 4  # fewer logged points than this say nothing about how a stroke curves
 
 
@@ -64,8 +67,6 @@ def _bin(name, v):
         return math.floor(math.log(max(v, 1e-6), math.sqrt(2)))
     if name == "angle":
         return int(v // 15)
-    if name == "bend":
-        return int(np.searchsorted(BEND_EDGES, v, side="right"))
     if name in ("pressure", "load"):
         return round(v * 10)
     return v  # colour: already stepped
@@ -97,7 +98,9 @@ def placement(centres):
             "nn_spread": round(float(nn.std() / nn.mean()), 3) if nn.mean() > 0 else 0.0}
 
 
-ATTRIBUTES = ("length", "angle", "bend", "width", "pressure", "load", "color")
+ATTRIBUTES = ("length", "angle", "width", "pressure", "load", "color")
+NOTE = ("Facts about the strokes, not faults: a narrow attribute can be right for its passage. "
+        "Look at the picture before changing anything.")
 
 
 def mirror(strokes):
@@ -105,13 +108,16 @@ def mirror(strokes):
     # a log written in 0..1 floats is rescaled to 0..255
     scale = 255.0 if colours and max(colours) <= 1.0 else 1.0
     feats = [_features(s, scale) for s in strokes]
-    out = {"strokes": len(feats)}
+    out = {"note": NOTE, "strokes": len(feats)}
     if scale != 1.0:
-        out["note"] = "colours read as 0..1 and rescaled to 0..255"
+        out["scale"] = "colours read as 0..1 and rescaled to 0..255"
     for name in ATTRIBUTES:
         vals = [f.get(name) for f in feats if name in f]
         if vals:
             out[name] = narrowness(vals, name)
+    bends = [f["bend"] for f in feats if f["bend"] is not None]
+    if bends:
+        out["bent"] = round(sum(b >= BENT for b in bends) / len(bends), 3)
     out["placement"] = placement([f["centre"] for f in feats])
     out["same_everywhere"] = [a for a in ATTRIBUTES if out.get(a) is not None and out[a] >= SAME]
     return out
