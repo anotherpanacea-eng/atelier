@@ -54,7 +54,7 @@ They read pictures and never draw into one, so the painter's script still import
   painting.
 - `python -m atelier.method.monotony strokes.jsonl`: if the painter's script writes a stroke log
   (one JSON object per stroke, at least `points`), shows which attributes are the same everywhere,
-  the share of bent strokes, and whether stroke places look like a grid. These are facts, not
+  the share of bent strokes (`bent`: path at least 5% longer than its chord, or a closed loop), and whether stroke places look like a grid. These are facts, not
   faults.
 - `python -m atelier.method.sheet OUT.jpg --row a.png b.png --crops 3`: the text-free sheet plus
   close crops whose windows the script chooses.

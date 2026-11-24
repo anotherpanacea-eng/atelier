@@ -110,9 +110,9 @@ def mirror(strokes):
     # a log written in 0..1 floats is rescaled to 0..255
     scale = 255.0 if colours and max(colours) <= 1.0 else 1.0
     feats = [_features(s, scale) for s in strokes]
-    out = {"note": NOTE, "strokes": len(feats)}
+    out = {"about": NOTE, "strokes": len(feats)}
     if scale != 1.0:
-        out["scale"] = "colours read as 0..1 and rescaled to 0..255"
+        out["note"] = "colours read as 0..1 and rescaled to 0..255"
     for name in ATTRIBUTES:
         vals = [f.get(name) for f in feats if name in f]
         if vals:

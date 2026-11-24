@@ -12,8 +12,8 @@ screen hides beads, stray marks and seams: survey the picture at full detail too
 Edges: colour (OKLab L, a and b together) is averaged into small cells. A cell is an edge where the
 colour changes by at least EDGE_DROP across four cells; the edge is hard where most of that change
 happens in one cell step and soft where it spreads out. A change of hue at equal lightness counts.
-The threshold follows the picture's own range of lightness, as an eye adapts: in a dark nocturne
-whose values span half the scale, half the change counts. Hard edges draw orange, soft ones blue,
+The threshold follows the picture's own range of lightness (2nd to 98th percentile), as an eye
+adapts: where that range is 0.4, half of RANGE_FULL, half the change counts. Hard edges draw orange, soft ones blue,
 over a dim gray picture.
 
 A passage with no edges drawn is a fact about the picture: it may be a quiet passage that lets the

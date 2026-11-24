@@ -80,7 +80,7 @@ class MannerTest(unittest.TestCase):
             look.to_image(hatched(120)).save(b)
             buf, one = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(buf):
-                manner.main([str(a), "--against", str(b)])
+                manner.main([str(a), "--against", str(b), str(b)])
             with contextlib.redirect_stdout(one):
                 manner.main([str(a)])
         single = json.loads(one.getvalue())  # one picture keeps its numbers at the top level
@@ -88,9 +88,9 @@ class MannerTest(unittest.TestCase):
         self.assertIn("not targets", single["note"])
         out = json.loads(buf.getvalue())
         self.assertIn("not targets", out["note"])
-        self.assertEqual(set(out["pictures"]), {str(a), str(b)})
+        self.assertEqual([p["path"] for p in out["pictures"]], [str(a), str(b), str(b)])
         self.assertNotIn("minus", buf.getvalue())
-        low, high = out["pictures"][str(a)]["quarters"]["tone_in_patch"]["p50"]
+        low, high = out["pictures"][0]["quarters"]["tone_in_patch"]["p50"]
         self.assertLessEqual(low, high)
 
     def test_warm_and_cool_pictures_read_apart_at_equal_lightness(self):
@@ -106,6 +106,26 @@ class MannerTest(unittest.TestCase):
         q = manner.quarters(step_image())
         self.assertGreater(manner.measure(step_image())["edges"]["share"], 0)
         self.assertGreater(q["edges"]["share"][1], 0)  # the middle edge is not cut away
+
+    def test_a_pattern_that_fills_every_quarter_reads_the_same_in_each(self):
+        whole = manner.measure(hatched(30, size=600))
+        q = manner.quarters(hatched(30, size=600))
+        for group, key in (("tone_in_patch", "p50"), ("direction", "coherence")):
+            low, high = q[group][key]
+            self.assertAlmostEqual(low, whole[group][key], delta=0.1 * whole[group][key] + 0.01)
+            self.assertAlmostEqual(high, whole[group][key], delta=0.1 * whole[group][key] + 0.01)
+
+    def test_an_edge_on_the_midline_counts_in_one_half_only_and_edgeless_quarters_add_nothing(self):
+        q = manner.quarters(step_image())
+        whole = manner.measure(step_image())["edges"]["share"]
+        # a vertical edge: the left quarters read alike, so do the right ones, and the edge cells
+        # split between the two sides with none counted twice
+        low, high = q["edges"]["share"]
+        self.assertAlmostEqual(low + high, 2 * whole, delta=0.002)
+        self.assertEqual(q["edges"]["hard"], [1.0, 1.0])
+        square = np.zeros((400, 400, 3))
+        square[40:120, 40:120] = 1.0          # edges in the top-left quarter only
+        self.assertEqual(manner.quarters(square)["edges"]["hard"], [1.0, 1.0])
 
     def test_quarter_directions_wrap_round_180_degrees(self):
         self.assertEqual(manner._arc([7.5, 172.5, 7.5, 172.5]), [172.5, 7.5])
@@ -197,7 +217,7 @@ class ReviewRegressionTest(unittest.TestCase):
                    for i in range(40)]
         m = monotony.mirror(strokes)
         self.assertNotIn("color", m["same_everywhere"])
-        self.assertIn("scale", m)
+        self.assertIn("note", m)
 
     def test_two_point_strokes_report_no_bend(self):
         strokes = [{"points": [[i, 0], [i + 5, i % 7]]} for i in range(20)]
