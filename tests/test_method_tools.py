@@ -142,3 +142,16 @@ class ReviewRegressionTest(unittest.TestCase):
 
     def test_centres_on_one_line_have_no_clark_evans_ratio(self):
         self.assertIsNone(monotony.placement([[0, 0], [10, 0], [20, 0]])["clark_evans"])
+
+    def test_colours_logged_as_fractions_are_rescaled_not_read_as_all_the_same(self):
+        rng = random.Random(4)
+        strokes = [{"points": [[i, 0], [i + 5, 3]], "color": [rng.random(), rng.random(), rng.random()]}
+                   for i in range(40)]
+        m = monotony.mirror(strokes)
+        self.assertNotIn("color", m["same_everywhere"])
+        self.assertIn("note", m)
+
+    def test_two_point_strokes_report_no_bend(self):
+        strokes = [{"points": [[i, 0], [i + 5, i % 7]]} for i in range(20)]
+        self.assertIsNone(monotony.mirror(strokes).get("bend"))
+
