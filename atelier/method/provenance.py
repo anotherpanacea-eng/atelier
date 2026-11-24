@@ -8,19 +8,22 @@ modules). It is a reading aid, not a sandbox. The rerun copies those ``.py`` fil
 else, into a fresh temporary folder and runs the script there with the same Python (ignoring
 PYTHON* variables and user site-packages, but able to import its own modules). It then compares the
 decoded pixels of each named output with the original. The report opens with a ``verdict``:
-"pass", "flagged" (the scan found something, so nothing ran), "rerun failed" or "mismatch". Exit
-status 0 means pass, 1 otherwise.
+"pass", "flagged" (the scan found something, so nothing ran), "unverified" (a file could not be
+read, or the folder holds links or compiled modules the rerun would not copy), "rerun failed" or
+"mismatch". Exit status 0 means pass, 1 otherwise. A painter's script needs no ``sys.path`` edits
+(its own folder is importable), so any edit is flagged for a person to read.
 """
 from __future__ import annotations
 
 import argparse
 import ast
 import hashlib
+import io
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
+import tokenize
 from pathlib import Path
 
 from PIL import Image
@@ -34,19 +37,47 @@ IMAGE_READS = {"open", "imread", "imread_unchanged", "load", "read_image"}
 IMAGE_MODULES = {"Image", "cv2", "imageio", "iio", "skimage", "plt", "matplotlib", "torchvision"}
 
 
+FLAGS = ("network", "kit", "image_reads", "reader_imports", "import_path")
+
+
+def _check_module(name, lineno, found, how="import"):
+    root = name.split(".")[0]
+    if root in NETWORK_MODULES:
+        found["network"].append(f"{lineno}: {how} {name}")
+    if root in KIT_MODULES:
+        found["kit"].append(f"{lineno}: {how} {name}")
+
+
 def scan(source: str) -> dict:
-    """Return lists of flagged imports and calls, each as 'line: text'."""
+    """Return lists of flagged imports and calls, each as 'line: text'.
+
+    Besides calls that read images, it flags importing an image-reading function by name (so an
+    engine cannot re-export one under another name unseen), literal dynamic imports of the modules
+    it checks, and any change to ``sys.path`` (the rerun must not reach back to the original
+    folder)."""
     tree = ast.parse(source)
-    found = {"network": [], "kit": [], "image_reads": []}
+    found = {kind: [] for kind in FLAGS}
     for node in ast.walk(tree):
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
-            for name in names:
-                root = name.split(".")[0]
-                if root in NETWORK_MODULES:
-                    found["network"].append(f"{node.lineno}: import {name}")
-                if root in KIT_MODULES:
-                    found["kit"].append(f"{node.lineno}: import {name}")
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                _check_module(a.name, node.lineno, found)
+        elif isinstance(node, ast.ImportFrom):
+            module = node.module or ""
+            _check_module(module, node.lineno, found)
+            owners = set(module.split("."))
+            for a in node.names:
+                if a.name in IMAGE_READS and IMAGE_MODULES.union({"PIL"}) & owners:
+                    found["reader_imports"].append(f"{node.lineno}: from {module} import {a.name}")
+        elif isinstance(node, ast.Call):
+            func = _dotted(node.func)
+            if (func.split(".")[-1] in ("import_module", "__import__") and node.args
+                    and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):
+                name = node.args[0].value
+                _check_module(name, node.lineno, found, how="dynamic import")
+                if set(name.split(".")) & IMAGE_MODULES.union({"PIL"}):
+                    found["reader_imports"].append(f"{node.lineno}: dynamic import {name}")
+        if isinstance(node, (ast.Attribute, ast.Name)) and _dotted(node) == "sys.path":
+            found["import_path"].append(f"{node.lineno}: sys.path")
     _ScopedReads(found["image_reads"]).visit(tree)
     return found
 
@@ -288,32 +319,70 @@ def pixel_hash(path: Path) -> str | None:
         return None
 
 
-def sources(script: Path) -> list[Path]:
-    """The script first, then every other ``.py`` file under its folder (no caches)."""
-    script = script.resolve()
-    others = sorted(p for p in script.parent.rglob("*.py")
-                    if p != script and "__pycache__" not in p.parts and p.is_file())
-    return [script] + others
+PRUNE = {"__pycache__", ".git", ".venv", "venv", "env", "site-packages", "node_modules"}
+# Module files Python could import ahead of, or instead of, a .py file; the rerun does not copy them.
+UNCOPIED = {".pyc", ".pyd", ".so", ".dll", ".dylib", ".pth"}
 
 
-def rerun(script: Path, outputs, timeout=3600) -> dict:
-    """Run ``script`` in a fresh folder holding only its folder's ``.py`` files; compare each
-    output's pixels with the original."""
+def inventory(script: Path) -> dict:
+    """Read the painter's folder once: the script and every other ``.py`` file under it (skipping
+    caches and environments), plus anything the rerun cannot faithfully copy."""
+    script = Path(script)
     root = script.resolve().parent
+    out = {"root": root, "files": {}, "skipped": []}
+    if script.is_symlink():
+        out["skipped"].append(f"{script.name}: the script is a link")
+    walk = [root]
+    while walk:
+        folder = walk.pop()
+        for p in sorted(folder.iterdir()):
+            rel = p.relative_to(root).as_posix()
+            if p.is_dir():
+                if p.name in PRUNE or p.name.endswith(".egg-info"):
+                    continue
+                if p.is_symlink():
+                    out["skipped"].append(f"{rel}: linked folder")
+                    continue
+                walk.append(p)
+            elif p.suffix == ".py":
+                if p.is_symlink():
+                    out["skipped"].append(f"{rel}: linked file")
+                    continue
+                out["files"][rel] = p.read_bytes()
+            elif p.suffix in UNCOPIED:
+                out["skipped"].append(f"{rel}: compiled or path file")
+    name = script.name
+    out["order"] = [name] + sorted(k for k in out["files"] if k != name)
+    return out
+
+
+def _source_text(data: bytes) -> str:
+    """Decode as Python would: a BOM or coding cookie wins, else UTF-8."""
+    return tokenize.TextIOWrapper(io.BytesIO(data), encoding=tokenize.detect_encoding(
+        io.BytesIO(data).readline)[0]).read()
+
+
+def rerun(script: Path, outputs, files, timeout=3600) -> dict:
+    """Write ``files`` (the bytes that were scanned) into a fresh folder, run the script there and
+    compare each output's pixels with the original."""
+    root = Path(script).resolve().parent
     originals = [(root / out).resolve() for out in outputs]
     relatives = [original.relative_to(root) for original in originals]
     result = {"outputs": {}, "returncode": None}
     with tempfile.TemporaryDirectory(prefix="atelier-provenance-") as tmp:
-        for source in sources(script):
-            target = Path(tmp) / source.relative_to(root)
+        for rel, data in files.items():
+            target = Path(tmp) / rel
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, target)
-        copy = Path(tmp) / script.name
-        proc = subprocess.run([sys.executable, "-E", "-s", copy.name], cwd=tmp, timeout=timeout,
-                              capture_output=True, text=True)
-        result["returncode"] = proc.returncode
-        if proc.returncode:
-            result["stderr"] = proc.stderr[-2000:]
+            target.write_bytes(data)
+        try:
+            proc = subprocess.run([sys.executable, "-E", "-s", Path(script).name], cwd=tmp,
+                                  timeout=timeout, capture_output=True, text=True)
+            result["returncode"] = proc.returncode
+            if proc.returncode:
+                result["stderr"] = proc.stderr[-2000:]
+        except subprocess.TimeoutExpired:
+            result["returncode"] = "timeout"
+            result["stderr"] = f"no result after {timeout} s"
         for original, relative in zip(originals, relatives):
             fresh = Path(tmp) / relative
             entry = {"original": pixel_hash(original) if original.exists() else None,
@@ -325,23 +394,34 @@ def rerun(script: Path, outputs, timeout=3600) -> dict:
 
 def check(script, outputs, timeout=3600) -> dict:
     script = Path(script)
-    root = script.resolve().parent
-    files = sources(script)
-    found = {"network": [], "kit": [], "image_reads": []}
-    for source in files:
-        prefix = "" if source == files[0] else f"{source.relative_to(root).as_posix()}:"
-        for kind, hits in scan(source.read_text(encoding="utf-8")).items():
-            found[kind] += [prefix + hit for hit in hits]
-    report = {"verdict": None, "script": script.name,
-              "files": [f.relative_to(root).as_posix() for f in files],
-              "lines": sum(len(f.read_text(encoding="utf-8").splitlines()) for f in files),
-              "scan": found}
+    inv = inventory(script)
+    files = inv["files"]
+    found = {kind: [] for kind in FLAGS}
+    unreadable = []
+    for rel in inv["order"]:
+        if rel not in files:
+            unreadable.append(f"{rel}: missing or not readable")
+            continue
+        try:
+            hits = scan(_source_text(files[rel]))
+        except (SyntaxError, UnicodeDecodeError, ValueError) as err:
+            unreadable.append(f"{rel}: {type(err).__name__}: {err}")
+            continue
+        prefix = "" if rel == script.name else f"{rel}:"
+        for kind, items in hits.items():
+            found[kind] += [prefix + hit for hit in items]
+    report = {"verdict": None, "script": script.name, "files": inv["order"],
+              "lines": sum(data.count(b"\n") for data in files.values()),
+              "scan": found, "unreadable": unreadable, "skipped": inv["skipped"]}
     report["clean"] = not any(found.values())
     report["rerun"], report["reproduced"] = None, False
+    if unreadable or inv["skipped"]:
+        report["verdict"] = "unverified"  # the rerun would not run what the original ran
+        return report
     if not report["clean"]:  # never execute code the scan has flagged
         report["verdict"] = "flagged"
         return report
-    result = rerun(script, outputs, timeout=timeout)
+    result = rerun(script, outputs, files, timeout=timeout)
     report["rerun"] = result
     report["reproduced"] = (result["returncode"] == 0 and bool(outputs)
                             and all(e["match"] for e in result["outputs"].values()))
