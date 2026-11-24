@@ -3,9 +3,13 @@
     python -m atelier.method.provenance draw.py --output cover.png [--output wide.png] [--json report.json]
 
 The scan flags code that reads images, reaches the network, or imports a painting kit (including
-this one). It is a reading aid, not a sandbox. The rerun copies only the script into a fresh
-temporary folder, runs it there with the same Python, and compares the decoded pixels of each named
-output with the original. Exit status 0 means clean and reproduced, 1 otherwise.
+this one), in the script and in every other ``.py`` file in its folder (a painter's own engine
+modules). It is a reading aid, not a sandbox. The rerun copies those ``.py`` files, and nothing
+else, into a fresh temporary folder and runs the script there with the same Python (ignoring
+PYTHON* variables and user site-packages, but able to import its own modules). It then compares the
+decoded pixels of each named output with the original. The report opens with a ``verdict``:
+"pass", "flagged" (the scan found something, so nothing ran), "rerun failed" or "mismatch". Exit
+status 0 means pass, 1 otherwise.
 """
 from __future__ import annotations
 
@@ -284,16 +288,28 @@ def pixel_hash(path: Path) -> str | None:
         return None
 
 
+def sources(script: Path) -> list[Path]:
+    """The script first, then every other ``.py`` file under its folder (no caches)."""
+    script = script.resolve()
+    others = sorted(p for p in script.parent.rglob("*.py")
+                    if p != script and "__pycache__" not in p.parts and p.is_file())
+    return [script] + others
+
+
 def rerun(script: Path, outputs, timeout=3600) -> dict:
-    """Run ``script`` alone in a fresh folder; compare each output's pixels with the original."""
+    """Run ``script`` in a fresh folder holding only its folder's ``.py`` files; compare each
+    output's pixels with the original."""
     root = script.resolve().parent
     originals = [(root / out).resolve() for out in outputs]
     relatives = [original.relative_to(root) for original in originals]
     result = {"outputs": {}, "returncode": None}
     with tempfile.TemporaryDirectory(prefix="atelier-provenance-") as tmp:
+        for source in sources(script):
+            target = Path(tmp) / source.relative_to(root)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
         copy = Path(tmp) / script.name
-        shutil.copy2(script, copy)
-        proc = subprocess.run([sys.executable, "-I", copy.name], cwd=tmp, timeout=timeout,
+        proc = subprocess.run([sys.executable, "-E", "-s", copy.name], cwd=tmp, timeout=timeout,
                               capture_output=True, text=True)
         result["returncode"] = proc.returncode
         if proc.returncode:
@@ -309,15 +325,28 @@ def rerun(script: Path, outputs, timeout=3600) -> dict:
 
 def check(script, outputs, timeout=3600) -> dict:
     script = Path(script)
-    report = {"script": script.name, "lines": len(script.read_text(encoding="utf-8").splitlines()),
-              "scan": scan(script.read_text(encoding="utf-8"))}
-    report["clean"] = not any(report["scan"].values())
+    root = script.resolve().parent
+    files = sources(script)
+    found = {"network": [], "kit": [], "image_reads": []}
+    for source in files:
+        prefix = "" if source == files[0] else f"{source.relative_to(root).as_posix()}:"
+        for kind, hits in scan(source.read_text(encoding="utf-8")).items():
+            found[kind] += [prefix + hit for hit in hits]
+    report = {"verdict": None, "script": script.name,
+              "files": [f.relative_to(root).as_posix() for f in files],
+              "lines": sum(len(f.read_text(encoding="utf-8").splitlines()) for f in files),
+              "scan": found}
+    report["clean"] = not any(found.values())
     report["rerun"], report["reproduced"] = None, False
-    if report["clean"]:  # never execute a script the scan has flagged
-        result = rerun(script, outputs, timeout=timeout)
-        report["rerun"] = result
-        report["reproduced"] = (result["returncode"] == 0 and bool(outputs)
-                                and all(e["match"] for e in result["outputs"].values()))
+    if not report["clean"]:  # never execute code the scan has flagged
+        report["verdict"] = "flagged"
+        return report
+    result = rerun(script, outputs, timeout=timeout)
+    report["rerun"] = result
+    report["reproduced"] = (result["returncode"] == 0 and bool(outputs)
+                            and all(e["match"] for e in result["outputs"].values()))
+    report["verdict"] = ("pass" if report["reproduced"]
+                         else "rerun failed" if result["returncode"] else "mismatch")
     return report
 
 
@@ -334,7 +363,9 @@ def main(argv=None):
     if args.json:
         Path(args.json).write_text(text + "\n", encoding="utf-8")
     print(text)
-    return 0 if report["clean"] and report["reproduced"] else 1
+    if report["verdict"] != "pass":
+        print(f"provenance: {report['verdict'].upper()}", file=sys.stderr)
+    return 0 if report["verdict"] == "pass" else 1
 
 
 if __name__ == "__main__":

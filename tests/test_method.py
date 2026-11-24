@@ -60,7 +60,7 @@ class ProvenanceTest(unittest.TestCase):
         script = Path(folder) / "draw.py"
         script.write_text(textwrap.dedent(source), encoding="utf-8")
         import subprocess, sys
-        subprocess.run([sys.executable, "-I", script.name], cwd=folder, check=True)
+        subprocess.run([sys.executable, "-E", "-s", script.name], cwd=folder, check=True)
         return script, [str(Path(folder) / o) for o in outputs]
 
     def test_deterministic_script_is_clean_and_reproduced(self):
@@ -84,6 +84,56 @@ class ProvenanceTest(unittest.TestCase):
                 Image.fromarray(rng.integers(0, 255, (32, 24, 3), dtype=np.uint8)).save("cover.png")
             """)
             report = provenance.check(script, outs)
+        self.assertFalse(report["reproduced"])
+
+    def _engine(self, folder, source):
+        (Path(folder) / "engine.py").write_text(textwrap.dedent(source), encoding="utf-8")
+
+    def test_painter_engine_module_is_copied_and_reproduced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._engine(tmp, """
+                import numpy as np
+                def paint(seed):
+                    return np.random.default_rng(seed).integers(0, 255, (32, 24, 3), dtype=np.uint8)
+            """)
+            script, outs = self._write(tmp, """
+                from PIL import Image
+                import engine
+                Image.fromarray(engine.paint(5)).save("cover.png")
+            """)
+            report = provenance.check(script, outs)
+        self.assertEqual(report["verdict"], "pass")
+        self.assertIn("engine.py", report["files"])
+
+    def test_image_read_hidden_in_an_engine_module_is_flagged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Image.new("RGB", (24, 32)).save(Path(tmp) / "photo.png")
+            self._engine(tmp, """
+                import numpy as np
+                from PIL import Image
+                def paint(seed):
+                    return np.asarray(Image.open("photo.png"))
+            """)
+            script, outs = self._write(tmp, """
+                from PIL import Image
+                import engine
+                Image.fromarray(engine.paint(5)).save("cover.png")
+            """)
+            report = provenance.check(script, outs)
+        self.assertEqual(report["verdict"], "flagged")
+        self.assertTrue(report["scan"]["image_reads"][0].startswith("engine.py:"))
+
+    def test_a_crashed_rerun_says_so(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "palette.txt").write_text("200 100 50", encoding="utf-8")
+            script, outs = self._write(tmp, """
+                import numpy as np
+                from PIL import Image
+                rgb = [int(v) for v in open("palette.txt").read().split()]
+                Image.fromarray(np.full((32, 24, 3), rgb, dtype=np.uint8)).save("cover.png")
+            """)
+            report = provenance.check(script, outs)
+        self.assertEqual(report["verdict"], "rerun failed")
         self.assertFalse(report["reproduced"])
 
     def test_scan_flags_image_reads_network_and_kit(self):
