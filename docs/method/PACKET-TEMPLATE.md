@@ -42,7 +42,8 @@ and end the turn.
 Before running any tool, put your plate beside the study paintings and reread the feeling above.
 Write in CRITIQUE.md what your picture feels like, what the feeling asks for, and the one thing
 that most separates the two. Then look closer: `look` value, squint and edges views of the plate,
-`sheet` close crops with your plate in one row and the study paintings in another, and, if you log
+`sheet` close crops with your plate and the study paintings in one `--row`, plate first (crops are
+cut from the first row only, so each window then sets your marks beside theirs), and, if you log
 strokes, `monotony`. The tools describe; they never say what to do, and their numbers are not
 targets. Add the two or three mark faults they helped you see, then revise for the feeling gap
 first and the mark faults second. Change only what you named.

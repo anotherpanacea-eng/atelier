@@ -78,9 +78,14 @@ class MannerTest(unittest.TestCase):
             a, b = Path(tmp) / "a.png", Path(tmp) / "b.png"
             look.to_image(hatched(30)).save(a)
             look.to_image(hatched(120)).save(b)
-            buf = io.StringIO()
+            buf, one = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(buf):
                 manner.main([str(a), "--against", str(b)])
+            with contextlib.redirect_stdout(one):
+                manner.main([str(a)])
+        single = json.loads(one.getvalue())  # one picture keeps its numbers at the top level
+        self.assertIn("mixes90", single["palette"])
+        self.assertIn("not targets", single["note"])
         out = json.loads(buf.getvalue())
         self.assertIn("not targets", out["note"])
         self.assertEqual(set(out["pictures"]), {str(a), str(b)})
@@ -90,9 +95,29 @@ class MannerTest(unittest.TestCase):
 
     def test_warm_and_cool_pictures_read_apart_at_equal_lightness(self):
         warm = manner.measure(np.tile([0.75, 0.45, 0.25], (200, 300, 1)))["colour"]
-        cool = manner.measure(np.tile([0.25, 0.45, 0.75], (200, 300, 1)))["colour"]
+        cool_rgb = [0.25, 0.572, 0.75]
+        self.assertLess(abs(look.lightness(np.array([[[0.75, 0.45, 0.25]]]))[0, 0]
+                            - look.lightness(np.array([[cool_rgb]]))[0, 0]), 0.005)
+        cool = manner.measure(np.tile(cool_rgb, (200, 300, 1)))["colour"]
         self.assertEqual((warm["warm"], warm["cool"]), (1.0, 0.0))
         self.assertEqual((cool["warm"], cool["cool"]), (0.0, 1.0))
+
+    def test_quarters_read_edges_with_the_whole_picture_s_ruler(self):
+        q = manner.quarters(step_image())
+        self.assertGreater(manner.measure(step_image())["edges"]["share"], 0)
+        self.assertGreater(q["edges"]["share"][1], 0)  # the middle edge is not cut away
+
+    def test_quarter_directions_wrap_round_180_degrees(self):
+        self.assertEqual(manner._arc([7.5, 172.5, 7.5, 172.5]), [172.5, 7.5])
+        self.assertEqual(manner._arc([40.0, 60.0]), [40.0, 60.0])
+
+    def test_quarters_cover_every_pixel_and_skip_quarters_with_no_colour(self):
+        thin = np.full((5, 1000, 3), 0.5)
+        thin[-1] = [0.9, 0.5, 0.1]
+        self.assertGreater(manner.quarters(thin)["colour"]["chroma_p90"][1], 0)
+        a = np.full((200, 200, 3), 0.5)
+        a[:100, :100] = [0.9, 0.5, 0.1]
+        self.assertEqual(manner.quarters(a)["colour"]["warm"], [1.0, 1.0])
 
     def test_broken_colour_at_one_lightness_reads_as_broken(self):
         y, x = np.mgrid[0:300, 0:300]
@@ -190,11 +215,20 @@ class ReviewRegressionTest(unittest.TestCase):
         self.assertEqual(m["bent"], 0.0)
         self.assertEqual(m["same_everywhere"], [])
 
-    def test_a_small_step_in_a_dark_picture_is_an_edge(self):
-        a = np.full((200, 200, 3), 0.05)
-        a[:, 100:] = 0.08          # OKLab L 0.158 to 0.193: under the full-range threshold
-        hard, soft, _ = look.edge_cells(a, cell=4)
-        self.assertTrue((hard | soft)[:, 23:27].any())
+    def test_a_small_step_counts_in_a_dark_picture_but_not_in_a_full_range_one(self):
+        dark = np.full((200, 200, 3), 0.05)
+        dark[:, 100:] = 0.08       # OKLab L 0.158 to 0.193: under the full-range threshold
+        full = dark.copy()
+        full[:, :20], full[:, 180:] = 0.0, 1.0   # the same step in a picture that spans the scale
+        for pic, expected in ((dark, True), (full, False)):
+            hard, soft, _ = look.edge_cells(pic, cell=4)
+            self.assertEqual(bool((hard | soft)[:, 23:27].any()), expected)
+
+    def test_a_closed_loop_counts_as_bent(self):
+        loop = {"points": [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]}
+        line = {"points": [[0, 0], [5, 0], [10, 0], [20, 0]]}
+        still = {"points": [[3, 3]] * 4}
+        self.assertEqual(monotony.mirror([loop, line, still])["bent"], 0.5)
 
     def test_a_change_of_hue_at_equal_lightness_is_an_edge(self):
         a = np.tile([0.75, 0.40, 0.40], (200, 200, 1))

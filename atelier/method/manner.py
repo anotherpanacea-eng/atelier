@@ -8,7 +8,8 @@ afterwards with the same ruler. The numbers describe; they are not targets. They
 eye saw, a plate can match every number and still be dead, and a number pushed toward a study's
 value by any means that works (scattered hard marks raise every count here) makes the picture
 worse. So the tool prints each picture's numbers side by side, with no difference between them,
-and beside each number the range it takes across the picture's four quarters: the studies differ
+and beside each number the range it takes across the picture's four quarters (for the dominant
+direction, the shortest arc that holds all four): the studies differ
 from one another and from quarter to quarter, and so may the plate. Pictures are scaled to WORK px
 on the long side first, so sizes compare.
 
@@ -104,13 +105,15 @@ def colour(srgb):
         spread = spread + np.maximum(ndimage.uniform_filter(ch * ch, size) - m * m, 0)
     p50, p90 = np.percentile(chroma, [50, 90])
     return {"chroma_p50": round(float(p50), 3), "chroma_p90": round(float(p90), 3),
-            "warm": round(float(_in(hue[coloured], WARM_HUES).sum() / n), 3) if n else 0.0,
-            "cool": round(float(_in(hue[coloured], COOL_HUES).sum() / n), 3) if n else 0.0,
+            "warm": round(float(_in(hue[coloured], WARM_HUES).sum() / n), 3) if n else None,
+            "cool": round(float(_in(hue[coloured], COOL_HUES).sum() / n), 3) if n else None,
             "broken": round(float(np.median(np.sqrt(spread))) * 100, 2)}
 
 
-def edge_stats(srgb):
-    hard, soft, _ = look.edge_cells(srgb)
+def edge_stats(srgb, cells=None):
+    """Edge share and hard share; ``cells`` is a (hard, soft) pair already found on a larger
+    picture, so a quarter is read with the whole picture's ruler."""
+    hard, soft = cells if cells is not None else look.edge_cells(srgb)[:2]
     n = hard.size
     e = hard.sum() + soft.sum()
     return {"share": round(float(e / n), 4), "hard": round(float(hard.sum() / e), 3) if e else 0.0}
@@ -138,26 +141,48 @@ def direction(srgb):
             "coherence": round(float((coherence * energy).sum() / energy.sum()), 3)}
 
 
-def _numbers(a):
+def _numbers(a, cells=None):
     return {"palette": palette(a), "tone_in_patch": tone_in_patch(a), "colour": colour(a),
-            "edges": edge_stats(a), "direction": direction(a)}
+            "edges": edge_stats(a, cells), "direction": direction(a)}
 
 
 def measure(image):
     return _numbers(_work(image))
 
 
+def _arc(angles):
+    """The shortest arc, [start, end] in degrees on the 180 degree circle of directions, that holds
+    every angle; start above end means the arc runs through 0."""
+    a = sorted(x % 180 for x in angles)
+    gaps = [(a[(i + 1) % len(a)] - a[i]) % 180 for i in range(len(a))]
+    widest = max(range(len(a)), key=lambda i: gaps[i]) if len(a) > 1 else 0
+    return [a[(widest + 1) % len(a)], a[widest]]
+
+
 def quarters(image):
-    """The range, [low, high], each number takes across the picture's four quarters."""
+    """The range, [low, high], each number takes across the picture's four quarters. Edges are
+    found once on the whole picture and counted per quarter."""
     a = _work(image)
-    h, w = a.shape[0] // 2, a.shape[1] // 2
-    parts = [_numbers(a[y:y + h, x:x + w]) for y in (0, h) for x in (0, w)]
+    H, W = a.shape[:2]
+    h, w = H // 2, W // 2
+    hard, soft, cell = look.edge_cells(a)
+    parts = []
+    for y0, y1 in ((0, h), (h, H)):
+        for x0, x1 in ((0, w), (w, W)):
+            cy = slice(y0 // cell, -(-y1 // cell))
+            cx = slice(x0 // cell, -(-x1 // cell))
+            parts.append(_numbers(a[y0:y1, x0:x1], (hard[cy, cx], soft[cy, cx])))
     out = {}
     for group, values in parts[0].items():
         out[group] = {}
         for key in values:
             vs = [p[group][key] for p in parts if p[group][key] is not None]
-            out[group][key] = [min(vs), max(vs)] if vs else None
+            if not vs:
+                out[group][key] = None
+            elif group == "direction" and key == "dominant":
+                out[group][key] = _arc(vs)
+            else:
+                out[group][key] = [min(vs), max(vs)]
     return out
 
 
@@ -170,6 +195,10 @@ def main(argv=None):
     ap.add_argument("image")
     ap.add_argument("--against", nargs="+", default=[], help="more pictures, measured the same way")
     args = ap.parse_args(argv)
+    if not args.against:  # one picture: its numbers at the top level, as before
+        print(json.dumps({**measure(args.image), "quarters": quarters(args.image), "note": NOTE},
+                         indent=1))
+        return
     pictures = {}
     for path in [args.image] + args.against:
         pictures[path] = describe(path)

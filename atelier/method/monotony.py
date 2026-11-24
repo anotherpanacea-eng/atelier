@@ -49,7 +49,9 @@ def _features(stroke, colour_scale=1.0):
     chord = float(np.hypot(*chord_v))
     f = {"length": length,
          "angle": float(np.degrees(np.arctan2(chord_v[1], chord_v[0])) % 180) if chord > 0 else None,
-         "bend": length / chord if chord > 0 and len(p) >= BEND_POINTS else None,
+         # a closed path (a loop back to its start) is as bent as a stroke can be
+         "bend": (length / chord if chord > 0 else math.inf if length > 0 else None)
+                 if len(p) >= BEND_POINTS else None,
          "centre": p.mean(axis=0)}
     if "width" in stroke:
         f["width"] = float(stroke["width"])
