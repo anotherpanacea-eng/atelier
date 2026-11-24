@@ -1,5 +1,9 @@
 # Linen oil: what to study
 
+Leave this hand off the shelf for a painter making the same kind of picture it was written for (a
+rainy city at night): a fresh painter given it borrows its code, and the trial stops being fresh.
+Shelve the others by name instead (`python -m atelier.method.shelf STUDY_DIR engine pastel ...`).
+
 `linen_oil.py` is an oil medium a coding painter wrote for itself in an empty folder, from a feeling
 brief and a study folder of oil sketches. Over three rounds the owner's notes turned it
 from a filter-like surface into one the owner rated highly. Read it for these moves; then write
