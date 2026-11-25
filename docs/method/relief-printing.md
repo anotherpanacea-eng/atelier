@@ -29,6 +29,10 @@ python -m atelier.method.look tones.png --mode squint --out squint.png
 
 When correcting form, hold the dark block fixed for the comparison as long as its marks still sit where the forms meet. If a contact moves, check the mark at the new location.
 
+## Check figure direction and contact
+
+Before refining a limb, identify its side on the figure and trace it from the torso or pelvis to its contact point. Check that the hand or foot points with the pose and that the contact shows where the weight lands. Repeat the check when changing mediums.
+
 ## Proof color after the forms read
 
 Keep the masks fixed for side-by-side palette proofs. Compare the value grouping as well as the colors. A palette that gives the light and shadow a different order can flatten a form even with the same masks. A digital proof can recolor the resulting combinations directly. A physical print needs separate tests of paper, ink load, and overprinting.
