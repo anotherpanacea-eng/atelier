@@ -13,6 +13,9 @@ handed the packet in one shot lands near the picture that took many rounds to re
 
 The evidence is in [evidence.md](evidence.md).
 
+For woodcut plates, see [relief printing with tone blocks](relief-printing.md) for assigning blocks,
+comparing pulls, and proofing color.
+
 ## The steps
 
 1. **Write the feeling brief.** Describe a mood or a small story, and say outright that nothing in
