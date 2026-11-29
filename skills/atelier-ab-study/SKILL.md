@@ -23,7 +23,10 @@ Write the idea as one sentence about what the viewer should see, then name the a
   fades over an empty part of the pane). Without C, a B that wins may only have uncovered the
   subject. Add C from the first round; it costs one more render.
 
-Match B and C on the area of the change (for example, strength under 0.15 over about a tenth of
+Put C's change over something just as legible as what B uncovers (a clear edge, a horizon, a
+shelf line), only less important. A change over a dark, featureless passage tests nothing: the
+viewer cannot tell what it uncovered, so C loses for a reason that has nothing to do with the
+idea. Match B and C on the area of the change (for example, strength under 0.15 over about a tenth of
 the region), not on the count of changed pixels: the same fade over a dark passage changes far
 fewer pixels than over a lit one. Keep the arms to one variable. If you want to test two things, run two studies.
 
