@@ -10,11 +10,3 @@ hands as `.py.txt` reading. Not in reach: the kit, render profiles, builders' co
 
 Checks: render a builder from `atelier/checks/` to test a proportion, a light direction or where
 things stand. Never trace one.
-
-## A/B studies
-
-To test one visual idea (a reflection that fades over part of a window, a lost edge, a highlight
-left out), run the plate as a controlled A/B: one painter script renders every arm through an
-`--arm` flag, only the tested pass changes, and a placebo arm makes the same size of change where
-it should not help. Skill: [skills/atelier-ab-study](../../skills/atelier-ab-study/SKILL.md).
-Check the arms with `python -m atelier.method.abdiff A.png B.png --box L,T,R,B` before judging.
