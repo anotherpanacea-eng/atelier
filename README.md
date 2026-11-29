@@ -12,6 +12,7 @@ in reach set the look.
 | you are making | route | skill |
 |---|---|---|
 | a painted or drawn plate (cover, illustration) | [plate](docs/routes/plate.md): the packet method below | `atelier-plate` |
+| a controlled A/B of one visual idea (does this one change read better?) | [plate](docs/routes/plate.md#ab-studies), one script rendering every arm | `atelier-ab-study` |
 | a teaching diagram that draws itself step by step | [teaching diagram](docs/routes/teaching-diagram.md) | `pele-teaching-animation` |
 | a drawing from a 3D setup (lines, hatching, tone) | [drawing from 3D](docs/routes/drawing-from-3d.md), opt-in | none |
 | a reference image the owner looks at | [reference image](docs/routes/reference-image.md), never part of a plate | `image-api-workflow` |
@@ -42,7 +43,7 @@ The package is grouped by the job each part does under the method.
 
 | folder | what it is | how to use it |
 |---|---|---|
-| `atelier/method/` | packets, text-free contact sheets, the provenance check, the study shelf | the front door |
+| `atelier/method/` | packets, text-free contact sheets, the provenance check, the A/B pixel check, the study shelf | the front door |
 | `atelier/hands/` | mark models: the oil engine, the loaded oil brush (`hands/brush/`), pastel tooth and sticks; written notes such as three chalks on toned paper | reading. `python -m atelier.method.shelf` copies them into a study folder |
 | `atelier/checks/` | builders: heads, hands, figures, contact, rooms, objects | optional checks on proportion, light or place. Never traced |
 | `atelier/kit/` | the Scene/region pipeline, its mediums and render profiles, the md5 harness | opt-in, only when the owner asks for that look by name |
