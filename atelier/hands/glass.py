@@ -61,28 +61,35 @@ def reflectance(cos_theta, n1=AIR_N, n2=GLASS_N):
     return r0 + (1.0 - r0) * (1.0 - c) ** 5
 
 
-def pane_cosines(width, height, eye_distance, yaw_deg=0.0, pitch_deg=0.0, eye=None):
-    """Cosine of the viewing angle at every point of a pane seen in the picture.
+def pane_cosines(width, height, eye_distance, yaw_deg=0.0, pitch_deg=0.0, eye=None, raster=None):
+    """Cosine of the viewing angle at every point of a pane.
 
     ``width`` x ``height`` are measured on the pane itself (not in the picture, where perspective
-    squeezes them), in any unit shared with ``eye_distance``. The
-    eye sits ``eye_distance`` in front of the point ``eye`` (default: the pane's centre), and the
-    pane is turned ``yaw_deg`` about its vertical axis and ``pitch_deg`` about its horizontal one.
-    A pane turned away from you is seen at a steeper angle across its far side, so its reflection
-    grows toward that side: one reason a reflection is never equally strong across a window.
+    squeezes them), in any unit shared with ``eye_distance``. ``raster`` is (columns, rows) of the
+    returned map; by default one sample per unit, which suits sizes given in pixels. Samples sit at
+    cell centres, so the same pane in metres or centimetres gives the same map at the same raster.
+    The eye sits ``eye_distance`` in front of the point ``eye`` on the pane (default: its centre).
+    The pane is turned as one rigid body: ``pitch_deg`` about its horizontal axis (positive tips its
+    bottom edge away from you, since rows count downward), then ``yaw_deg`` about the vertical
+    (positive turns its right edge away). A pane turned away from you is seen at a steeper angle across its far side,
+    so its reflection grows toward that side: one reason a reflection is never equally strong
+    across a window.
     """
+    cols, rows = (max(1, round(width)), max(1, round(height))) if raster is None else raster
     ex, ey = (width / 2.0, height / 2.0) if eye is None else eye
-    y, x = np.mgrid[0:height, 0:width].astype(float)
+    u = (np.arange(cols) + 0.5) * (width / cols) - ex
+    v = (np.arange(rows) + 0.5) * (height / rows) - ey
+    uu, vv = np.meshgrid(u, v)
     yaw, pitch = np.radians(yaw_deg), np.radians(pitch_deg)
-    # A point on the turned pane, and its normal, in eye-centred coordinates.
-    px = (x - ex) * np.cos(yaw)
-    pz = eye_distance + (x - ex) * np.sin(yaw)
-    py = (y - ey) * np.cos(pitch)
-    pz = pz + (y - ey) * np.sin(pitch)
-    # the pane's own axes, and its normal as their cross product
-    u = np.array([np.cos(yaw), 0.0, np.sin(yaw)])
-    v = np.array([0.0, np.cos(pitch), np.sin(pitch)])
-    normal = np.cross(u, v)
+    ry = np.array([[np.cos(yaw), 0.0, -np.sin(yaw)], [0.0, 1.0, 0.0], [np.sin(yaw), 0.0, np.cos(yaw)]])
+    rx = np.array([[1.0, 0.0, 0.0], [0.0, np.cos(pitch), -np.sin(pitch)],
+                   [0.0, np.sin(pitch), np.cos(pitch)]])
+    rot = ry @ rx  # one rotation, so the pane's axes stay perpendicular
+    # A point on the turned pane, in eye-centred coordinates (the eye looks along +z).
+    px = rot[0, 0] * uu + rot[0, 1] * vv
+    py = rot[1, 0] * uu + rot[1, 1] * vv
+    pz = rot[2, 0] * uu + rot[2, 1] * vv + eye_distance
+    normal = rot[:, 2]
     length = np.sqrt(px ** 2 + py ** 2 + pz ** 2)
     return np.abs(px * normal[0] + py * normal[1] + pz * normal[2]) / length
 
@@ -120,6 +127,12 @@ def which_reads(room, street, refl):
 
 # --- does it read as a film? ------------------------------------------------------------
 
+def _michelson(x, y):
+    """Michelson contrast of two luminances; 0 when both are black."""
+    total = x + y
+    return 0.0 if total <= 0 else abs(x - y) / total
+
+
 def film(a, b, p, q):
     """Metelli's rule: does a pair of colours read as a see-through film over two others?
 
@@ -130,8 +143,10 @@ def film(a, b, p, q):
     sign (light side stays light) and less contrast, so 0 < alpha < 1 and t lands between 0 and 1.
     Paint one place where a background edge runs under the reflection and check its four colours:
     an edge that reverses or keeps its full contrast makes the glass look like a painted panel.
-    ``ratio`` is Singh and Anderson's contrast ratio, which tracks how clear a film looks better than
-    alpha does: compare it across the pane to judge where the glass looks thinner.
+    ``ratio`` is Singh and Anderson's contrast ratio, the Michelson contrast |x - y| / (x + y) of the
+    edge seen through the film divided by its contrast seen clear. It tracks how clear a film
+    looks better than alpha does: compare it across the pane to judge where the glass looks
+    thinner (higher = clearer).
     """
     a, b, p, q = (float(v) for v in (a, b, p, q))
     if a == b:
@@ -139,7 +154,7 @@ def film(a, b, p, q):
                 "why": "the background patches have the same luminance, so there is no edge to see through"}
     alpha = (p - q) / (a - b)
     t = None if alpha >= 1.0 else (p - alpha * a) / (1.0 - alpha)
-    ratio = abs(np.log(max(p, 1e-6) / max(q, 1e-6))) / abs(np.log(max(a, 1e-6) / max(b, 1e-6)))
+    ratio = _michelson(p, q) / _michelson(a, b)
     reads = 0.0 < alpha < 1.0 and t is not None and -1e-9 <= t <= 1.0 + 1e-9
     why = ("reads as a film" if reads else
            "the edge reverses under the film" if alpha <= 0 else
