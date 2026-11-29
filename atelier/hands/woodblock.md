@@ -39,18 +39,35 @@ blocks: day, the day pull dimmed (what not to do), and night with only the inks 
 
 ## Sails
 
-Big sails carry a print like this: tall, flat shapes that are the lightest value in the day and
-the brightest thing left at night. `atelier.checks.sail` draws two rigs so you can check
-proportion and seam direction (never trace it):
+The boat in Yoshida's *Sailing Boats* is a Seto Inland Sea trading junk with three battened lug
+sails. `atelier.checks.sail` draws its rig from proportions measured on the print, so you can
+check a sail's shape before cutting it (never trace it):
 
-- **Panelled** (`style="panelled"`), the square sail of Japanese coastal boats: a tall rectangle
-  of vertical cloth strips laced edge to edge, bellied a little by the wind. The seams run
-  vertically and the strips read as light and shade across the belly.
-- **Battened** (`style="battened"`), the lug sail of junks: horizontal battens across a sail that
-  is wider at the top than at the foot, each panel sagging slightly between battens.
+- **A short, upright luff** laced near a mast that stands just aft of it and runs on above.
+- **A head that climbs aft to a high peak**, about two fifths of the foot above the throat.
+- **A leech that flares out** from the peak to the clew, so the foot is the widest part: a tall,
+  leaning quadrilateral, not a rectangle and not a triangle.
+- **Battens that fan**, near the yard's slope at the top and flat at the foot, their ends just
+  past the leech.
+- **Three very different sizes**: a small sail forward, the main, and a tall sail aft whose peak is
+  the highest point of the picture. `junk(bow, length)` places them on a hull with a high
+  upturned prow and a square stern.
 
-Turn one side into shade with a second, darker block on a third of the sail. Keep the line block
-thin: masts, stays and seams, no outline round the sail.
+In the prints the sails carry their own bokashi: in *Morning* a hot orange at the peak fades to
+grey at the foot; in *Night* the same sails are a pale green, lighter than the misty sky.
+
+## Calm water, the way these prints draw it
+
+- **One large reflection per thing.** On calm water the sails and hull reflect as big shapes whose
+  edges ripple (`mirror(..., calm=True)`), not as many small slivers.
+- **Draw the reflection's edge.** A thin key-block line follows each reflection's wavy border
+  (`contour`). Long thin wavy lines run out sideways near the waterline.
+- **Break it with a few wide bands.** One or two horizontal bands of plain water split the
+  reflection into stacked pieces; that is enough.
+- **Mast reflections are wavy pale lines** between the dark sail reflections by day.
+- **Mist is speckle.** The night sky is a grainy bokashi with heavy goma; a second boat far off is
+  a flat ghost of the first in a lighter ink, and a row of tiny warm shore lights with short
+  vertical streaks finds the horizon behind the sails.
 
 ## Faults seen in the first pull
 
@@ -58,6 +75,8 @@ thin: masts, stays and seams, no outline round the sail.
 - Ripple cuts so dense near the viewer that the reflection vanished; keep their coverage near a
   third at the bottom of the picture.
 - Light streaks made of evenly spaced, identical dots.
+- Sails invented without looking at the source: a square sail and a top-heavy lug sail stood in
+  for the junk rig. Measure the source's shapes before drawing a check from it.
 - A reflected shoreline cut from a blurred mask, which turned to gravel.
 - The whole pull too clean: every edge carved with the same wobble reads as poster art. Vary the
   cut by block (soft hills, crisp sails, rough quay).

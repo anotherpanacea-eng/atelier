@@ -143,14 +143,27 @@ def reserve(mask, *others):
     return out
 
 
-def mirror(mask, waterline, name, squash=0.92, sway=1.0):
-    """A reflection block: ``mask`` mirrored below ``waterline`` and cut into horizontal slivers
-    that slide sideways more the farther they are from the waterline. Combine it with a ripple
-    block (``mirror(...) * (1 - ripples)``) to break it."""
+def mirror(mask, waterline, name, squash=0.92, sway=1.0, calm=False):
+    """A reflection block: ``mask`` mirrored below ``waterline``.
+
+    By default it is cut into horizontal slivers that slide sideways more the farther they are
+    from the waterline (choppy water). With ``calm=True`` every row slides along a slow wave
+    instead, so the reflection stays one large shape whose edges ripple, the way calm water
+    reflects in Yoshida's harbour prints; break it with a few wide bands, not many slivers, and
+    draw its edge with ``contour``."""
     mask = np.asarray(mask, np.float32)
     h = mask.shape[0]
     r = rng_for("mirror:" + name)
     out = np.zeros_like(mask)
+    if calm:
+        p1, p2 = r.uniform(0, 2 * np.pi, 2)
+        for yy in range(int(waterline), h):
+            d = yy - waterline
+            dx = sway * (1.0 + 0.03 * d) * (2.2 * np.sin(d / 7.0 + p1) + 1.1 * np.sin(d / 2.6 + p2))
+            src = int(round(waterline - d / squash))
+            if 0 <= src < h:
+                out[yy] = np.roll(mask[src], int(round(dx)))
+        return carve(out, "mirror-edge:" + name, 0.2)
     y = int(waterline)
     while y < h:
         band = int(r.integers(2, 6))
@@ -161,3 +174,11 @@ def mirror(mask, waterline, name, squash=0.92, sway=1.0):
                 out[yy] = np.roll(mask[src], dx)
         y += band
     return carve(out, "mirror-edge:" + name, 0.25)
+
+
+def contour(mask, width=1.2):
+    """A thin line block along a mask's edge: the key-block line that draws a reflection's wavy
+    border in the water. Print it in the dark line ink, a little lighter than the hull lines."""
+    m = np.asarray(mask, np.float32)
+    edge = np.abs(m - blur(m, 1))
+    return np.clip(edge * (4.0 / width), 0, 1)

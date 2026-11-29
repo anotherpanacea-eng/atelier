@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from atelier.checks.sail import sail
+from atelier.checks.sail import junk, sail
 from atelier.hands import woodblock as wb
 
 SHAPE = (120, 160)
@@ -52,6 +52,19 @@ class PressTest(unittest.TestCase):
         self.assertEqual(d[-1, 0], 0.0)
         self.assertTrue(np.all(np.diff(d[:, 5]) <= 0))
 
+    def test_calm_mirror_stays_one_shape_below_the_waterline(self):
+        boat = square(30, 70, 70, 90)
+        r = wb.mirror(boat, 70, "boat", calm=True)
+        self.assertLess(r[:70].sum(), 1e-3)
+        rows = (r[72:105] > 0.5).any(axis=1)
+        self.assertTrue(rows.all())                 # no sliver gaps inside the reflection
+
+    def test_contour_draws_the_edge_not_the_fill(self):
+        m = square(30, 90, 40, 120)
+        c = wb.contour(m)
+        self.assertGreater(c[30, 80], 0.5)
+        self.assertLess(c[60, 80], 0.05)
+
     def test_mirror_lands_below_the_waterline(self):
         boat = square(40, 70, 70, 90)
         r = wb.mirror(boat, 70, "boat")
@@ -60,30 +73,39 @@ class PressTest(unittest.TestCase):
 
 
 class SailTest(unittest.TestCase):
-    def test_panelled_seams_run_vertically(self):
-        s = sail((300, 500), 300, 120, style="panelled")
-        for seam in s["seams"]:
-            xs, ys = zip(*seam)
-            self.assertGreater(max(ys) - min(ys), 5 * (max(xs) - min(xs)))
+    def test_head_climbs_aft_to_a_peak_above_the_throat(self):
+        s = sail((300, 600), 200)
+        self.assertGreater(s["peak"][0], s["throat"][0])
+        self.assertLess(s["peak"][1], s["throat"][1] - 50)
 
-    def test_battened_seams_run_across_and_the_head_is_wider(self):
-        s = sail((300, 500), 300, 120, style="battened", lean=0)
-        for seam in s["seams"]:
-            xs, ys = zip(*seam)
-            self.assertGreater(max(xs) - min(xs), 3 * (max(ys) - min(ys)))
-        top, bottom = s["seams"][0], s["seams"][-1]
-        self.assertGreater(top[-1][0] - top[0][0], bottom[-1][0] - bottom[0][0])
+    def test_leech_flares_so_the_foot_is_the_widest_part(self):
+        s = sail((300, 600), 200)
+        widths = []
+        for b in s["battens"]:
+            widths.append(b[-1][0] - b[0][0])
+        self.assertTrue(all(w2 >= w1 - 1 for w1, w2 in zip(widths, widths[1:])))
+        self.assertAlmostEqual(s["clew"][0] - 300, 200)
 
-    def test_outline_is_closed_and_sits_on_the_foot(self):
-        s = sail((300, 500), 300, 120)
-        self.assertEqual(s["outline"][0], s["outline"][-1])
-        self.assertAlmostEqual(s["bounds"][3], 500)
-        self.assertAlmostEqual(s["bounds"][1], 200)
+    def test_battens_fan_from_the_yard_slope_to_flat(self):
+        s = sail((300, 600), 200)
+        slope = [(b[-1][1] - b[0][1]) / (b[-1][0] - b[0][0]) for b in s["battens"]]
+        self.assertLess(slope[0], slope[-1])        # top batten climbs aft (y falls), bottom nearly flat
+        self.assertLess(abs(slope[-1]), abs(slope[0]))
 
-    def test_belly_bows_the_leeward_edge(self):
-        flat = sail((300, 500), 300, 120, belly=0, lean=0)["bounds"][2]
-        full = sail((300, 500), 300, 120, belly=0.1, lean=0)["bounds"][2]
-        self.assertGreater(full, flat + 10)
+    def test_mast_stands_aft_of_the_luff_and_above_the_peak(self):
+        s = sail((300, 600), 200)
+        self.assertGreater(s["mast"][0][0], 300)
+        self.assertLess(s["mast"][1][1], s["peak"][1])
+
+    def test_junk_has_three_sails_growing_aft_with_the_tallest_peak_last(self):
+        boat = junk((100, 700), 500)
+        feet = [s["clew"][0] - s["outline"][0][0] for s in boat["sails"]]
+        self.assertEqual(len(feet), 3)
+        self.assertTrue(feet[0] < feet[1] < feet[2])
+        peaks = [s["peak"][1] for s in boat["sails"]]
+        self.assertEqual(min(peaks), peaks[2])
+        for s in boat["sails"]:
+            self.assertLess(s["bounds"][3], 700)    # every sail stands above the waterline
 
 
 if __name__ == "__main__":
