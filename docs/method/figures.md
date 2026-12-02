@@ -10,7 +10,10 @@ names are as of the bench date; rerun before trusting the ranking later.
 
 - **Sol 6.2 first.** All three of its pictures read as people, it never crashed, and it was the
   fastest and cheapest per draw. Its bather is the best seed engine the bench made for a figure in
-  a room.
+  a room. A follow-up three-round packet trial (study works, owner notes as lessons) showed the
+  limit: by round two it wrote a real loaded brush and the whole room turned convincing oil, but
+  the figure got no better, and notes on it moved it sideways (stretched legs, light laid on as
+  patches). Sol learns a medium fast and holds a room; it is not a figure hand.
 - **Neon High when light and atmosphere matter more than anatomy.** Its seated back and its bather
   carried mood and gesture better than a tidier but airbrushed second place. Judge figures as paint
   and atmosphere, not anatomy alone.
