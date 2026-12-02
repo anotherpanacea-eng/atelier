@@ -18,7 +18,7 @@ on the long side first, so sizes compare.
 - tone_in_patch: spread (std) of lightness inside a small window, at the 10th, 50th and 90th
   percentile of places: low means flat fills, high means broken colour.
 - edges: share of cells that are edges, and the share of those that are hard (see ``look``;
-  none where there are no edges).
+  0 for a whole picture with no edges; a quarter with none is left out of the range).
 - colour: OKLab chroma at the 50th and 90th percentile of places; ``warm`` and ``cool``, the
   shares of the coloured places (chroma above COLOURED) whose hue lies in the reds to yellows or
   the greens-blue to violets; ``broken``, the median spread of hue and chroma (a and b) inside a
@@ -137,7 +137,10 @@ def _summary(f, ys=slice(None), xs=slice(None), cy=slice(None), cx=slice(None)):
 
 
 def measure(image):
-    return _summary(_fields(_work(image)))
+    out = _summary(_fields(_work(image)))
+    if out["edges"]["hard"] is None:  # the whole picture keeps a number; quarters skip it
+        out["edges"]["hard"] = 0.0
+    return out
 
 
 def _arc(angles):

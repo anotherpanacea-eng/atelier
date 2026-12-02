@@ -150,6 +150,7 @@ class MannerTest(unittest.TestCase):
     def test_a_flat_field_is_one_mix_with_no_tone_in_the_patch(self):
         m = manner.measure(np.full((200, 300, 3), 0.5))
         self.assertEqual(m["palette"]["mixes90"], 1)
+        self.assertEqual(m["edges"]["hard"], 0.0)  # a number, as callers read it before
         self.assertAlmostEqual(m["tone_in_patch"]["p90"], 0, places=3)
 
     def test_direction_follows_the_hatching(self):
