@@ -3,8 +3,8 @@
 One small harbour carved once as blocks, pulled three ways with the same masks:
   day     pale water, sail reflections printed darker than the water;
   dimmed  the day pull multiplied by one night colour (what not to do);
-  night   only the inks change: dark water carved around the sail reflections, the ripple cuts
-          now dark, and the sails left lighter than the sky.
+  night   only the inks change (``INKS``); every block's mask and density is the same as by day,
+          so the water darkens, the sail reflections turn lighter than it, and the shore lights show.
 The boat is the three-sail junk from ``atelier.checks.sail``; calm-water reflections are single
 large shapes with rippling contour lines, broken by two wide bands.
 
@@ -64,36 +64,39 @@ def blocks():
     return B
 
 
+INKS = {
+    # block: (day ink, night ink). Every pull uses the same masks and densities; only these change.
+    "sky": ((0.92, 0.78, 0.62), (0.18, 0.26, 0.44)),
+    "water": ((0.55, 0.72, 0.78), (0.28, 0.40, 0.55)),
+    "r_sails": ((0.32, 0.42, 0.55), (0.55, 0.80, 0.76)),
+    "sails": ((0.86, 0.42, 0.26), (0.50, 0.82, 0.76)),
+    "lights": ((0.84, 0.66, 0.48), (1.0, 0.76, 0.44)),   # by day inked to sit in the sky round it
+}
+
+
 def pull(B, night):
+    """One pull. The coverage of every block is the same by day and by night: the sky and water
+    blocks are always carved around the sails, their reflection and the shore lights, and those
+    are always printed on the bare paper left for them. Only the inks differ."""
+    ink = {k: v[1 if night else 0] for k, v in INKS.items()}
     keep = 1 - B["front"]
-    img = wb.washi((H, W))
     refl = B["r_sails"] * (1 - B["bands"]) * keep
-    if night:
-        img = wb.impress(img, wb.reserve(B["sky"], B["front"]), (0.30, 0.38, 0.55),
-                         density=wb.bokashi((H, W), 0, SHORE, 1.0, 0.55), name="sky", goma=0.08)
-        img = wb.impress(img, refl, (0.55, 0.80, 0.76), density=0.8, name="r_sails")
-        img = wb.impress(img, B["water"] * keep * (1 - refl), (0.28, 0.40, 0.55),
-                         density=wb.bokashi((H, W), SHORE, H, 0.85, 1.0), name="water")
-        sail_ink = (0.50, 0.82, 0.76)
-    else:
-        img = wb.impress(img, wb.reserve(B["sky"], B["front"]), (0.92, 0.78, 0.62),
-                         density=wb.bokashi((H, W), 0, SHORE, 0.2, 0.7), name="sky")
-        img = wb.impress(img, B["water"] * keep, (0.55, 0.72, 0.78),
-                         density=wb.bokashi((H, W), SHORE, H, 0.6, 1.0), name="water")
-        img = wb.impress(img, refl, (0.32, 0.42, 0.55), density=0.9, name="r_sails")
-        sail_ink = (0.86, 0.42, 0.26)
+    lights = B["lights"] * keep
+    img = wb.washi((H, W))
+    img = wb.impress(img, wb.reserve(B["sky"], B["front"], lights), ink["sky"],
+                     density=wb.bokashi((H, W), 0, SHORE, 0.8, 0.7),
+                     name="sky", goma=0.08)
+    img = wb.impress(img, wb.reserve(B["water"] * keep, refl, lights), ink["water"],
+                     density=wb.bokashi((H, W), SHORE, H, 0.8, 1.0), name="water")
+    img = wb.impress(img, refl, ink["r_sails"], density=0.85, name="r_sails")
+    img = wb.impress(img, lights, ink["lights"], density=0.7, name="lights", register=0, goma=0.0)
     img = wb.impress(img, B["r_hull"] * (1 - B["bands"]) * keep, (0.25, 0.30, 0.40), density=0.8, name="r_hull")
     # sails: bokashi from the peak (full colour) to grey at the foot
-    img = wb.impress(img, B["sails"], sail_ink, density=wb.bokashi((H, W), 150, 560, 0.95, 0.45), name="sails")
+    img = wb.impress(img, B["sails"], ink["sails"], density=wb.bokashi((H, W), 150, 560, 0.95, 0.45), name="sails")
     img = wb.impress(img, B["sails"], (0.55, 0.55, 0.60), density=wb.bokashi((H, W), 250, 560, 0.0, 0.6), name="sails-grey")
     img = wb.impress(img, B["hull"], (0.50, 0.46, 0.48), name="hull")
     img = wb.impress(img, B["line"], (0.18, 0.17, 0.22), density=0.95, name="line", register=0, pool=0.1)
-    img = wb.impress(img, wb.contour(B["r_sails"] * (1 - B["bands"]) * keep), (0.20, 0.24, 0.34),
-                     density=0.8, name="r_line", register=0, pool=0.0)
-    if night:
-        img = wb.impress(img, B["lights"] * keep, (1.0, 0.72, 0.40), density=1.0, name="lights", register=0)
-        lit = B["lights"] * keep
-        img = img * (1 - lit[..., None]) + np.array([0.98, 0.78, 0.48]) * lit[..., None]
+    img = wb.impress(img, wb.contour(refl), (0.20, 0.24, 0.34), density=0.8, name="r_line", register=0, pool=0.0)
     return np.clip(img, 0, 1)
 
 

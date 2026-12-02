@@ -60,6 +60,23 @@ def noise(shape, name, cell_y, cell_x=None):
     return np.asarray(im, np.float32)[:h, :w] / 255.0
 
 
+def shift(a, dx, dy=0):
+    """Move an array by whole pixels; what leaves the sheet is lost and nothing wraps round.
+    Works on a 2D mask or a single row (``dy`` ignored)."""
+    a = np.asarray(a)
+    out = np.zeros_like(a)
+    if a.ndim == 1:
+        w = a.shape[0]
+        if abs(dx) < w:
+            out[max(dx, 0):w + min(dx, 0)] = a[max(-dx, 0):w - max(dx, 0)]
+        return out
+    h, w = a.shape[:2]
+    if abs(dx) < w and abs(dy) < h:
+        out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = \
+            a[max(-dy, 0):h - max(dy, 0), max(-dx, 0):w - max(dx, 0)]
+    return out
+
+
 def carve(mask, name, wobble=0.35):
     """Give a block a knife edge: the boundary wanders a little and stays crisp.
 
@@ -125,7 +142,7 @@ def impress(img, mask, ink, density=1.0, name="block", register=1, pool=0.35, **
     if register:
         r = rng_for(name + ":reg")
         dx, dy = (int(v) for v in r.integers(-register, register + 1, 2))
-        mask = np.roll(np.roll(mask, dy, axis=0), dx, axis=1)
+        mask = shift(mask, dx, dy)
     edge = np.clip(mask - blur(mask, 3), 0, 1)
     cov = mask * density * press_texture(mask.shape, name, **texture) * (1 + pool * edge * 3)
     cov = np.clip(cov, 0, 1)[..., None]
@@ -162,7 +179,7 @@ def mirror(mask, waterline, name, squash=0.92, sway=1.0, calm=False):
             dx = sway * (1.0 + 0.03 * d) * (2.2 * np.sin(d / 7.0 + p1) + 1.1 * np.sin(d / 2.6 + p2))
             src = int(round(waterline - d / squash))
             if 0 <= src < h:
-                out[yy] = np.roll(mask[src], int(round(dx)))
+                out[yy] = shift(mask[src], int(round(dx)))
         return carve(out, "mirror-edge:" + name, 0.2)
     y = int(waterline)
     while y < h:
@@ -171,7 +188,7 @@ def mirror(mask, waterline, name, squash=0.92, sway=1.0, calm=False):
         for yy in range(y, min(h, y + band)):
             src = int(round(waterline - (yy - waterline) / squash))
             if 0 <= src < h:
-                out[yy] = np.roll(mask[src], dx)
+                out[yy] = shift(mask[src], dx)
         y += band
     return carve(out, "mirror-edge:" + name, 0.25)
 

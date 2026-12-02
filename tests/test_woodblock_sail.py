@@ -40,6 +40,21 @@ class PressTest(unittest.TestCase):
         np.testing.assert_array_equal(day[:60], night[:60])
         self.assertLess(night[90].mean(), day[90].mean())
 
+    def test_misregistration_clips_at_the_sheet_edge_instead_of_wrapping(self):
+        white = np.ones((20, 20, 3), np.float32)
+        edge = np.zeros((20, 20), np.float32)
+        edge[:, 19] = 1
+        for name in ("edge-0", "edge-1", "edge-2", "edge-3", "edge-4", "edge-5"):
+            out = wb.impress(white, edge, (0, 0, 0), name=name, register=1)
+            self.assertGreater(out[:, 0].min(), 0.99, name)
+
+    def test_mirror_rows_do_not_wrap_round_the_sheet(self):
+        m = np.zeros(SHAPE, np.float32)
+        m[20:60, 150:] = 1                          # a shape touching the right edge
+        for calm in (False, True):
+            r = wb.mirror(m, 60, "edge", sway=4.0, calm=calm)
+            self.assertLess(r[:, :20].max(), 0.05)
+
     def test_reserved_shape_prints_on_bare_paper(self):
         paper = wb.washi(SHAPE)
         sail = square(30, 90, 60, 90)
