@@ -43,7 +43,7 @@ The package is grouped by the job each part does under the method.
 | folder | what it is | how to use it |
 |---|---|---|
 | `atelier/method/` | packets, text-free contact sheets, the provenance check, the study shelf | the front door |
-| `atelier/hands/` | mark models: the oil engine, the loaded oil brush (`hands/brush/`), pastel tooth and sticks; a woodblock press (`woodblock`); water reflections by day and night (`water`); written notes such as three chalks on toned paper | reading. `python -m atelier.method.shelf` copies them into a study folder |
+| `atelier/hands/` | mark models: the oil engine, the loaded oil brush (`hands/brush/`), pastel tooth and sticks; glass and reflections (`glass`); a woodblock press (`woodblock`); water reflections by day and night (`water`); written notes such as three chalks on toned paper | reading. `python -m atelier.method.shelf` copies them into a study folder |
 | `atelier/checks/` | builders: heads, hands, figures, contact, rooms, objects, sail outlines (`sail`) | optional checks on proportion, light or place. Never traced |
 | `atelier/kit/` | the Scene/region pipeline, its mediums and render profiles, the md5 harness | opt-in, only when the owner asks for that look by name |
 | `skills/` | Claude Code skills, one folder each, installed as the `atelier-skills` plugin | one per route |
