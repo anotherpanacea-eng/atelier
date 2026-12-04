@@ -72,16 +72,85 @@ class LookTest(unittest.TestCase):
 
 
 class MannerTest(unittest.TestCase):
-    def test_a_picture_against_itself_differs_by_nothing(self):
-        m = manner.measure(hatched(30))
-        diff = manner.difference(m, m)
-        for group in diff.values():
-            for v in group.values():
-                self.assertIn(v, (0, 0.0, None))
+    def test_pictures_are_described_side_by_side_with_no_difference_to_chase(self):
+        import contextlib, io, json
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp) / "a.png", Path(tmp) / "b.png"
+            look.to_image(hatched(30)).save(a)
+            look.to_image(hatched(120)).save(b)
+            buf, one = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                manner.main([str(a), "--against", str(b), str(b)])
+            with contextlib.redirect_stdout(one):
+                manner.main([str(a)])
+        single = json.loads(one.getvalue())  # one picture keeps its numbers at the top level
+        self.assertIn("mixes90", single["palette"])
+        self.assertIn("not targets", single["note"])
+        out = json.loads(buf.getvalue())
+        self.assertIn("not targets", out["note"])
+        self.assertEqual([p["path"] for p in out["pictures"]], [str(a), str(b), str(b)])
+        self.assertNotIn("minus", buf.getvalue())
+        low, high = out["pictures"][0]["quarters"]["tone_in_patch"]["p50"]
+        self.assertLessEqual(low, high)
+
+    def test_warm_and_cool_pictures_read_apart_at_equal_lightness(self):
+        warm = manner.measure(np.tile([0.75, 0.45, 0.25], (200, 300, 1)))["colour"]
+        cool_rgb = [0.25, 0.572, 0.75]
+        self.assertLess(abs(look.lightness(np.array([[[0.75, 0.45, 0.25]]]))[0, 0]
+                            - look.lightness(np.array([[cool_rgb]]))[0, 0]), 0.005)
+        cool = manner.measure(np.tile(cool_rgb, (200, 300, 1)))["colour"]
+        self.assertEqual((warm["warm"], warm["cool"]), (1.0, 0.0))
+        self.assertEqual((cool["warm"], cool["cool"]), (0.0, 1.0))
+
+    def test_quarters_read_edges_with_the_whole_picture_s_ruler(self):
+        q = manner.quarters(step_image())
+        self.assertGreater(manner.measure(step_image())["edges"]["share"], 0)
+        self.assertGreater(q["edges"]["share"][1], 0)  # the middle edge is not cut away
+
+    def test_a_pattern_that_fills_every_quarter_reads_the_same_in_each(self):
+        whole = manner.measure(hatched(30, size=600))
+        q = manner.quarters(hatched(30, size=600))
+        for group, key in (("tone_in_patch", "p50"), ("direction", "coherence")):
+            low, high = q[group][key]
+            self.assertAlmostEqual(low, whole[group][key], delta=0.1 * whole[group][key] + 0.01)
+            self.assertAlmostEqual(high, whole[group][key], delta=0.1 * whole[group][key] + 0.01)
+
+    def test_an_edge_on_the_midline_counts_in_one_half_only_and_edgeless_quarters_add_nothing(self):
+        q = manner.quarters(step_image())
+        whole = manner.measure(step_image())["edges"]["share"]
+        # a vertical edge: the left quarters read alike, so do the right ones, and the edge cells
+        # split between the two sides with none counted twice
+        low, high = q["edges"]["share"]
+        self.assertAlmostEqual(low + high, 2 * whole, delta=0.002)
+        self.assertEqual(q["edges"]["hard"], [1.0, 1.0])
+        square = np.zeros((400, 400, 3))
+        square[40:120, 40:120] = 1.0          # edges in the top-left quarter only
+        self.assertEqual(manner.quarters(square)["edges"]["hard"], [1.0, 1.0])
+
+    def test_quarter_directions_wrap_round_180_degrees(self):
+        self.assertEqual(manner._arc([7.5, 172.5, 7.5, 172.5]), [172.5, 7.5])
+        self.assertEqual(manner._arc([40.0, 60.0]), [40.0, 60.0])
+
+    def test_quarters_cover_every_pixel_and_skip_quarters_with_no_colour(self):
+        thin = np.full((5, 1000, 3), 0.5)
+        thin[-1] = [0.9, 0.5, 0.1]
+        self.assertGreater(manner.quarters(thin)["colour"]["chroma_p90"][1], 0)
+        a = np.full((200, 200, 3), 0.5)
+        a[:100, :100] = [0.9, 0.5, 0.1]
+        self.assertEqual(manner.quarters(a)["colour"]["warm"], [1.0, 1.0])
+
+    def test_broken_colour_at_one_lightness_reads_as_broken(self):
+        y, x = np.mgrid[0:300, 0:300]
+        checks = ((x // 6 + y // 6) % 2).astype(bool)
+        broken = np.where(checks[..., None], [0.62, 0.40, 0.45], [0.38, 0.47, 0.60])
+        flat = np.tile([0.5, 0.45, 0.5], (300, 300, 1))
+        self.assertGreater(manner.measure(broken)["colour"]["broken"],
+                           manner.measure(flat)["colour"]["broken"] + 1)
 
     def test_a_flat_field_is_one_mix_with_no_tone_in_the_patch(self):
         m = manner.measure(np.full((200, 300, 3), 0.5))
         self.assertEqual(m["palette"]["mixes90"], 1)
+        self.assertEqual(m["edges"]["hard"], 0.0)  # a number, as callers read it before
         self.assertAlmostEqual(m["tone_in_patch"]["p90"], 0, places=3)
 
     def test_direction_follows_the_hatching(self):
@@ -153,5 +222,40 @@ class ReviewRegressionTest(unittest.TestCase):
 
     def test_two_point_strokes_report_no_bend(self):
         strokes = [{"points": [[i, 0], [i + 5, i % 7]]} for i in range(20)]
-        self.assertIsNone(monotony.mirror(strokes).get("bend"))
+        self.assertIsNone(monotony.mirror(strokes).get("bent"))
+
+    def test_straight_strokes_are_not_reported_as_the_same_everywhere_for_it(self):
+        rng = random.Random(7)
+        strokes = []
+        for _ in range(80):
+            x, y, ln = rng.uniform(0, 400), rng.uniform(0, 400), rng.uniform(5, 90)
+            ang = rng.uniform(0, np.pi)
+            strokes.append({"points": [[x + t * ln * np.cos(ang), y + t * ln * np.sin(ang)]
+                                       for t in (0, 0.3, 0.6, 1)], "width": rng.uniform(1, 20)})
+        m = monotony.mirror(strokes)
+        self.assertEqual(m["bent"], 0.0)
+        self.assertEqual(m["same_everywhere"], [])
+
+    def test_a_small_step_counts_in_a_dark_picture_but_not_in_a_full_range_one(self):
+        dark = np.full((200, 200, 3), 0.05)
+        dark[:, 100:] = 0.08       # OKLab L 0.158 to 0.193: under the full-range threshold
+        full = dark.copy()
+        full[:, :20], full[:, 180:] = 0.0, 1.0   # the same step in a picture that spans the scale
+        for pic, expected in ((dark, True), (full, False)):
+            hard, soft, _ = look.edge_cells(pic, cell=4)
+            self.assertEqual(bool((hard | soft)[:, 23:27].any()), expected)
+
+    def test_a_closed_loop_counts_as_bent(self):
+        loop = {"points": [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]}
+        line = {"points": [[0, 0], [5, 0], [10, 0], [20, 0]]}
+        still = {"points": [[3, 3]] * 4}
+        self.assertEqual(monotony.mirror([loop, line, still])["bent"], 0.5)
+
+    def test_a_change_of_hue_at_equal_lightness_is_an_edge(self):
+        a = np.tile([0.75, 0.40, 0.40], (200, 200, 1))
+        a[:, 100:] = [0.30, 0.57, 0.57]
+        L = look.lightness(a)
+        self.assertLess(abs(L[0, 0] - L[0, -1]), 0.02)
+        hard, soft, _ = look.edge_cells(a, cell=4)
+        self.assertTrue(hard[:, 23:27].any())
 

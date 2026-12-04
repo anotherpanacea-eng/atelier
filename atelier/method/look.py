@@ -9,9 +9,15 @@ A painter calls this on its own output after each campaign. It reads the picture
 into one, so a painter's script still imports nothing from atelier. A whole view scaled to a
 screen hides beads, stray marks and seams: survey the picture at full detail too.
 
-Edges: lightness (OKLab L) is averaged into small cells. A cell is an edge where L changes by at
-least EDGE_DROP across four cells; the edge is hard where most of that change happens in one cell
-step and soft where it spreads out. Hard edges draw orange, soft ones blue, over a dim gray picture.
+Edges: colour (OKLab L, a and b together) is averaged into small cells. A cell is an edge where the
+colour changes by at least EDGE_DROP across four cells; the edge is hard where most of that change
+happens in one cell step and soft where it spreads out. A change of hue at equal lightness counts.
+The threshold follows the picture's own range of lightness (2nd to 98th percentile), as an eye
+adapts: where that range is 0.4, half of RANGE_FULL, half the change counts. Hard edges draw orange, soft ones blue,
+over a dim gray picture.
+
+A passage with no edges drawn is a fact about the picture: it may be a quiet passage that lets the
+edges elsewhere count. Look at it in the picture before deciding anything.
 """
 from __future__ import annotations
 
@@ -22,7 +28,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-EDGE_DROP = 0.08      # OKLab L change across four cells that counts as an edge
+EDGE_DROP = 0.08      # OKLab colour change across four cells that counts as an edge, full range
+RANGE_FULL = 0.8      # a lightness range (2nd to 98th percentile) this wide uses EDGE_DROP as is
+RANGE_FLOOR = 0.35    # the threshold never drops below this share of EDGE_DROP
 HARD_SHARE = 0.6      # share of that change inside one cell step that makes the edge hard
 CELL_FRACTION = 0.005   # cell side as a share of the picture's long side
 SURVEY_TILE = 1200
@@ -76,22 +84,30 @@ def mirror(srgb):
     return srgb[:, ::-1]
 
 
+def edge_threshold(L):
+    """EDGE_DROP scaled to the picture's own lightness range (2nd to 98th percentile)."""
+    lo, hi = np.percentile(L, [2, 98])
+    return EDGE_DROP * float(np.clip((hi - lo) / RANGE_FULL, RANGE_FLOOR, 1.0))
+
+
 def edge_cells(srgb, cell=None):
     """Per-cell edge map: (hard, soft) boolean arrays on the cell grid, and the cell size in px."""
-    L = lightness(srgb)
-    cell = cell or max(1, round(CELL_FRACTION * max(L.shape)))
-    h, w = (L.shape[0] // cell) * cell, (L.shape[1] // cell) * cell
-    C = L[:h, :w].reshape(h // cell, cell, w // cell, cell).mean(axis=(1, 3))
-    hard = np.zeros(C.shape, bool)
-    soft = np.zeros(C.shape, bool)
+    lab = oklab(srgb)
+    cell = cell or max(1, round(CELL_FRACTION * max(lab.shape[:2])))
+    h, w = (lab.shape[0] // cell) * cell, (lab.shape[1] // cell) * cell
+    C = lab[:h, :w].reshape(h // cell, cell, w // cell, cell, 3).mean(axis=(1, 3))
+    threshold = edge_threshold(lab[..., 0])
+    hard = np.zeros(C.shape[:2], bool)
+    soft = np.zeros(C.shape[:2], bool)
     for axis in (0, 1):
-        P = np.pad(C, [(2, 2) if a == axis else (0, 0) for a in (0, 1)], mode="edge")
+        P = np.pad(C, [(2, 2) if a == axis else (0, 0) for a in (0, 1, 2)], mode="edge")
         take = lambda k: np.take(P, np.arange(2 + k, 2 + k + C.shape[axis]), axis=axis)
-        drop = np.abs(take(2) - take(-2))
-        step = np.max(np.abs(np.stack([take(k + 1) - take(k) for k in (-2, -1, 0, 1)])), axis=0)
+        dist = lambda u, v: np.sqrt(((u - v) ** 2).sum(axis=-1))
+        drop = dist(take(2), take(-2))
+        step = np.max(np.stack([dist(take(k + 1), take(k)) for k in (-2, -1, 0, 1)]), axis=0)
         # a large single step counts even when the steps around it cancel (alternating bands)
         strength = np.maximum(drop, step)
-        edge = strength >= EDGE_DROP
+        edge = strength >= threshold
         is_hard = edge & (step >= HARD_SHARE * strength)
         hard |= is_hard
         soft |= edge & ~is_hard
