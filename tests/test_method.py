@@ -222,6 +222,20 @@ class ProvenanceTest(unittest.TestCase):
             report = provenance.check(script, outs)
         self.assertEqual(report["verdict"], "unverified")
         self.assertTrue(report["unreadable"][0].startswith("broken.py:"))
+        self.assertFalse(report["clean"])  # a scan that could not read a file is not clean
+
+    def test_a_file_the_rerun_cannot_copy_leaves_the_scan_unclean(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script, outs = self._write(tmp, """
+                import numpy as np
+                from PIL import Image
+                Image.fromarray(np.zeros((8, 8, 3), np.uint8)).save("cover.png")
+            """)
+            (Path(tmp) / "helper.pyc").write_bytes(b"\x00")
+            report = provenance.check(script, outs)
+        self.assertEqual(report["verdict"], "unverified")
+        self.assertFalse(report["clean"])
+        self.assertIsNone(report["rerun"])
 
     def test_a_rerun_that_runs_out_of_time_fails(self):
         with tempfile.TemporaryDirectory() as tmp:

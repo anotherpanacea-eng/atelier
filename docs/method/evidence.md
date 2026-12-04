@@ -31,3 +31,9 @@ this repo.
   painter from drawing.
 - Earlier lesson, still true: polishing mark texture before colour, isolation and composition are
   right perfects the wrong thing.
+
+## Figures painted blind (December 2026)
+
+A one-shot bench of seven models on three figure poses, with no sight of the render, found which
+models can paint a figure cold, which poses code can carry, and a brief wording that no model
+refused. See [figures.md](figures.md).
