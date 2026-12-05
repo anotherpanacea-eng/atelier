@@ -32,7 +32,8 @@ comparing pulls, and proofing color.
 3. **Give the painter an empty folder.** Do not run the painter inside this repo. With the kit in
    reach, a capable model will describe shapes and let a render profile texture them, and the
    picture comes out flat and filter-like. In an empty folder it has to draw.
-4. **One shot, then look.** Make a contact sheet with `python -m atelier.method.sheet --crops 3` and
+4. **One shot, then look.** Make a contact sheet with
+   `python -m atelier.method.sheet OUT.jpg --row a.png b.png --crops 3` and
    judge at cover size and at the close crops it chose, before reading any painter notes.
 5. **Turn each owner note into a lesson.** Add it to the packet with
    `python -m atelier.method.packet add PACKET.md "Title" "What to do, and why"`. Phrase the lesson as

@@ -9,6 +9,9 @@ are as of the bench date; rerun before trusting the ranking later.
 
 ## Which painter, for a scene
 
+These readings come from four briefs, one draw each, and hold for those briefs. Treat them as a
+starting choice for a new brief.
+
 - **Fable 5.2 or Opus 5.5 for landscapes and interiors.** The order from the figure bench reverses.
   Fable composed best: its empty grey room recedes through two doorways with window light on the
   boards, and its valley is full of story. Opus made the freest weather: a wind-torn sky with a
@@ -18,7 +21,7 @@ are as of the bench date; rerun before trusting the ranking later.
   up close, and a floor can turn into an airbrushed blur.
 - **Astra 6.2** is clean and illustrative: flat fills and tidy, symmetrical rooms. Its flatness can
   suit a very quiet room.
-- **The person is every seat's weakest part.** In the lamp-lit room the best-looking cold draw was
+- **The person was every seat's weakest part** in the one brief that had one. In the lamp-lit room the best-looking cold draw was
   the one that left the room empty. Asked cold, Fable gave its sitter a cartoon face and Opus made
   her a small blur.
 
@@ -42,16 +45,23 @@ When a picture needs a person, don't ask the painter to invent the body. Owner's
    reference can't be laid over the painting. Crop the figure, remove the background, and keep it
    as an RGBA file. Then choose a placement box on the painting's canvas.
 4. **Give the painter its own program back with the guide.** The painter adds the person last, in
-   its own strokes and palette, reading the guide in code: its alpha for the silhouette, its values
-   and colours for the light and dark pattern and local colour, its gradients for which way the
-   forms turn. It must not paste, warp or filter the guide's pixels into the picture. The guide is
-   the only file the script may read. `provenance` will flag that load, which is expected for this
-   step and only this file.
+   its own strokes and palette, reading the guide in code for staging and form only: its alpha for
+   the silhouette and placement, its values for the light and dark pattern, its gradients for which
+   way the forms turn. Colour comes from the painter's own palette for the scene, never sampled
+   from the guide. It must not paste, warp or filter the guide's pixels into the picture. The guide
+   is the only file the script may read.
+5. **Review provenance by hand.** `python -m atelier.method.provenance` reports the guide load and
+   returns `flagged`, and it does not run the pixel-for-pixel rerun on flagged code. That verdict is
+   expected here, so read the script instead: check that the one image read is the guide file, that
+   the guide's arrays only decide where and how marks go (inside the silhouette or not, how dark,
+   which direction), and that no guide array, or anything resampled from it, is written to the
+   canvas. Then rerun the script yourself in a fresh folder holding only the guide and compare the
+   output.
 
-In the bench, the staged figure was the best figure any seat had painted in code. Fable's sitter
-read as a person, with a bowed profile and hands at her work, in the room's own marks. Opus got the
-pose and proportions right but sat her on a dark cut-out shadow under its usual emboss. The guide
-fixes the drawing. It doesn't fix a painter's surface habit, so check the figure at close crop
+In this one test (two painters, one room), the staged figure was the best figure either had painted
+in code. Fable's sitter read as a person, with a bowed profile and hands at her work, in the room's
+own marks. Opus got the pose and proportions right but sat her on a dark cut-out shadow under its
+usual emboss. Both gained pose and proportion from the guide. Neither lost its surface habit, so check the figure at close crop
 against the rest of the picture.
 
 This is an exception to the "never load an image" rule in the [method](README.md), limited to the
