@@ -34,7 +34,7 @@ the session log.
 - Tests protect behaviour, contracts, reproduced bugs or stable safety boundaries. Tests that
   render a full plate or scene for several seconds carry `@pytest.mark.slow`. The quick suite,
   `python -m pytest -q -m "not slow"`, runs in under two minutes; the full suite,
-  `python -m pytest -q`, takes about ten. Run the quick suite while working and the full suite
+  `python -m pytest -q`, takes about twelve. Run the quick suite while working and the full suite
   before pushing a change to a hand, check or kit module. Mark a new test slow when it takes more
   than about two seconds.
 - CI (`.github/workflows/tests.yml`) runs the quick suite and the leak check on every PR. The
