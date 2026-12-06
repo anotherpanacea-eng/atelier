@@ -23,7 +23,9 @@ illustrate this; let it set the mood.>
 ## Rules
 
 No legible text, letters or numbers. <No faces, if that is the house rule.> Nothing copied or
-traced. No image generation. Never load an image into the picture.
+traced. No image generation. Never load an image into the picture. <If a person is added from a
+figure guide: the guide file is the only image read, for staging and form only, never pasted; see
+scenes.md.>
 Draw each shape as its own shape: don't make one by mirroring or rotating another's coordinates.
 Paint marks, not a computed picture: don't encode an image in masks, amounts or proportions.
 Judge a new mixture or mark as a small trial laid on the paper it will go on, beside the marks

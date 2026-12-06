@@ -13,6 +13,8 @@ handed the packet in one shot lands near the picture that took many rounds to re
 
 The evidence is in [evidence.md](evidence.md).
 
+For landscapes and interiors, and for adding a person to one, see [scenes.md](scenes.md).
+
 For woodcut plates, see [relief printing with tone blocks](relief-printing.md) for assigning blocks,
 comparing pulls, and proofing color.
 
@@ -22,13 +24,16 @@ comparing pulls, and proofing color.
    it should be drawn literally. Add the size (for example 1600x2560 for a cover, plus a wide) and
    the hard rules (no text, no faces if that is the house rule, nothing traced, no image
    generation, never load an image into the picture). Use [PACKET-TEMPLATE.md](PACKET-TEMPLATE.md).
+   A person in a scene is the one exception: a generated figure guide, read for staging and form
+   and never pasted, as [scenes.md](scenes.md) describes.
 2. **Point at a study folder.** Ten to sixty works in the medium you want, kept outside this repo.
    The painter reads them for touch (how a stick catches the paper, how few marks a sky takes)
    and copies nothing.
 3. **Give the painter an empty folder.** Do not run the painter inside this repo. With the kit in
    reach, a capable model will describe shapes and let a render profile texture them, and the
    picture comes out flat and filter-like. In an empty folder it has to draw.
-4. **One shot, then look.** Make a contact sheet with `python -m atelier.method.sheet --crops 3` and
+4. **One shot, then look.** Make a contact sheet with
+   `python -m atelier.method.sheet OUT.jpg --row a.png b.png --crops 3` and
    judge at cover size and at the close crops it chose, before reading any painter notes.
 5. **Turn each owner note into a lesson.** Add it to the packet with
    `python -m atelier.method.packet add PACKET.md "Title" "What to do, and why"`. Phrase the lesson as
