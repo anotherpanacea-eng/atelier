@@ -6,8 +6,13 @@ name: tests
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore:
-      - "**/*.md"
+    # Markdown-only diffs skip the run, except Markdown the tests read: the hands and object
+    # notes shipped in atelier/ and the packet template test_method.py parses.
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "atelier/**"
+      - "docs/method/PACKET-TEMPLATE.md"
   workflow_dispatch:
 
 permissions:

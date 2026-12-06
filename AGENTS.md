@@ -39,13 +39,14 @@ the session log.
   than about two seconds.
 - CI: `.github/workflows/leak-check.yml` runs the leak check on every push to a PR, drafts
   included. `.github/workflows/tests.yml` runs the quick suite only on non-draft PRs (on
-  ready-for-review and on later pushes) and skips diffs that touch only Markdown. The full suite
+  ready-for-review and on later pushes) and skips diffs that touch only Markdown, except
+  Markdown the tests read (`atelier/` and `docs/method/PACKET-TEMPLATE.md`). The full suite
   runs only when `tests.yml` is dispatched by hand (Actions tab, or
   `gh workflow run tests.yml --ref BRANCH`), because Actions minutes are billed here. Run the
   quick suite locally while a PR is a draft.
 - The leak check (`tools/leak_check.py`) scans every blob, path, commit message and commit
-  author/committer name and email a range adds for private words, phrases wrapped across a line
-  break included. The list lives only in the `ATELIER_LEAK_WORDS` Actions secret, one word or
+  author/committer name and email a range adds for private words. A phrase also matches joined
+  by punctuation or nothing (`a-b`, `a_b`, `AB`) and wrapped across lines, `#` comments included. The list lives only in the `ATELIER_LEAK_WORDS` Actions secret, one word or
   phrase per line, never in the repo; without it the check warns and passes. Before a push, run
   it locally against a list kept outside the repo:
   `python tools/leak_check.py --range origin/main..HEAD --words-file PATH` (or set

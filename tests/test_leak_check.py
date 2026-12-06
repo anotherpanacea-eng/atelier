@@ -37,12 +37,12 @@ class LeakCheckTest(unittest.TestCase):
         git(self.repo, "config", "user.name", "Test")
         self.base = commit(self.repo, {"README.md": "a generic plate\n"}, "start")
 
-    def run_check(self, *args, words=WORDS):
+    def run_check(self, *args, words=WORDS, cwd=None):
         env = {k: v for k, v in os.environ.items() if k != "ATELIER_LEAK_WORDS"}
         if words is not None:
             env["ATELIER_LEAK_WORDS"] = words
-        return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.repo, env=env,
-                              capture_output=True, text=True)
+        return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=cwd or self.repo,
+                              env=env, capture_output=True, text=True)
 
     def assert_flags(self, result):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -78,6 +78,38 @@ class LeakCheckTest(unittest.TestCase):
                 self.assert_flags(result)
                 self.assertIn("w.md", result.stdout)
                 self.assertIn(":2: private word #2", result.stdout)
+
+    def test_phrase_joined_by_punctuation_or_wrapped_in_a_comment_is_caught(self):
+        # A two-word name turns up as a slug, an identifier, or a wrapped "#" comment or quote.
+        cases = {"studies/quindle-mere/a.txt": "generic\n",
+                 "s.py": "quindle_mere = 1\n",
+                 "c.py": "class QuindleMere:\n    pass\n",
+                 "w.py": "x = 1  # painted for quindle\n# mere at dawn\n",
+                 "q.md": "> painted for quindle\n> mere at dawn\n"}
+        for name, text in cases.items():
+            with self.subTest(name=name):
+                git(self.repo, "reset", "-q", "--hard", self.base)
+                commit(self.repo, {name: text}, "add")
+                for args in (("--range", f"{self.base}..HEAD"), ("--all",)):
+                    result = self.run_check(*args)
+                    self.assert_flags(result)
+                    self.assertIn("private word #2", result.stdout)
+
+    def test_word_in_a_latin_1_file_is_caught(self):
+        (self.repo / "l.txt").write_bytes("a study of zo\u00eb\n".encode("latin-1"))
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "add")
+        for args in (("--range", f"{self.base}..HEAD"), ("--all",)):
+            with self.subTest(args=args):
+                result = self.run_check(*args, words=WORDS + "zo\u00eb\n")
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("l.txt", result.stdout)
+
+    def test_all_from_a_subdirectory_still_scans_the_whole_tree(self):
+        commit(self.repo, {"d.md": "zorblatt\n", "sub/clean.md": "generic\n"}, "add")
+        result = self.run_check("--all", cwd=self.repo / "sub")
+        self.assert_flags(result)
+        self.assertIn("d.md", result.stdout)
 
     def test_non_ascii_word_in_a_path_is_caught_and_never_printed(self):
         words = WORDS + "zo\u00eb\n"

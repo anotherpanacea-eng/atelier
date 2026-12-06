@@ -4,16 +4,20 @@
 This repo stays generic: no pen names, imprint names, book or character names, prompts or source
 text. The words that would give those away are private, so they never live in the repo. The check
 reads them from the ATELIER_LEAK_WORDS environment variable (an Actions secret in CI) or from a
-file outside the repo, and scans what a push or PR would newly publish:
+file outside the repo, and scans what a push would newly publish (a PR's title, body and branch
+name are not scanned):
 
     python tools/leak_check.py --range origin/main..HEAD   # every blob, path, message, identity
     python tools/leak_check.py --all                       # every tracked file in the work tree
 
 The word list holds one word or phrase per line; blank lines and lines starting with # are
-skipped. Matching ignores case and runs of whitespace inside a phrase (line breaks included, so a
-phrase wrapped across two lines is caught), and needs a non-letter, non-digit (or the edge of the
-text) on both sides, so a name inside a snake_case identifier still matches. Findings name the file (or commit) and line plus the word's position in the list, never
-the word itself, so the CI log does not republish it. A path that holds a word is withheld too and
+skipped. Matching ignores case. Between the words of a phrase it accepts any run of spaces,
+punctuation, underscores and line breaks, or none, so `quindle mere` also catches `quindle-mere`,
+`quindle_mere`, `QuindleMere` and the phrase wrapped across two lines of a `#` comment or `>`
+quote. A match needs a non-letter, non-digit (or the edge of the text) on both sides, so a word
+inside a snake_case identifier still matches. Text and paths are read as UTF-8 and, where that
+fails, as Latin-1 too. Findings name the file (or commit) and line plus the word's position in the
+list, never the word itself, so the CI log does not republish it. A path that holds a word is withheld too and
 replaced by a git command that finds it. Paths are read raw (`-z`, no C-quoting), so a non-ASCII
 name is matched as written and never printed as a reversible octal escape. The range scan also
 reads each commit's author and committer names and emails, which publish with the commit.
@@ -53,7 +57,8 @@ def _fold(text: str) -> str:
 def compile_words(words: list[str]) -> list[tuple[int, re.Pattern]]:
     rules = []
     for index, word in enumerate(words, start=1):
-        body = r"\s+".join(re.escape(part) for part in _fold(word).split())
+        # Between the parts of a phrase: any run of non-letters, non-digits, or nothing.
+        body = r"[\W_]*".join(re.escape(part) for part in _fold(word).split())
         rules.append((index, re.compile(rf"(?<![^\W_]){body}(?![^\W_])")))
     return rules
 
@@ -79,13 +84,18 @@ def _decodings(raw: bytes) -> list[str]:
     return texts
 
 
+def scan_bytes(raw: bytes, where: str, rules) -> list[str]:
+    """scan_text over every decoding of raw bytes, each finding once."""
+    findings: list[str] = []
+    for text in _decodings(raw):
+        findings += scan_text(text, where, rules)
+    return list(dict.fromkeys(findings))
+
+
 def _scan_path(raw: bytes, fallback: str, rules) -> tuple[str, list[str]]:
     """(label to print, findings for the path itself). The label is the fallback whenever the
     path holds a private word in any decoding, so the path is never printed."""
-    findings: list[str] = []
-    for text in _decodings(raw):
-        findings += scan_text(text, f"path {fallback}", rules)
-    findings = list(dict.fromkeys(findings))
+    findings = scan_bytes(raw, f"path {fallback}", rules)
     return (fallback if findings else _decodings(raw)[0]), findings
 
 
@@ -140,7 +150,7 @@ def scan_range(rev_range: str, rules) -> list[str]:
             path, f"<path withheld; git log --find-object={blob}>", rules)
         findings += path_findings
         data = _git("cat-file", "blob", blob)
-        findings += scan_text(data.decode("utf-8", "replace"), f"{label}@{blob[:12]}", rules)
+        findings += scan_bytes(data, f"{label}@{blob[:12]}", rules)
     for sha, identity, message in range_commits(rev_range):
         findings += scan_text(identity, f"commit {sha[:12]} author/committer identity", rules)
         findings += scan_text(message, f"commit {sha[:12]} message", rules)
@@ -149,14 +159,19 @@ def scan_range(rev_range: str, rules) -> list[str]:
 
 def scan_worktree(rules) -> list[str]:
     findings = []
-    paths = _git("ls-files", "-z").split(b"\0")
+    # From the top of the work tree, so a run from a subdirectory still scans every file.
+    top = Path(os.fsdecode(_git("rev-parse", "--show-toplevel").rstrip(b"\n")))
+    paths = _git("ls-files", "-z", "--full-name", "--", ":/").split(b"\0")
     for number, path in enumerate(filter(None, paths), start=1):
         label, path_findings = _scan_path(
             path, f"<path withheld; git ls-files entry {number}>", rules)
         findings += path_findings
-        p = Path(os.fsdecode(path))
-        if p.is_file() and not p.is_symlink():
-            findings += scan_text(p.read_bytes().decode("utf-8", "replace"), label, rules)
+        p = top / os.fsdecode(path)
+        if p.is_symlink():
+            # A symlink's target is the blob git publishes for it.
+            findings += scan_bytes(os.fsencode(os.readlink(p)), label, rules)
+        elif p.is_file():
+            findings += scan_bytes(p.read_bytes(), label, rules)
     return findings
 
 
