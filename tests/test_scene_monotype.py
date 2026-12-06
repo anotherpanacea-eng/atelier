@@ -1,5 +1,6 @@
 import unittest
 
+import pytest
 import numpy as np
 from scipy import ndimage
 
@@ -38,6 +39,7 @@ class Monotype(unittest.TestCase):
     def setUpClass(cls):
         cls.scene = two_walls()
 
+    @pytest.mark.slow
     def test_shape_and_determinism(self):
         for preset in MT.PRESETS:
             a = MT.render_monotype(self.scene, preset, seed=3)
@@ -48,6 +50,7 @@ class Monotype(unittest.TestCase):
             c = MT.render_monotype(self.scene, preset, seed=4)
             self.assertFalse(np.array_equal(a, c), preset)
 
+    @pytest.mark.slow
     def test_light_is_subtracted_where_the_scene_is_lit(self):
         ids = self.scene["ids"]
         for preset in MT.PRESETS:
@@ -67,6 +70,7 @@ class Monotype(unittest.TestCase):
         self.assertLess(np.median(lit), 233)
         self.assertGreater(lit.std(), 2.0)
 
+    @pytest.mark.slow
     def test_accent_stays_on_its_part(self):
         ids = self.scene["ids"]
         part = ids == 3
@@ -96,6 +100,7 @@ class Monotype(unittest.TestCase):
         outside[y0:y0 + ph, x0:x0 + pw] = False
         self.assertLessEqual(np.abs(r[outside]).max(), 1)
 
+    @pytest.mark.slow
     def test_paper_tone(self):
         for paper in ((242, 232, 210), (222, 230, 238)):
             st = {}
@@ -137,6 +142,7 @@ class Monotype(unittest.TestCase):
         self.assertGreater(a[ids == 1].mean(), a[ids == 2].mean() + 60)
         self.assertLess(a[ids == 2].mean(), 30)
 
+    @pytest.mark.slow
     def test_kit_scene(self):
         scene = R.lamp_still_life_scene(W, H)
         st = {}

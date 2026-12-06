@@ -1,5 +1,6 @@
 import unittest
 
+import pytest
 import numpy as np
 
 from atelier.checks import anatomical_hand as ah
@@ -140,6 +141,7 @@ class RenderTests(unittest.TestCase):
 
 
 class BuilderOptInTests(unittest.TestCase):
+    @pytest.mark.slow
     def test_plate_figure_opt_in(self):
         pose, identity = posable_figure.pointing_pose(), posable_figure.Identity()
         legacy = plate_anatomy.build_plate_figure(240, 320, identity, pose)
@@ -158,6 +160,7 @@ class BuilderOptInTests(unittest.TestCase):
             240, 320, identity, pose, hands=ah.HandStyle(gestures=(("left", "cup"),)))
         self.assertFalse(np.array_equal(cupped.ids, scene.ids))
 
+    @pytest.mark.slow
     def test_cheek_hover_touch_rest(self):
         identity = posable_figure.Identity(hair="loose")
         with self.assertRaises(ValueError):

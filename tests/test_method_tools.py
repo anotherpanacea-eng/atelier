@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 import unittest
 
+import pytest
 import numpy as np
 from PIL import Image
 
@@ -72,6 +73,7 @@ class LookTest(unittest.TestCase):
 
 
 class MannerTest(unittest.TestCase):
+    @pytest.mark.slow
     def test_pictures_are_described_side_by_side_with_no_difference_to_chase(self):
         import contextlib, io, json
         with tempfile.TemporaryDirectory() as tmp:
@@ -93,6 +95,7 @@ class MannerTest(unittest.TestCase):
         low, high = out["pictures"][0]["quarters"]["tone_in_patch"]["p50"]
         self.assertLessEqual(low, high)
 
+    @pytest.mark.slow
     def test_warm_and_cool_pictures_read_apart_at_equal_lightness(self):
         warm = manner.measure(np.tile([0.75, 0.45, 0.25], (200, 300, 1)))["colour"]
         cool_rgb = [0.25, 0.572, 0.75]
@@ -102,11 +105,13 @@ class MannerTest(unittest.TestCase):
         self.assertEqual((warm["warm"], warm["cool"]), (1.0, 0.0))
         self.assertEqual((cool["warm"], cool["cool"]), (0.0, 1.0))
 
+    @pytest.mark.slow
     def test_quarters_read_edges_with_the_whole_picture_s_ruler(self):
         q = manner.quarters(step_image())
         self.assertGreater(manner.measure(step_image())["edges"]["share"], 0)
         self.assertGreater(q["edges"]["share"][1], 0)  # the middle edge is not cut away
 
+    @pytest.mark.slow
     def test_a_pattern_that_fills_every_quarter_reads_the_same_in_each(self):
         whole = manner.measure(hatched(30, size=600))
         q = manner.quarters(hatched(30, size=600))
@@ -115,6 +120,7 @@ class MannerTest(unittest.TestCase):
             self.assertAlmostEqual(low, whole[group][key], delta=0.1 * whole[group][key] + 0.01)
             self.assertAlmostEqual(high, whole[group][key], delta=0.1 * whole[group][key] + 0.01)
 
+    @pytest.mark.slow
     def test_an_edge_on_the_midline_counts_in_one_half_only_and_edgeless_quarters_add_nothing(self):
         q = manner.quarters(step_image())
         whole = manner.measure(step_image())["edges"]["share"]
@@ -139,6 +145,7 @@ class MannerTest(unittest.TestCase):
         a[:100, :100] = [0.9, 0.5, 0.1]
         self.assertEqual(manner.quarters(a)["colour"]["warm"], [1.0, 1.0])
 
+    @pytest.mark.slow
     def test_broken_colour_at_one_lightness_reads_as_broken(self):
         y, x = np.mgrid[0:300, 0:300]
         checks = ((x // 6 + y // 6) % 2).astype(bool)
@@ -153,6 +160,7 @@ class MannerTest(unittest.TestCase):
         self.assertEqual(m["edges"]["hard"], 0.0)  # a number, as callers read it before
         self.assertAlmostEqual(m["tone_in_patch"]["p90"], 0, places=3)
 
+    @pytest.mark.slow
     def test_direction_follows_the_hatching(self):
         for angle in (0, 45, 90, 135):
             got = manner.measure(hatched(angle))["direction"]["dominant"]

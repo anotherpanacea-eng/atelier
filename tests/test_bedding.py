@@ -1,6 +1,7 @@
 import hashlib
 import unittest
 
+import pytest
 import numpy as np
 
 from atelier.checks.objects.bedding import Body, Crease, Pillow, _crease_field, bed
@@ -174,6 +175,7 @@ class SoftShade(unittest.TestCase):
         b = soft_render(self.cam, [], 64, 48, extra=self.room, lamps=[self.lamp], ambient=.1, key=0)
         self.assertEqual(digest(a), digest(b))
 
+    @pytest.mark.slow
     def test_soft_cloth_is_smoother_and_leaves_the_rest(self):
         item = bed((0, 0, 2.6), 180, res=.03, use=(1, 1), hollows=[Body(x=-.36)])
         kw = dict(extra=self.room, lamps=[self.lamp], ambient=.1, key=0)
@@ -193,6 +195,7 @@ class SoftShade(unittest.TestCase):
 
         self.assertLess(rough(soft), rough(hard))
 
+    @pytest.mark.slow
     def test_soft_render_matches_a_full_shadow_test(self):
         # read-back of the lamp's visibility (one shadowed lamp, no key) equals a fresh shadow test
         item = bed((0, 0, 2.6), 180, res=.05, hollows=[Body(x=-.36)])
@@ -204,6 +207,7 @@ class SoftShade(unittest.TestCase):
                           key=0, soften=0, readback=False)
         np.testing.assert_allclose(one.want, scene.want, atol=.5)
 
+    @pytest.mark.slow
     def test_generators_and_lamps_that_ignore_everything(self):
         item = bed((0, 0, 2.6), 180, res=.06)
         lamp = Lamp((-1.0, .9, .4), power=.5, samples=1, ignore=tuple(m.name for m in item.meshes) + ("floor", "wall"))

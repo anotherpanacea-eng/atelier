@@ -1,0 +1,111 @@
+"""The private-word leak check catches what a push would publish and never prints the word."""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "tools" / "leak_check.py"
+# Invented words; the real list lives only in the ATELIER_LEAK_WORDS secret.
+WORDS = "# invented test words\nZorblatt\nquindle mere\n"
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+def commit(repo, files, message):
+    for name, text in files.items():
+        path = repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", message)
+    return git(repo, "rev-parse", "HEAD")
+
+
+class LeakCheckTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name)
+        git(self.repo, "init", "-q", "-b", "main")
+        git(self.repo, "config", "user.email", "test@example.com")
+        git(self.repo, "config", "user.name", "Test")
+        self.base = commit(self.repo, {"README.md": "a generic plate\n"}, "start")
+
+    def run_check(self, *args, words=WORDS):
+        env = {k: v for k, v in os.environ.items() if k != "ATELIER_LEAK_WORDS"}
+        if words is not None:
+            env["ATELIER_LEAK_WORDS"] = words
+        return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.repo, env=env,
+                              capture_output=True, text=True)
+
+    def assert_flags(self, result):
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        for word in ("zorblatt", "quindle"):
+            self.assertNotIn(word, (result.stdout + result.stderr).lower())
+
+    def test_clean_range_passes(self):
+        commit(self.repo, {"notes.md": "a zorblattish adjective and a mere quindle\n"}, "notes")
+        result = self.run_check("--range", f"{self.base}..HEAD")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_word_in_a_file_added_then_removed_is_caught(self):
+        commit(self.repo, {"skills/x.md": "Painted for ZORBLATT.\n"}, "add")
+        (self.repo / "skills/x.md").unlink()
+        git(self.repo, "commit", "-qam", "remove")
+        result = self.run_check("--range", f"{self.base}..HEAD")
+        self.assert_flags(result)
+        self.assertIn("skills/x.md", result.stdout)
+
+    def test_phrase_across_whitespace_and_inside_identifier_is_caught(self):
+        commit(self.repo, {"a.py": "zorblatt_plate = 1\n", "b.md": "the Quindle \t Mere plate\n"},
+               "add")
+        result = self.run_check("--range", f"{self.base}..HEAD")
+        self.assert_flags(result)
+        self.assertIn("a.py", result.stdout)
+        self.assertIn("b.md", result.stdout)
+
+    def test_word_in_a_commit_message_is_caught(self):
+        commit(self.repo, {"c.md": "generic\n"}, "study for quindle   mere")
+        result = self.run_check("--range", f"{self.base}..HEAD")
+        self.assert_flags(result)
+        self.assertIn("message", result.stdout)
+
+    def test_word_in_a_merge_resolution_is_caught(self):
+        git(self.repo, "checkout", "-q", "-b", "side")
+        commit(self.repo, {"m.md": "side\n"}, "side")
+        git(self.repo, "checkout", "-q", "main")
+        commit(self.repo, {"m.md": "main\n"}, "main")
+        subprocess.run(["git", "-C", str(self.repo), "merge", "-q", "side"], capture_output=True)
+        (self.repo / "m.md").write_text("resolved for zorblatt\n", encoding="utf-8")
+        git(self.repo, "commit", "-qam", "merge side")
+        self.assert_flags(self.run_check("--range", f"{self.base}..HEAD"))
+
+    def test_word_in_a_path_is_caught(self):
+        commit(self.repo, {"studies/zorblatt/plate.md": "generic\n"}, "add")
+        self.assert_flags(self.run_check("--range", f"{self.base}..HEAD"))
+
+    def test_all_scans_the_tracked_tree(self):
+        commit(self.repo, {"d.md": "zorblatt\n"}, "add")
+        self.assert_flags(self.run_check("--all"))
+
+    def test_missing_word_list_warns_and_passes(self):
+        commit(self.repo, {"d.md": "zorblatt\n"}, "add")
+        result = self.run_check("--range", f"{self.base}..HEAD", words=None)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("warning", result.stderr)
+
+    def test_words_file_option(self):
+        commit(self.repo, {"d.md": "zorblatt\n"}, "add")
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
+            fh.write(WORDS)
+        self.addCleanup(os.unlink, fh.name)
+        self.assert_flags(self.run_check("--all", "--words-file", fh.name, words=None))
+
+
+if __name__ == "__main__":
+    unittest.main()

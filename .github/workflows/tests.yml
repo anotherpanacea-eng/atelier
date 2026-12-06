@@ -1,0 +1,49 @@
+# Quick suite and leak check on pull requests; the full suite only when dispatched by hand.
+# Private repo: Actions minutes are billed, so PRs never run the slow plate tests.
+name: tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  leak-check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan the blobs and commit messages this PR adds
+        env:
+          # One private word or phrase per line. Without it the check warns and passes.
+          ATELIER_LEAK_WORDS: ${{ secrets.ATELIER_LEAK_WORDS }}
+        run: >
+          python3 tools/leak_check.py
+          --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 30 || 10 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install numpy scipy Pillow pytest
+      - name: Quick suite
+        if: github.event_name == 'pull_request'
+        run: python -m pytest -q -m "not slow"
+      - name: Full suite
+        if: github.event_name == 'workflow_dispatch'
+        run: python -m pytest -q

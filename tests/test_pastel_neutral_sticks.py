@@ -1,6 +1,7 @@
 import copy
 import unittest
 
+import pytest
 import numpy as np
 from scipy import ndimage as ndi
 
@@ -42,6 +43,7 @@ class NeutralSticksBoxTests(unittest.TestCase):
         own, _ = pastel.stick_box3(dict(C, neutral_sticks=True, neutral_L=[90, 10, 50, 50]))
         np.testing.assert_array_equal(own[n:, 0], [10, 50, 90])
 
+    @pytest.mark.slow
     def test_bad_settings_are_refused(self):
         C = pastel.load_profile("pastel_scene")["colour"]
         for bad in ({"neutral_sticks": "yes"}, {"neutral_sticks": 1}, {"neutral_sticks": True, "neutral_L": []},
@@ -53,6 +55,7 @@ class NeutralSticksBoxTests(unittest.TestCase):
                 pastel.stick_box3(dict(C, **bad))
 
 
+@pytest.mark.slow
 class NeutralRoomTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

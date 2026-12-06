@@ -1,5 +1,6 @@
 import unittest
 
+import pytest
 import numpy as np
 
 from atelier.checks.object_kit_room import neutral_room
@@ -109,6 +110,7 @@ class Shirt(unittest.TestCase):
         self.assertTrue((b[:, 2] < 0).all())
         self.assertTrue((np.diff(b[:, 1]) < 0).all())           # down the placket, top to bottom
 
+    @pytest.mark.slow
     def test_inside_out_sleeve_shows_the_lining(self):
         cam = Camera((-.5, 1.18, -.62), (0, .7, .92), vfov=44)
         room = neutral_room()
@@ -119,6 +121,7 @@ class Shirt(unittest.TestCase):
         self.assertGreater(visible(plain, "shirt_body"), visible(turned, "shirt_body"))
         self.assertGreater(visible(turned, "shirt_collar"), 0)
 
+    @pytest.mark.slow
     def test_empty_shirt_drops_at_the_shoulders_and_its_sleeves_hang_plumb(self):
         F = _Frame(CHAIR)
         p = F.local(mesh(self.shirt, "shirt_body").vertices)
@@ -145,6 +148,7 @@ class Shirt(unittest.TestCase):
             self.assertLess(np.ptp(low[:, 2]), .03)
             self.assertTrue((np.abs(low[:, 0]) > F.half_w + .03).all())     # beside the chair, not on it
 
+    @pytest.mark.slow
     def test_turned_sleeve_shows_a_folded_cuff_and_a_darker_raw_edge(self):
         cuff = mesh(self.shirt, "shirt_cuff").vertices
         turned_end = self.shirt.info["cuffs"][0]
@@ -178,6 +182,7 @@ class Shirt(unittest.TestCase):
 
 
 class Glove(unittest.TestCase):
+    @pytest.mark.slow
     def test_lies_on_the_floor_and_turning_shows_the_lining(self):
         cam = Camera((.0, .34, .6), (.035, 0, .93), vfov=36)
         counts = {}
@@ -220,6 +225,7 @@ class Slip(unittest.TestCase):
         self.assertTrue(s.highlights)
         self.assertTrue(all(h.name.startswith("slip_body") for h in s.highlights))
 
+    @pytest.mark.slow
     def test_a_broken_strap_leaves_a_gap_between_frayed_ends(self):
         whole = mesh(slip(step=.02), "slip_strap")
         for gap in (.008, .02):
@@ -242,6 +248,7 @@ class Slip(unittest.TestCase):
 
 
 class OnePartAccent(unittest.TestCase):
+    @pytest.mark.slow
     def test_one_part_takes_the_accent_and_keeps_its_hue(self):
         g = glove((0.0, 0.0, .9), 20.0, turned=0.0, step=.008)
         pal = P.NEUTRAL.with_accent(P.RED)

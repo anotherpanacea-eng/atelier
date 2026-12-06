@@ -207,6 +207,7 @@ def test_plan_strokes_follow_isophotes():
     assert vert > 0.9
 
 
+@pytest.mark.slow
 def test_autopaint_runs_small_and_reduces_error():
     y, x = np.mgrid[0:64, 0:80].astype(float)
     tgt = np.stack([0.2 + 0.6 * (x / 80), 0.3 + 0.0 * x, 0.6 - 0.4 * (y / 64)], -1)
@@ -229,6 +230,7 @@ def test_relief_scales_height_not_colour():
     assert np.abs(lo.rgb - hi.rgb).mean() < 0.01
 
 
+@pytest.mark.slow
 def test_autopaint_keeps_darks_thin_and_lights_thick():
     tgt = np.zeros((60, 100, 3))
     tgt[:, :50] = 0.15

@@ -1,5 +1,6 @@
 import unittest
 
+import pytest
 import numpy as np
 from scipy import ndimage as ndi
 
@@ -61,6 +62,7 @@ class PrintTests(unittest.TestCase):
         self.P = Plate(150, 120, ppm=3)
         self.h = hand(self.P, (75, 118), 0, side="right", palm="down", spread=.5, length=.7, name="h")
 
+    @pytest.mark.slow
     def test_negative_and_positive(self):
         neg = print_photogram(self.P, [Exposure([self.h])], seed=1)
         pos = print_photogram(self.P, [Exposure([self.h])], seed=1, mode="positive")
@@ -297,6 +299,7 @@ class ReviewRoundThreeTests(unittest.TestCase):
         # it sways about the pads, not the wrist
         self.assertLess(h.pivot[1], 120)
 
+    @pytest.mark.slow
     def test_tented_curled_fingers_stand_on_pads(self):
         P = Plate(300, 400, ppm=2)
         for c in (.5, .8, 1.0):

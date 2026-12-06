@@ -31,6 +31,20 @@ the session log.
   and new mediums in new files; keep existing plates reproducible against the harness.
 - Artists outside the repo import these modules by path. When a module moves, update their imports
   in the same change.
-- Tests protect behaviour, contracts, reproduced bugs or stable safety boundaries. Run
-  `python -m pytest -q` (about five minutes) before pushing.
+- Tests protect behaviour, contracts, reproduced bugs or stable safety boundaries. Tests that
+  render a full plate or scene for several seconds carry `@pytest.mark.slow`. The quick suite,
+  `python -m pytest -q -m "not slow"`, runs in under two minutes; the full suite,
+  `python -m pytest -q`, takes about ten. Run the quick suite while working and the full suite
+  before pushing a change to a hand, check or kit module. Mark a new test slow when it takes more
+  than about two seconds.
+- CI (`.github/workflows/tests.yml`) runs the quick suite and the leak check on every PR. The
+  full suite runs only when the workflow is dispatched by hand (Actions tab, or
+  `gh workflow run tests.yml --ref BRANCH`), because Actions minutes are billed here.
+- The leak check (`tools/leak_check.py`) scans every blob and commit message a range adds for
+  private words. The list lives only in the `ATELIER_LEAK_WORDS` Actions secret, one word or
+  phrase per line, never in the repo; without it the check warns and passes. Before a push, run
+  it locally against a list kept outside the repo:
+  `python tools/leak_check.py --range origin/main..HEAD --words-file PATH` (or set
+  `ATELIER_LEAK_WORDS`). Use `--all` in place of `--range` to scan the whole work tree.
+  Findings print the file and line and the word's number in the list, never the word.
 - PRs open as drafts and merge with a merge commit, never squash.

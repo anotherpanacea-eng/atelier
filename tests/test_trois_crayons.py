@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import pytest
 import numpy as np
 from PIL import Image
 
@@ -14,6 +15,7 @@ from atelier.kit.mediums.drytools import ToolSheet
 
 
 class ThreeChalkTests(unittest.TestCase):
+    @pytest.mark.slow
     def test_writer_swatches_and_fixed_seed_ablation_on_real_plate(self):
         scene = build_figure(180, 240, Identity(), pointing_pose())
         tools = {"sanguine": "conte", "dark": "charcoal", "white": "pastel_pencil"}
@@ -60,6 +62,7 @@ class ThreeChalkTests(unittest.TestCase):
                     self.assertGreater(np.count_nonzero(changed[face_and_hand] >= 3), 10)
 
 
+    @pytest.mark.slow
     def test_default_plate_keeps_paper_white_light_and_fine_hatching(self):
         scene = build_plate_figure(300, 400, Identity(), pointing_pose())
         widths = defaultdict(list)
@@ -89,6 +92,7 @@ class ThreeChalkTests(unittest.TestCase):
         # Hatching and contours are fine strokes at plate size.
         self.assertLess(np.median(widths["conte"]), 2.0)
 
+    @pytest.mark.slow
     def test_cross_hatching_only_in_the_deepest_darks(self):
         scene = build_plate_figure(300, 400, Identity(), pointing_pose())
         plans = []
@@ -110,6 +114,7 @@ class ThreeChalkTests(unittest.TestCase):
                 crossed += len(dark)
         self.assertGreater(crossed, 0)
 
+    @pytest.mark.slow
     def test_accent_part_is_redder_and_unknown_accent_rejected(self):
         scene = build_plate_figure(240, 320, Identity(), pointing_pose())
         _, plain = trois_crayons.render(scene, seed=5)
@@ -140,6 +145,7 @@ class ThreeChalkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             trois_crayons.render(scene)
 
+    @pytest.mark.slow
     def test_same_seed_same_pixels(self):
         scene = build_figure(96, 128, Identity(), pointing_pose())
         _, a = trois_crayons.render(scene, seed=3)
@@ -149,6 +155,7 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertFalse(np.array_equal(a, c))
 
 
+    @pytest.mark.slow
     def test_marks_stay_inside_soft_edged_regions(self):
         from atelier.kit.scene_kit import Scene
         scene = Scene(96, 128)
@@ -184,6 +191,7 @@ class ThreeChalkTests(unittest.TestCase):
                     trois_crayons.render(scene)
 
 
+    @pytest.mark.slow
     def test_accent_resolves_source_ids_and_sparse_ids_are_cheap(self):
         from atelier.kit.harness.scenes import head_study
         scene = head_study(96, 128)
@@ -201,6 +209,7 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertTrue(np.isfinite(rgb).all())
 
 
+    @pytest.mark.slow
     def test_shared_native_ground_overlapping_accents_and_huge_ids(self):
         from atelier.kit.scene_kit import Scene
 
@@ -250,6 +259,7 @@ class ThreeChalkTests(unittest.TestCase):
             stats, rgb = trois_crayons.render(scene, **kwargs)
         return plans[0][0], plans[0][1], stats, rgb
 
+    @pytest.mark.slow
     def test_lit_edges_left_to_paper_and_darks_at_turns_and_contact(self):
         scene = build_plate_figure(300, 400, Identity(), pointing_pose())
         plan, ctx, stats, _ = self._plan(scene, seed=2)
@@ -278,6 +288,7 @@ class ThreeChalkTests(unittest.TestCase):
         skirt = scene.ids == scene.parts["skirt"]
         self.assertGreater(ctx["contact"][skirt].max(), .5)
 
+    @pytest.mark.slow
     def test_skin_strokes_are_irregular_and_pressure_varied(self):
         scene = build_plate_figure(300, 400, Identity(), pointing_pose())
         plan, ctx, _, _ = self._plan(scene, seed=2)
@@ -292,6 +303,7 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertGreater(off.std(), .1)
         self.assertGreater(np.ptp(m["curv"]), 0)
 
+    @pytest.mark.slow
     def test_accent_is_modelled_by_its_own_light(self):
         from atelier.kit.scene_kit import Scene
         scene = Scene(96, 128)
@@ -310,6 +322,7 @@ class ThreeChalkTests(unittest.TestCase):
         white = [st[3] for st in plan.steps if st[0] == "marks" and st[2] == "light"]
         self.assertTrue(white and np.any(white[0]["y"] < 48))
 
+    @pytest.mark.slow
     def test_mark_hints_strengthen_or_lose_darks_and_are_optional(self):
         from atelier.kit.scene_kit import Scene
 
@@ -389,6 +402,7 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertGreater(ctx["contact"][:, 31].mean(), .5)
         self.assertLess(ctx["contact"][:, 32:].max(), .01)
 
+    @pytest.mark.slow
     def test_constant_accent_keeps_its_value(self):
         from atelier.kit.scene_kit import Scene
 
@@ -454,6 +468,7 @@ class ThreeChalkTests(unittest.TestCase):
         s.hatch[:] = 1.
         return s
 
+    @pytest.mark.slow
     def test_crease_hints_darken_lit_flesh_and_leave_the_rest(self):
         band = np.zeros((400, 300))
         band[196:200, 25:275] = 1.  # a crease is a thin line
@@ -470,6 +485,7 @@ class ThreeChalkTests(unittest.TestCase):
         far[120:280] = False
         np.testing.assert_array_equal(before[far], after[far])
 
+    @pytest.mark.slow
     def test_flesh_tone_is_graded_not_split(self):
         # A hard step in the Scene's value across one form is drawn as a graded turn.
         step = np.where(np.arange(300)[None, :] < 150, 82., 62.) * np.ones((400, 1))
@@ -479,6 +495,7 @@ class ThreeChalkTests(unittest.TestCase):
         self.assertGreater(cols[0] - cols[3], .03)
         self.assertLess(abs(cols[1] - cols[2]), .65 * (cols[0] - cols[3]))
 
+    @pytest.mark.slow
     def test_hair_is_massed_not_striped(self):
         stripes = 40 + 25 * (np.sin(np.arange(300) / 5.) > 0)[None, :] * np.ones((400, 1))
         hair = self._flesh_scene(stripes, parts={"hair": 11})
@@ -553,6 +570,7 @@ class ThreeChalkTests(unittest.TestCase):
                 labels = trois_crayons._sample(ctx["scene"].ids, m["x"], m["y"])
                 self.assertTrue(set(np.unique(labels)) <= {left, right})
 
+    @pytest.mark.slow
     def test_a_fold_on_a_lit_plane_keeps_its_dark(self):
         # A light grey cloth with one slightly darker fold: the fold is drawn, not left
         # as blank paper with the rest of the lit plane.
@@ -567,6 +585,7 @@ class ThreeChalkTests(unittest.TestCase):
         lum = rgb.mean(-1)[60:340]
         self.assertGreater(lum[:, 60:100].mean() - lum[:, 146:154].mean(), .03)
 
+    @pytest.mark.slow
     def test_an_outer_edge_facing_the_light_gathers_no_black(self):
         scene = build_plate_figure(300, 400, Identity(), pointing_pose())
         plan, ctx, _, rgb = self._plan(scene, seed=2)
@@ -595,6 +614,7 @@ class ThreeChalkTests(unittest.TestCase):
         for m in found:
             self.assertLess(m["opacity"].max(), .6)  # faint by opacity
 
+    @pytest.mark.slow
     def test_a_fold_takes_no_white_and_moves_no_other_stroke(self):
         tone = np.full((400, 300), 92.)
         plain = self._flesh_scene(tone.copy(), parts={"cloth": 11})

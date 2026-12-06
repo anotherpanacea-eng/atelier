@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import pytest
 import numpy as np
 
 from atelier.kit import methods
@@ -27,6 +28,7 @@ def profile(name="pastel_scene"):
 
 
 class DryMethodTests(unittest.TestCase):
+    @pytest.mark.slow
     def test_force_is_real_for_dabs_and_tuned_layers(self):
         s = small_scene()
         dabs = [(10, 15, 11, 21, 95, 9), (25,13,12,6,83,5),
@@ -58,6 +60,7 @@ class DryMethodTests(unittest.TestCase):
             self.assertEqual({t for t,_ in calls},{"charcoal","graphite"})
         self.assertEqual(plan,saved)
 
+    @pytest.mark.slow
     def test_override_targets_rounded_seeds_in_one_pass(self):
         s = small_scene()
         kinds = np.full((s.H,s.W), drytools.KI["metal"])
@@ -117,6 +120,7 @@ class DryMethodTests(unittest.TestCase):
         self.assertGreater(methods.transparent_glaze(canvas,solid,(.42,.23,.15)),0)
         self.assertLess(canvas.rgb.mean(),rgb.mean())
 
+    @pytest.mark.slow
     def test_pastel_and_pen_controls(self):
         s = small_scene()
         before, a = methods.broken_pastel(s,strength=0)

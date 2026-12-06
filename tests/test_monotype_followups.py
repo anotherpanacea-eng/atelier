@@ -1,5 +1,6 @@
 import unittest
 
+import pytest
 import numpy as np
 from scipy import ndimage
 
@@ -57,6 +58,7 @@ KW = dict(seed=5, margin=0, paper=NEUTRAL, ink=GREY_INK)
 
 
 class Tint(unittest.TestCase):
+    @pytest.mark.slow
     def test_tint_stays_near_its_part_and_colours_it(self):
         sc = room()
         part = sc["ids"] == 3
@@ -73,6 +75,7 @@ class Tint(unittest.TestCase):
                 self.assertTrue(np.array_equal(tint[far], plain[far]), (preset, mirror))
                 self.assertTrue(np.array_equal(pou[far], plain[far]), (preset, mirror))
 
+    @pytest.mark.slow
     def test_a_scratch_cut_at_the_accent_changes_nothing_far_away(self):
         # A long thin light runs straight through the cloth: the stick is cut where it crosses the
         # part, and the rest of the line is scratched exactly as without an accent.
@@ -86,6 +89,7 @@ class Tint(unittest.TestCase):
             a = MT.render_monotype(sc, "monotype", accent=("cloth", (200, 20, 20)), accent_mode=mode, **KW)
             self.assertTrue(np.array_equal(a[far], plain[far]), mode)
 
+    @pytest.mark.slow
     def test_tint_lies_on_top_of_the_black(self):
         # A tint covers the print, so the part reads redder and more even than the poupee ink.
         sc = room()
@@ -94,6 +98,7 @@ class Tint(unittest.TestCase):
         pou = MT.render_monotype(sc, "monotype", accent=("cloth", (200, 20, 20)), **KW)
         self.assertGreater(redness(tint)[part].mean(), redness(pou)[part].mean())
 
+    @pytest.mark.slow
     def test_a_one_pixel_part_is_still_tinted(self):
         sc = room()
         sc["ids"][20:70, 120] = 7
@@ -185,6 +190,7 @@ class Whorls(unittest.TestCase):
 
 
 class Ghost(unittest.TestCase):
+    @pytest.mark.slow
     def test_ghost_print_is_lighter(self):
         sc = room()
         a = lum(MT.render_monotype(sc, "monotype", **KW))
@@ -209,11 +215,13 @@ class Ghost(unittest.TestCase):
         with self.assertRaises(ValueError):
             MT.render_monotype(room(), ghost=True, ghost_floor=1.5, **KW)
 
+    @pytest.mark.slow
     def test_ghost_settings_do_not_change_first_pull(self):
         a = MT.render_monotype(room(), "monotype", **KW)
         b = MT.render_monotype(room(), "monotype", ghost_floor=.5, ghost_break=0, **KW)
         self.assertTrue(np.array_equal(a, b))
 
+    @pytest.mark.slow
     def test_second_wipe(self):
         firm, other = room(door_x=110), room(door_x=140)
         a = MT.render_monotype(firm, "monotype", **KW)
@@ -265,6 +273,7 @@ class Openings(unittest.TestCase):
         MT.render_monotype(sc, "monotype", stats=st, **KW)
         self.assertTrue(st["opening"])
 
+    @pytest.mark.slow
     def test_a_named_opening_does_not_set_the_scale(self):
         sc = room()
         sc["want"][sc["ids"] == 5, 0] = np.linspace(90, 99, int((sc["ids"] == 5).sum()))
@@ -287,6 +296,7 @@ class Openings(unittest.TestCase):
 
 
 class Velvet(unittest.TestCase):
+    @pytest.mark.slow
     def test_full_ground_is_even_at_large_size(self):
         Wb, Hb = 1600, 160
         lab = np.zeros((Hb, Wb, 3))

@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
+import pytest
 import numpy as np
 from PIL import Image
 
@@ -60,6 +61,7 @@ class PenSVGTests(unittest.TestCase):
         self.assertEqual(draw([(1, 1), (2, 2), (1, 3), (1, 1)]),
                          [[(1, 1), (2, 2), (1, 3), (1, 1)]])
 
+    @pytest.mark.slow
     def test_scene_matches_actual_raster_source_and_png(self):
         original = self.directory / "plain.png"
         exported = self.directory / "export.png"
@@ -105,6 +107,7 @@ class PenSVGTests(unittest.TestCase):
             for run, source in zip(runs, observed[name]):
                 np.testing.assert_allclose(run, source, rtol=0, atol=.500001e-6)
 
+    @pytest.mark.slow
     def test_image_png_parity_and_chalk_exclusion(self):
         size = self.scene.W, self.scene.H
         direction = {"chalk": [{"pts": [(0.1, 0.1), (0.5, 0.6), (0.9, 0.85)]}]}
