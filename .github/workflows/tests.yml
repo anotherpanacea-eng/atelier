@@ -1,9 +1,13 @@
-# Quick suite and leak check on pull requests; the full suite only when dispatched by hand.
-# Private repo: Actions minutes are billed, so PRs never run the slow plate tests.
+# Quick suite on non-draft pull requests; the full suite only when dispatched by hand.
+# Private repo: Actions minutes are billed, so drafts, Markdown-only diffs and the slow plate
+# tests never start a run here. The leak check runs on every push in leak-check.yml.
 name: tests
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "**/*.md"
   workflow_dispatch:
 
 permissions:
@@ -14,23 +18,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  leak-check:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Scan the blobs and commit messages this PR adds
-        env:
-          # One private word or phrase per line. Without it the check warns and passes.
-          ATELIER_LEAK_WORDS: ${{ secrets.ATELIER_LEAK_WORDS }}
-        run: >
-          python3 tools/leak_check.py
-          --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
-
   tests:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 30 || 10 }}
     steps:

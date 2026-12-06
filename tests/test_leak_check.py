@@ -11,18 +11,19 @@ SCRIPT = Path(__file__).resolve().parents[1] / "tools" / "leak_check.py"
 WORDS = "# invented test words\nZorblatt\nquindle mere\n"
 
 
-def git(repo, *args):
+def git(repo, *args, env=None):
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True,
-                          check=True).stdout.strip()
+                          check=True, env=None if env is None else {**os.environ, **env}
+                          ).stdout.strip()
 
 
-def commit(repo, files, message):
+def commit(repo, files, message, env=None):
     for name, text in files.items():
         path = repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
     git(repo, "add", "-A")
-    git(repo, "commit", "-q", "-m", message)
+    git(repo, "commit", "-q", "-m", message, env=env)
     return git(repo, "rev-parse", "HEAD")
 
 
@@ -68,6 +69,46 @@ class LeakCheckTest(unittest.TestCase):
         self.assert_flags(result)
         self.assertIn("a.py", result.stdout)
         self.assertIn("b.md", result.stdout)
+
+    def test_phrase_wrapped_across_a_line_break_is_caught(self):
+        commit(self.repo, {"w.md": "intro\npainted for quindle\nmere at dawn\n"}, "add")
+        for args in (("--range", f"{self.base}..HEAD"), ("--all",)):
+            with self.subTest(args=args):
+                result = self.run_check(*args)
+                self.assert_flags(result)
+                self.assertIn("w.md", result.stdout)
+                self.assertIn(":2: private word #2", result.stdout)
+
+    def test_non_ascii_word_in_a_path_is_caught_and_never_printed(self):
+        words = WORDS + "zo\u00eb\n"
+        for content in ("generic\n", "zorblatt\n"):
+            with self.subTest(content=content):
+                commit(self.repo, {"studies/zo\u00eb/notes.md": content}, "add " + content)
+                result = self.run_check("--range", f"{self.base}..HEAD", words=words)
+                self.assert_flags(result)
+                self.assertIn("private word #3", result.stdout)
+                out = result.stdout + result.stderr
+                for leak in ("zo\u00eb", "\\303\\253", "\\303", "zo\\"):
+                    self.assertNotIn(leak, out)
+
+    def test_word_in_an_author_or_committer_identity_is_caught(self):
+        identities = [{"GIT_AUTHOR_NAME": "Zorblatt Pen"},
+                      {"GIT_AUTHOR_EMAIL": "zorblatt@example.com"},
+                      {"GIT_COMMITTER_NAME": "Quindle Mere"},
+                      {"GIT_COMMITTER_EMAIL": "zorblatt@example.com"}]
+        for number, env in enumerate(identities):
+            with self.subTest(env=env):
+                git(self.repo, "reset", "-q", "--hard", self.base)
+                commit(self.repo, {f"i{number}.md": "generic\n"}, "generic", env=env)
+                result = self.run_check("--range", f"{self.base}..HEAD")
+                self.assert_flags(result)
+                self.assertIn("identity", result.stdout)
+
+    def test_git_failure_does_not_echo_the_range(self):
+        result = self.run_check("--range", f"{self.base}..zorblatt-branch")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertNotIn("zorblatt", (result.stdout + result.stderr).lower())
+        self.assertIn("git log failed", result.stderr)
 
     def test_word_in_a_commit_message_is_caught(self):
         commit(self.repo, {"c.md": "generic\n"}, "study for quindle   mere")

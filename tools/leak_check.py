@@ -6,17 +6,19 @@ text. The words that would give those away are private, so they never live in th
 reads them from the ATELIER_LEAK_WORDS environment variable (an Actions secret in CI) or from a
 file outside the repo, and scans what a push or PR would newly publish:
 
-    python tools/leak_check.py --range origin/main..HEAD   # every blob and commit message added
+    python tools/leak_check.py --range origin/main..HEAD   # every blob, path, message, identity
     python tools/leak_check.py --all                       # every tracked file in the work tree
 
 The word list holds one word or phrase per line; blank lines and lines starting with # are
-skipped. Matching ignores case and runs of whitespace inside a phrase, and needs a non-letter,
-non-digit (or the edge of the text) on both sides, so a name inside a snake_case identifier still
-matches. Findings name the file (or commit) and line plus the word's position in the list, never
+skipped. Matching ignores case and runs of whitespace inside a phrase (line breaks included, so a
+phrase wrapped across two lines is caught), and needs a non-letter, non-digit (or the edge of the
+text) on both sides, so a name inside a snake_case identifier still matches. Findings name the file (or commit) and line plus the word's position in the list, never
 the word itself, so the CI log does not republish it. A path that holds a word is withheld too and
-replaced by a git command that finds it.
+replaced by a git command that finds it. Paths are read raw (`-z`, no C-quoting), so a non-ASCII
+name is matched as written and never printed as a reversible octal escape. The range scan also
+reads each commit's author and committer names and emails, which publish with the commit.
 
-With no word list the check prints a warning and exits 0. Exit 1 means findings, 2 a usage error.
+With no word list the check prints a warning and exits 0. Exit 1 means findings, 2 a usage or git error.
 
 Adapted from fleet-coordination's tools/leak_check.py: the range scan walks every commit with -m
 so merge commits are covered, and content added then removed inside the range is still scanned
@@ -57,33 +59,64 @@ def compile_words(words: list[str]) -> list[tuple[int, re.Pattern]]:
 
 
 def scan_text(text: str, where: str, rules) -> list[str]:
-    findings = []
-    for lineno, line in enumerate(_fold(text).splitlines(), start=1):
-        for index, rx in rules:
-            if rx.search(line):
-                findings.append(f"{where}:{lineno}: private word #{index}")
-    return findings
+    """One finding per (line, word). The whole text is searched at once so a phrase that
+    wraps across a line break still matches; it is reported at the line where it starts."""
+    folded = _fold(text)
+    hits: dict[tuple[int, int], None] = {}
+    for index, rx in rules:
+        for m in rx.finditer(folded):
+            hits[(folded.count("\n", 0, m.start()) + 1, index)] = None
+    return [f"{where}:{lineno}: private word #{index}" for lineno, index in sorted(hits)]
 
 
-def _label(path: str, fallback: str, rules) -> str:
-    """The path to print, or a stand-in when the path itself holds a private word."""
-    folded = _fold(path)
-    return fallback if any(rx.search(folded) for _, rx in rules) else path
+def _decodings(raw: bytes) -> list[str]:
+    """A raw git path as UTF-8 and, for non-UTF-8 bytes, as Latin-1, so no encoding hides a word."""
+    texts = [raw.decode("utf-8", "replace")]
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError:
+        texts.append(raw.decode("latin-1"))
+    return texts
+
+
+def _scan_path(raw: bytes, fallback: str, rules) -> tuple[str, list[str]]:
+    """(label to print, findings for the path itself). The label is the fallback whenever the
+    path holds a private word in any decoding, so the path is never printed."""
+    findings: list[str] = []
+    for text in _decodings(raw):
+        findings += scan_text(text, f"path {fallback}", rules)
+    findings = list(dict.fromkeys(findings))
+    return (fallback if findings else _decodings(raw)[0]), findings
+
+
+class GitFailed(Exception):
+    def __init__(self, subcommand: str, code: int):
+        super().__init__(subcommand)
+        self.subcommand, self.code = subcommand, code
 
 
 def _git(*args: str) -> bytes:
-    return subprocess.run(["git", *args], capture_output=True, check=True).stdout
+    # quotePath off: paths come back as raw bytes, never C-quoted octal.
+    result = subprocess.run(["git", "-c", "core.quotePath=false", *args], capture_output=True)
+    if result.returncode != 0:
+        # Only the subcommand and exit code: git's stderr can repeat a ref or path argument.
+        raise GitFailed(args[0], result.returncode)
+    return result.stdout
 
 
-def range_blobs(rev_range: str) -> list[tuple[str, str]]:
-    """Every (path, blob) a commit in the range introduces, merge commits included."""
-    out = _git("log", "--format=%H", "-m", "--raw", "--no-abbrev", "--no-renames",
-               "--diff-filter=ACMRT", rev_range).decode("utf-8", "replace")
-    seen: dict[tuple[str, str], None] = {}
-    for line in out.splitlines():
-        if not line.startswith(":"):
+def range_blobs(rev_range: str) -> list[tuple[bytes, str]]:
+    """Every (raw path, blob) a commit in the range introduces, merge commits included."""
+    out = _git("log", "--format=", "-m", "--raw", "-z", "--no-abbrev", "--no-renames",
+               "--diff-filter=ACMRT", rev_range)
+    tokens = out.split(b"\0")
+    seen: dict[tuple[bytes, str], None] = {}
+    i = 0
+    while i < len(tokens) - 1:
+        meta = tokens[i].lstrip(b"\n").decode("ascii", "replace")
+        if not meta.startswith(":"):
+            i += 1
             continue
-        meta, _, path = line.partition("\t")
+        path, i = tokens[i + 1], i + 2
         parts = meta.split()
         # Skip gitlinks (mode 160000): they name another repo's commit, not a blob here.
         if len(parts) < 5 or parts[1] == "160000" or set(parts[3]) == {"0"}:
@@ -92,31 +125,36 @@ def range_blobs(rev_range: str) -> list[tuple[str, str]]:
     return list(seen)
 
 
-def range_messages(rev_range: str) -> list[tuple[str, str]]:
-    out = _git("log", "--format=%H%x00%B%x00", rev_range).decode("utf-8", "replace")
-    fields = out.split("\0")
-    return [(fields[i].strip(), fields[i + 1]) for i in range(0, len(fields) - 1, 2)]
+def range_commits(rev_range: str) -> list[tuple[str, str, str]]:
+    """(sha, author and committer names and emails, message) for each commit in the range."""
+    out = _git("log", "--format=%H%x00%an%n%ae%n%cn%n%ce%x00%B%x00", rev_range)
+    fields = out.decode("utf-8", "replace").split("\0")
+    return [(fields[i].strip(), fields[i + 1], fields[i + 2])
+            for i in range(0, len(fields) - 2, 3)]
 
 
 def scan_range(rev_range: str, rules) -> list[str]:
     findings = []
     for path, blob in range_blobs(rev_range):
-        label = _label(path, f"<path withheld; git log --find-object={blob}>", rules)
-        findings += scan_text(path, f"path {label}", rules)
+        label, path_findings = _scan_path(
+            path, f"<path withheld; git log --find-object={blob}>", rules)
+        findings += path_findings
         data = _git("cat-file", "blob", blob)
         findings += scan_text(data.decode("utf-8", "replace"), f"{label}@{blob[:12]}", rules)
-    for sha, message in range_messages(rev_range):
+    for sha, identity, message in range_commits(rev_range):
+        findings += scan_text(identity, f"commit {sha[:12]} author/committer identity", rules)
         findings += scan_text(message, f"commit {sha[:12]} message", rules)
     return findings
 
 
 def scan_worktree(rules) -> list[str]:
     findings = []
-    paths = _git("ls-files", "-z").decode("utf-8", "replace").split("\0")
+    paths = _git("ls-files", "-z").split(b"\0")
     for number, path in enumerate(filter(None, paths), start=1):
-        label = _label(path, f"<path withheld; git ls-files entry {number}>", rules)
-        findings += scan_text(path, f"path {label}", rules)
-        p = Path(path)
+        label, path_findings = _scan_path(
+            path, f"<path withheld; git ls-files entry {number}>", rules)
+        findings += path_findings
+        p = Path(os.fsdecode(path))
         if p.is_file() and not p.is_symlink():
             findings += scan_text(p.read_bytes().decode("utf-8", "replace"), label, rules)
     return findings
@@ -152,9 +190,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         findings = scan_range(args.range, rules) if args.range else scan_worktree(rules)
-    except subprocess.CalledProcessError as exc:
-        print(f"leak_check: git failed: {exc.stderr.decode('utf-8', 'replace').strip()}",
-              file=sys.stderr)
+    except GitFailed as exc:
+        print(f"leak_check: git {exc.subcommand} failed (exit {exc.code})", file=sys.stderr)
         return 2
     for finding in findings:
         print(finding)

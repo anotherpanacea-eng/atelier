@@ -37,11 +37,15 @@ the session log.
   `python -m pytest -q`, takes about twelve. Run the quick suite while working and the full suite
   before pushing a change to a hand, check or kit module. Mark a new test slow when it takes more
   than about two seconds.
-- CI (`.github/workflows/tests.yml`) runs the quick suite and the leak check on every PR. The
-  full suite runs only when the workflow is dispatched by hand (Actions tab, or
-  `gh workflow run tests.yml --ref BRANCH`), because Actions minutes are billed here.
-- The leak check (`tools/leak_check.py`) scans every blob and commit message a range adds for
-  private words. The list lives only in the `ATELIER_LEAK_WORDS` Actions secret, one word or
+- CI: `.github/workflows/leak-check.yml` runs the leak check on every push to a PR, drafts
+  included. `.github/workflows/tests.yml` runs the quick suite only on non-draft PRs (on
+  ready-for-review and on later pushes) and skips diffs that touch only Markdown. The full suite
+  runs only when `tests.yml` is dispatched by hand (Actions tab, or
+  `gh workflow run tests.yml --ref BRANCH`), because Actions minutes are billed here. Run the
+  quick suite locally while a PR is a draft.
+- The leak check (`tools/leak_check.py`) scans every blob, path, commit message and commit
+  author/committer name and email a range adds for private words, phrases wrapped across a line
+  break included. The list lives only in the `ATELIER_LEAK_WORDS` Actions secret, one word or
   phrase per line, never in the repo; without it the check warns and passes. Before a push, run
   it locally against a list kept outside the repo:
   `python tools/leak_check.py --range origin/main..HEAD --words-file PATH` (or set
