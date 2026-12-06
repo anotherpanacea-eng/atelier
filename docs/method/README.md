@@ -15,6 +15,9 @@ The evidence is in [evidence.md](evidence.md).
 
 For landscapes and interiors, and for adding a person to one, see [scenes.md](scenes.md).
 
+To revise a finished picture and learn what the revision changed (an etcher's states), see
+[revising one plate](plate-states.md).
+
 For woodcut plates, see [relief printing with tone blocks](relief-printing.md) for assigning blocks,
 comparing pulls, and proofing color.
 
@@ -66,6 +69,9 @@ They read pictures and never draw into one, so the painter's script still import
   faults.
 - `python -m atelier.method.sheet OUT.jpg --row a.png b.png --crops 3`: the text-free sheet plus
   close crops whose windows the script chooses.
+- `python -m atelier.method.probe pack|page|score`: blind readers point to the far wall and trace a
+  route on one version each, scored against the painter's labels, so a revision's effect on seeing
+  and on going can be told apart. See [plate-states.md](plate-states.md).
 
 Why these tools exist, and the rules for adding more: [principles.md](principles.md).
 
