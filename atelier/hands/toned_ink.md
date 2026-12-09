@@ -44,8 +44,13 @@ sheet and white about a seventh, and bare blue is what is left between them.
   where the snow is brightest and following the swell of each drift, with loose flat pulls and
   hooked scribbles only far off and at the edges. Cast shadows are left bare blue with a firm
   edge, a few short black ticks at their foot. A row of small white puffs is a hedge or shrubs
-  under snow. (`lying_strokes` models only the far, loose kind; the first plate used it
-  everywhere and the near ground came out thin and windswept.)
+  under snow. `lying_strokes` models the far, loose kind and `slant_groups` the near kind; the
+  first plate used flat pulls everywhere and the near ground came out thin and windswept.
+- **Group the near strokes, and let the groups break the rows.** Each group is four to a dozen
+  strokes at one slant, packed tighter where the drift faces the light; the groups sit at
+  scattered heights so they never line up into courses of brick.
+- **Shadows keep a firm edge.** A soft-edged shadow mask reads as airbrush. Cut it hard and run a
+  few short black ticks along the line where it meets lit snow.
 - **The drawing stops before the sheet does.** Margins of bare paper, ragged, widest where nothing
   happens.
 - **Wobble everything a little.** Every line is a hand's pull: a slow drift sideways, no ruler,
@@ -62,6 +67,8 @@ sheet and white about a seventh, and bare blue is what is left between them.
 - Branches made of many small random turns curl into loops. Let them run straight between kinks.
 - Zigzag scribble for the ground snow reads as a pattern fill. Long flat pulls read as snow far
   off but as wind near the viewer; near snow wants dense short slanted hatching.
+- A full crosshatch grid laid over a facade reads as a window screen. Shade lower floors with one
+  diagonal direction that climbs unevenly.
 - Every window the same size in a ruled grid reads as an architect's elevation; the study works
   draw distant windows as ticks and dots and only near ones as panes.
 - A gel pen modelled as grainy (skipping at every pixel) reads as salt; it skips only a little
@@ -69,4 +76,4 @@ sheet and white about a seventh, and bare blue is what is left between them.
 - A ruled kerb line with a long, even snow cap across the whole width reads as a stripe. Break
   long caps.
 
-![A first plate: a snowy street drawn in the manner](../../docs/toned_ink.jpg)
+![Second plate: the same street after the lessons above](../../docs/toned_ink.jpg)

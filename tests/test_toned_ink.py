@@ -25,6 +25,18 @@ class SnowCapTest(unittest.TestCase):
         self.assertLessEqual(poly[:, 1].max(), 101.6)
 
 
+class GroundTest(unittest.TestCase):
+    def test_slanted_strokes_stay_out_of_a_cast_shadow_and_rise_to_the_right(self):
+        shadow = np.zeros((400, 600))
+        shadow[:, 300:] = 1.0
+        strokes = toned_ink.slant_groups(20, 380, 600, np.random.default_rng(2), shadow=shadow)
+        self.assertGreater(len(strokes), 50)
+        for pts, _, _ in strokes:
+            self.assertTrue(np.all(pts[:, 0] < 300))
+            self.assertLess(pts[1, 1], pts[0, 1])
+            self.assertGreater(pts[1, 0], pts[0, 0])
+
+
 class LayTest(unittest.TestCase):
     def test_snow_covers_the_ink_and_sky_white_does_not(self):
         sheet = np.ones((1, 1, 3)) * np.asarray(toned_ink.PAPER, float)

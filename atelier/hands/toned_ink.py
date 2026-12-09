@@ -22,6 +22,8 @@ Coordinates are picture pixels, (x, y) with y down. Coverage arrays are 0..1, sh
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -177,6 +179,46 @@ def lying_strokes(top, bottom, width, rng, shadow=None, near=1.0):
                 strokes.append((pts, 1.2 + 0.9 * depth, 0.8 + 0.4 * depth))
             x += ln + rng.uniform(-10, 25)
         y += (7 + 12 * depth) * rng.uniform(0.8, 1.2)
+    return strokes
+
+
+def slant_groups(top, bottom, width, rng, shadow=None, lit=None, slant=36):
+    """Near snow: groups of short parallel white strokes at one slant (degrees, rising to the
+    right), longer and wider apart toward the viewer, packed tighter where ``lit`` (rows, cols,
+    0..1) is high. Groups sit at scattered heights so they never line up in rows. Strokes that
+    would cross into ``shadow`` above 0.35 are dropped. Returns (points, w0, w1) strokes."""
+    rows, cols = (bottom, width) if shadow is None else shadow.shape
+    strokes = []
+    y = top
+    while y < bottom:
+        depth = (y - top) / max(1, bottom - top)
+        row = 10 + 26 * depth
+        x = rng.uniform(-20, 0)
+        while x < width:
+            gw = rng.uniform(30, 70) * (0.6 + depth)
+            gy = y + rng.normal(0, row * 0.35)
+            yi, xi = min(rows - 1, max(0, int(gy))), min(cols - 1, max(0, int(x)))
+            here = 0.6 if lit is None else lit[yi, xi]
+            shaded = shadow is not None and shadow[yi, xi] >= 0.35
+            if not shaded and rng.random() < 0.25 + 0.85 * here:
+                ang = math.radians(rng.normal(slant, 6))
+                ln = (12 + 26 * depth) * rng.uniform(0.8, 1.2)
+                step = (3.6 + 3.2 * depth) * (1.25 - 0.5 * here)
+                bow = rng.normal(0, 4)
+                k = 0
+                while k * step < gw:
+                    sx = x + k * step
+                    sy = gy + bow * math.sin(math.pi * k * step / gw) + rng.normal(0, 1)
+                    l2 = ln * rng.uniform(0.75, 1.15)
+                    pts = np.array([(sx, sy), (sx + l2 * math.cos(ang), sy - l2 * math.sin(ang))])
+                    inside = shadow is None or all(
+                        0 <= int(py) < rows and 0 <= int(px) < cols and shadow[int(py), int(px)] < 0.35
+                        for px, py in pts)
+                    if inside:
+                        strokes.append((pts, 1.2 + 0.7 * depth, 0.8 + 0.4 * depth))
+                    k += 1
+            x += gw + rng.uniform(-6, 14) * (0.5 + depth)
+        y += row * rng.uniform(0.7, 1.1)
     return strokes
 
 
