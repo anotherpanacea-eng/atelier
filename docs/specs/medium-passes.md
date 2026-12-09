@@ -109,6 +109,7 @@ each does to the surface, and which can repeat. A first set, from the hands alre
 | Pastel, chalk (`pastel`, `three_chalk`) | `lay_in`, `rub`, `fixative`, `top` | tooth filled by earlier layers; fixative restores some grip and darkens slightly |
 | Watercolour (`water`) | `wash` (repeatable), `dry`, `glaze`, `lift`, `body_colour` | wetness (wet-in-wet versus a dry edge), staining pigment that will not lift |
 | Woodblock (`woodblock`, relief-printing) | `key_block`, then each tone block in print order | registration; later inks over earlier ones |
+| Flat-brush gouache (`flat_gouache`) | `wash`, `block_in` (repeatable, far to near), `scumble`, `overpaint`, `details`, `accents` | colour and ridge height of the film; a dry scumble catches only on ridges, a loaded pull covers |
 | Intaglio (`intaglio`, PR #48) | `etch`, `rebite`, `burnish`, then `pull` | bitten lines; burnish clears exactly its area |
 
 The table is a starting point for each hand's note. A painter may invent a pass the table lacks if
