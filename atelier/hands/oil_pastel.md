@@ -24,6 +24,16 @@ its edge; a second colour over a packed first one breaks up and lets it show. Ev
 4. **Dark**: the town, a dusk blue-navy mass made of many roofs and walls.
 5. **The near foreground**: darkest and largest, with warm accents (bamboo, timber) to frame it.
 
+## Palette
+
+Choose the sticks before the first mark: five or six for the whole sheet, for example a deep
+dusk blue, a navy, a peach, a pale cream, a teal and one warm yellow for lit things. Every other
+colour is those sticks layered or hatched over one another under the light of the hour, so the
+town, sky and kites share one air. Kites and lanterns stay inside the family; colour range
+narrows with distance until the far town is one blue with lit flecks. One or two accents go to
+full strength, placed on purpose. Wide per-object colour reads random and loud, more colourful
+and less striking.
+
 ## Moves
 
 - **Lay in with the side of the stick.** Long, broad, light-pressure strokes: sky bands, the sea in
