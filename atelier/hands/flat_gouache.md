@@ -24,6 +24,17 @@ fifty wide dabs. Nothing is blended; value and colour change only from one pull 
    Darks are many and small; the only big dark is a hedge or a vehicle near the eye.
 5. **Cast shadows**: a cool lavender-grey, hard-edged, laid in one or two pulls.
 
+## Palette
+
+Set the palette before the first pull, as a painter squeezes out tubes: five or six mixes for the
+whole picture, for example a sky blue, a cream white, a warm straw, a salmon, a sage and a navy.
+Every other colour on the sheet is a blend of those, pulled toward the light of the hour (cream on
+a fog morning), so all things share one air. Neighbouring houses differ mostly in value and
+warmth, rarely in hue; colour range narrows with distance until the far rows are nearly one tint
+of the fog. One or two accents (a red roof, a blue car) go to full strength, placed on purpose.
+A painter who picks each house's colour on its own, from a wide range, gets a picture that reads
+random and loud, more colourful and less striking.
+
 ## Moves
 
 - **The brush has bristles.** Each bristle carries its own share of paint, a little lighter or
