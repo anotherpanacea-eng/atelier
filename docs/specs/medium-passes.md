@@ -253,6 +253,9 @@ outside the repo) followed the script convention above with three passes, `gel_s
 2. `atelier/method/passes.py` (`states`, `branch`, `check`) and `provenance --ledger`, with tests.
 3. Passes sections in the hand notes, starting with `toned_ink` and `intaglio`, and a converted
    toned-ink plate as the worked example.
+4. Painter branches (owner approved 2026-12-09): `branch --painter DIR` takes another painter's
+   copy of the script, checks that every ledger digest up to the varied pass matches the kept
+   underpainting, and sets each painter's top pass side by side on one blind sheet.
 
 ## Open questions for the owner
 
@@ -261,5 +264,3 @@ outside the repo) followed the script convention above with three passes, `gel_s
   exposes a setting its medium does not name, or leave that to reading the script?
 - When a packet allows invented media, should the default be the underpainting only (real
   finishing passes), or the whole picture?
-- Should `branch` also accept a second painter's rewritten pass function, so two models' top
-  passes can sit side by side over one underpainting, or stay with seeds and settings?
