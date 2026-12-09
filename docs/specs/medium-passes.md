@@ -28,7 +28,8 @@ every version replays exactly.
 - **A real step of the medium.** Its name comes from the medium's own vocabulary (table below):
   `tone_ground`, `underpainting`, `glaze`, `scumble`; `gel_sky`, `ink`, `gel_snow`; `etch`,
   `rebite`, `burnish`; `lay_in`, `fixative`, `top`. A pass the medium has no name for is a sign
-  that it is a compositing layer in disguise.
+  that it is a compositing layer in disguise, unless the painter has declared an invented medium
+  that names it (see "Invented media" below).
 - **Done on one surface.** Every pass receives the same surface (the painter's own paper or canvas
   state: deposits, wetness, tooth, height) and changes it. How a pass lands depends on what earlier
   passes left: a fineliner beads on dried gel, a glaze tints only through to the underpainting's
@@ -110,6 +111,47 @@ each does to the surface, and which can repeat. A first set, from the hands alre
 The table is a starting point for each hand's note. A painter may invent a pass the table lacks if
 the medium has it (a palette-knife scrape, a stopping-out varnish), and names it as the medium
 would.
+
+## Invented media
+
+Medium-true is the default, and the finishing passes of a picture meant to read as one medium stay
+true to it. There are good reasons not to make it a wall:
+
+- **Impossible media are code's own art.** Ink that runs uphill toward the light, a pastel whose
+  dust settles only on edges facing the sky, a glaze that thickens with depth in the scene: no
+  hand could do these, and only a script can. Some of the most interesting pictures here may come
+  from them.
+- **Painters' hands come from abusing their medium.** Turner scratched watercolour with a
+  thumbnail; Degas steamed pastel into paste and worked it with a brush. A rule that only allows
+  the textbook steps would have stopped both.
+- **Our model of a medium is crude.** The settings a hand exposes are a few numbers standing for a
+  material far richer. Locking painters to them bakes our simplifications into every picture.
+- **Wide sweeps help the owner's eye.** Choosing a good start from a spread of very different
+  passes is easier when the spread is wide.
+- **Some decisions cut across passes.** Composition and the value plan belong to the plan, and a
+  painter thinking about them should not be held to one medium's grammar.
+
+So a painter may **declare an invented medium**. The declaration is a short `MEDIUM.md` in the
+working folder, written before any pass is painted: what the material is, how it deposits, what it
+does to the surface, how it meets what is already there, and the names of its passes in their
+order. After that it is held to the same discipline as a real one:
+
+- Passes still run on one surface, each with its own seed, settings and ledger entry.
+- Its physics are written down and followed. A pass whose behaviour the declaration does not
+  describe is a compositing layer, whatever it is called.
+- Still excluded: blend modes, opacity sliders, separate sheets combined at the end, and
+  adjustments to the finished picture. An invented medium is a material with rules, and those
+  features have none.
+- The ledger records the declaration (its name and a digest of `MEDIUM.md`), so a branch shows
+  which medium it was painted in, and a change to the rules counts as a change upstream of every
+  pass.
+- The default stays real media. A packet may allow invented media for the whole picture, for its
+  underpainting only, or not at all, and says which. Mixed pictures follow the same order a real
+  mixed-media work would: an invented ground under real finishing passes is fine; a real ground
+  under invented finishing passes is a picture in the invented medium.
+
+`provenance` and `check` treat an invented medium like any other. The owner's eye decides whether
+it works.
 
 ## Method tools
 
@@ -206,15 +248,18 @@ outside the repo) followed the script convention above with three passes, `gel_s
 
 ## Increments
 
-1. This spec, the packet paragraph, the README section and the principles line.
+1. This spec, the packet paragraph (including how a packet allows or forbids invented media), the
+   README section and the principles line.
 2. `atelier/method/passes.py` (`states`, `branch`, `check`) and `provenance --ledger`, with tests.
 3. Passes sections in the hand notes, starting with `toned_ink` and `intaglio`, and a converted
    toned-ink plate as the worked example.
 
 ## Open questions for the owner
 
-- Should a pass's settings be limited to what the medium has (dilution, pressure, nib, load), or
-  may a painter expose any number it likes? The first keeps passes medium-true by construction; the
-  second is simpler.
+- Settings follow the medium: for a real medium, quantities it has (dilution, pressure, nib,
+  load); for an invented one, the quantities its `MEDIUM.md` names. Should `check` warn when a pass
+  exposes a setting its medium does not name, or leave that to reading the script?
+- When a packet allows invented media, should the default be the underpainting only (real
+  finishing passes), or the whole picture?
 - Should `branch` also accept a second painter's rewritten pass function, so two models' top
   passes can sit side by side over one underpainting, or stay with seeds and settings?
