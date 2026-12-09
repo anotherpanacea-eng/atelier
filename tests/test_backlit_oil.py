@@ -37,6 +37,24 @@ class GlazeTest(unittest.TestCase):
         self.assertLess(dried.rgb[light].mean(), wet.rgb[light].mean() - 10)
 
 
+    def test_a_glaze_lies_thicker_in_the_hollows_of_the_canvas(self):
+        cv = bo.Canvas(200, 120, np.random.default_rng(13), tone=(220, 210, 200))
+        bo.pull(cv, ACROSS, 80, (120, 100, 170), np.random.default_rng(14), opacity=0.8,
+                glaze=True)
+        band = (slice(40, 80), slice(20, 180))
+        tooth, value = cv.tooth[band].ravel(), cv.rgb[band].mean(axis=2).ravel()
+        self.assertGreater(np.corrcoef(tooth, value)[0, 1], 0.3)  # high threads stay lighter
+
+
+class WeaveTest(unittest.TestCase):
+    def test_the_weave_has_threads_but_no_fixed_period(self):
+        w = bo.weave(400, 400, np.random.default_rng(15))
+        row = w[200] - w[200].mean()
+        spec = np.abs(np.fft.rfft(row))[5:]
+        self.assertGreater(w.std(), 0.15)  # visible threads
+        self.assertLess(spec.max() / spec.mean(), 12)  # no single spike: not a screen
+
+
 class ScumbleTest(unittest.TestCase):
     def test_a_dry_scumble_lays_more_on_ridges_than_in_hollows(self):
         cv = bo.Canvas(200, 120, np.random.default_rng(5), tone=(60, 50, 70))

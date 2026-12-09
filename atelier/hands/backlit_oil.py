@@ -32,14 +32,42 @@ def _smoothstep(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-class Canvas:
-    """Primed canvas and the oil film on it: colour, ridge height (0..1) and wetness (0..1)."""
+def weave(width, height, rng, spacing=(2.4, 3.8), drift=0.08):
+    """Linen threads, warp and weft, about three pixels apart but never evenly, each wandering.
 
-    def __init__(self, width, height, rng, tone=(239, 230, 214)):
+    A weave with a fixed period reads as a halftone screen. Here each thread has its own width
+    and drifts across the other axis, so the weave is felt in thin paint without forming a grid.
+    Returns 0..1, high where a thread stands on top.
+    """
+    def threads(n, other):
+        step = rng.uniform(*spacing, n * 2)
+        return (np.interp(np.arange(n), np.cumsum(step), np.arange(len(step))),
+                np.cumsum(rng.normal(0, drift, other)))
+
+    px, dx = threads(width, height)
+    py, dy = threads(height, width)
+    X = px[None, :] + 0.35 * dx[:, None]
+    Y = py[:, None] + 0.35 * dy[None, :]
+    warp = 0.5 + 0.5 * np.cos(2 * np.pi * X)
+    weft = 0.5 + 0.5 * np.cos(2 * np.pi * Y)
+    over = (np.floor(X) + np.floor(Y)) % 2  # which thread is on top here
+    return np.where(over > 0, warp, weft) * 0.7 + 0.15 * (warp + weft)
+
+
+class Canvas:
+    """Primed canvas and the oil film on it: colour, ridge height (0..1) and wetness (0..1).
+
+    The tooth mixes a soft grain with a linen weave (``weave_share``). Keep the weave share low,
+    about a third: more, and every scumble prints the threads as a screen.
+    """
+
+    def __init__(self, width, height, rng, tone=(239, 230, 214), weave_share=0.3):
         self.w, self.h = width, height
         small = rng.random((max(2, height // 2), max(2, width // 2)))
-        self.tooth = np.asarray(Image.fromarray((small * 255).astype(np.uint8))
-                                .resize((width, height), Image.BICUBIC), float) / 255
+        grain = np.asarray(Image.fromarray((small * 255).astype(np.uint8))
+                           .resize((width, height), Image.BICUBIC), float) / 255
+        self.tooth = np.clip(weave_share * weave(width, height, rng)
+                             + (1 - weave_share) * grain, 0, 1)
         self.rgb = np.ones((height, width, 3)) * np.asarray(tone, float)
         self.height = np.zeros((height, width))
         self.wet = np.zeros((height, width))
@@ -87,7 +115,8 @@ def pull(cv, pts, width, colour, rng, load=1.0, dry=0.25, streak=7.0, opacity=0.
       a pull shows soft bands along its length; on wet paint it picks some of that paint up.
     - ``glaze``: a transparent film. It multiplies what is under it by its own colour, weighted by
       its thickness (``opacity``), so a dark stays darker than a light under it; on wet paint it
-      sinks in and does less.
+      sinks in and does less; it lies a little thicker in the hollows of the canvas, so the weave
+      shows in a glazed haze.
     - ``drag``: a dry scumble. It deposits most where tooth and ridges stand high and about a
       quarter as much in the hollows, so the paint under it shows through in streaks. Pale paint
       laid this way over dark turns cooler (a turbid film), over light it stays warm.
@@ -134,6 +163,7 @@ def pull(cv, pts, width, colour, rng, load=1.0, dry=0.25, streak=7.0, opacity=0.
     if glaze:
         filt = np.clip(paint[which] / 255, 0, 1)
         k = a[..., None] * (1 - 0.6 * cv.wet[region][..., None])
+        k = k * (1.12 - 0.25 * cv.tooth[region])[..., None]  # it pools in the hollows of the weave
         cv.rgb[region] = cv.rgb[region] * (1 - k * (1 - filt))
         return laid
     if drag:

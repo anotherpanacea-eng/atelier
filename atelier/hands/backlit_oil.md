@@ -17,13 +17,15 @@ and the eye reads the difference as light passing through air.
 1. **Brightest, smallest**: the sun's core, a few thick touches of near white, the only pure
    light. A halo round it, scumbled over the leaves and limbs that cross it, so they are eaten at
    the edge.
-2. **Light**: the shafts, a step or two above the haze, warm cream near the sun and cooler and
-   more lilac as they reach the ground. Where a shaft lands, a pale warm pool on the meadow.
-3. **Middle**: the haze itself, a warm lilac. Everything in the grove is pulled toward it by
+2. **Brightest after the sun, on the ground**: where a shaft lands on the meadow, a long warm
+   peach pool, wider toward the eye. The light is seen most where it hits something.
+3. **Light, in the air**: the shafts, only a step or two above the haze, warm cream near the sun
+   and more lilac as they fall. Fainter than the pools they make.
+4. **Middle**: the haze itself, a warm lilac. Everything in the grove is pulled toward it by
    depth: the far trunks are only a little darker than the haze, the near ones clearly darker.
-4. **Dark, near**: the near trunk and its limbs (against the light they show their shade side),
+5. **Dark, near**: the near trunk and its limbs (against the light they show their shade side),
    the near birds, the stalks and seed heads against the glowing meadow.
-5. **Warm, low**: the near grass, gold at its far edge where the sun comes through it, darkening
+6. **Warm, low**: the near grass, gold at its far edge where the sun comes through it, darkening
    to umber at the bottom of the picture.
 
 ## Moves
@@ -39,6 +41,19 @@ and the eye reads the difference as light passing through air.
   little everywhere it passes. Only-on-ridges reads as white speckle; everywhere-evenly reads as a
   digital overlay. Pale paint thinly over dark reads cooler than over light: the shafts turn
   lilac where they cross dark trunks, warm where they cross the haze.
+- **Pools are laid level, long, and fade into the grass.** Horizontal dry drags, longer and
+  wider toward the eye, strongest in the middle of each wedge. Where the pool meets the near
+  grass, short backlit blades (gold where the light passes through them) overlap its edge; a pool
+  that stops on a line reads as a cut-out.
+- **The grove stands in rows.** Place far trunks along lines on the ground that run to one
+  vanishing point, spaced in depth so they crowd as they recede. Scattered trunks read as a wood;
+  rows read as an avenue, which carries the eye into the light.
+- **Crowns are masses with holes.** Lay a few broad dark dabs per cluster first, then many small
+  leaves that are full at the stem and pointed at the tip, sitting on and above the twigs. Limbs
+  wander and lift toward the light; a limb may dip but never droops to the ground.
+- **Canvas shows in thin paint.** A glaze lies thicker in the hollows of the weave, so a glazed
+  haze carries the threads. Keep the weave to about a third of the tooth, with uneven, wandering
+  threads; a strong or regular weave prints a screen through every scumble.
 - **Cut in round the near trees.** The light is in the air behind the nearest trunks. The scumble
   and the haze glaze stop at their edges, the way a painter works round a shape.
 - **Aerial perspective by mixing, not by fading.** Far trunks, far birds and far canopy are
@@ -49,7 +64,9 @@ and the eye reads the difference as light passing through air.
   so a flock is three or four near birds, a dozen middle ones and many small ones. A near crow is a
   loaded silhouette seen from below: broad wings, five splayed primaries with gaps between, a short
   fanned tail. The light comes through the tips of the primaries, so they are a little paler than
-  the body. A far crow is two short pulls meeting at a point, a flick, angled by its wingbeat.
+  the body. Its trailing edge breaks into short feathers running back off the wing, and a thin
+  warm line along the leading edge catches the sun. A far crow is two short pulls meeting at a
+  point, a flick, angled by its wingbeat.
 - **Vary the wingbeat.** Wings up shorten and sweep forward; wings down shorten the other way; a
   banking bird has one wing shorter. One pose for every bird reads as stamps.
 - **The meadow glows at its far edge.** A band of light gold where the grass meets the lit ground,
@@ -91,14 +108,20 @@ seed moves the shafts themselves (they are decisions, not marks).
   block in the grass. A trunk's shadow toward the eye only works when the sun is off to one side.
 - Seed heads laid as three level pulls: they read as bulrushes. A round dab with a lit rim reads
   as a seed head.
+- A near trunk standing on the lit ground with no foot: a pole stuck in. A flare in its own bark
+  colour and a thin, cool, dry contact shadow seat it. Flares drawn as two rigid struts on a
+  slab read as a stand.
+- A weave at half the tooth: every scumble printed a fine checker, like a screen.
 
 ## Still short of the study work
 
-- Its shafts are wider and softer, and the brightest light is on the ground, where the shafts
-  land in long peach trapezoids; ours are brightest in the air.
-- Its grove is many trunks in rows receding to a vanishing point; ours are scattered.
-- Its crown is a dense mass of leaf dabs on twisting limbs; ours is sparse on stiff limbs.
-- Its near birds are painted with feathered edges and lit wing tops; ours are crisp cut-outs.
-- Its paint shows the canvas weave in the haze; ours shows stroke ends that tile in places.
+After a second round (ground pools, rows, crown, feathered crows, weave, backlit blades):
+
+- Its avenue is the strongest line in the picture, dark trunks marching into the light; ours
+  has rows, but glaze and scumble wash them nearly flat.
+- Its near tree is one massive trunk with bark that turns round the form; ours is a pale tube,
+  and its big limbs still read as pipes.
+- Its pools have soft, diffuse sides; ours keep the wedge's hard edge all the way down.
+- Its crows vary pose and angle widely, some seen side-on; ours are all seen from below.
 
 ![The test plate, and the canvas after each pass](../../docs/backlit_oil.jpg)
