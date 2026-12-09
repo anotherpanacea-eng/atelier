@@ -21,6 +21,9 @@ Checklist for anything new:
 - Would a person painting have it? A palette knife, yes; a per-pixel colour function, no. A drawing
   of how a tree branches, yes; a tree grown and traced for you, no.
 - Does the painter decide by default? Any automation is opt-in and visible.
+- Is it a step of a medium (what a pass does to the surface it lands on), or a compositing
+  operator (a blend mode, an opacity, a sheet laid over another)? Passes are physics; compositing
+  is the digital look. See [medium passes](../specs/medium-passes.md).
 
 ## Entropy comes from the process
 

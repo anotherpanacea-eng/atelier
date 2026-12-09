@@ -1,6 +1,7 @@
 # Medium-true passes
 
-Status: draft spec. Nothing here is built yet. A throwaway prototype (outside the repo) checked the
+Status: increments 1 and 2 built (packet, method docs, `atelier.method.passes`, `provenance
+--ledger`); increments 3 and 4 to come. A throwaway prototype (outside the repo) checked the
 mechanics on a small toned-ink study; see "Prototype" below.
 
 ## The question
@@ -166,13 +167,13 @@ with flags. Like `look` and `sheet`, it never draws into a picture.
   the toned ground alone, then with the underpainting, and so on.
 - `python -m atelier.method.passes branch draw.py --vary glaze --seeds 3 4 5 --out DIR`: keeps the
   plan and every other pass as recorded and runs the script once per seed for the named pass.
-  `--set glaze.strength=0.4,0.7` varies a setting the same way. Writes the outputs, their ledgers
+  `--set strength=0.4,0.7` (or `glaze.strength=...`) varies a setting the same way. Writes the outputs, their ledgers
   and a contact sheet whose crops are chosen by seed, so the owner judges branches blind and the
   painter does not pick the windows.
 - `python -m atelier.method.passes check draw.py`: runs the script twice with the same flags and
-  once with a new seed for the last pass, and reports facts: whether the two identical runs agree,
-  whether every digest before the varied pass is unchanged, and the first pass whose digest
-  differs when one does. A failure here means a pass shares a generator with another, or a pass
+  once more for each pass with a new seed for that pass alone, and reports facts: whether the two
+  identical runs agree, whether each pass's seed changes that pass, whether every digest before it
+  is unchanged, and the first entry whose digest differs. A failure here means a pass shares a generator with another, or a pass
   reads something it should not. It also warns when a pass exposes a setting its medium does not
   name (the hand note's Passes section for a real medium, `MEDIUM.md` for an invented one), so a
   free-floating number gets read by a person (owner ruling 2026-12-09).
