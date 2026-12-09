@@ -87,6 +87,8 @@ convention is small enough to write from the packet's description in a few dozen
 - **Flags.** `--seed N` sets the picture seed; `--seed NAME=N` sets one pass's seed (or `plan`,
   `paper`); `--set NAME.key=value` sets one pass's setting; `--through NAME` stops after that pass
   and saves that state; `--out PATH`.
+- **Settings follow the medium.** A pass's settings are quantities its medium has: dilution,
+  pressure, nib, load for a real one; whatever its `MEDIUM.md` names for an invented one.
 - **Ledger.** Beside each output, `PATH.passes.json`: the picture seed, then for the plan, the paper
   and each pass in order, its name, kind, seed, settings and a digest (a short hash of the surface
   arrays, rounded so float noise does not change it).
