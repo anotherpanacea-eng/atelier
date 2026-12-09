@@ -111,6 +111,7 @@ each does to the surface, and which can repeat. A first set, from the hands alre
 | Woodblock (`woodblock`, relief-printing) | `key_block`, then each tone block in print order | registration; later inks over earlier ones |
 | Flat-brush gouache (`flat_gouache`) | `wash`, `block_in` (repeatable, far to near), `scumble`, `overpaint`, `details`, `accents` | colour and ridge height of the film; a dry scumble catches only on ridges, a loaded pull covers |
 | Oil pastel (`oil_pastel`) | `lay_in`, `hatch` (repeatable), `top`, then light lines (`strings`, `wires`) | tooth packed by earlier layers: a stroke over heavy pastel breaks into flecks and lets it show |
+| Backlit oil (`backlit_oil`) | `tone_ground`, `underpainting`, `block_in` (far to near, wet into wet), `dry`, `glaze`, `scumble`, `accents` | wetness and ridge height; a glaze needs a dry film and only tints, a dry scumble deposits most on ridges and turns cool over dark |
 | Intaglio (`intaglio`, PR #48) | `etch`, `rebite`, `burnish`, then `pull` | bitten lines; burnish clears exactly its area |
 
 The table is a starting point for each hand's note. A painter may invent a pass the table lacks if
