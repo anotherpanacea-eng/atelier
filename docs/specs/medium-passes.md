@@ -145,10 +145,11 @@ order. After that it is held to the same discipline as a real one:
 - The ledger records the declaration (its name and a digest of `MEDIUM.md`), so a branch shows
   which medium it was painted in, and a change to the rules counts as a change upstream of every
   pass.
-- The default stays real media. A packet may allow invented media for the whole picture, for its
-  underpainting only, or not at all, and says which. Mixed pictures follow the same order a real
-  mixed-media work would: an invented ground under real finishing passes is fine; a real ground
-  under invented finishing passes is a picture in the invented medium.
+- Real media stay the default, and a packet says whether invented media are allowed. Once
+  allowed, any pass may use one, from the ground to the last touch (owner ruling 2026-12-09); a
+  packet may narrow that to named passes. Mixed pictures are described as a mixed-media work would
+  be: a real ground under invented finishing passes is a picture in the invented medium, and the
+  ledger shows which medium each pass used.
 
 `provenance` and `check` treat an invented medium like any other. The owner's eye decides whether
 it works.
@@ -170,7 +171,9 @@ with flags. Like `look` and `sheet`, it never draws into a picture.
   once with a new seed for the last pass, and reports facts: whether the two identical runs agree,
   whether every digest before the varied pass is unchanged, and the first pass whose digest
   differs when one does. A failure here means a pass shares a generator with another, or a pass
-  reads something it should not.
+  reads something it should not. It also warns when a pass exposes a setting its medium does not
+  name (the hand note's Passes section for a real medium, `MEDIUM.md` for an invented one), so a
+  free-floating number gets read by a person (owner ruling 2026-12-09).
 - `provenance` learns to read a ledger. Given `--ledger PATH.passes.json`, it reruns the script with
   the recorded seeds and settings and, on a mismatch, names the first pass whose digest differs.
   Its scan and its pixel-for-pixel rule are unchanged, and a kept branch is checked like any plate.
@@ -240,7 +243,8 @@ outside the repo) followed the script convention above with three passes, `gel_s
 ## Tests
 
 - `check` on a small fixture script with two passes: a shared generator between passes fails;
-  separate generators pass; the report names the first pass whose digest differs.
+  separate generators pass; the report names the first pass whose digest differs; a setting the
+  medium does not name is warned about.
 - `branch` varies only the named pass: every earlier digest matches the base ledger.
 - `states` writes one state per pass, and the last state equals the full run pixel for pixel.
 - `provenance --ledger` reproduces a branch from its ledger and names the first differing pass on a
@@ -256,11 +260,3 @@ outside the repo) followed the script convention above with three passes, `gel_s
 4. Painter branches (owner approved 2026-12-09): `branch --painter DIR` takes another painter's
    copy of the script, checks that every ledger digest up to the varied pass matches the kept
    underpainting, and sets each painter's top pass side by side on one blind sheet.
-
-## Open questions for the owner
-
-- Settings follow the medium: for a real medium, quantities it has (dilution, pressure, nib,
-  load); for an invented one, the quantities its `MEDIUM.md` names. Should `check` warn when a pass
-  exposes a setting its medium does not name, or leave that to reading the script?
-- When a packet allows invented media, should the default be the underpainting only (real
-  finishing passes), or the whole picture?
