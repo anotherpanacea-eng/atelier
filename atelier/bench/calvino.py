@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BRIEFS = ROOT / "docs" / "briefs" / "invisible-cities"
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+TIE = "tie"  # a judged city with no winner: no pairwise result
 
 
 def cities(briefs: Path = BRIEFS) -> list[tuple[int, str]]:
@@ -187,7 +188,7 @@ def tally(votes: dict[str, str], key: dict[str, dict[str, str]]) -> dict:
     wins, judged, beat = Counter(), Counter(), Counter()
     for slug, row in key.items():
         pick = votes.get(slug)
-        if pick is None:
+        if pick is None or pick == TIE:
             continue
         if pick not in row:
             raise ValueError(f"{slug}: vote {pick!r} is not a letter on that row")
@@ -251,7 +252,8 @@ def judge_packets(rows, out: Path, width=1600):
 
 def read_votes(path: Path) -> dict:
     """A votes file: either ``{"zoe": "B", ...}`` (a human judge named by the file) or
-    ``{"judge": NAME, "kind": "human"|"auto", "votes": {...}}``."""
+    ``{"judge": NAME, "kind": "human"|"auto", "votes": {...}}``. A vote may be ``"tie"``.
+    Other keys, such as a judge's ``flags`` (all weak, brief at fault, notes), ride along."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if "votes" in data:
         kind = data.get("kind", "human")
@@ -266,6 +268,8 @@ def matches(votes: dict[str, str], key: dict[str, dict[str, str]]):
     tally(votes, key)  # same checks: no unknown city, no letter off the row
     out = []
     for slug, pick in votes.items():
+        if pick == TIE:
+            continue
         row = key[slug]
         out += [(row[pick], other) for letter, other in row.items() if letter != pick]
     return out

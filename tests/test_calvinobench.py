@@ -82,3 +82,10 @@ def test_human_and_auto_votes_share_one_format(tmp_path):
     assert (a["kind"], h["kind"], h["judge"]) == ("auto", "human", "joshua")
     assert sorted(calvino.matches(a["votes"], key)) == [("cy", "ann"), ("cy", "bob")]
     assert calvino.agreement(a["votes"], h["votes"], key) == (0, 1)
+
+
+def test_a_tie_is_judged_but_gives_no_one_a_win():
+    key = {"zoe": {"A": "ann", "B": "bob"}, "trude": {"A": "bob", "B": "ann"}}
+    votes = {"zoe": "tie", "trude": "A"}
+    assert calvino.matches(votes, key) == [("bob", "ann")]
+    assert calvino.tally(votes, key)["head_to_head"] == {"bob over ann": 1}

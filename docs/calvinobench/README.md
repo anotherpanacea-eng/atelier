@@ -75,7 +75,7 @@ Results are reported per division. A painter can enter both.
    OUT.jpg --entry fable=DIR --entry sol=DIR`. Each city gets a labelled row with the entries in
    shuffled order, and the key goes to `OUT.key.json`, which the judge must not see. The judge
    writes `{"zoe": "B", "trude": "A", ...}`, one letter per city, and skips any city they can't
-   call. `tally VOTES.json OUT.key.json` then prints each painter's win rate over the cities
+   call, or `"tie"` where no picture wins. A judge can also flag a city as all weak or as the brief's fault (a bad medium or idea) in a `flags` object, which feeds the next round of briefs. `tally VOTES.json OUT.key.json` then prints each painter's win rate over the cities
    judged, plus head-to-head counts. Cities left unjudged count for no one.
 
 An entry folder has one subfolder per city, named by its slug (`ENTRY/zoe/draw.py`,
