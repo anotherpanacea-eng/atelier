@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a goatherd lost for a lifetime in a city that has swallowed every pasture.
 - **Size:** 2400x1350 (wide)
-- **Medium:** graphite pencil, a range of grades, with erasure and smudge
-- **Hands to shelve:** `three_chalk.md` (paper as middle value, darks at contact)
+- **Medium:** reduction linocut in three colours: pale green, brick, near-black
+- **Hands to shelve:** `woodblock.md` for how a relief edge behaves
 - **Invented medium:** no
 - **Anchor:** "My goats recognize the grass on the traffic island."
 
@@ -31,18 +31,20 @@ The goatherd's face (he can be a bent back far off). No signs or text.
 
 ## Medium and passes
 
-Graphite builds tone from hard grey to soft black; erasers pull out lights; a finger or stump
-smudges. Use the paper's white for sky and walls, the pencil's pressure for the grass's life.
+A reduction linocut cuts one block between printings, so every colour sits under the next and the
+repeated houses come out with the same carved marks, row after row. The grass stays the first,
+palest colour and survives only on the traffic island.
 
-1. `layout`: light hard-lead lines.
-2. `tone` (repeatable): hatching and smudging, the houses grey and flat.
-3. `grass`: soft-lead short strokes, the only lively marks.
-4. `erase`: lights on the goats' backs and the paper in the gutter.
+1. `clear`: cut away the paper-white windows and scraps of rubbish before the first pull.
+2. `green`: print the remaining block in pale green.
+3. `brick`: cut away the island to preserve its green, then print the houses and road in brick.
+4. `black`: cut away what should stay brick and print the remaining windows, doorways,
+   goats' legs and gutter edges in near-black.
 
 ## Study folder
 
-Menzel's pencil drawings, Andrew Wyeth's graphite studies, suburban street sketches.
+Edward Bawden and Eric Ravilious linocuts of English streets, Sybil Andrews's reduction prints.
 
 ## Traps
 
-Pastoral sentiment. The goats are thin and the houses are relentless.
+A clip-art suburb. The repetition carries the gouge marks, and each house is slightly off.

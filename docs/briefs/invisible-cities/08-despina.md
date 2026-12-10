@@ -18,20 +18,26 @@ except the longing of whoever is approaching. Don't illustrate this; let it set 
 
 ## What the picture might hold (a menu to choose from)
 
-- A long horizon, sand on one side and sea on the other, meeting under the city.
-- The city as a single haze-softened silhouette that reads as rigging from the left and as a
-  humped back from the right, without being drawn as either.
-- Heat shimmer and sea haze of different colours meeting in the middle.
+Choose one view and make it your own:
+
+- From the sand: dunes running down to a far city on the horizon, with something of masts in its
+  silhouette.
+- From the water's edge: the city across a bay, and behind it the desert rising like a swell.
+- At the gate: the city close, one wall facing sand and one facing sea, the two lights meeting
+  on it.
+- Your own view, if the city stays the place where two deserts meet and nothing in it is a trick.
 
 ## Leave out
 
-Ships, camels and riders. The doubleness lives in the silhouette, nowhere else.
+Ships, camels and riders. Let distance, light or the meeting of sea and sand suggest the two
+deserts, depending on the viewpoint.
 
 ## Medium and passes
 
 1. `wash` (repeatable): wet-in-wet sky, warm on the land side, cool on the sea side, let them meet.
 2. `dry`.
-3. `glaze`: the silhouette in one or two glazes, its edge softened on the sea side where the haze is.
+3. `glaze`: one or two glazes for the far city or the near wall. Soften edges in the sea haze
+   and keep the edges of close stone clear.
 4. `wash`: the sand and the sea, the water reflecting the sky as `water.md` says.
 5. `lift`: a few pale lines for shimmer.
 
@@ -42,5 +48,4 @@ orientalist watercolours for heat haze (touch only).
 
 ## Traps
 
-A clever optical illusion is a poster. The silhouette should be ambiguous the way a distant real
-thing is uncertain, with no trick in it.
+A clever optical illusion. Keep the city plausible at the distance you chose.

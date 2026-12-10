@@ -2,9 +2,9 @@
 
 - **Feeling in one line:** a city of filigree and peacocks that every word for it covers in soot.
 - **Size:** 1600x2560 (tall)
-- **Medium:** white gouache filigree on toned paper, then fumage (candle soot) laid over and wiped back
-- **Hands to shelve:** `flat_gouache.md` (PR #51) for how gouache sits
-- **Invented medium:** no (fumage is a real surrealist technique)
+- **Medium:** pochoir: gouache brushed through cut stencils, then a black stencil laid over most of it
+- **Hands to shelve:** `flat_gouache.md` for how gouache sits
+- **Invented medium:** no
 - **Anchor:** "Falsehood is never in words; it is in things."
 
 ## The feeling
@@ -30,19 +30,19 @@ The lathes and the trailers. The industry is only soot.
 
 ## Medium and passes
 
-Fumage holds paper over a candle so smoke deposits soft brown-black trails. Here it goes over a
-finished, delicate white drawing, and a cloth or finger lifts some back, so the peacock survives in
-places.
+Pochoir brushes gouache through one cut stencil per colour, so every shape is flat with a crisp
+edge and the brush marks show inside it. Build the bright city first: patio, lawn, water jets,
+the white peacock, the filigree screen. Then cut one black stencil that covers most of it, the way
+words cover a city, leaving only the openings the stencil missed.
 
-1. `ground`: mid-grey or warm toned paper.
-2. `gouache`: white filigree, the peacock's tail eyes, water jets, fine brush.
-3. `fumage` (repeatable): soot trails from a moving flame, irregular, densest where the flame lingered.
-4. `lift`: wiped and dabbed areas where white shows again.
+1. `colours` (repeatable): one stencil per colour, each brushed with visible stipple.
+2. `filigree`: white tracery stencil over the window frames.
+3. `black`: one large black stencil over everything, with openings where the city shows.
 
 ## Study folder
 
-Wolfgang Paalen's fumages, Mughal and Moorish jali screens, white peacock studies.
+Art Deco pochoir plates (Benito, Barbier, Lepape), Indian jali screens, Matisse's Jazz stencils.
 
 ## Traps
 
-A smoky vignette or dirty-photo filter. Soot comes in trails and blooms from a moving flame.
+Soot as grey smoke. The black is flat and cut, and what shows through is sharp.
