@@ -28,7 +28,6 @@ LEGACY_SPRITE_SCHEMA = "pixel-sprite/1"
 MIN_SCALE, MAX_SCALE = 1, 8
 MAX_SIDE = 256
 MAX_SHEET_PIXELS = 16_777_216
-REPO_ROOT = Path(__file__).resolve().parents[2]
 
 COLOR_NAME = re.compile(r"[a-z][a-z0-9_]*\Z")
 SPRITE_NAME = re.compile(r"[a-z0-9][a-z0-9_]*\Z")
@@ -235,7 +234,7 @@ def legacy_name(text):
     """Name rule for legacy grids and loops: lower-case, other characters to '_'."""
     name = re.sub(r"[^a-z0-9_]", "_", str(text).lower())
     if not SPRITE_NAME.match(name):
-        name = "s" + name
+        raise PixelError(f"legacy name {text!r} becomes {name!r}, which is not a valid sprite name")
     return name
 
 
@@ -271,17 +270,18 @@ def parse_cast(data, *, where="cast", base_dir=None, palette=None, stem="sprite"
 
     schema = data.get("schema")
     note = data.get("note")
+    if "note" in data and not isinstance(note, str):
+        _fail(where, "note must be a string")
     if schema == SCHEMA:
         _check_fields(data, {"schema", "palette", "sprites", "note"}, where)
-        ref = data.get("palette")
-        if ref is not None and palette is None:
-            if not isinstance(ref, str):
-                _fail(where, "palette must be a path string")
-            p = Path(ref)
-            if not p.is_absolute() and base_dir is not None:
-                p = Path(base_dir) / p
-            colors = load_palette(p)
-            inputs.append(p)
+        if "palette" in data:
+            ref = data["palette"]
+            if not isinstance(ref, str) or not ref or Path(ref).is_absolute() or Path(ref).drive or Path(ref).root:
+                _fail(where, "palette must be a relative path string")
+            if palette is None:
+                p = Path(base_dir or ".") / ref
+                colors = load_palette(p)
+                inputs.append(p)
         sprites_raw = data.get("sprites")
         if not isinstance(sprites_raw, list) or not sprites_raw:
             _fail(where, "sprites must be a non-empty list")
@@ -463,10 +463,20 @@ def contact_sheet(cast, scale=4, columns=8, gutter=2, background=None, only=None
     """Return (png_bytes, svg_bytes, stems) for every image of the cast on one canvas."""
     _check_scale(scale)
     bg = _resolve(background, cast.colors or None, "background") if background is not None else None
+    if not _is_int(columns) or columns < 1:
+        raise PixelError("columns must be a whole number >= 1")
+    if not _is_int(gutter) or gutter < 0:
+        raise PixelError("gutter must be a whole number >= 0")
+    chosen = [s for s in cast.sprites if not only or s.name in only]
+    count = sum((1 + len(s.variants)) * len(s.frames) for s in chosen)
+    if chosen:  # size check from sprite dimensions, before any pixels are expanded
+        cols = min(columns, count)
+        cw = max(s.width for s in chosen) + 2 * gutter
+        ch = max(s.height for s in chosen) + 2 * gutter
+        if cols * cw * (-(-count // cols)) * ch * scale * scale > MAX_SHEET_PIXELS:
+            raise PixelError(f"sheet would exceed {MAX_SHEET_PIXELS} pixels")
     imgs = images(cast, only)
     width, height, places = sheet_layout(imgs, columns, gutter)
-    if width * height * scale * scale > MAX_SHEET_PIXELS:
-        raise PixelError(f"sheet would be {width * scale}x{height * scale}; the limit is {MAX_SHEET_PIXELS} pixels")
     grid = [[bg] * width for _ in range(height)]
     for img, x0, y0 in places:
         for y, row in enumerate(img.pixels):
@@ -490,7 +500,11 @@ def contact_sheet(cast, scale=4, columns=8, gutter=2, background=None, only=None
 
 
 def decode_png(data):
-    """Decode the PNG subset render_png writes. Returns (width, height, rows of colours)."""
+    """Decode the PNG subset render_png writes.
+
+    Returns (width, height, rows of colours, palette entries). Anything outside the
+    subset (extra chunks, wrong lengths, trailing bytes, partial alpha) is an error.
+    """
     if data[:8] != PNG_SIGNATURE:
         raise PixelError("not a PNG")
     pos, chunks = 8, []
@@ -498,41 +512,48 @@ def decode_png(data):
         if pos + 12 > len(data):
             raise PixelError("truncated chunk")
         (length,) = struct.unpack(">I", data[pos:pos + 4])
+        if pos + 12 + length > len(data):
+            raise PixelError("truncated chunk")
         kind = data[pos + 4:pos + 8]
         body = data[pos + 8:pos + 8 + length]
         (crc,) = struct.unpack(">I", data[pos + 8 + length:pos + 12 + length])
-        if len(body) != length or zlib.crc32(kind + body) & 0xFFFFFFFF != crc:
-            raise PixelError(f"bad chunk {kind!r}")
+        if zlib.crc32(kind + body) & 0xFFFFFFFF != crc:
+            raise PixelError(f"bad CRC in {kind!r}")
         chunks.append((kind, body))
         pos += 12 + length
     kinds = [k for k, _ in chunks]
     if kinds not in ([b"IHDR", b"PLTE", b"IDAT", b"IEND"], [b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND"]):
         raise PixelError(f"unexpected chunk order {kinds}")
     body = dict(chunks)
+    if len(body[b"IHDR"]) != 13 or body[b"IEND"] != b"":
+        raise PixelError("bad IHDR or IEND length")
     w, h, depth, ctype, comp, filt, lace = struct.unpack(">IIBBBBB", body[b"IHDR"])
-    if (depth, ctype, comp, filt, lace) != (8, 3, 0, 0, 0):
+    if (depth, ctype, comp, filt, lace) != (8, 3, 0, 0, 0) or not w or not h:
         raise PixelError("not an 8-bit indexed, non-interlaced PNG")
-    plte, trns = body[b"PLTE"], body.get(b"tRNS", b"")
-    if not plte or len(plte) % 3 or len(plte) > 768 or len(trns) > len(plte) // 3:
-        raise PixelError("bad PLTE/tRNS")
-    colours = []
-    for i in range(len(plte) // 3):
-        alpha = trns[i] if i < len(trns) else 255
-        if alpha not in (0, 255):
-            raise PixelError("partial alpha")
-        colours.append(None if alpha == 0 else "#" + plte[3 * i:3 * i + 3].hex())
-    raw = zlib.decompress(body[b"IDAT"])
-    if len(raw) != h * (w + 1):
-        raise PixelError("IDAT size")
+    plte, trns = body[b"PLTE"], body.get(b"tRNS")
+    if not plte or len(plte) % 3 or len(plte) > 768:
+        raise PixelError("bad PLTE")
+    if trns is not None and trns != b"\x00":
+        raise PixelError("tRNS must be one zero byte")
+    entries = ["#" + plte[3 * i:3 * i + 3].hex() for i in range(len(plte) // 3)]
+    if trns is not None:
+        entries[0] = None
+    d = zlib.decompressobj()
+    try:
+        raw = d.decompress(body[b"IDAT"])
+    except zlib.error as exc:
+        raise PixelError(f"bad IDAT ({exc})") from None
+    if not d.eof or d.unused_data or len(raw) != h * (w + 1):
+        raise PixelError("IDAT is not one complete stream of the right size")
     rows = []
     for y in range(h):
         line = raw[y * (w + 1):(y + 1) * (w + 1)]
         if line[0] != 0:
             raise PixelError("unexpected filter")
-        if max(line[1:], default=0) >= len(colours):
+        if max(line[1:]) >= len(entries):
             raise PixelError("palette index out of range")
-        rows.append(tuple(colours[b] for b in line[1:]))
-    return w, h, tuple(rows)
+        rows.append(tuple(entries[b] for b in line[1:]))
+    return w, h, tuple(rows), entries
 
 
 SVG_HEAD = re.compile(r'<svg xmlns="http://www\.w3\.org/2000/svg" width="(\d+)" height="(\d+)" '
@@ -551,6 +572,7 @@ def decode_svg(data):
         raise PixelError("SVG header")
     w, h, vw, vh = map(int, m.groups())
     grid = [[None] * vw for _ in range(vh)]
+    paths = []
     for line in lines[1:-2]:
         pm = SVG_PATH.match(line)
         if not pm:
@@ -559,6 +581,7 @@ def decode_svg(data):
         runs = SVG_RUN.findall(d)
         if not runs or " ".join(f"M{a} {b}h{c}v1h-{e}z" for a, b, c, e in runs) != d:
             raise PixelError(f"bad path data {d[:60]!r}")
+        paths.append((colour, [tuple(map(int, r[:3])) for r in runs]))
         for run in runs:
             x, y, n, n2 = map(int, run)
             if n != n2 or n < 1 or x + n > vw or y >= vh:
@@ -567,7 +590,7 @@ def decode_svg(data):
                 if grid[y][i] is not None:
                     raise PixelError("overlapping runs")
                 grid[y][i] = colour
-    return w, h, vw, vh, tuple(tuple(r) for r in grid)
+    return w, h, vw, vh, tuple(tuple(r) for r in grid), paths
 
 
 def nearest(image, scale):
@@ -576,8 +599,35 @@ def nearest(image, scale):
                  for y in range(image.height * scale))
 
 
+def expected_palette(image):
+    """Oracle for the PNG palette: transparent first if any, then opaque by first appearance."""
+    flat = [c for row in image.pixels for c in row]
+    opaque = list(dict.fromkeys(c for c in flat if c is not None))
+    return ([None] if None in flat or not opaque else []) + opaque
+
+
+def expected_paths(image):
+    """Oracle for the SVG: (colour, [(x, y, n)]) per opaque colour, maximal runs, row-major."""
+    from itertools import groupby
+    order = [c for c in expected_palette(image) if c is not None]
+    runs = {c: [] for c in order}
+    for y, row in enumerate(image.pixels):
+        x = 0
+        for c, group in groupby(row):
+            n = len(list(group))
+            if c is not None:
+                runs[c].append((x, y, n))
+            x += n
+    return [(c, runs[c]) for c in order]
+
+
 def check(cast, scales=range(MIN_SCALE, MAX_SCALE + 1)):
     """Run the spec's checks. Returns (renders checked, list of problems)."""
+    scales = list(scales)
+    if not scales:
+        raise PixelError("no scales to check")
+    for s in scales:
+        _check_scale(s)
     problems, count = [], 0
     for img in images(cast):
         for s in scales:
@@ -589,13 +639,17 @@ def check(cast, scales=range(MIN_SCALE, MAX_SCALE + 1)):
             if svg != render_svg(img, s):
                 problems.append(f"{tag}: SVG bytes differ between renders")
             try:
-                w, h, rows = decode_png(png)
+                w, h, rows, entries = decode_png(png)
                 if (w, h) != (img.width * s, img.height * s) or rows != nearest(img, s):
                     problems.append(f"{tag}: PNG pixels are not the nearest-neighbour grid")
-                sw, sh, vw, vh, grid = decode_svg(svg)
+                if entries != expected_palette(img):
+                    problems.append(f"{tag}: PNG palette order is not the specified order")
+                sw, sh, vw, vh, grid, paths = decode_svg(svg)
                 if (sw, sh) != (w, h) or (vw, vh) != (img.width, img.height) or grid != img.pixels:
                     problems.append(f"{tag}: SVG does not match the grid")
-            except PixelError as exc:
+                if paths != expected_paths(img):
+                    problems.append(f"{tag}: SVG paths are not the specified runs")
+            except (PixelError, struct.error, ValueError) as exc:
                 problems.append(f"{tag}: {exc}")
     return count, problems
 
@@ -636,11 +690,18 @@ def convert(path, palette=None):
 
 
 def _inside_repo(path):
-    try:
-        Path(path).resolve().relative_to(REPO_ROOT)
-    except ValueError:
-        return False
-    return (REPO_ROOT / ".git").exists()
+    """True if path (resolved) lies in an atelier checkout: a folder with .git and this module."""
+    p = Path(path).resolve()
+    for anc in [p, *p.parents]:
+        if (anc / ".git").exists() and (anc / "atelier" / "pixel" / "render.py").exists():
+            return True
+    return False
+
+
+def _dest(path):
+    """The real folder plus the final name, without following a link at the final name."""
+    path = Path(path)
+    return path.parent.resolve() / path.name
 
 
 def _guard_targets(targets, inputs):
@@ -677,6 +738,8 @@ def parse_scales(text):
         if "-" in text:
             a, b = text.split("-", 1)
             a, b = int(a), int(b)
+            _check_scale(a)
+            _check_scale(b)
             if a > b:
                 raise ValueError
             scales = list(range(a, b + 1))
@@ -690,7 +753,7 @@ def parse_scales(text):
 
 
 def _out_dir(arg):
-    out = Path(arg)
+    out = Path(arg).resolve()
     if _inside_repo(out):
         raise PixelError("--out is inside the atelier checkout; project renders stay in the project's folder")
     out.mkdir(parents=True, exist_ok=True)
@@ -725,17 +788,17 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         if args.cmd == "convert":
-            src, dst = Path(args.legacy), Path(args.out)
-            if _inside_repo(dst):
+            src, dst = Path(args.legacy), _dest(args.out)
+            if _inside_repo(dst.parent):
                 raise PixelError("--out is inside the atelier checkout")
             inputs = [src] + ([Path(args.palette)] if args.palette else [])
-            if dst.resolve() in [i.resolve() for i in inputs]:
+            if dst in [i.resolve() for i in inputs]:
                 raise PixelError("convert won't write over its input or palette")
             _guard_targets([dst], inputs)
             doc = convert(src, args.palette)
             if args.palette:
                 try:
-                    rel = os.path.relpath(Path(args.palette).resolve(), dst.resolve().parent)
+                    rel = os.path.relpath(Path(args.palette).resolve(), dst.parent)
                 except ValueError:
                     raise PixelError("no relative path from the output to the palette (different drives?)") from None
                 doc = {"schema": SCHEMA, "palette": Path(rel).as_posix(),

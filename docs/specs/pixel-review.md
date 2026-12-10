@@ -18,3 +18,20 @@ All findings were folded into the spec before the build.
 | 11 | JSON strictness (duplicate members, booleans, Unicode keys, unused keys). | Duplicate members rejected; booleans and floats rejected; keys are printable ASCII; every key resolved. |
 | 12 | CLI scales, `--only` and path rules incomplete. | Grammar and default given; unknown `--only` names fail before writing; palette path rules stated. |
 | 13 | The spec's example didn't validate. | Fixed; the repo example is checked by the tests. |
+
+## Code review, round 1
+
+Reviewer: Codex, read-only, on commit 784f4a0. Verdict: needs changes. All ten findings folded.
+
+| # | Finding | Resolution |
+| --- | --- | --- |
+| 1 | `convert --out` through a symlink could bypass the checkout guard. | Destination is the resolved parent plus the final name; guard, relative palette path and replace all use it. |
+| 2 | `--scales 1-1000000000` expanded before validation. | Endpoints validated before the range is built. |
+| 3 | An installed copy anchored the checkout guard at site-packages. | The guard walks the destination's ancestors for a folder with `.git` and `atelier/pixel/render.py`. |
+| 4 | The PNG decoder accepted extra IEND bytes and trailing zlib data. | Exact chunk list and lengths, one complete zlib stream, tRNS exactly one zero byte, palette order compared with an oracle; decode errors reported as problems. |
+| 5 | Split SVG runs passed `check`. | Parsed paths compared with independently derived maximal runs and colour order. |
+| 6 | Sheet limit ran after every image was expanded. | Size computed from sprite dimensions and counts first. |
+| 7 | `note: null`, `palette: null` and absolute palette paths passed. | Rejected; the embedded palette field is validated even with `--palette`. |
+| 8 | Legacy names silently gained an `s` prefix. | A name that can't be made valid is an error. |
+| 9 | `check` with an empty or one-shot scale iterable. | Scales materialised, validated, and an empty list is an error. |
+| 10 | Some negative tests failed for the wrong reason. | Fixtures rebuilt from valid bases (also tested as valid); added tamper tests for PNG and SVG. |

@@ -84,7 +84,8 @@ class ExampleRenders(unittest.TestCase):
 
     def test_png_palette_layout(self):
         img = px.Image("t", 2, 1, (("#112233", None),))
-        _, _, rows = px.decode_png(px.render_png(img, 1))
+        _, _, rows, entries = px.decode_png(px.render_png(img, 1))
+        self.assertEqual(entries, [None, "#112233"])
         self.assertEqual(rows, (("#112233", None),))
         png = px.render_png(img, 1)
         self.assertIn(b"tRNS\x00", png)
@@ -93,7 +94,7 @@ class ExampleRenders(unittest.TestCase):
 
     def test_all_transparent_image(self):
         png = px.render_png(px.Image("t", 2, 2, ((None, None), (None, None))), 3)
-        w, h, rows = px.decode_png(png)
+        w, h, rows, _ = px.decode_png(png)
         self.assertEqual((w, h), (6, 6))
         self.assertTrue(all(c is None for r in rows for c in r))
         self.assertEqual(px.decode_svg(px.render_svg(px.Image("t", 1, 1, ((None,),)), 1))[4], ((None,),))
@@ -111,7 +112,7 @@ class ExampleRenders(unittest.TestCase):
                 px.render_png(img, bad)
         self.assertEqual(px.parse_scales("1-8"), list(range(1, 9)))
         self.assertEqual(px.parse_scales("4,1,4"), [1, 4])
-        for bad in ("8-1", "0-3", "x", "9"):
+        for bad in ("8-1", "0-3", "x", "9", "1-1000000000", ""):
             with self.assertRaises(px.PixelError):
                 px.parse_scales(bad)
 
@@ -152,11 +153,25 @@ class Validation(unittest.TestCase):
         self.bad(sprite(variants={"v": {"Q": None}}))
         self.bad(sprite(keys={"K": "ink"}))  # name without palette
         self.bad(sprite(frame_ms=10))
-        self.bad(sprite(frames=[]))
-        self.bad({"schema": "pixel-sprite/9", "sprites": []})
-        self.bad({"palette": {".": None}, "grids": {}, "frames": []})
+        framed = sprite(frames=[])
+        del framed["sprites"][0]["rows"]
+        self.bad(framed)
+        self.bad({**sprite(), "schema": "pixel-sprite/9"})
+        self.bad({"palette": {".": None, "A": "#000000"}, "grids": {"a": ["A"]},
+                  "frames": [["A"]], "width": 1, "height": 1})
+        self.bad({**sprite(), "note": None})
+        self.bad({**sprite(), "palette": None})
+        self.bad({**sprite(), "palette": "C:/abs/palette.json"})
+        self.bad({**sprite(), "palette": "/abs/palette.json"})
+        self.bad({"palette": {".": None, "A": "#000000"}, "grids": {"_A": ["A"]}})
         doc = {"schema": px.SCHEMA, "sprites": [sprite()["sprites"][0], sprite()["sprites"][0]]}
         self.bad(doc)
+
+    def test_the_valid_bases_are_valid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cast_from(sprite(), tmp)
+            cast_from({"palette": {".": None, "A": "#000000"}, "grids": {"a": ["A"]}}, tmp)
+            cast_from({"palette": {".": None, "A": "#000000"}, "frames": [["A"]], "width": 1, "height": 1}, tmp)
 
     def test_unused_key_still_resolved(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -168,7 +183,8 @@ class Validation(unittest.TestCase):
     def test_repeated_member(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "c.json"
-            path.write_text('{"schema": "atelier-pixel/1", "schema": "atelier-pixel/1", "sprites": []}')
+            good = json.dumps(sprite())
+            path.write_text(good.replace('{"schema"', '{"note": "a", "note": "b", "schema"', 1))
             with self.assertRaises(px.PixelError):
                 px.load_cast(path)
 
@@ -177,6 +193,50 @@ class Validation(unittest.TestCase):
             cast = cast_from({"schema": px.SCHEMA, "sprites": [{"name": "s", "width": 1, "height": 1,
                                                                 "keys": {}, "frames": [["."]]}]}, tmp)
         self.assertEqual([i.stem for i in px.images(cast)], ["s-f0"])
+
+
+class CheckCatchesWrongRenders(unittest.TestCase):
+    def setUp(self):
+        self.cast = px.load_cast(EXAMPLE)
+
+    def run_with(self, name, fn):
+        orig = getattr(px, name)
+        try:
+            setattr(px, name, fn(orig))
+            return px.check(self.cast, [1, 2])[1]
+        finally:
+            setattr(px, name, orig)
+
+    def test_png_tampering(self):
+        def extra_iend(orig):
+            return lambda img, s: orig(img, s)[:-12] + px._chunk(b"IEND", b"x")
+        self.assertTrue(self.run_with("render_png", extra_iend))
+
+        def trailing(orig):
+            def f(img, s):
+                data = orig(img, s)
+                i = data.index(b"IDAT") - 4
+                (n,) = px.struct.unpack(">I", data[i:i + 4])
+                body = data[i + 8:i + 8 + n] + b"\x00"
+                return data[:i] + px._chunk(b"IDAT", body) + data[i + 12 + n:]
+            return f
+        self.assertTrue(self.run_with("render_png", trailing))
+
+    def test_svg_split_run(self):
+        def split(orig):
+            def f(img, s):
+                text = orig(img, s).decode()
+                return text.replace('d="M1 1h5v1h-5z', 'd="M1 1h2v1h-2z M3 1h3v1h-3z', 1).encode()
+            return f
+        problems = self.run_with("render_svg", split)
+        self.assertTrue(any("runs" in p for p in problems), problems)
+
+    def test_scales_must_be_real(self):
+        with self.assertRaises(px.PixelError):
+            px.check(self.cast, [])
+        with self.assertRaises(px.PixelError):
+            px.check(self.cast, [9])
+        self.assertEqual(px.check(self.cast, iter([1, 2]))[0], 10)
 
 
 class Legacy(unittest.TestCase):
@@ -237,7 +297,7 @@ class Sheet(unittest.TestCase):
     def test_sheet_png_equals_svg_and_background(self):
         cast = px.load_cast(EXAMPLE)
         png, svg, stems = px.contact_sheet(cast, scale=2, columns=2, gutter=1, background="paper")
-        w, h, rows = px.decode_png(png)
+        w, h, rows, _ = px.decode_png(png)
         self.assertEqual(len(stems), 5)
         self.assertEqual(rows[0][0], "#d6d6d0")  # background fills the gutter
         root = ET.fromstring(svg)
@@ -286,6 +346,11 @@ class Writing(unittest.TestCase):
             self.assertEqual(px.main(["render", str(cast), "--out", str(out)]), 2)
             self.assertEqual(pal.read_bytes(), before)
             self.assertEqual(sorted(p.name for p in out.iterdir()), ["cup@1x.png"])
+
+    def test_checkout_detection(self):
+        self.assertTrue(px._inside_repo(ROOT / "docs" / "nowhere"))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertFalse(px._inside_repo(Path(tmp) / "out"))
 
     def test_only_unknown_name(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -62,7 +62,8 @@ palette. A project picks its own colours.
 
 - Files are strict UTF-8 JSON. A repeated member name in any object is an error. Integers are
   JSON integers (not `true`/`false`, not `8.0`).
-- `palette` (optional): a path relative to the cast file's folder. The CLI's `--palette`
+- `palette` (optional): a relative path string (no drive, no root) from the cast file's folder,
+  validated even when `--palette` overrides it. The CLI's `--palette`
   overrides it and is resolved against the current directory. With neither, keys may only use
   `#RRGGBB` literals or `null`.
 - `sprites`: a non-empty list. Sprite `name` matches `[a-z0-9][a-z0-9_]*` (no hyphen, so output
@@ -93,7 +94,7 @@ exactly one untagged shape.
 | Shape | Recognised by | Fields | Read as |
 |---|---|---|---|
 | `pixel-sprite/1`, one sprite per file | `"schema": "pixel-sprite/1"` | the sprite fields above (`name`, `width`, `height`, `keys`, `rows` or `frames`, optional `variants`, `frame_ms`, `note`) | one sprite; `keys` name colours in the palette given with `--palette` |
-| icon grids | no schema; `palette` an object and `grids` an object; no `frames` | `palette`: one character to `#RRGGBB` or `null` (`.` must be `null`); `grids`: name to a list of equal-length row strings; optional `note` | one sprite per grid; its name is the grid key, lower-cased, with any character outside `[a-z0-9_]` replaced by `_` |
+| icon grids | no schema; `palette` an object and `grids` an object; no `frames` | `palette`: one character to `#RRGGBB` or `null` (`.` must be `null`); `grids`: name to a list of equal-length row strings; optional `note` | one sprite per grid; its name is the grid key, lower-cased, with any character outside `[a-z0-9_]` replaced by `_`; a result that doesn't start with a letter or digit is an error |
 | animation loop | no schema; `palette` an object and `frames` a list; no `grids` | `palette` as above; `frames`, `width`, `height`, optional `frameMs`, `note` | one sprite named from the file stem by the same rule; `frame_ms` from `frameMs` |
 
 `render` and `check` accept a legacy file directly. `convert LEGACY --out FILE [--palette P]`
@@ -159,10 +160,16 @@ when hovering painted pixels.
 `check CAST [--palette P]` validates the cast, then for every image and every scale 1 to 8:
 
 1. renders the PNG and SVG twice and compares bytes;
-2. decodes the PNG (signature, chunk order, CRCs, IHDR fields, palette indices) and compares its
-   pixels with an independent nearest-neighbour expansion of the 1x grid;
-3. parses the SVG back (header, `viewBox`, every run) to a grid and compares it with the 1x grid,
-   and checks the SVG `width` and `height` against the PNG size.
+2. decodes the PNG strictly (signature, exact chunk list and lengths, CRCs, IHDR fields, one
+   complete zlib stream with nothing after it, palette indices), compares its pixels with an
+   independent nearest-neighbour expansion of the 1x grid, and its palette with the specified
+   order;
+3. parses the SVG back (header, `viewBox`, every run), compares the grid it draws with the 1x
+   grid and its paths with independently derived maximal runs in the specified order, and checks
+   the SVG `width` and `height` against the PNG size.
+
+The scales to check must be a non-empty list of valid scales. Decode errors are reported as
+problems, not crashes.
 
 It prints one summary line and exits non-zero on any mismatch. A project's own determinism test
 calls this (or the same functions by path) on its private cast; nothing private enters the repo.
