@@ -27,6 +27,11 @@ illustrate this; let it set the mood.
   parasol, a horse clearing a jump, a bird in the sky.
 - The bird in red and yellow, the brightest thing, in a margin.
 
+**Value plan.** Build the city in five greys from pale to mid-dark, with the vellum showing as
+the lightest light. Keep the darkest grey to small places: doorways, under the railing, inside
+windows. No large black shapes or solid bars. The colour touches are small, together well under
+a twentieth of the page, and each one sits on a mid-grey so it glows by contrast, not by size.
+
 ## Leave out
 
 Faces in detail. Lines connecting the touches.

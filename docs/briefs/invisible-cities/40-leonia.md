@@ -20,10 +20,15 @@ in the past it tried to throw off. Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- A grand valley view, amber haze, a river perhaps, painted with full romantic sublimity.
-- The mountains are strata of rubbish, read as geology from afar, as objects up close.
-- A small, perfectly clean white city at the valley floor.
-- One loose slope near the top, as if it might go.
+Choose one view and make it your own:
+
+- From the rim: the valley below, the clean white city small at the bottom, the walls of discards
+  around it read as geology.
+- From inside the city: a spotless street at dawn, new things set out on the kerb, and over the
+  roofs the near flank of the rubbish range.
+- At the edge: the last slope of discards close up, objects you can name, with the city far below
+  and one loose slope that might go.
+- Your own view, if it keeps the reverent landscape and the rubbish as mountains.
 
 ## Leave out
 

@@ -18,10 +18,14 @@ except the longing of whoever is approaching. Don't illustrate this; let it set 
 
 ## What the picture might hold (a menu to choose from)
 
-- A long horizon, sand on one side and sea on the other, meeting under the city.
-- The city as a single haze-softened silhouette that reads as rigging from the left and as a
-  humped back from the right, without being drawn as either.
-- Heat shimmer and sea haze of different colours meeting in the middle.
+Choose one view and make it your own:
+
+- From the sand: dunes running down to a far city on the horizon, with something of masts in its
+  silhouette.
+- From the water's edge: the city across a bay, and behind it the desert rising like a swell.
+- At the gate: the city close, one wall facing sand and one facing sea, the two lights meeting
+  on it.
+- Your own view, if the city stays the place where two deserts meet and nothing in it is a trick.
 
 ## Leave out
 

@@ -93,7 +93,7 @@ have no hand yet; the painter writes its own from the study folder.
 | 45 | [Olinda](45-olinda.md) | Hidden cities 1 | a city that grows from a pinpoint at its heart, pushing every older city outward in rings | end-grain wood engraving | woodblock |  |
 | 46 | [Laudomia](46-laudomia.md) | Cities and the dead 5 | the living visit the house of the unborn and ask only about themselves | marbled paper and ink | - |  |
 | 47 | [Perinthia](47-perinthia.md) | Cities and the sky 4 | a city laid out perfectly by the stars, and the dread of what it shows about the heavens | shell gold on indigo | - |  |
-| 48 | [Procopia](48-procopia.md) | Continuous cities 3 | the same view from the same inn window, filling year by year with polite round faces | flat-brush gouache | flat_gouache |  |
+| 48 | [Procopia](48-procopia.md) | Continuous cities 3 | the same view from the same inn window, filling year by year with polite, quiet people until the view is gone | flat-brush gouache | flat_gouache |  |
 | 49 | [Raissa](49-raissa.md) | Hidden cities 2 | an unhappy city with a happy one running through it for a moment at a time | grisaille illumination | - |  |
 | 50 | [Andria](50-andria.md) | Cities and the sky 5 | a city whose every change changes the sky, so it changes prudently | cyanotype | - |  |
 | 51 | [Cecilia](51-cecilia.md) | Continuous cities 4 | a goatherd lost for a lifetime in a city that has swallowed every pasture | reduction linocut | woodblock |  |
