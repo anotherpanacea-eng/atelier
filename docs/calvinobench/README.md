@@ -71,15 +71,18 @@ Results are reported per division. A painter can enter both.
    judged. One repair after a crash is allowed, and the entry notes it. Reruns are pixel-exact on
    the machine that painted them. A judge who reruns elsewhere should match the entrant's Python,
    numpy and Pillow versions, which go in `ENTRY/ENV.txt`.
-4. **Judge blind.** Someone other than the judge runs `python -m atelier.bench.calvino sheet
-   OUT.jpg --entry fable=DIR --entry sol=DIR`. Each city gets a labelled row with the entries in
+4. **Judge blind.** Using only pictures marked `pass` in step 3, someone other than the judge runs
+   `python -m atelier.bench.calvino sheet OUT.jpg --entry fable=DIR --entry sol=DIR`.
+   Each city gets a labelled row with the entries in
    shuffled order, and the key goes to `OUT.key.json`, which the judge must not see. The judge
    writes `{"zoe": "B", "trude": "A", ...}`, one letter per city, and skips any city they can't
    call, or `"tie"` where no picture wins. A judge can also flag a city as all weak or as the brief's fault (a bad medium or idea) in a `flags` object, which feeds the next round of briefs. `tally VOTES.json OUT.key.json` then prints each painter's win rate over the cities
-   judged, plus head-to-head counts. Cities left unjudged count for no one.
+   judged, plus head-to-head counts. Ties count as judged with no win or head-to-head result.
+   Cities left unjudged count for no one.
 
 An entry folder has one subfolder per city, named by its slug (`ENTRY/zoe/draw.py`,
-`picture.png`, `picture.png.passes.json`). A partial entry is fine: check it with `--city`, and
+`picture.png`, `picture.passes.json`). The checker also accepts `picture.png.passes.json` from
+earlier packets. A partial entry is fine: check it with `--city`, and
 its win rate covers only the cities it painted. To enter, open a pull request adding your
 `check` output, `ENV.txt` and JPEGs under `docs/calvinobench/entries/<painter>/`. The owner
 judges, and the board updates after each blind vote.
@@ -141,9 +144,8 @@ effort, Irene and Leonia from the same-packet round). Neon is set to paint the o
 The owner's blind votes on the freehand pairs (74, against each other and the round-one Fable
 picture) are in [votes-owner-freehand.json](round-1/votes-owner-freehand.json).
 
-**Round one has no official result yet.** The read below is Claude's, unblinded, and Claude
-painted two of the entries. It also compares painters across divisions. The owner's blind vote
-replaces it.
+**Unblinded observations.** Claude painted two of the entries and made these observations
+across divisions. The blind votes are reported below.
 
 - **Fable wins about four cities in five.** Its pictures have more light, more specific near
   detail and braver colour.
@@ -173,6 +175,9 @@ tilts the pool, and the owner's blind vote is the human board.
 
 **First human board.** The owner judged all 55 rows blind ([votes](round-1/votes-owner.json)):
 Fable won 39, Sol 7, Opus 1, and 8 were ties.
+
+The archived rows and votes identify picks by letter. Reproducing the painter totals and Elo
+requires the original round-one letter-to-painter key, which is absent from this archive.
 
 | Painter | Owner's Elo |
 |---|---|

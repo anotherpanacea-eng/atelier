@@ -453,6 +453,8 @@ def rerun(script: Path, outputs, files, timeout=3600, args=()) -> dict:
             entry["match"] = entry["original"] is not None and entry["original"] == entry["rerun"]
             result["outputs"][relative.as_posix()] = entry
             fresh_ledger = fresh.with_suffix(".passes.json")
+            if args and not fresh_ledger.exists():
+                fresh_ledger = fresh.with_name(f"{fresh.name}.passes.json")
             if args and fresh_ledger.exists():
                 result.setdefault("ledgers", {})[relative.as_posix()] = json.loads(
                     fresh_ledger.read_text(encoding="utf-8"))

@@ -57,6 +57,32 @@ def test_check_reports_missing_pictures_and_ledgers_without_passing(tmp_path):
                                                                "trude": "no ledger"}
 
 
+@pytest.mark.parametrize("ledger_name", ["picture.passes.json", "picture.png.passes.json"])
+def test_check_requires_both_pixels_and_pass_digests_to_match(tmp_path, ledger_name):
+    entry = _entry(tmp_path, "ann", ["zoe"])
+    city = entry / "zoe"
+    (city / "draw.py").write_text(f"""
+import argparse
+from pathlib import Path
+from PIL import Image
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--out")
+parser.add_argument("--seed", action="append")
+args = parser.parse_args()
+Image.new("RGB", (8, 6), (60, 0, 0)).save(args.out)
+Path({ledger_name!r}).write_text(
+    '{{"picture_seed": 1, "passes": [{{"name": "ink", "seed": 17, "digest": "same"}}]}}'
+)
+""", encoding="utf-8")
+    ledger = city / ledger_name
+    recorded = '{"picture_seed": 1, "passes": [{"name": "ink", "seed": 17, "digest": "same"}]}'
+    ledger.write_text(recorded, encoding="utf-8")
+    assert calvino.check_entry(entry, ["zoe"]) == {"zoe": "pass"}
+    ledger.write_text(recorded.replace('"same"', '"different"'), encoding="utf-8")
+    assert calvino.check_entry(entry, ["zoe"]) == {"zoe": "mismatch"}
+
+
 def test_tally_refuses_votes_it_cannot_place():
     key = {"zoe": {"A": "ann", "B": "bob"}}
     with pytest.raises(ValueError):
@@ -72,7 +98,7 @@ def test_elo_orders_painters_by_results_whatever_the_vote_order():
     assert calvino.elo(list(reversed(pairs))) == ratings
 
 
-def test_human_and_auto_votes_share_one_format(tmp_path):
+def test_human_and_auto_votes_share_one_format(tmp_path, capsys):
     key = {"zoe": {"A": "ann", "B": "bob", "C": "cy"}}
     auto = tmp_path / "neon.json"
     auto.write_text('{"judge": "neon", "kind": "auto", "votes": {"zoe": "C"}}')
@@ -82,6 +108,10 @@ def test_human_and_auto_votes_share_one_format(tmp_path):
     assert (a["kind"], h["kind"], h["judge"]) == ("auto", "human", "owner")
     assert sorted(calvino.matches(a["votes"], key)) == [("cy", "ann"), ("cy", "bob")]
     assert calvino.agreement(a["votes"], h["votes"], key) == (0, 1)
+    key_path = tmp_path / "key.json"
+    key_path.write_text('{"zoe": {"A": "ann", "B": "bob", "C": "cy"}}')
+    assert calvino.main(["tally", str(auto), str(key_path)]) == 0
+    assert "| cy | 100% | 1 | 1 |" in capsys.readouterr().out
 
 
 def test_a_tie_is_judged_but_gives_no_one_a_win():
@@ -89,6 +119,9 @@ def test_a_tie_is_judged_but_gives_no_one_a_win():
     votes = {"zoe": "tie", "trude": "A"}
     assert calvino.matches(votes, key) == [("bob", "ann")]
     assert calvino.tally(votes, key)["head_to_head"] == {"bob over ann": 1}
+    assert calvino.tally(votes, key)["board"][0] == {
+        "painter": "bob", "wins": 1, "judged": 2, "win_rate": 0.5,
+    }
 
 
 def test_agreement_handles_ties():

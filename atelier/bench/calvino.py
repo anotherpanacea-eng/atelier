@@ -7,7 +7,7 @@
     python -m atelier.bench.calvino tally VOTES.json KEY.json
 
 An entry is a folder with one subfolder per city (named by slug), each holding the painter's
-``draw.py``, its ``picture.png`` and, where the packet asked for one, ``picture.png.passes.json``.
+``draw.py``, its ``picture.png`` and its ``picture.passes.json``.
 ``check`` reruns every picture through the provenance check. ``sheet`` lays each city's pictures
 side by side in a shuffled order and writes ``OUT.key.json`` so the judge votes blind. ``tally``
 turns the judge's votes (``{"zoe": "B", ...}``, a letter per row) into a leaderboard.
@@ -134,7 +134,8 @@ Work in the medium's own passes, in its order, on one surface: decide where thin
 first, then lay each pass as its own function with its own random generator, seeded from the
 picture seed and the pass's name (numpy SeedSequence([picture_seed, zlib.crc32(name.encode())])). Write
 `draw.py` that takes `--seed N` (default 1), `--seed NAME=N`, `--set NAME.key=value`,
-`--through NAME` and `--out PATH` (default `picture.png`), and writes a ledger `PATH.passes.json`
+`--through NAME` and `--out PATH` (default `picture.png`), and writes a ledger with the output
+suffix replaced by `.passes.json` (default `picture.passes.json`)
 beside the picture in exactly this shape: `{{"picture_seed": N, "passes": [{{"name": "plan",
 "seed": S}}, {{"name": "glaze", "seed": S, "params": {{"strength": 0.7}}, "digest": "<sha256[:16]
 of the surface after it>"}}, ...]}}`. Each pass seed S is a plain integer (derive it from the
@@ -148,7 +149,7 @@ picture pixel for pixel. Never draw a pass on its own sheet and blend it in.
 def check_entry(entry: Path, only=None, timeout=900) -> dict:
     """Provenance verdict per city in ``entry`` (every city, or only those named): pass,
     mismatch, flagged, rerun failed, unverified, missing, or no ledger. Only pass is judged."""
-    from atelier.method import provenance
+    from atelier.method import passes, provenance
     out = {}
     for _, slug in cities():
         if only and slug not in only:
@@ -157,12 +158,22 @@ def check_entry(entry: Path, only=None, timeout=900) -> dict:
         if not (d / "draw.py").exists() or not (d / "picture.png").exists():
             out[slug] = "missing"
             continue
-        ledger = d / "picture.png.passes.json"
+        ledger = passes.ledger_path(d / "picture.png")
+        if not ledger.is_file():
+            ledger = d / "picture.png.passes.json"  # earlier packets appended the suffix
         if not ledger.exists():
             out[slug] = "no ledger"
             continue
-        out[slug] = provenance.check(d / "draw.py", ["picture.png"], timeout=timeout,
-                                     ledger=ledger)["verdict"]
+        try:
+            report = provenance.check(d / "draw.py", ["picture.png"], timeout=timeout,
+                                      ledger=ledger)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            out[slug] = "unverified"
+            continue
+        verdict = report["verdict"]
+        if verdict == "pass" and report["first_differing_pass"] is not None:
+            verdict = "mismatch"
+        out[slug] = verdict
     return out
 
 
@@ -195,20 +206,23 @@ def blind_rows(entries: dict[str, Path], only=None, seed=0):
 
 def tally(votes: dict[str, str], key: dict[str, dict[str, str]]) -> dict:
     """Win rate per painter over the cities the judge voted on, and head-to-head counts (a win
-    over two rivals on one row beats each of them once). Unvoted cities count for no one."""
+    over two rivals on one row beats each of them once). Ties count as judged with no win.
+    Unvoted cities count for no one."""
     unknown = sorted(set(votes) - set(key))
     if unknown:
         raise ValueError(f"votes for cities not on the sheet: {', '.join(unknown)}")
     wins, judged, beat = Counter(), Counter(), Counter()
     for slug, row in key.items():
         pick = votes.get(slug)
-        if pick is None or pick == TIE:
+        if slug not in votes:
             continue
-        if pick not in row:
+        if not isinstance(pick, str) or (pick != TIE and pick not in row):
             raise ValueError(f"{slug}: vote {pick!r} is not a letter on that row")
+        judged.update(row.values())
+        if pick == TIE:
+            continue
         winner = row[pick]
         for painter in row.values():
-            judged[painter] += 1
             if painter != winner:
                 beat[(winner, painter)] += 1
         wins[winner] += 1
@@ -269,7 +283,11 @@ def read_votes(path: Path) -> dict:
     ``{"judge": NAME, "kind": "human"|"auto", "votes": {...}}``. A vote may be ``"tie"``.
     Other keys, such as a judge's ``flags`` (all weak, brief at fault, notes), ride along."""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: expected a votes object")
     if "votes" in data:
+        if not isinstance(data["votes"], dict):
+            raise ValueError(f"{path}: votes must be an object keyed by city")
         kind = data.get("kind", "human")
         if kind not in ("human", "auto"):
             raise ValueError(f"{path}: kind must be human or auto")
@@ -316,7 +334,7 @@ def elo(pairs, iterations=500, prior=1.0) -> dict[str, float]:
 def agreement(a: dict[str, str], b: dict[str, str], key) -> tuple[int, int]:
     """(same pick, cities both judged) for two judges."""
     both = [c for c in a if c in b]
-    who = lambda c, v: v if v == TIE else key[c][v]
+    who = lambda c, v: None if v == TIE else key[c][v]
     return sum(who(c, a[c]) == who(c, b[c]) for c in both), len(both)
 
 
@@ -407,7 +425,7 @@ def main(argv=None):
                     same, n = agreement(x["votes"], y["votes"], key)
                     print(f"{x['judge']} vs {y['judge']}: {same}/{n}")
     elif a.cmd == "tally":
-        votes = json.loads(a.votes.read_text(encoding="utf-8"))
+        votes = read_votes(a.votes)["votes"]
         key = json.loads(a.key.read_text(encoding="utf-8"))
         result = tally(votes, key)
         print("| painter | win rate | wins | cities judged |\n|---|---|---|---|")
