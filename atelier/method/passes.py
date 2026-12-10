@@ -162,8 +162,9 @@ def branch(script, name, out_dir, seeds=(), settings=(), args=(), crops=3, crop_
 
 # ---------------------------------------------------------------- settings against the medium
 def pass_settings(source) -> dict[str, list[str]]:
-    """Settings each pass exposes, read from the script: the keyword parameters after
-    ``(surface, plan, rng)`` of each function named in ``PASSES``."""
+    """Settings each pass exposes, read from the script: the parameters with a default value of
+    each function named in ``PASSES``. The surface, the plan and the generator come first and
+    take no default, so a script that keeps the plan or the generator elsewhere still reads right."""
     tree = ast.parse(source)
     functions = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
     found = {}
@@ -180,7 +181,9 @@ def pass_settings(source) -> dict[str, list[str]]:
                 if fn is None:
                     continue
                 a = fn.args
-                names = [x.arg for x in a.posonlyargs + a.args][3:] + [x.arg for x in a.kwonlyargs]
+                positional = a.posonlyargs + a.args
+                names = [x.arg for x in positional[len(positional) - len(a.defaults):]]
+                names += [x.arg for x, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]
                 found[item.elts[0].value] = names
     return found
 

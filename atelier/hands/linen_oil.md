@@ -40,3 +40,22 @@ The code is kept as the painter wrote it. A review found these faults; avoid the
 - The filbert clamps relief over its whole working patch, flattening impasto it never touched.
 - Scratching cuts relief to zero but leaves coverage full, so later dry strokes treat the groove as
   still painted.
+
+## Passes
+
+The painter wrote this medium as one long sequence of tool calls. Its five tools split into
+passes in the order the painting used them:
+
+| Pass | What it does | Settings |
+| --- | --- | --- |
+| `ground` | the irregular primed ground, no period | `tone` |
+| `masses` | the flat hog: big shapes, loaded, burying the tooth | `load` |
+| `drag` | the wet drag pulling paint into the paint below, reflections as broken pulls | `strength` |
+| `forms` | the soft filbert for curved forms and small figures | `load` |
+| `knife` | the palette knife, sparingly, for the brightest lights | `load` |
+| `rigger` | rigger and scratch as punctuation, last | `width` |
+
+What carries between passes is the coverage buffer and the wetness: loaded paint hides the ground,
+and the drag should only move paint that is still wet (see the known fault above). The first known
+fault, `render()` sharing a generator with the brushes, is the fault the pass convention rules out:
+every pass and every preview gets its own generator.

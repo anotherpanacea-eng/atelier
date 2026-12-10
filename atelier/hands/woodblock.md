@@ -37,6 +37,23 @@ blocks: day, the day pull dimmed (what not to do), and night with only the inks 
 
 ![Day, dimmed day, night: same blocks, different inks](../../docs/woodblock.jpg)
 
+## Passes
+
+Carving is the plan: the blocks' shapes are decided once and stay fixed. The passes are the pulls,
+one per block in print order, each inked and wiped on the same sheet.
+
+| Pass | What it does | Settings |
+| --- | --- | --- |
+| `sky` | the sky block with its bokashi wipe | `ink`, `wipe` |
+| `far_hills`, `near_hills`, `village` | one pull each, far to near | `ink`, `wipe` |
+| `sails`, `hulls` | on paper left bare by the blocks behind them | `ink` |
+| `water`, `reflection`, `ripple` | the water's own wipe, then the reflection slivers and the ripples that break them | `ink`, `wipe` |
+| `line` | the key block last: masts, rigging, edges | `ink`, `pressure` |
+
+What carries between passes: each ink multiplies over the pulls under it, so a light thing stays
+light only where the paper was left. A new hour is a branch of the inks with the carving kept,
+which is how the day and night pulls in `compare_woodblock` differ.
+
 ## Sails
 
 The boat in Yoshida's *Sailing Boats* is a Seto Inland Sea trading junk with three battened lug
