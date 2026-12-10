@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a city full of wonders that fades to a few points and routes once you live there.
 - **Size:** 2400x1600 (3:2)
-- **Medium:** watercolour, very sparse, mostly untouched paper
-- **Hands to shelve:** `water.md` (for one canal patch, if any)
+- **Medium:** two-colour risograph, mostly blank paper: blue and fluorescent pink
+- **Hands to shelve:** none
 - **Invented medium:** no
 - **Anchor:** "they might be scanning a blank page"
 
@@ -32,17 +32,18 @@ The wonders: bridges, rose windows, queens, onion domes, or keep one as a faint 
 
 ## Medium and passes
 
-Watercolour's white is the paper. Very little paint: the empty paper is the faded city.
+A risograph prints flat, grainy colour from a stencil drum, one ink at a time, slightly out of
+register. Two inks only. Print the few points and routes an inhabitant still sees, and let the
+paper stand for all the wonders they no longer notice.
 
-1. `pencil`: faint, broken outlines here and there, mostly erased.
-2. `wash`: shade patches in cool grey-blue, sun patches left white.
-3. `dry`.
-4. `glaze`: the door, the bench, the arcade's warm note.
+1. `blue`: the routes: a stair, a bench, a doorway, a few lines of arcade, drawn as flat shapes.
+2. `pink`: patches of sun on those same places, offset a little from the blue. Let the two inks
+   overprint at one arcade for a warmer third colour.
 
 ## Study folder
 
-Sargent's and Cézanne's late watercolours, Whistler's small watercolours, architects' travel sketches.
+Risograph zines and city maps, Saul Steinberg's sparse line, Japanese two-colour railway posters.
 
 ## Traps
 
-A vignetted sketch with a heart in the middle. The marks are scattered and practical.
+A full city drawn faint. Most of the sheet is empty paper; what's there is bold.

@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** envy of other people's certainty that they were happy once, on an evening exactly like this one.
 - **Size:** 2400x1350 (wide)
-- **Medium:** colour monotype, delivered as the ghost print (the second, fainter pull from the same plate)
-- **Hands to shelve:** none required; `water.md` if the stalls sit by water
+- **Medium:** colour woodblock, many small blocks for the lamps, after Hiroshige's night views
+- **Hands to shelve:** `woodblock.md`; `water.md` if the stalls sit by water
 - **Invented medium:** no
 - **Anchor:** "a woman's voice cries ooh!" (the moment the lamps come on)
 
@@ -33,23 +33,19 @@ matter. No figure of the woman.
 
 ## Medium and passes
 
-A monotype prints once; a second pull from the same plate, without re-inking, gives a ghost: the
-same picture, paler, broken where the ink ran thin. Deliver the ghost. It is the evening as
-remembered by someone else.
+Colour woodblock prints each colour from its own carved block, flat and slightly uneven, with the
+key block's black line holding it together. Lamps are dozens of small cut shapes in several colours,
+and the sky is a bokashi gradation wiped onto the block.
 
-1. `ink_plate`: roll dusk colours on the plate, dark at the bottom, violet over the domes.
-2. `wipe`: rags and brush handles take ink out for the domes' light and the lamp points.
-3. `pull`: the first print, kept as a state; the ghost is the deliverable.
-4. `ghost_pull`: the residue printed on fresh damp paper; lamps survive best because they were
-   wiped hardest.
-5. `touch`: a few lamp colours added by hand on the ghost, as printmakers do.
+1. `key`: the black key block: roof lines, stall frames, dome outlines, the terrace edge.
+2. `bokashi`: the dusk sky, graded from deep blue at the top to pale at the domes.
+3. `colour` (repeatable): one flat colour per block: stalls, awnings, lamps, the crowd mass.
+4. `silver`: the domes, a pale grey block printed over the sky's last light.
 
 ## Study folder
 
-Colour monotypes and ghost prints (Degas's landscape monotypes, Prendergast's street and fair
-monotypes), evening market photographs only for staging, never traced.
+Hiroshige's night views of Edo, Kawase Hasui's evening streets, shin-hanga lamp-lit scenes.
 
 ## Traps
 
-Lamps that glow with soft halos turn this into a greeting card. The lamps are flat stabs of ink,
-some missing in the ghost. The evening should look lovely and slightly unreachable, never cosy.
+A neon night market. The lamps are small, flat and many; no glow or bloom around them.

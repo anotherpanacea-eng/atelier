@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a city always under construction so that its destruction can't begin, building to a blueprint of stars.
 - **Size:** 1600x2560 (tall)
-- **Medium:** etching in states, in the manner of Piranesi's reworked prison plates
-- **Hands to shelve:** `intaglio.md` and `docs/method/plate-states.md` (both PR #48)
+- **Medium:** cyanotype: the building site as a blueprint, drawn by objects laid on sun-printed paper
+- **Hands to shelve:** none
 - **Invented medium:** no
 - **Anchor:** "There is the blueprint"
 
@@ -29,21 +29,20 @@ Workers, finished buildings.
 
 ## Medium and passes
 
-Piranesi reworked his prison plates years later, deepening and adding to them. Treat the plate as
-never finished: each state adds structure, and the last state darkens the sky and burnishes stars
-out of it.
+A cyanotype turns Prussian blue wherever light reaches and stays white wherever something blocks it.
+The scaffolds and cranes are the shapes laid on the paper, so they print white against the blue,
+and the stars are tiny points masked out of the darkest blue.
 
-1. `etch`: the first state, scaffolds in open line.
-2. `rebite`: more structure, deeper.
-3. `etch` (repeatable): added cranes and props in later states.
-4. `aquatint`: the night sky darkened.
-5. `burnish`: stars polished out of the sky's tone.
-6. `pull`: each state printed and kept.
+1. `coat`: brushed sensitiser, with streaky edges left at the margins.
+2. `mask` (repeatable): scaffold, crane, ladder and rope shapes laid on, hard where they touched the
+   paper, soft where they lifted.
+3. `star_masks`: many tiny opaque dots laid over the sky before exposure.
+4. `expose`: deep blue everywhere uncovered, darker at the top.
 
 ## Study folder
 
-Piranesi's Carceri in both states, construction site etchings, star charts for the stars' spacing.
+Anna Atkins's cyanotypes of algae, architects' blueprints, Robert Rauschenberg's blueprint photograms.
 
 ## Traps
 
-A rigid perspective grid. Scaffolds lean, sag and overlap, drawn by hand.
+A diagram with labels. It's a sun print of a tangle, not a plan.

@@ -1,9 +1,9 @@
 # 29. Leandra (Cities and names 2)
 
-- **Feeling in one line:** a house at night murmuring with tiny household gods, too small to see.
+- **Feeling in one line:** a house at night, cut open, its pipes and cornices worn bright by gods too small to see.
 - **Size:** 1600x2133 (3:4)
-- **Medium:** conté crayon on textured laid paper, tone built in grain
-- **Hands to shelve:** `three_chalk.md`
+- **Medium:** scratchboard: white lines scraped out of a black ink surface
+- **Hands to shelve:** none
 - **Invented medium:** no
 - **Anchor:** "murmuring steadily, interrupting one another, huffing, bantering"
 
@@ -20,28 +20,32 @@ laughter. Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- A dim hallway at night: coat rack, umbrella stand, a doorway through to a kitchen.
-- A cornice line and a radiator pipe catching a little light.
-- The grain of the dark full of tiny irregular flecks that might be something.
+- The house in section at night, two floors, hallway and kitchen both visible.
+- Pipes, cornices and the flue as a network of bright roads through the dark.
+- Coat rack and umbrella stand by the door; pots and a broom in the kitchen.
 
 ## Leave out
 
-The gods themselves. No little figures, no eyes in the dark.
+The gods themselves: no little figures, no eyes in the dark.
 
 ## Medium and passes
 
-Conté on laid paper leaves the paper's ribbed grain white in the troughs, so dark areas shimmer.
-Tone is built in layers, never smoothed. This is what makes a dark room seem inhabited.
+Scratchboard starts black and scrapes white line out of it, so a night house is drawn by the little
+light it has. Show the house in section, a cutaway through several rooms at once, and scrape most
+finely along the places the household gods would walk: pipe runs, cornices, the tops of cupboards,
+the chimney flue. The gods are never shown, but their roads are the brightest lines on the sheet.
 
-1. `tone`: side of the crayon, layers across the grain.
-2. `model`: denser darks in corners and under furniture.
-3. `lift`: a few lights picked out with a blade.
-4. `accents`: the darkest contact darks.
+1. `black`: the whole board inked black.
+2. `rooms`: the cutaway: hallway with coat rack and umbrella stand, kitchen with pots and broom
+   closet, in sparse scraped line.
+3. `roads` (repeatable): dense, fine hatching along pipes, cornices, shelf edges and the flue.
+4. `lights`: a few broad scrapes where a little night light falls.
 
 ## Study folder
 
-Seurat's conté drawings of interiors and night streets, Redon's noirs.
+Scratchboard illustration (Thomas Nason, Michael McCurdy), Charles Keene's night interiors,
+architectural cutaway drawings.
 
 ## Traps
 
-A cute Borrowers scene. The gods are only felt in the grain.
+Little figures or eyes. The gods are only their roads.

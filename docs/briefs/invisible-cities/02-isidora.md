@@ -2,9 +2,9 @@
 
 - **Feeling in one line:** arriving, in old age, at the city you dreamed of when young, and finding your place on the old men's wall.
 - **Size:** 1600x2560 (tall)
-- **Medium:** silverpoint on a prepared ground, with an invented tarnish pass
-- **Hands to shelve:** `three_chalk.md` (the paper as middle value)
-- **Invented medium:** yes, accelerated tarnish (declare in MEDIUM.md)
+- **Medium:** chiaroscuro woodcut: a black key block over two tone blocks, warm grey and pale ochre
+- **Hands to shelve:** `woodblock.md`
+- **Invented medium:** no
 - **Anchor:** "Desires are already memories."
 
 ## The feeling
@@ -30,21 +30,20 @@ The women, the cockfight, any old man's face. The wall can be empty: the seat is
 
 ## Medium and passes
 
-Silverpoint can't be erased and tarnishes from grey to warm brown over years. Make the age part of
-the medium: strokes laid early tarnish more than strokes laid late, so the far, desired city is the
-oldest and brownest drawing on the sheet and the wall in front is fresh and grey.
+A chiaroscuro woodcut builds the picture from a few flat tones and a black line block. The paper
+cut clear of every block is the highlight. Put the far, dreamed city in the pale tone only, faint
+and complete, and the wall in front in the full black line: the desire is drawn in light, the
+present in ink.
 
-1. `ground`: bone-white or pale warm ground, brushed in thin coats with visible streaks.
-2. `stylus` (repeatable): fine parallel strokes; tone builds only by hatching, never by pressure.
-3. `tarnish`: invented. Each stroke darkens toward brown by its age in the stroke order.
-4. `heighten`: a few touches of white on the shells and the worn stone.
+1. `tone_light`: pale ochre block over the far city and the sky.
+2. `tone_mid`: warm grey block for the square and the wall's body.
+3. `key`: the black line block: the wall's worn stones, the shell-crusted stair, the window frame.
+4. `clear`: paper left untouched on the shells and the seat worn smooth.
 
 ## Study folder
 
-Renaissance silverpoint and metalpoint studies (Leonardo, Dürer, Holbein), architectural metalpoint,
-shell drawings.
+Ugo da Carpi's and Hendrick Goltzius's chiaroscuro woodcuts, Burgkmair's tone-block prints.
 
 ## Traps
 
-Sepia filters and fake aging spots read as digital antique. The tarnish follows stroke order and
-nothing else.
+Smooth gradients. Every tone is a flat block with a cut edge.

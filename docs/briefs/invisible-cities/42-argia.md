@@ -2,7 +2,7 @@
 
 - **Feeling in one line:** a city with earth where its air should be, felt only as a door slamming under your ear at night.
 - **Size:** 1600x2560 (tall)
-- **Medium:** sgraffito: layered coloured plasters or clays, the city scratched out of them
+- **Medium:** cut paper in layers, earth tones, the rooms as cut-out voids filled back with soil-coloured paper
 - **Hands to shelve:** none
 - **Invented medium:** no
 - **Anchor:** "on every stair another stairway is set in negative"
@@ -30,18 +30,21 @@ Bodies and figures. Any open, lit space.
 
 ## Medium and passes
 
-Sgraffito lays several coloured layers and scratches through them, so a line's colour depends on
-how deep it cuts. The city appears only where the surface is wounded.
+Cut paper builds the section from flat stacked sheets, each with a crisp knife edge and a thin
+cast shadow on the one below. The stairs and their negative casts are the same shape cut twice:
+once as a stair, once as its hollow in the layer above.
 
-1. `layer` (repeatable): ochre, umber, grey-green, black clay, each its own thickness.
-2. `scratch` (repeatable): tools of different widths cutting to different depths.
-3. `crumble`: edges of cuts breaking, grains fallen.
+1. `strata` (repeatable): one sheet per earth layer, darker going down, with a wavering cut edge.
+2. `rooms`: rooms and stairs cut out of the strata and backed with slightly different earth paper.
+3. `roots`: thin cut strips threading through the layers.
+4. `shadow`: a small, consistent drop shadow under every cut edge.
+5. `sky`: a thin band of night paper and grass at the top, empty.
 
 ## Study folder
 
-Italian and Swiss sgraffito facades, geological sections, soil profiles, archaeological trench
-drawings.
+Matisse's cut-outs for colour, Kara Walker's and Lotte Reiniger's silhouettes for edges, geological
+section drawings.
 
 ## Traps
 
-A cutaway cartoon of an underground house. It is matter, heavy and dark, with the city in the cuts.
+A cartoon ant farm. No figures, no lit rooms; the city is solid.

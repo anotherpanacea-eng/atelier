@@ -1,0 +1,612 @@
+{
+ "judge": "owner",
+ "kind": "human",
+ "round": "freehand-2026-12-10",
+ "method": "blind pairwise, same-city pairs, Bradley-Terry Elo",
+ "arms": {
+  "js-full": {
+   "label": "JS, full packet",
+   "lang": "js",
+   "brief": "full",
+   "effort": "default",
+   "process": "one-shot"
+  },
+  "py-full": {
+   "label": "Python, full packet",
+   "lang": "py",
+   "brief": "full",
+   "effort": "default",
+   "process": "one-shot"
+  },
+  "js-light": {
+   "label": "JS, light brief",
+   "lang": "js",
+   "brief": "light",
+   "effort": "default",
+   "process": "one-shot"
+  },
+  "py-light": {
+   "label": "Python, light brief",
+   "lang": "py",
+   "brief": "light",
+   "effort": "default",
+   "process": "one-shot"
+  },
+  "js-light-passes": {
+   "label": "JS, light brief with passes",
+   "lang": "js",
+   "brief": "light",
+   "effort": "default",
+   "process": "passes"
+  },
+  "rev-free": {
+   "label": "JS light, free revision",
+   "lang": "js",
+   "brief": "light",
+   "effort": "default",
+   "process": "rev-free"
+  },
+  "rev-passes": {
+   "label": "JS light, revised in passes",
+   "lang": "js",
+   "brief": "light",
+   "effort": "default",
+   "process": "rev-passes"
+  },
+  "bench": {
+   "label": "CalvinoBench Fable (Python, full)",
+   "lang": "py",
+   "brief": "full",
+   "effort": "default",
+   "process": "bench"
+  },
+  "max-js-full": {
+   "label": "Max, JS, full packet",
+   "lang": "js",
+   "brief": "full",
+   "effort": "max",
+   "process": "one-shot"
+  },
+  "max-py-full": {
+   "label": "Max, Python, full packet",
+   "lang": "py",
+   "brief": "full",
+   "effort": "max",
+   "process": "one-shot"
+  },
+  "max-js-light": {
+   "label": "Max, JS, light brief",
+   "lang": "js",
+   "brief": "light",
+   "effort": "max",
+   "process": "one-shot"
+  },
+  "max-py-light": {
+   "label": "Max, Python, light brief",
+   "lang": "py",
+   "brief": "light",
+   "effort": "max",
+   "process": "one-shot"
+  }
+ },
+ "pairs": [
+  {
+   "pair": "w01",
+   "city": "leonia",
+   "A": "js-full",
+   "B": "bench",
+   "pick": "js-full"
+  },
+  {
+   "pair": "w02",
+   "city": "zoe",
+   "A": "max-js-full",
+   "B": "bench",
+   "pick": "max-js-full"
+  },
+  {
+   "pair": "w03",
+   "city": "zoe",
+   "A": "max-py-light",
+   "B": "max-js-full",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w04",
+   "city": "procopia",
+   "A": "max-js-light",
+   "B": "max-py-full",
+   "pick": "max-js-light"
+  },
+  {
+   "pair": "w05",
+   "city": "irene",
+   "A": "py-full",
+   "B": "bench",
+   "pick": "bench"
+  },
+  {
+   "pair": "w06",
+   "city": "zoe",
+   "A": "bench",
+   "B": "max-py-light",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w07",
+   "city": "hypatia",
+   "A": "max-js-full",
+   "B": "max-py-full",
+   "pick": "max-py-full"
+  },
+  {
+   "pair": "w08",
+   "city": "tamara",
+   "A": "js-light-passes",
+   "B": "js-light",
+   "pick": "js-light-passes"
+  },
+  {
+   "pair": "w09",
+   "city": "zoe",
+   "A": "max-py-full",
+   "B": "max-js-light",
+   "pick": "max-js-light"
+  },
+  {
+   "pair": "w10",
+   "city": "hypatia",
+   "A": "max-js-light",
+   "B": "max-py-full",
+   "pick": "max-js-light"
+  },
+  {
+   "pair": "w11",
+   "city": "valdrada",
+   "A": "js-full",
+   "B": "js-light-passes",
+   "pick": "js-light-passes"
+  },
+  {
+   "pair": "w12",
+   "city": "tamara",
+   "A": "bench",
+   "B": "js-light-passes",
+   "pick": "js-light-passes"
+  },
+  {
+   "pair": "w13",
+   "city": "tamara",
+   "A": "js-light",
+   "B": "js-full",
+   "pick": "js-full"
+  },
+  {
+   "pair": "w14",
+   "city": "leonia",
+   "A": "py-full",
+   "B": "js-full",
+   "pick": "js-full"
+  },
+  {
+   "pair": "w15",
+   "city": "hypatia",
+   "A": "max-py-full",
+   "B": "max-py-light",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w16",
+   "city": "tamara",
+   "A": "js-full",
+   "B": "rev-free",
+   "pick": "rev-free"
+  },
+  {
+   "pair": "w17",
+   "city": "tamara",
+   "A": "js-full",
+   "B": "py-light",
+   "pick": "js-full"
+  },
+  {
+   "pair": "w18",
+   "city": "zoe",
+   "A": "max-js-light",
+   "B": "max-js-full",
+   "pick": "max-js-light"
+  },
+  {
+   "pair": "w19",
+   "city": "zoe",
+   "A": "max-py-full",
+   "B": "max-py-light",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w20",
+   "city": "hypatia",
+   "A": "max-py-light",
+   "B": "max-js-light",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w21",
+   "city": "tamara",
+   "A": "py-light",
+   "B": "bench",
+   "pick": "bench"
+  },
+  {
+   "pair": "w22",
+   "city": "irene",
+   "A": "js-full",
+   "B": "py-full",
+   "pick": "tie"
+  },
+  {
+   "pair": "w23",
+   "city": "valdrada",
+   "A": "js-full",
+   "B": "py-light",
+   "pick": "py-light"
+  },
+  {
+   "pair": "w24",
+   "city": "tamara",
+   "A": "py-full",
+   "B": "py-light",
+   "pick": "py-full"
+  },
+  {
+   "pair": "w25",
+   "city": "procopia",
+   "A": "max-js-light",
+   "B": "bench",
+   "pick": "max-js-light"
+  },
+  {
+   "pair": "w26",
+   "city": "tamara",
+   "A": "bench",
+   "B": "js-full",
+   "pick": "tie"
+  },
+  {
+   "pair": "w27",
+   "city": "tamara",
+   "A": "js-light-passes",
+   "B": "rev-free",
+   "pick": "rev-free"
+  },
+  {
+   "pair": "w28",
+   "city": "tamara",
+   "A": "py-light",
+   "B": "js-light",
+   "pick": "js-light"
+  },
+  {
+   "pair": "w29",
+   "city": "tamara",
+   "A": "js-light-passes",
+   "B": "py-light",
+   "pick": "js-light-passes"
+  },
+  {
+   "pair": "w30",
+   "city": "tamara",
+   "A": "rev-passes",
+   "B": "py-light",
+   "pick": "rev-passes"
+  },
+  {
+   "pair": "w31",
+   "city": "tamara",
+   "A": "js-light-passes",
+   "B": "py-full",
+   "pick": "js-light-passes"
+  },
+  {
+   "pair": "w32",
+   "city": "procopia",
+   "A": "bench",
+   "B": "max-js-full",
+   "pick": "bench"
+  },
+  {
+   "pair": "w33",
+   "city": "procopia",
+   "A": "max-py-full",
+   "B": "max-js-full",
+   "pick": "max-js-full"
+  },
+  {
+   "pair": "w34",
+   "city": "valdrada",
+   "A": "py-full",
+   "B": "js-full",
+   "pick": "js-full"
+  },
+  {
+   "pair": "w35",
+   "city": "tamara",
+   "A": "js-light",
+   "B": "rev-free",
+   "pick": "rev-free"
+  },
+  {
+   "pair": "w36",
+   "city": "tamara",
+   "A": "rev-free",
+   "B": "py-light",
+   "pick": "py-light"
+  },
+  {
+   "pair": "w37",
+   "city": "tamara",
+   "A": "bench",
+   "B": "rev-passes",
+   "pick": "rev-passes"
+  },
+  {
+   "pair": "w38",
+   "city": "tamara",
+   "A": "rev-passes",
+   "B": "rev-free",
+   "pick": "rev-free"
+  },
+  {
+   "pair": "w39",
+   "city": "valdrada",
+   "A": "js-full",
+   "B": "js-light",
+   "pick": "js-light"
+  },
+  {
+   "pair": "w40",
+   "city": "hypatia",
+   "A": "max-js-light",
+   "B": "max-js-full",
+   "pick": "max-js-light"
+  },
+  {
+   "pair": "w41",
+   "city": "procopia",
+   "A": "max-js-light",
+   "B": "max-py-light",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w42",
+   "city": "valdrada",
+   "A": "js-light",
+   "B": "py-full",
+   "pick": "js-light"
+  },
+  {
+   "pair": "w43",
+   "city": "tamara",
+   "A": "rev-passes",
+   "B": "js-light",
+   "pick": "rev-passes"
+  },
+  {
+   "pair": "w44",
+   "city": "tamara",
+   "A": "js-light",
+   "B": "py-full",
+   "pick": "js-light"
+  },
+  {
+   "pair": "w45",
+   "city": "hypatia",
+   "A": "bench",
+   "B": "max-py-full",
+   "pick": "bench"
+  },
+  {
+   "pair": "w46",
+   "city": "tamara",
+   "A": "rev-free",
+   "B": "py-full",
+   "pick": "rev-free"
+  },
+  {
+   "pair": "w47",
+   "city": "hypatia",
+   "A": "max-py-light",
+   "B": "bench",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w48",
+   "city": "tamara",
+   "A": "bench",
+   "B": "rev-free",
+   "pick": "rev-free"
+  },
+  {
+   "pair": "w49",
+   "city": "tamara",
+   "A": "rev-passes",
+   "B": "py-full",
+   "pick": "rev-passes"
+  },
+  {
+   "pair": "w50",
+   "city": "hypatia",
+   "A": "max-js-full",
+   "B": "max-py-light",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w51",
+   "city": "irene",
+   "A": "js-full",
+   "B": "bench",
+   "pick": "bench"
+  },
+  {
+   "pair": "w52",
+   "city": "valdrada",
+   "A": "py-light",
+   "B": "js-light",
+   "pick": "py-light"
+  },
+  {
+   "pair": "w53",
+   "city": "tamara",
+   "A": "js-light-passes",
+   "B": "js-full",
+   "pick": "js-light-passes"
+  },
+  {
+   "pair": "w54",
+   "city": "zoe",
+   "A": "bench",
+   "B": "max-js-light",
+   "pick": "max-js-light"
+  },
+  {
+   "pair": "w55",
+   "city": "procopia",
+   "A": "max-js-full",
+   "B": "max-py-light",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w56",
+   "city": "valdrada",
+   "A": "py-light",
+   "B": "js-light-passes",
+   "pick": "py-light"
+  },
+  {
+   "pair": "w57",
+   "city": "procopia",
+   "A": "bench",
+   "B": "max-py-light",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w58",
+   "city": "procopia",
+   "A": "max-js-full",
+   "B": "max-js-light",
+   "pick": "max-js-light"
+  },
+  {
+   "pair": "w59",
+   "city": "tamara",
+   "A": "py-full",
+   "B": "js-full",
+   "pick": "py-full"
+  },
+  {
+   "pair": "w60",
+   "city": "valdrada",
+   "A": "js-light-passes",
+   "B": "py-full",
+   "pick": "js-light-passes"
+  },
+  {
+   "pair": "w61",
+   "city": "zoe",
+   "A": "max-py-light",
+   "B": "max-js-light",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w62",
+   "city": "zoe",
+   "A": "max-py-full",
+   "B": "max-js-full",
+   "pick": "max-js-full"
+  },
+  {
+   "pair": "w63",
+   "city": "hypatia",
+   "A": "bench",
+   "B": "max-js-light",
+   "pick": "max-js-light"
+  },
+  {
+   "pair": "w64",
+   "city": "tamara",
+   "A": "js-light-passes",
+   "B": "rev-passes",
+   "pick": "rev-passes"
+  },
+  {
+   "pair": "w65",
+   "city": "tamara",
+   "A": "bench",
+   "B": "js-light",
+   "pick": "js-light"
+  },
+  {
+   "pair": "w66",
+   "city": "valdrada",
+   "A": "py-light",
+   "B": "py-full",
+   "pick": "py-light"
+  },
+  {
+   "pair": "w67",
+   "city": "tamara",
+   "A": "js-full",
+   "B": "rev-passes",
+   "pick": "rev-passes"
+  },
+  {
+   "pair": "w68",
+   "city": "tamara",
+   "A": "bench",
+   "B": "py-full",
+   "pick": "tie"
+  },
+  {
+   "pair": "w69",
+   "city": "hypatia",
+   "A": "bench",
+   "B": "max-js-full",
+   "pick": "bench"
+  },
+  {
+   "pair": "w70",
+   "city": "procopia",
+   "A": "max-py-full",
+   "B": "max-py-light",
+   "pick": "max-py-light"
+  },
+  {
+   "pair": "w71",
+   "city": "valdrada",
+   "A": "js-light-passes",
+   "B": "js-light",
+   "pick": "js-light"
+  },
+  {
+   "pair": "w72",
+   "city": "zoe",
+   "A": "max-py-full",
+   "B": "bench",
+   "pick": "max-py-full"
+  },
+  {
+   "pair": "w73",
+   "city": "procopia",
+   "A": "bench",
+   "B": "max-py-full",
+   "pick": "bench"
+  },
+  {
+   "pair": "w74",
+   "city": "leonia",
+   "A": "py-full",
+   "B": "bench",
+   "pick": "bench"
+  }
+ ]
+}

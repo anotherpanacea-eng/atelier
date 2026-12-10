@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a city whose past lives in its measurements, like the lines of a hand.
 - **Size:** 1600x2560 (tall)
-- **Medium:** drypoint and etching on copper, printed with plate tone
-- **Hands to shelve:** `intaglio.md` (PR #48), `docs/method/plate-states.md` (PR #48)
+- **Medium:** pen and ink measured drawing: an architect's elevation and section, with dimension lines
+- **Hands to shelve:** none
 - **Invented medium:** no
 - **Anchor:** "contains it like the lines of a hand"
 
@@ -30,20 +30,21 @@ The hanging, the leap, the cat, the gunboat. The marks stand where things happen
 
 ## Medium and passes
 
-Drypoint's burr gives a soft, furred line that wears with each pull; etched line stays crisp. Use
-etching for the architecture and drypoint for the scratches of use, so the history literally sits
-on top of the structure.
+A measured drawing records the street as a surveyor would: ruled ink line of even weight, hatching
+for section cuts, and dimension lines with arrowheads and tick marks between every lamppost, step
+and window. The past is in the measurements; the dimensions themselves carry the memory.
 
-1. `etch`: the architecture, one bite.
-2. `rebite`: deepen the shadow side of the street.
-3. `drypoint` (repeatable): scratches, dents and scrolls on rails, grilles and steps.
-4. `burnish`: clear a little light down the stair.
-5. `pull`: with plate tone left in the wipe.
+1. `rule`: the stairs, railing, lamppost and window in ruled line, one weight.
+2. `section`: hatching where the drawing cuts through stone.
+3. `dims` (repeatable): dimension lines, extension lines and ticks; no numbers, only short marks.
+4. `wear`: small freehand notes of dents and scratches on the iron and stone.
+5. `nets`: the dock and drying nets, the one freehand passage.
 
 ## Study folder
 
-Piranesi's Vedute, Meryon's Paris etchings, Whistler's Venice drypoints, worn-state impressions.
+Measured drawings from architectural surveys, Letarouilly's elevations of Rome, Piranesi's
+plan plates for the line weight.
 
 ## Traps
 
-Picturesque old-town charm. The plate should feel used and worn.
+A blueprint look or a technical font. No lettering; ink on cream paper.

@@ -1,9 +1,9 @@
 # 25. Aglaura (Cities and names 1)
 
-- **Feeling in one line:** a dull real city behind its famous reputation, with a glimpse of something rare that has no words.
+- **Feeling in one line:** a famous city's travel-poster reputation, with one real, unnameable patch it can't account for.
 - **Size:** 2400x1350 (wide)
-- **Medium:** oil, thin and nearly monochrome, after Hammershøi's greys
-- **Hands to shelve:** `brush` (oil), `backlit_oil.md` (PR #53) for glaze habits
+- **Medium:** colour lithograph travel poster in five flat inks plus one accent ink, without lettering
+- **Hands to shelve:** `flat_gouache.md` for flat edges
 - **Invented medium:** no
 - **Anchor:** "the city that exists on its site, exists less"
 
@@ -20,30 +20,30 @@ Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- A plain street, grey-ochre walls, ordinary doors, flat light.
-- At one point along it, at one hour, a patch where light or colour does something you can't name:
-  an odd hue that belongs to nothing else in the picture.
+- A plain street made grand by the poster's composition: strong diagonals, big flat sky.
+- Ordinary doors and walls dressed in the poster's few inks.
+- Somewhere unremarkable, a patch in a sixth colour that the design does not frame.
 
 ## Leave out
 
-Monuments, people, anything that makes the city charming. The strange patch must not be a lit
-window, sunset or glow.
+Monuments, people, lettering. The strange patch must not be a lit window, sunset or glow.
 
 ## Medium and passes
 
-Thin oil in close greys lets one foreign colour count. Put it on late as a glaze so it sits inside
-the grey world.
+A travel poster is the city's reputation printed: five flat inks, clean edges, a bold composition
+that tells you what to admire. Paint Aglaura's ordinary street as that poster, and leave one place
+the five inks can't reach: a small patch in a sixth colour that belongs to nothing else in the
+picture, and that the poster's design doesn't point at.
 
-1. `tone_ground`: warm grey.
-2. `block_in`: the street in close grey values, thin, brush marks visible.
-3. `dry`.
-4. `glaze`: the one patch, a colour not used anywhere else.
-5. `scumble`: grey dragged over its edges so it is hard to locate.
+1. `keyline`: the street, walls and doors in the poster's crisp shapes.
+2. `inks` (repeatable): five flat colours, the street made handsome.
+3. `sixth`: one patch, off-centre, in a colour none of the others suggests.
 
 ## Study folder
 
-Hammershøi's interiors and street views, Morandi's still lifes, Corot's small Italian oil sketches.
+1930s railway and travel posters (Cassandre, Tom Purvis, Roger Broders), Hammershøi's street views
+for the plainness underneath.
 
 ## Traps
 
-A spotlight or a magic glow. The rare thing is a colour that seems wrong, with no light source.
+A glow or spotlight on the strange patch. It is only a colour, and the poster ignores it.
