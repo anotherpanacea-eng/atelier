@@ -430,7 +430,7 @@ def rerun(script: Path, outputs, files, timeout=3600, args=()) -> dict:
     compare each output's pixels with the original."""
     root = Path(script).absolute().parent
     originals = [(root / out).resolve() for out in outputs]
-    relatives = [original.relative_to(root) for original in originals]
+    relatives = [original.relative_to(root.resolve()) for original in originals]
     result = {"outputs": {}, "returncode": None}
     with tempfile.TemporaryDirectory(prefix="atelier-provenance-") as tmp:
         for rel, data in files.items():
@@ -501,12 +501,14 @@ def check(script, outputs, timeout=3600, ledger=None) -> dict:
             report["ledger_error"] = "a ledger replays one output: give exactly one --output"
             return report
         recorded = json.loads(Path(ledger).read_text(encoding="utf-8"))
-        args = [*passes.args_from_ledger(recorded), "--out", outputs[0]]
+        root = script.absolute().parent
+        out_rel = (root / outputs[0]).resolve().relative_to(root.resolve()).as_posix()
+        args = [*passes.args_from_ledger(recorded), "--out", out_rel]
     result = rerun(script, outputs, files, timeout=timeout, args=args)
     report["rerun"] = result
     if recorded is not None:
         from atelier.method import passes
-        fresh = (result.get("ledgers") or {}).get(Path(outputs[0]).as_posix())
+        fresh = (result.get("ledgers") or {}).get(out_rel)
         report["first_differing_pass"] = (passes.first_difference(recorded, fresh)
                                           if fresh else "(no ledger written on rerun)")
     report["reproduced"] = (result["returncode"] == 0 and bool(outputs)

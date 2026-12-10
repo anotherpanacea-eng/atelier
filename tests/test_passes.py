@@ -165,6 +165,17 @@ class ProvenanceLedgerTest(unittest.TestCase):
             self.assertEqual(report["verdict"], "pass")
             self.assertIsNone(report["first_differing_pass"])
 
+    def test_an_absolute_output_path_reruns_in_the_scratch_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = painter(Path(tmp) / "p")
+            out = script.parent / "k.png"
+            passes.run(script, out, ["--seed", "b=5"])
+            before = out.stat().st_mtime_ns
+            report = provenance.check(script, [str(out)], ledger=script.parent / "k.passes.json")
+            self.assertEqual(report["verdict"], "pass")
+            self.assertIsNone(report["first_differing_pass"])
+            self.assertEqual(out.stat().st_mtime_ns, before)
+
     def test_a_planted_mismatch_names_the_first_differing_pass(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = painter(Path(tmp) / "p")
