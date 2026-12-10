@@ -37,8 +37,8 @@ register. Two inks only. Print the few points and routes an inhabitant still see
 paper stand for all the wonders they no longer notice.
 
 1. `blue`: the routes: a stair, a bench, a doorway, a few lines of arcade, drawn as flat shapes.
-2. `pink`: patches of sun on those same places, offset a little from the blue.
-3. `overlap`: where the two inks overprint, a third colour: one arcade, warmer than the rest.
+2. `pink`: patches of sun on those same places, offset a little from the blue. Let the two inks
+   overprint at one arcade for a warmer third colour.
 
 ## Study folder
 

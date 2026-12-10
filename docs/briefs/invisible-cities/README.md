@@ -2,7 +2,7 @@
 
 Fifty-five feeling briefs, one for each city in Italo Calvino's *Invisible Cities* (1972; William
 Weaver's English translation, 1974), in the book's order. Each names a medium and, where one fits,
-a hand to shelve in the study folder. None has been painted yet.
+a hand to shelve in the study folder. The current briefs include revisions from round-one judging.
 
 ## How to use a brief
 
@@ -14,10 +14,11 @@ Each file is the middle of a packet. To hand one to a painter:
    under the template's "The feeling". The menu stays a menu: the painter chooses.
 3. Put **Medium and passes** in the packet as the medium. Where the brief says *Invented medium:
    yes*, add the line "Invented media are allowed" and ask for a `MEDIUM.md` first, as
-   the medium-passes spec (PR #50) describes. Elsewhere,
+   the [medium-passes spec](../../specs/medium-passes.md) describes. Elsewhere,
    real media only.
-4. Build the study folder the brief names, outside this repo, and shelve the listed hands with
-   `python -m atelier.method.shelf`. Leave `linen_oil` off the shelf for any night or rain picture.
+4. Build the study folder the brief names, outside this repo. If the brief names hands, pass their
+   names without extensions to `python -m atelier.method.shelf STUDY_DIR HAND [HAND ...]`. If it
+   names none, skip this step. Leave `linen_oil` off the shelf for any night or rain picture.
 5. Add the template's rules unchanged. **Traps** become the packet's first lessons.
 
 ## Rules for the whole set
@@ -38,15 +39,14 @@ Each file is the middle of a packet. To hand one to a painter:
 ## Hands named here
 
 On `main`: `woodblock`, `water`, `glass`, `pastel`, `three_chalk`, `brush`, `landscape_glaze`,
-`linen_oil`. In open PRs: `toned_ink` (#49), `intaglio` and plate states (#48), `flat_gouache`
-(#51), `oil_pastel` (#52), `backlit_oil` (#53), and the passes spec (#50). Most media in this set
+`linen_oil`, `toned_ink`, `intaglio`, `flat_gouache`, `oil_pastel` and `backlit_oil`. Most media in this set
 have no hand yet; the painter writes its own from the study folder.
 
 ## The cities
 
 | # | City | Group | Feeling | Medium | Hands | Invented |
 |---|---|---|---|---|---|---|
-| 1 | [Diomira](01-diomira.md) | Cities and memory 1 | envy of other people's certainty that they were happy once, on an evening exactly like this one | colour woodblock | woodblock |  |
+| 1 | [Diomira](01-diomira.md) | Cities and memory 1 | envy of other people's certainty that they were happy once, on an evening exactly like this one | colour woodblock | woodblock, water (optional) |  |
 | 2 | [Isidora](02-isidora.md) | Cities and memory 2 | arriving, in old age, at the city you dreamed of when young, and finding your place on the old men's wall | chiaroscuro woodcut | woodblock |  |
 | 3 | [Dorothea](03-dorothea.md) | Cities and desire 1 | one morning in youth that opened every road you have taken since | colour woodblock | woodblock |  |
 | 4 | [Zaira](04-zaira.md) | Cities and memory 3 | a city whose past lives in its measurements, like the lines of a hand | pen-and-ink measured drawing | - |  |
@@ -103,18 +103,20 @@ have no hand yet; the painter writes its own from the study folder.
 | 55 | [Berenice](55-berenice.md) | Hidden cities 5 | just and unjust cities folded inside each other, every future already present now | aging oil, pentimenti | brush, backlit_oil | yes |
 ## By medium family
 
-Round one's owner judging (2026-12-10) found that code painters do their best work in flat,
-graphic media and their worst in media that live on faint tone and physical accident. Fourteen
-briefs were rewritten after it: ten moved to a graphic medium, and four (Aglaura, Ersilia,
-Leandra, Zemrude) also got a new angle. See `docs/method/media-that-suit-code.md`.
+In round-one judging (2026-12-10), flat, graphic treatments tended to read more clearly than
+treatments that depended on faint tone and physical accident. Fourteen briefs changed medium.
+Four of those also got a new angle (Aglaura, Ersilia, Leandra and Zemrude).
+See [Media that suit code](../../method/media-that-suit-code.md).
 
 - **Intaglio** (copper, plate states): Zora (worn engraving), Valdrada (mezzotint), Adelma
   (aquatint).
-- **Relief and stencil prints:** Diomira (colour woodblock), Isidora (chiaroscuro woodcut),
+- **Relief prints:** Diomira (colour woodblock), Isidora (chiaroscuro woodcut),
   Dorothea, Eutropia (woodblock), Olinda (wood engraving), Theodora (woodcut), Cecilia (reduction
   linocut), Ersilia (linocut), Eusapia (relief engraving), Zirma (block print on cloth), Zoe
-  (block print on paper), Maurilia, Olivia (pochoir), Trude, Zemrude (screenprint), Phyllis
-  (risograph), Sophronia, Aglaura (lithograph), Andria, Thekla (cyanotype).
+  (block print on paper).
+- **Stencil prints:** Maurilia, Olivia (pochoir), Trude, Zemrude (screenprint), Phyllis (risograph).
+- **Lithographs:** Sophronia, Aglaura.
+- **Photographic prints:** Andria, Thekla (cyanotype).
 - **Oil:** Fedora, Hypatia, Baucis, Clarice, Leonia, Berenice.
 - **Water media:** Despina, Armilla (watercolour); Octavia (ink wash); Zenobia (reed pen and
   wash); Esmeralda (drawing inks); Chloe (distemper); Beersheba (tempera on gold); Raissa

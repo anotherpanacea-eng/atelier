@@ -2,7 +2,7 @@
 
 - **Feeling in one line:** a plain crossed by the abandoned webs of cities whose people left to weave them again.
 - **Size:** 2400x1350 (wide)
-- **Medium:** linocut, black on cream: the plain carved away, the strings left standing as white lines
+- **Medium:** linocut, black on cream, with strings gouged into the block to print as pale lines
 - **Hands to shelve:** `woodblock.md` for how a relief edge behaves
 - **Invented medium:** no
 - **Anchor:** "spiderwebs of intricate relationships seeking a form"

@@ -31,13 +31,13 @@ Workers, finished buildings.
 
 A cyanotype turns Prussian blue wherever light reaches and stays white wherever something blocks it.
 The scaffolds and cranes are the shapes laid on the paper, so they print white against the blue,
-and the stars are pinholes of white in a field left exposed longest and darkest.
+and the stars are tiny points masked out of the darkest blue.
 
 1. `coat`: brushed sensitiser, with streaky edges left at the margins.
 2. `mask` (repeatable): scaffold, crane, ladder and rope shapes laid on, hard where they touched the
    paper, soft where they lifted.
-3. `expose`: deep blue everywhere uncovered, darker at the top.
-4. `stars`: small white points scraped or masked, a great many.
+3. `star_masks`: many tiny opaque dots laid over the sky before exposure.
+4. `expose`: deep blue everywhere uncovered, darker at the top.
 
 ## Study folder
 

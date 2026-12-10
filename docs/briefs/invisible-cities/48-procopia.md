@@ -36,13 +36,13 @@ Faces. People are seen from behind, from far off, or as crowns of heads and hats
 
 ## Medium and passes
 
-Flat gouache suits flat faces: each a few pulls of one colour, ends square. Variation comes from
-the bristles; there is no shading.
+Paint hats, shoulders and the backs of heads in a few flat pulls of colour with square ends.
+Variation comes from the bristles. Keep the forms unshaded.
 
 1. `wash`.
 2. `block_in`: the landscape, far to near.
-3. `overpaint` (repeatable): faces, each its own disc, overlapping.
-4. `details`: smiles, freckles, hands.
+3. `overpaint` (repeatable): hats, backs and shoulders overlapping in flat shapes.
+4. `details`: a few hatbands, coat seams and hands.
 5. `frame`: the window and curtain edge.
 
 ## Study folder

@@ -35,10 +35,11 @@ A reduction linocut cuts one block between printings, so every colour sits under
 repeated houses come out with the same carved marks, row after row. The grass stays the first,
 palest colour and survives only on the traffic island.
 
-1. `green`: the whole block printed pale green: grass everywhere, before the city.
-2. `brick`: after cutting away the island, the houses and road in brick.
-3. `black`: final state: windows, doorways, the goats' legs, the gutter edges.
-4. `clear`: the paper white of a few windows and the scattered rubbish.
+1. `clear`: cut away the paper-white windows and scraps of rubbish before the first pull.
+2. `green`: print the remaining block in pale green.
+3. `brick`: cut away the island to preserve its green, then print the houses and road in brick.
+4. `black`: cut away what should stay brick and print the remaining windows, doorways,
+   goats' legs and gutter edges in near-black.
 
 ## Study folder
 

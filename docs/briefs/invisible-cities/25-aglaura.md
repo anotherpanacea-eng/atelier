@@ -2,7 +2,7 @@
 
 - **Feeling in one line:** a famous city's travel-poster reputation, with one real, unnameable patch it can't account for.
 - **Size:** 2400x1350 (wide)
-- **Medium:** colour lithograph travel poster in five flat inks, without lettering
+- **Medium:** colour lithograph travel poster in five flat inks plus one accent ink, without lettering
 - **Hands to shelve:** `flat_gouache.md` for flat edges
 - **Invented medium:** no
 - **Anchor:** "the city that exists on its site, exists less"

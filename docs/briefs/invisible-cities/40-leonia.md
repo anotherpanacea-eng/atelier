@@ -41,11 +41,11 @@ light breaking through cloud. Write the palette in, as `scenes.md` warns.
 
 1. `tone_ground`: warm ochre.
 2. `underpainting`: values in umber.
-3. `block_in`: sky, far mountains, valley, near slope.
+3. `block_in`: sky, city and rubbish range in the order the chosen view calls for, far to near.
 4. `dry`.
 5. `glaze` (repeatable): amber haze in the distance, deep umber near.
 6. `scumble`: the light through cloud.
-7. `accents`: small bright objects in the near heaps.
+7. `accents`: small bright objects wherever the discards are close enough to resolve.
 
 ## Study folder
 

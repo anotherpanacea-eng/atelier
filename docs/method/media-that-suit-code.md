@@ -1,7 +1,8 @@
 # Media that suit code
 
-Round one of CalvinoBench (55 cities, three painters, owner judging blind, 2026-12-10) showed a
-pattern that held across every painter, so it is about the medium, not the hand.
+In CalvinoBench's first round (55 cities, three painters, owner judging blind, 2026-12-10),
+graphic treatments tended to read more clearly across painters. Each city had its own subject
+and brief, so the judging reflects how the medium, composition and painter worked together.
 
 ## What worked
 
@@ -24,11 +25,11 @@ a program has to simulate all of that, and the simulation is where the picture d
 - **When writing a brief**, prefer a medium whose look comes from shapes and edges. If the feeling
   needs faintness or decay, get it from composition and colour inside a graphic medium (a pale tone
   block, mostly blank paper in two inks) rather than from a simulated material.
-- **A texture-and-accident medium needs a hand note first.** Don't commission one in a one-shot
-  packet until a hand under `atelier/hands/` has shown it can carry a picture.
-- **A dull picture can be the brief's fault.** Four round-one briefs failed on their angle, not
-  their medium: a plain street, a pale plain, a dim hallway, a gutter. Give the painter something
-  to design: a strong viewpoint, a cutaway, a split sheet, a poster.
+- **For a medium that depends on texture or accident**, try a small study first. If it works,
+  carry the lesson into the brief or use an existing hand that captures how the material behaves.
+- **A dull picture can be the brief's fault.** Four round-one briefs changed both angle and
+  medium. The earlier angles were a plain street, a pale plain, a dim hallway and a gutter.
+  Give the painter something to design: a strong viewpoint, a cutaway, a split sheet, a poster.
 
 ## The bar: a place you could stand in
 

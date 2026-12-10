@@ -34,9 +34,9 @@ in bright, clean colours (the upper city remembered), and the rest of the sheet 
 crowded with gutter detail. A drainpipe runs between the two, and the colours do not cross it.
 
 1. `upper` (repeatable): sky, sill, curtain and a fountain's spray in four bright flat colours.
-2. `greys` (repeatable): cobbles, grille, wastepaper and fish scales in three greys.
+2. `greys` (repeatable): cobbles, grille, wastepaper and fish scales in three greys. Shift the
+   grey screens slightly at printing so a few edges double.
 3. `black`: the gutter, the drainpipe, the cracks between cobbles.
-4. `misregister`: the greys a little out of register, so edges double.
 
 ## Study folder
 
