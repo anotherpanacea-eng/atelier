@@ -160,7 +160,7 @@ itself 18. Pairs of judges agreed on 35 to 41 of the 55 cities. Opus's rating re
 cities and means little. Two Claude judges against one each from the other families still
 tilts the pool, and the owner's blind vote is the human board.
 
-**First human board.** The owner judged all 55 rows blind ([votes](round-1/votes-joshua.json)):
+**First human board.** The owner judged all 55 rows blind ([votes](round-1/votes-owner.json)):
 Fable won 39, Sol 7, Opus 1, and 8 were ties.
 
 | Painter | Owner's Elo |

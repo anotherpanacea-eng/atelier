@@ -76,10 +76,10 @@ def test_human_and_auto_votes_share_one_format(tmp_path):
     key = {"zoe": {"A": "ann", "B": "bob", "C": "cy"}}
     auto = tmp_path / "neon.json"
     auto.write_text('{"judge": "neon", "kind": "auto", "votes": {"zoe": "C"}}')
-    human = tmp_path / "joshua.json"
+    human = tmp_path / "owner.json"
     human.write_text('{"zoe": "A"}')
     a, h = calvino.read_votes(auto), calvino.read_votes(human)
-    assert (a["kind"], h["kind"], h["judge"]) == ("auto", "human", "joshua")
+    assert (a["kind"], h["kind"], h["judge"]) == ("auto", "human", "owner")
     assert sorted(calvino.matches(a["votes"], key)) == [("cy", "ann"), ("cy", "bob")]
     assert calvino.agreement(a["votes"], h["votes"], key) == (0, 1)
 
