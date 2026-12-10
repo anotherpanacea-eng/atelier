@@ -230,6 +230,77 @@ def labelled_sheet(rows, width=2000):
     return sheet
 
 
+def judge_packets(rows, out: Path, width=1600):
+    """For automated judges: per city, ``<slug>.jpg`` (one labelled row) and ``<slug>.txt``
+    (the brief's feeling and the question). A judge answers with one letter per city in the same
+    votes format a human uses."""
+    out.mkdir(parents=True, exist_ok=True)
+    for slug, cells in rows:
+        labelled_sheet([(slug, cells)], width=width).save(out / f"{slug}.jpg", quality=90)
+        feeling = _section(brief_path(slug).read_text(encoding="utf-8"), "The feeling")
+        letters = ", ".join(letter for letter, _, _ in cells)
+        (out / f"{slug}.txt").write_text(
+            f"Each picture in {slug}.jpg was painted in code from this brief. Their letters run "
+            f"left to right: {letters}.\n\nThe feeling the painter was asked for:\n\n{feeling}\n\n"
+            "Which picture is the better picture of this feeling, as a painting in its medium? "
+            "Penalise scattered marks that never become a place, greeting-card gloss (glow, "
+            "airbrush, clip-art outlines) and a diagram of the idea in place of a place. "
+            "Ignore which painter you think made it. Answer with one letter only.\n",
+            encoding="utf-8")
+
+
+def read_votes(path: Path) -> dict:
+    """A votes file: either ``{"zoe": "B", ...}`` (a human judge named by the file) or
+    ``{"judge": NAME, "kind": "human"|"auto", "votes": {...}}``."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if "votes" in data:
+        kind = data.get("kind", "human")
+        if kind not in ("human", "auto"):
+            raise ValueError(f"{path}: kind must be human or auto")
+        return {"judge": data.get("judge", Path(path).stem), "kind": kind, "votes": data["votes"]}
+    return {"judge": Path(path).stem, "kind": "human", "votes": data}
+
+
+def matches(votes: dict[str, str], key: dict[str, dict[str, str]]):
+    """(winner, loser) pairs from one judge: a row's winner beats each other entry on it."""
+    tally(votes, key)  # same checks: no unknown city, no letter off the row
+    out = []
+    for slug, pick in votes.items():
+        row = key[slug]
+        out += [(row[pick], other) for letter, other in row.items() if letter != pick]
+    return out
+
+
+def elo(pairs, iterations=500, prior=1.0) -> dict[str, float]:
+    """Bradley-Terry strengths fitted to all pairs at once (so vote order doesn't matter),
+    on the Elo scale with the mean at 1500. ``prior`` adds that many virtual half-wins
+    against an average painter, so an unbeaten painter gets a finite rating."""
+    import math
+    names = sorted({n for pair in pairs for n in pair})
+    if not names:
+        return {}
+    wins = Counter(w for w, _ in pairs)
+    games = Counter()
+    for w, l in pairs:
+        games[frozenset((w, l))] += 1
+    s = {n: 1.0 for n in names}
+    for _ in range(iterations):
+        new = {}
+        for n in names:
+            denom = sum(g / (s[n] + s[m]) for pair, g in games.items() if n in pair
+                        for m in pair if m != n) + prior / (s[n] + 1.0)
+            new[n] = (wins[n] + prior / 2) / denom
+        mean = math.exp(sum(math.log(v) for v in new.values()) / len(new))
+        s = {n: v / mean for n, v in new.items()}
+    return {n: round(1500 + 400 * math.log10(s[n]), 1) for n in names}
+
+
+def agreement(a: dict[str, str], b: dict[str, str], key) -> tuple[int, int]:
+    """(same pick, cities both judged) for two judges."""
+    both = [c for c in a if c in b]
+    return sum(key[c][a[c]] == key[c][b[c]] for c in both), len(both)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="calvino", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -249,6 +320,11 @@ def main(argv=None):
     s.add_argument("--city", action="append")
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--width", type=int, default=2000)
+    s.add_argument("--judge-dir", type=Path,
+                   help="also write one labelled row and one prompt per city for automated judges")
+    e = sub.add_parser("elo")
+    e.add_argument("key", type=Path)
+    e.add_argument("votes", type=Path, nargs="+")
     t = sub.add_parser("tally")
     t.add_argument("votes", type=Path)
     t.add_argument("key", type=Path)
@@ -286,10 +362,31 @@ def main(argv=None):
         if not rows:
             raise SystemExit("no city has pictures from two or more entrants")
         labelled_sheet(rows, width=a.width).save(a.out, quality=90)
+        if a.judge_dir:
+            judge_packets(rows, a.judge_dir)
         key = {slug: {letter: name for letter, name, _ in r} for slug, r in rows}
         a.out.with_suffix(".key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
         order = ", ".join(slug for slug, _ in rows)
         print(f"{a.out} (rows: {order}); key in {a.out.with_suffix('.key.json')}")
+    elif a.cmd == "elo":
+        key = json.loads(a.key.read_text(encoding="utf-8"))
+        judges = [read_votes(p) for p in a.votes]
+        for kind in ("human", "auto"):
+            group = [j for j in judges if j["kind"] == kind]
+            if not group:
+                continue
+            pairs = [m for j in group for m in matches(j["votes"], key)]
+            names = ", ".join(j["judge"] for j in group)
+            print(f"\n{kind} Elo ({names}; {len(pairs)} pairwise results)")
+            print("| painter | Elo |\n|---|---|")
+            for n, r in sorted(elo(pairs).items(), key=lambda x: -x[1]):
+                print(f"| {n} | {r:.0f} |")
+        if len(judges) > 1:
+            print("\nagreement (same winner, cities both judged)")
+            for i, x in enumerate(judges):
+                for y in judges[i + 1:]:
+                    same, n = agreement(x["votes"], y["votes"], key)
+                    print(f"{x['judge']} vs {y['judge']}: {same}/{n}")
     elif a.cmd == "tally":
         votes = json.loads(a.votes.read_text(encoding="utf-8"))
         key = json.loads(a.key.read_text(encoding="utf-8"))

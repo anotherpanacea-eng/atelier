@@ -63,3 +63,22 @@ def test_tally_refuses_votes_it_cannot_place():
         calvino.tally({"zoe": "C"}, key)
     with pytest.raises(ValueError):
         calvino.tally({"zeo": "A"}, key)
+
+
+def test_elo_orders_painters_by_results_whatever_the_vote_order():
+    pairs = [("ann", "bob")] * 3 + [("bob", "cy")] * 3 + [("ann", "cy")] * 2 + [("cy", "ann")]
+    ratings = calvino.elo(pairs)
+    assert ratings["ann"] > ratings["bob"] > ratings["cy"]
+    assert calvino.elo(list(reversed(pairs))) == ratings
+
+
+def test_human_and_auto_votes_share_one_format(tmp_path):
+    key = {"zoe": {"A": "ann", "B": "bob", "C": "cy"}}
+    auto = tmp_path / "neon.json"
+    auto.write_text('{"judge": "neon", "kind": "auto", "votes": {"zoe": "C"}}')
+    human = tmp_path / "joshua.json"
+    human.write_text('{"zoe": "A"}')
+    a, h = calvino.read_votes(auto), calvino.read_votes(human)
+    assert (a["kind"], h["kind"], h["judge"]) == ("auto", "human", "joshua")
+    assert sorted(calvino.matches(a["votes"], key)) == [("cy", "ann"), ("cy", "bob")]
+    assert calvino.agreement(a["votes"], h["votes"], key) == (0, 1)
