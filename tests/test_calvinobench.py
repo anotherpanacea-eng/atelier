@@ -1,0 +1,44 @@
+import pytest
+from PIL import Image
+
+from atelier.bench import calvino
+
+
+def test_every_brief_builds_a_packet_with_its_size_and_media_rule():
+    found = calvino.cities()
+    assert len(found) == 55
+    for _, slug in found:
+        brief = calvino.brief_path(slug).read_text(encoding="utf-8")
+        text = calvino.packet(brief)
+        w, h = calvino._field(brief, "Size").split()[0].split("x")
+        assert f"Make one picture at {w}x{h}" in text
+        assert calvino._section(brief, "The feeling") in text
+        assert '"picture_seed": N' in text
+        invented = calvino._field(brief, "Invented medium").lower().startswith("yes")
+        assert ("Invented media are allowed" in text) == invented
+
+
+def _entry(root, name, slugs):
+    for slug in slugs:
+        d = root / name / slug
+        d.mkdir(parents=True)
+        Image.new("RGB", (8, 6), (len(name) * 20, 0, 0)).save(d / "picture.png")
+    return root / name
+
+
+def test_blind_votes_unblind_to_the_painter_shown(tmp_path):
+    a = _entry(tmp_path, "ann", ["zoe", "trude", "irene"])
+    b = _entry(tmp_path, "bob", ["zoe", "trude"])
+    rows = calvino.blind_rows({"ann": a, "bob": b}, seed=3)
+    assert [slug for slug, _ in rows] == ["zoe", "trude"]  # book order; irene has one entrant
+    assert rows == calvino.blind_rows({"ann": a, "bob": b}, seed=3)
+    key = {slug: {letter: name for letter, name, _ in r} for slug, r in rows}
+    votes = {slug: next(l for l, n in key[slug].items() if n == "bob") for slug in key}
+    board = calvino.tally(votes, key)
+    assert board["board"][0] == {"painter": "bob", "wins": 2, "cities": 2}
+    assert board["head_to_head"] == {"bob over ann": 2}
+
+
+def test_tally_refuses_a_letter_not_on_the_row():
+    with pytest.raises(ValueError):
+        calvino.tally({"zoe": "C"}, {"zoe": {"A": "ann", "B": "bob"}})
