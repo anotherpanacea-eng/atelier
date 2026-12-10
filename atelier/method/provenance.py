@@ -1,6 +1,11 @@
 """Check a painter's script: a static scan, then a clean rerun that must match pixel for pixel.
 
     python -m atelier.method.provenance draw.py --output cover.png [--output wide.png] [--json report.json]
+    python -m atelier.method.provenance draw.py --output branch.png --ledger branch.passes.json
+
+With ``--ledger`` the rerun replays a pass ledger (see ``atelier.method.passes``): the script gets
+the ledger's seeds and settings and ``--out``, and on a mismatch the report names the first pass
+whose digest differs.
 
 The scan flags code that reads images, reaches the network, or imports a painting kit (including
 this one), in the script and in every other ``.py`` file in its folder (a painter's own engine
@@ -420,7 +425,7 @@ def inventory(script: Path) -> dict:
     return out
 
 
-def rerun(script: Path, outputs, files, timeout=3600) -> dict:
+def rerun(script: Path, outputs, files, timeout=3600, args=()) -> dict:
     """Write ``files`` (the bytes that were scanned) into a fresh folder, run the script there and
     compare each output's pixels with the original."""
     root = Path(script).absolute().parent
@@ -433,7 +438,7 @@ def rerun(script: Path, outputs, files, timeout=3600) -> dict:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
         try:
-            proc = subprocess.run([sys.executable, "-E", "-s", Path(script).name], cwd=tmp,
+            proc = subprocess.run([sys.executable, "-E", "-s", Path(script).name, *args], cwd=tmp,
                                   timeout=timeout, capture_output=True, text=True)
             result["returncode"] = proc.returncode
             if proc.returncode:
@@ -447,10 +452,17 @@ def rerun(script: Path, outputs, files, timeout=3600) -> dict:
                      "rerun": pixel_hash(fresh) if fresh.exists() else None}
             entry["match"] = entry["original"] is not None and entry["original"] == entry["rerun"]
             result["outputs"][relative.as_posix()] = entry
+            fresh_ledger = fresh.with_suffix(".passes.json")
+            if args and fresh_ledger.exists():
+                result.setdefault("ledgers", {})[relative.as_posix()] = json.loads(
+                    fresh_ledger.read_text(encoding="utf-8"))
     return result
 
 
-def check(script, outputs, timeout=3600) -> dict:
+def check(script, outputs, timeout=3600, ledger=None) -> dict:
+    """Scan, then rerun. With ``ledger`` (a pass ledger the script wrote beside its one output),
+    the rerun replays the ledger's seeds and settings and, on a mismatch, names the first pass
+    whose digest differs."""
     script = Path(script)
     inv = inventory(script)
     files = inv["files"]
@@ -481,8 +493,22 @@ def check(script, outputs, timeout=3600) -> dict:
     if not report["clean"]:  # never execute code the scan has flagged
         report["verdict"] = "flagged"
         return report
-    result = rerun(script, outputs, files, timeout=timeout)
+    args, recorded = (), None
+    if ledger is not None:
+        from atelier.method import passes
+        if len(outputs) != 1:
+            report["verdict"] = "unverified"
+            report["ledger_error"] = "a ledger replays one output: give exactly one --output"
+            return report
+        recorded = json.loads(Path(ledger).read_text(encoding="utf-8"))
+        args = [*passes.args_from_ledger(recorded), "--out", outputs[0]]
+    result = rerun(script, outputs, files, timeout=timeout, args=args)
     report["rerun"] = result
+    if recorded is not None:
+        from atelier.method import passes
+        fresh = (result.get("ledgers") or {}).get(Path(outputs[0]).as_posix())
+        report["first_differing_pass"] = (passes.first_difference(recorded, fresh)
+                                          if fresh else "(no ledger written on rerun)")
     report["reproduced"] = (result["returncode"] == 0 and bool(outputs)
                             and all(e["match"] for e in result["outputs"].values()))
     report["verdict"] = ("pass" if report["reproduced"]
@@ -497,8 +523,9 @@ def main(argv=None):
                     help="an image the script writes, as a path under the script's folder (repeatable)")
     ap.add_argument("--json", help="also write the report here")
     ap.add_argument("--timeout", type=int, default=3600)
+    ap.add_argument("--ledger", help="a pass ledger to replay (seeds and settings) for the one output")
     args = ap.parse_args(argv)
-    report = check(args.script, args.output, timeout=args.timeout)
+    report = check(args.script, args.output, timeout=args.timeout, ledger=args.ledger)
     text = json.dumps(report, indent=2)
     if args.json:
         Path(args.json).write_text(text + "\n", encoding="utf-8")

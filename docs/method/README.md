@@ -75,6 +75,22 @@ They read pictures and never draw into one, so the painter's script still import
 
 Why these tools exist, and the rules for adding more: [principles.md](principles.md).
 
+## Passes: redo one step of the medium
+
+A painter's script that follows the pass convention ([spec](../specs/medium-passes.md)) lays the
+picture as a plan plus the medium's own steps, each with its own seed, and writes a ledger. Then:
+
+- `python -m atelier.method.passes states draw.py --out DIR`: the picture after each pass, and a
+  strip of them, like proofs of a plate.
+- `python -m atelier.method.passes branch draw.py --vary glaze --seeds 3 4 5 --out DIR` (or
+  `--set strength=0.4,0.7`): the same picture with only that pass redone, on a blind sheet with
+  crops chosen by seed. The report says whether everything before the pass stayed identical.
+- `python -m atelier.method.passes check draw.py`: whether the same flags give the same ledger,
+  whether each pass's seed changes that pass and nothing before it, and a warning for any pass
+  setting the medium's note (`MEDIUM.md` beside the script, or `--medium`) does not name.
+- `python -m atelier.method.provenance draw.py --output k.png --ledger k.passes.json`: replays a
+  kept branch from its ledger and names the first pass whose digest differs on a mismatch.
+
 ## Running a coding model as the painter
 
 - Name the model explicitly every time, including when resuming a session. A resume without the
