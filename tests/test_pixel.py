@@ -157,12 +157,16 @@ class Validation(unittest.TestCase):
         del framed["sprites"][0]["rows"]
         self.bad(framed)
         self.bad({**sprite(), "schema": "pixel-sprite/9"})
-        self.bad({"palette": {".": None, "A": "#000000"}, "grids": {"a": ["A"]},
-                  "frames": [["A"]], "width": 1, "height": 1})
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(px.PixelError, "exactly one legacy shape"):
+                cast_from({"palette": {".": None, "A": "#000000"}, "grids": {"a": ["A"]},
+                           "frames": [["A"]], "width": 1, "height": 1}, tmp)
+            pal = Path(tmp) / "p.json"
+            pal.write_text(json.dumps({"schema": px.PALETTE_SCHEMA, "colors": {"ink": "#000000"}}))
+            for ref in (None, "", "C:/abs/palette.json", "/abs/palette.json", "bad\x00.json"):
+                with self.assertRaisesRegex(px.PixelError, "relative path"):
+                    cast_from({**sprite(), "palette": ref}, tmp, pal)  # valid override given
         self.bad({**sprite(), "note": None})
-        self.bad({**sprite(), "palette": None})
-        self.bad({**sprite(), "palette": "C:/abs/palette.json"})
-        self.bad({**sprite(), "palette": "/abs/palette.json"})
         self.bad({"palette": {".": None, "A": "#000000"}, "grids": {"_A": ["A"]}})
         doc = {"schema": px.SCHEMA, "sprites": [sprite()["sprites"][0], sprite()["sprites"][0]]}
         self.bad(doc)
@@ -221,6 +225,23 @@ class CheckCatchesWrongRenders(unittest.TestCase):
                 return data[:i] + px._chunk(b"IDAT", body) + data[i + 12 + n:]
             return f
         self.assertTrue(self.run_with("render_png", trailing))
+
+        def magenta_transparent(orig):
+            def f(img, s):
+                data = orig(img, s)
+                i = data.index(b"PLTE") - 4
+                (n,) = px.struct.unpack(">I", data[i:i + 4])
+                body = b"\xff\x00\xff" + data[i + 11:i + 8 + n]
+                return data[:i] + px._chunk(b"PLTE", body) + data[i + 12 + n:]
+            return f
+        problems = self.run_with("render_png", magenta_transparent)
+        self.assertTrue(any("tRNS" in p for p in problems), problems)
+
+    def test_svg_number_forms(self):
+        for old, new in (("M1 1h", "M１ 1h"), ("M1 1h", "M01 1h")):
+            def bend(orig, old=old, new=new):
+                return lambda img, s: orig(img, s).decode().replace(old, new, 1).encode()
+            self.assertTrue(self.run_with("render_svg", bend), new)
 
     def test_svg_split_run(self):
         def split(orig):

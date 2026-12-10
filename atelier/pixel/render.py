@@ -276,7 +276,8 @@ def parse_cast(data, *, where="cast", base_dir=None, palette=None, stem="sprite"
         _check_fields(data, {"schema", "palette", "sprites", "note"}, where)
         if "palette" in data:
             ref = data["palette"]
-            if not isinstance(ref, str) or not ref or Path(ref).is_absolute() or Path(ref).drive or Path(ref).root:
+            if (not isinstance(ref, str) or not ref or "\x00" in ref or Path(ref).is_absolute()
+                    or Path(ref).drive or Path(ref).root):
                 _fail(where, "palette must be a relative path string")
             if palette is None:
                 p = Path(base_dir or ".") / ref
@@ -533,8 +534,8 @@ def decode_png(data):
     plte, trns = body[b"PLTE"], body.get(b"tRNS")
     if not plte or len(plte) % 3 or len(plte) > 768:
         raise PixelError("bad PLTE")
-    if trns is not None and trns != b"\x00":
-        raise PixelError("tRNS must be one zero byte")
+    if trns is not None and (trns != b"\x00" or plte[:3] != b"\x00\x00\x00"):
+        raise PixelError("tRNS must be one zero byte over a black first PLTE entry")
     entries = ["#" + plte[3 * i:3 * i + 3].hex() for i in range(len(plte) // 3)]
     if trns is not None:
         entries[0] = None
@@ -556,10 +557,13 @@ def decode_png(data):
     return w, h, tuple(rows), entries
 
 
-SVG_HEAD = re.compile(r'<svg xmlns="http://www\.w3\.org/2000/svg" width="(\d+)" height="(\d+)" '
-                      r'viewBox="0 0 (\d+) (\d+)" shape-rendering="crispEdges">\Z')
+# Canonical ASCII integers only: no Unicode digits, no leading zeros.
+_POS = r"([1-9][0-9]*)"
+_NAT = r"(0|[1-9][0-9]*)"
+SVG_HEAD = re.compile(rf'<svg xmlns="http://www\.w3\.org/2000/svg" width="{_POS}" height="{_POS}" '
+                      rf'viewBox="0 0 {_POS} {_POS}" shape-rendering="crispEdges">\Z')
 SVG_PATH = re.compile(r'<path fill="(#[0-9a-f]{6})" d="([^"]*)"/>\Z')
-SVG_RUN = re.compile(r"M(\d+) (\d+)h(\d+)v1h-(\d+)z")
+SVG_RUN = re.compile(rf"M{_NAT} {_NAT}h{_POS}v1h-{_POS}z")
 
 
 def decode_svg(data):

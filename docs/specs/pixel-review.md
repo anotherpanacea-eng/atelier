@@ -35,3 +35,14 @@ Reviewer: Codex, read-only, on commit 784f4a0. Verdict: needs changes. All ten f
 | 8 | Legacy names silently gained an `s` prefix. | A name that can't be made valid is an error. |
 | 9 | `check` with an empty or one-shot scale iterable. | Scales materialised, validated, and an empty list is an error. |
 | 10 | Some negative tests failed for the wrong reason. | Fixtures rebuilt from valid bases (also tested as valid); added tamper tests for PNG and SVG. |
+
+## Code review, round 2
+
+Codex re-checked every round-1 fold by direct probes (all held) and found four smaller gaps, all folded.
+
+| # | Finding | Resolution |
+| --- | --- | --- |
+| 1 | SVG read-back accepted Unicode digits and leading zeros. | Header and run grammar take canonical ASCII integers only; tests mutate both. |
+| 2 | The transparent PLTE entry's RGB was not checked. | With tRNS present the first PLTE entry must be `000000`; tamper test added. |
+| 3 | A NUL in the embedded palette path passed when `--palette` overrode it. | Rejected. |
+| 4 | Absolute-path and ambiguity tests could fail for the wrong reason. | They now pass a valid override and assert the specific error. |
