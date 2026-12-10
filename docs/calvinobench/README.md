@@ -128,7 +128,16 @@ dabs.
 | Fable 5.2 (Anthropic) | Claude Code subagents | studio | 55 | 55/55 pass |
 | Sol 6.2 (OpenAI) | Codex CLI | text-only | 55 | 55/55 rerun byte-identical (4 crashes fixed by one repair each) |
 | Opus 5.5 (Anthropic) | Claude Code subagents | studio | 3 | 3/3 pass |
-| Neon High (Google Gemini 4) | Antigravity CLI | text-only, revision round | 5 | 5/5 rerun byte-identical, no repairs |
+| Neon High (Google Gemini 4) | Antigravity CLI | text-only | 15 so far ([pictures](round-1/entries/neon-high/)) | 15/15 rerun byte-identical, no repairs |
+| Fable 5.2, freehand (variant) | Claude Code subagents | text-only, light brief | 7 ([pictures](round-1/entries/fable-freehand/)) | JavaScript canvas pages; see `docs/method/freehand-canvas.md` |
+
+Neon's first five (Zoe, Hypatia, Trude, Procopia, Moriana) came from a revision round with the
+lessons Fable got; the next ten (Leonia, Isaura, Despina, Zenobia, Esmeralda, Eudoxia, Laudomia,
+Marozia, Theodora, Raissa) used the round-one packet. Procopia, Leonia, Despina and Raissa were
+painted from the first version of their briefs, which have since changed. The freehand entries
+are a harness variant, judged knowing that: a light, ambitious brief with no traps list, mostly in
+JavaScript (Tamara and Valdrada from the light-brief round, Zoe, Hypatia and Procopia at max
+effort, Irene and Leonia from the same-packet round). Neon is set to paint the other 40 cities.
 
 **Round one has no official result yet.** The read below is Claude's, unblinded, and Claude
 painted two of the entries. It also compares painters across divisions. The owner's blind vote
