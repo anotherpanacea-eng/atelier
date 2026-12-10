@@ -30,5 +30,17 @@ a program has to simulate all of that, and the simulation is where the picture d
   their medium: a plain street, a pale plain, a dim hallway, a gutter. Give the painter something
   to design: a strong viewpoint, a cutaway, a split sheet, a poster.
 
+## The bar: a place you could stand in
+
+The owner's favourite code paintings so far, a hill town under a fog bank and a birch grove with
+sun shafts and crows, beat every round-one city. What they share is the subject and its
+structure more than the medium: a real-seeming place under one hour's light, a named near, middle
+and far, a line that leads the eye in, varied things with a landmark or two, a set palette of five
+or six mixes, and a few small figures or birds. The round-one briefs asked instead for an idea
+made visible in a demanding material, and the pictures came back as symbols or textures.
+
+A three-city test (Isidora, Zoe, Phyllis) with the graphic briefs plus this lesson turned faint
+or noisy pictures into readable places. CalvinoBench's packet carries it as lesson 4.
+
 This is one owner's taste on one round, so treat it as a starting rule and revise it as more
 rounds come in.
