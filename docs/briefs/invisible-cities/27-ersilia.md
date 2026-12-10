@@ -1,10 +1,10 @@
 # 27. Ersilia (Trading cities 4)
 
-- **Feeling in one line:** the strings of relationships outlast the houses, and the people leave to weave them again.
+- **Feeling in one line:** a plain crossed by the abandoned webs of cities whose people left to weave them again.
 - **Size:** 2400x1350 (wide)
-- **Medium:** stitched drawing: thread sewn through paper over a thin watercolour landscape
-- **Hands to shelve:** none
-- **Invented medium:** no (stitched works on paper are a real practice)
+- **Medium:** linocut, black on cream: the plain carved away, the strings left standing as white lines
+- **Hands to shelve:** `woodblock.md` for how a relief edge behaves
+- **Invented medium:** no
 - **Anchor:** "spiderwebs of intricate relationships seeking a form"
 
 ## The feeling
@@ -20,30 +20,29 @@ it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- A wide plain seen from a hillside, pale and empty.
-- On the plain, one or several abandoned webs of strings on poles, intricate.
-- At the near edge, a camp of bundles and household goods, small.
+- Seen from the hill at dusk: a dark plain crossed by several webs, the nearest large and intricate.
+- Further webs receding, each one more regular than the last.
+- At the near edge, the refugees' camp of bundles and goods, small, facing the plain.
 
 ## Leave out
 
-Houses (they are gone), faces. Colour of strings stays white, black and grey.
+Houses (they are gone) and faces.
 
 ## Medium and passes
 
-The strings are real thread passed through holes in the paper, so each lies on the surface,
-catches light on one side and casts a tiny shadow. Thread sags a little between holes unless pulled
-taut.
+A linocut is cut away wherever the paper should show. Here the strings are the cuts: long thin
+white lines gouged straight across a dark plain from pole to pole, crossing and recrossing, so the
+abandoned webs are the brightest and most deliberate thing on the sheet.
 
-1. `wash`: the plain and sky, pale and dry.
-2. `dry`.
-3. `pierce`: needle holes at every pole and corner.
-4. `stitch` (repeatable): threads between holes, white, black, grey, some knotted.
-5. `pencil`: the poles and the camp in light pencil.
+1. `ground`: the block inked solid black: the plain at dusk.
+2. `sky`: wide cuts clearing a pale sky band above the hills.
+3. `strings` (repeatable): long straight gouge lines between poles, several webs receding.
+4. `camp`: small bundles at the near edge, cut in short marks.
 
 ## Study folder
 
-Stitched drawings on paper, string art, surveyors' string lines, nomad camp sketches.
+Félix Vallotton's woodcuts, Käthe Kollwitz's linocuts, surveyors' string lines in photographs.
 
 ## Traps
 
-A network diagram. The threads should look like thread: fibres, twist, sag, shadow.
+A network diagram. The lines are cut by hand, a little uneven, thicker where the gouge dug in.

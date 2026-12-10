@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a cheerful city copying the underground copy of itself made by its dead.
 - **Size:** 2400x1350 (wide)
-- **Medium:** buon fresco on a crypt wall, painted day by day in giornate
-- **Hands to shelve:** none
+- **Medium:** relief engraving in type metal, after Posada's calaveras, black on newsprint
+- **Hands to shelve:** `woodblock.md` for how a relief edge behaves
 - **Invented medium:** no
 - **Anchor:** "there is no longer any way of knowing who is alive and who is dead"
 
@@ -31,20 +31,19 @@ Gore. The living. The hooded brothers, or one only, at the edge.
 
 ## Medium and passes
 
-True fresco is painted into wet lime plaster one day's patch at a time; colours dry matte and pale,
-seams show between days, and later secco touches flake.
+Posada cut his calaveras in type metal for penny broadsheets: bold black shapes, white lines
+gouged through them, cheerful skeletons doing ordinary jobs. Here the crypt wall shows the city
+of the dead at its tables, dances and clockmaker's bench, as merry as the living above.
 
-1. `arriccio`: the rough plaster.
-2. `sinopia`: red-earth underdrawing.
-3. `giornata` (repeatable): a day's patch of fresh plaster, painted wet, its seam visible.
-4. `secco`: a few touches on dry plaster (some later flaked).
-5. `age`: lime bloom and losses.
+1. `ground`: cheap pale newsprint, slightly yellow.
+2. `black`: bold silhouettes of the crypt arch, tables, figures and stopped clocks.
+3. `gouge` (repeatable): white lines cut through the black for ribs, cloth folds, floor tiles.
+4. `wear`: broken, under-inked patches where the block printed light.
 
 ## Study folder
 
-Etruscan tomb paintings, Pompeian frescoes, Buffalmacco's Triumph of Death, danse macabre murals,
-Day of the Dead calaveras for tone.
+José Guadalupe Posada's broadsheets, Leopoldo Méndez's relief prints, the Taller de Gráfica Popular.
 
 ## Traps
 
-Halloween. It is warm, domestic and strange, painted in earth colours on lime.
+Halloween skulls. They're comic and busy, not scary.

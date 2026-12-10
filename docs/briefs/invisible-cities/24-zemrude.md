@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** the city of the downcast gaze, with the bright upper city only remembered.
 - **Size:** 1600x2560 (tall)
-- **Medium:** compressed and willow charcoal on heavy paper, lights erased out
-- **Hands to shelve:** `three_chalk.md` (dark at the turn and at contact)
+- **Medium:** screenprint in two halves: a bright four-colour upper strip, a lower city in three greys and black
+- **Hands to shelve:** none
 - **Invented medium:** no
 - **Anchor:** "we can no longer detach it from the cobblestones"
 
@@ -19,9 +19,9 @@ but rarely. Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- Mostly ground: cobbles, a gutter, a drain grille, fish scales, a sheet of wastepaper.
-- A drainpipe climbing from the gutter up the frame.
-- At the very top, cut off by the edge, a sill and a curtain lifting in light.
+- Most of the sheet: cobbles, a gutter, a drain grille, fish scales, wastepaper.
+- A drainpipe climbing out of the gutter to the top strip.
+- The top strip, cut off by the edge: a sill, a curtain lifting, a fountain's spray in clean colour.
 
 ## Leave out
 
@@ -29,19 +29,20 @@ Figures and feet. The viewer is the one looking down.
 
 ## Medium and passes
 
-Charcoal lays down the ground dense and greasy; an eraser pulls out wet shine on cobbles and the
-small bright world at the top.
+Screenprint pushes one flat colour through a mesh per screen. Use two sets: a narrow strip at the top
+in bright, clean colours (the upper city remembered), and the rest of the sheet in greys and black,
+crowded with gutter detail. A drainpipe runs between the two, and the colours do not cross it.
 
-1. `tone`: willow charcoal rubbed over the whole sheet.
-2. `draw`: compressed charcoal for cobbles, grille, pipe.
-3. `erase`: kneaded-eraser lights, the top strip most of all.
-4. `fix`.
-5. `accents`: a few blacks pressed hard into the gutter.
+1. `upper` (repeatable): sky, sill, curtain and a fountain's spray in four bright flat colours.
+2. `greys` (repeatable): cobbles, grille, wastepaper and fish scales in three greys.
+3. `black`: the gutter, the drainpipe, the cracks between cobbles.
+4. `misregister`: the greys a little out of register, so edges double.
 
 ## Study folder
 
-Käthe Kollwitz's and Degas's charcoals, Seurat's conté street studies, charcoal pavement drawings.
+Warhol's and Corita Kent's screenprints for colour, Edward Ruscha's street-level prints, gutter and
+manhole photographs.
 
 ## Traps
 
-Grunge texture. Every dark is a charcoal mark, and the top strip is bright paper with no glow.
+Grunge texture. The lower city is flat shapes, not noise.
