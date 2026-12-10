@@ -1,7 +1,7 @@
 # Medium-true passes
 
-Status: increments 1 to 3 built (packet, method docs, `atelier.method.passes`, `provenance
---ledger`, Passes sections in the hand notes and the toned-ink plate converted); increment 4 next.
+Status: built (packet, method docs, `atelier.method.passes`, `provenance --ledger`, Passes
+sections in the hand notes, the toned-ink plate converted, and painter branches).
 A throwaway prototype (outside the repo) checked the mechanics on a small toned-ink study; see
 "Prototype" below.
 
@@ -266,4 +266,7 @@ outside the repo) followed the script convention above with three passes, `gel_s
    toned-ink plate as the worked example.
 4. Painter branches (owner approved 2026-12-09): `branch --painter DIR` takes another painter's
    copy of the script, checks that every ledger digest up to the varied pass matches the kept
-   underpainting, and sets each painter's top pass side by side on one blind sheet.
+   underpainting, and sets each painter's top pass side by side on one blind sheet. The sheet's
+   order is shuffled by the crop seed and the key (which image is whose) goes to `KEY.json`, never
+   to the printed report, so the owner judges first. Check each painter's kept picture with
+   `provenance` against that painter's own script.
