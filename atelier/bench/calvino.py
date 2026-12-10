@@ -66,8 +66,9 @@ def packet(brief: str) -> str:
     w, h = re.match(r"(\d+)x(\d+)", _field(brief, "Size")).groups()
     medium = _field(brief, "Medium")
     invented = _field(brief, "Invented medium").lower().startswith("yes")
-    media_line = ("Invented media are allowed: write MEDIUM.md first, naming the material, how it "
-                  "goes down and its passes." if invented else
+    media_line = ("Invented media are allowed. If you use one, write MEDIUM.md in your work folder "
+                  "before any code, naming the material, how it goes down and its passes. A "
+                  "declaration only inside draw.py doesn't count." if invented else
                   "Use the named medium; no invented media.")
     return f"""# Packet
 
