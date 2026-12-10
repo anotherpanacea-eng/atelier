@@ -13,6 +13,14 @@ small controlled A/B, and adds two tools:
   ambition ("one masterpiece... use every pixel") and the house rules. It leaves out the full
   packet's lessons, traps and pass ledger.
 
+Install the browser tools once in a directory outside the painter's working folder. Run the
+canvas commands there and pass the painter's page path to `render` and `check`.
+
+```sh
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+```
+
 ## What was tested (2026-12-10)
 
 Every painter was Fable 5.2, one shot from an empty folder, text only (no study folder), revising
@@ -130,9 +138,9 @@ cleaner and more resolved but not a different picture:
 
 ## The owner's blind vote
 
-All 34 pictures (the 28 above, the two Tamara revisions, and the CalvinoBench Fable picture for six
-cities as a baseline) went onto a blind pairwise page: 74 same-city pairs, pick or tie, Elo by
-Bradley-Terry. The owner judged every pair (3 ties):
+The blind pairwise comparison included pictures from the four rounds, the Tamara revisions,
+and CalvinoBench baselines. The owner judged 74 same-city pairs (3 ties). The rankings use
+Bradley–Terry estimates:
 
 - **Brief:** the light brief won 8 of the 10 pairs that differed only in the brief, and a light
   version ranked first in every city that had one (max-effort Python in Zoe, Hypatia and

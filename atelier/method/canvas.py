@@ -41,6 +41,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlencode
 
 from PIL import Image
 
@@ -49,44 +50,57 @@ from PIL import Image
 SCAN_PATTERNS = {
     "network": [r"\bfetch\s*\(", r"XMLHttpRequest", r"WebSocket", r"EventSource", r"sendBeacon",
                 r"\bimport\s*\(", r"^\s*import\s", r"importScripts", r"navigator\.serviceWorker"],
-    "image_loads": [r"<\s*img\b", r"new\s+Image\s*\(", r"\bImage\s*\(\s*\)", r"createImageBitmap\s*\(\s*(?!\w*[Cc]anvas)",
-                    r"url\s*\(", r"<\s*(svg|object|embed|iframe|video|picture|source)\b",
-                    r"\.src\s*=", r"<[^>]*\bsrc\s*=", r"data:image"],
+    "image_loads": [r"(?i)<\s*(?:img|svg|object|embed|iframe|video|picture|source)\b",
+                    r"new\s+Image\s*\(", r"\bImage\s*\(\s*\)",
+                    r"createImageBitmap\s*\((?!\s*\w*[Cc]anvas\b)",
+                    r"(?i)\burl\s*\(", r"\.src\s*=", r"(?i)<[^<>]*\bsrc\s*=", r"(?i)data:image"],
     "fonts": [r"@font-face", r"FontFace", r"fillText", r"strokeText"],
-    "libraries": [r"<\s*script[^>]*\bsrc\s*=", r"<\s*link\b"],
+    "libraries": [r"(?i)<\s*script\b[^<>]*\bsrc\s*=", r"(?i)<\s*link\b"],
 }
 
 _NODE_RENDER = r"""
 const {chromium} = require('playwright');
-const [,, url, out, w, h, timeout] = process.argv;
+const [, url, out, timeout] = process.argv;
 (async () => {
   const browser = await chromium.launch({args: ['--disable-gpu', '--force-color-profile=srgb',
     '--disable-lcd-text', '--disable-features=CanvasOopRasterization']});
-  const ctx = await browser.newContext({viewport: {width: 800, height: 600}, deviceScaleFactor: 1});
-  await ctx.route('**/*', r => r.request().url().startsWith('file:') ? r.continue() : r.abort());
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', e => errors.push(String(e)));
-  // A page that paints synchronously holds the load event until it finishes, so give the
-  // navigation the same budget as the paint.
-  await page.goto(url, {timeout: Number(timeout)});
   try {
-    await page.waitForFunction(() => window.atelierDone === true, null, {timeout: Number(timeout)});
-  } catch (e) {
-    console.log(JSON.stringify({ok: false, error: 'page never set window.atelierDone', errors}));
-    await browser.close(); return;
+    const ctx = await browser.newContext({viewport: {width: 800, height: 600},
+      deviceScaleFactor: 1, offline: true, serviceWorkers: 'block'});
+    await ctx.route('**/*', r => r.request().url() === url && r.request().isNavigationRequest()
+      ? r.continue() : r.abort());
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    // A page that paints synchronously holds the load event until it finishes, so give the
+    // navigation the same budget as the paint.
+    const deadline = Date.now() + Number(timeout);
+    await page.goto(url, {timeout: Number(timeout)});
+    try {
+      await page.waitForFunction(() => window.atelierDone === true, null,
+        {timeout: Math.max(1, deadline - Date.now())});
+    } catch (e) {
+      console.log(JSON.stringify({ok: false, error: 'page never set window.atelierDone', errors}));
+      return;
+    }
+    const res = await page.evaluate(() => {
+      const c = document.getElementById('picture');
+      if (!(c instanceof HTMLCanvasElement)) return {error: 'no <canvas id="picture">'};
+      if (!c.width || !c.height) return {error: 'picture canvas has zero width or height'};
+      return {png: c.toDataURL('image/png'), w: c.width, h: c.height,
+              ledger: window.atelierLedger === undefined ? null : window.atelierLedger};
+    });
+    if (res.error) { console.log(JSON.stringify({ok: false, error: res.error, errors})); return; }
+    if (errors.length) {
+      console.log(JSON.stringify({ok: false, error: 'page raised an uncaught exception', errors}));
+      return;
+    }
+    require('fs').writeFileSync(out, Buffer.from(res.png.split(',')[1], 'base64'));
+    console.log(JSON.stringify({ok: true, w: res.w, h: res.h, ledger: res.ledger, errors}));
+  } finally {
+    await browser.close();
   }
-  const res = await page.evaluate(() => {
-    const c = document.getElementById('picture');
-    if (!c) return {error: 'no <canvas id="picture">'};
-    return {png: c.toDataURL('image/png'), w: c.width, h: c.height,
-            ledger: window.atelierLedger === undefined ? null : window.atelierLedger};
-  });
-  await browser.close();
-  if (res.error) { console.log(JSON.stringify({ok: false, error: res.error, errors})); return; }
-  require('fs').writeFileSync(out, Buffer.from(res.png.split(',')[1], 'base64'));
-  console.log(JSON.stringify({ok: true, w: res.w, h: res.h, ledger: res.ledger, errors}));
-})();
+})().catch(e => console.log(JSON.stringify({ok: false, error: String(e)})));
 """
 
 
@@ -96,15 +110,18 @@ def query(seeds: list[str], sets: list[str], through: str | None) -> str:
     for s in seeds:
         if "=" in s:
             name, val = s.split("=", 1)
-            parts.append(f"seed.{name}={val}")
+            parts.append((f"seed.{name}", val))
         else:
-            parts.append(f"seed={s}")
+            parts.append(("seed", s))
     for s in sets:
-        key, val = s.split("=", 1)
-        parts.append(f"set.{key}={val}")
+        key, separator, val = s.partition("=")
+        name, dot, setting = key.partition(".")
+        if not separator or not dot or not name or not setting:
+            raise ValueError("--set requires NAME.key=value")
+        parts.append((f"set.{key}", val))
     if through:
-        parts.append(f"through={through}")
-    return ("?" + "&".join(parts)) if parts else ""
+        parts.append(("through", through))
+    return ("?" + urlencode(parts)) if parts else ""
 
 
 def render(page: Path, out: Path, seeds=(), sets=(), through=None, timeout_s=600) -> dict:
@@ -112,32 +129,43 @@ def render(page: Path, out: Path, seeds=(), sets=(), through=None, timeout_s=600
     node = shutil.which("node")
     if not node:
         return {"ok": False, "error": "node not found; install Node and Playwright to render pages"}
-    url = page.resolve().as_uri() + query(list(seeds), list(sets), through)
+    if timeout_s <= 0:
+        return {"ok": False, "error": "--timeout must be positive"}
+    try:
+        url = page.resolve().as_uri() + query(list(seeds), list(sets), through)
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
     out = out.resolve()
-    with tempfile.TemporaryDirectory() as tmp:
-        script = Path(tmp) / "render.js"
-        script.write_text(_NODE_RENDER)
-        proc = subprocess.run([node, str(script), url, str(out), "0", "0", str(timeout_s * 1000)],
+    try:
+        proc = subprocess.run([node, "-e", _NODE_RENDER, "--", url, str(out), str(timeout_s * 1000)],
                               capture_output=True, text=True, timeout=timeout_s + 120)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"ok": False, "error": f"could not complete Node render: {exc}"}
     lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("{")]
     if not lines:
         return {"ok": False, "error": (proc.stderr or proc.stdout).strip()[-2000:]}
     report = json.loads(lines[-1])
-    if report.get("ok") and report.get("ledger") is not None:
-        ledger = report["ledger"]
+    if report.get("ok"):
         ledger_path = out.with_name(out.name + ".passes.json")
-        ledger_path.write_text(json.dumps(ledger, indent=1))
-        report["ledger_path"] = str(ledger_path)
+        try:
+            if report["ledger"] is None:
+                ledger_path.unlink(missing_ok=True)
+            else:
+                ledger_path.write_text(json.dumps(report["ledger"], indent=1), encoding="utf-8")
+                report["ledger_path"] = str(ledger_path)
+        except OSError as exc:
+            return {"ok": False, "error": f"could not update pass ledger: {exc}"}
     return report
 
 
 def scan(text: str) -> dict:
     """Flagged lines by kind, each as 'line: text'."""
-    found = {k: [] for k in SCAN_PATTERNS}
-    for i, line in enumerate(text.splitlines(), 1):
-        for kind, pats in SCAN_PATTERNS.items():
-            if any(re.search(p, line) for p in pats):
-                found[kind].append(f"{i}: {line.strip()[:120]}")
+    lines = text.split("\n")
+    found = {}
+    for kind, patterns in SCAN_PATTERNS.items():
+        numbers = {text.count("\n", 0, match.start()) + 1
+                   for pattern in patterns for match in re.finditer(pattern, text, re.M)}
+        found[kind] = [f"{number}: {lines[number - 1].strip()[:120]}" for number in sorted(numbers)]
     return found
 
 
@@ -150,20 +178,22 @@ def check(page: Path, outputs: list[Path], seeds=(), sets=(), through=None) -> d
     """Scan ``page``; if clean, render a fresh copy and compare each output pixel for pixel.
 
     Each output is rendered with the same flags; pass one output per call for different flags."""
-    text = page.read_text(encoding="utf-8", errors="replace")
-    found = scan(text)
-    report = {"page": str(page), "sha256": hashlib.sha256(text.encode()).hexdigest()[:16],
+    if not outputs:
+        raise ValueError("check requires at least one output")
+    source = page.read_bytes()
+    found = scan(source.decode("utf-8", errors="replace"))
+    report = {"page": str(page), "sha256": hashlib.sha256(source).hexdigest()[:16],
               "scan": found}
     if any(found.values()):
         report["verdict"] = "flagged"
         return report
     others = [p.name for p in page.parent.iterdir()
-              if p.is_file() and p.suffix in {".js", ".mjs", ".css", ".html"} and p != page]
+              if p.is_file() and p.suffix in {".js", ".mjs", ".css", ".html"} and p.name != page.name]
     if others:
         report["note"] = f"only {page.name} is copied for the rerun; also in the folder: {others}"
     with tempfile.TemporaryDirectory() as tmp:
-        fresh = Path(tmp) / "index.html"
-        fresh.write_text(text, encoding="utf-8")
+        fresh = Path(tmp) / page.name
+        fresh.write_bytes(source)
         results = []
         for out in outputs:
             again = Path(tmp) / f"again-{len(results)}.png"
@@ -171,8 +201,12 @@ def check(page: Path, outputs: list[Path], seeds=(), sets=(), through=None) -> d
             if not r.get("ok"):
                 results.append({"output": str(out), "match": False, "error": r.get("error")})
                 continue
-            results.append({"output": str(out), "match": _pixels(again) == _pixels(out),
-                            "page_errors": r.get("errors", [])})
+            try:
+                match = _pixels(again) == _pixels(out)
+            except OSError as exc:
+                results.append({"output": str(out), "match": False, "error": str(exc)})
+                continue
+            results.append({"output": str(out), "match": match, "page_errors": r.get("errors", [])})
     report["outputs"] = results
     if any("error" in r for r in results):
         report["verdict"] = "rerun failed"
@@ -208,10 +242,14 @@ def main(argv=None) -> int:
             return 0
         print("render failed:", r.get("error"), *r.get("errors", []), sep="\n", file=sys.stderr)
         return 1
-    r = check(a.page, a.output, a.seed, a.set, a.through)
-    text = json.dumps(r, indent=1)
-    if a.json:
-        a.json.write_text(text)
+    try:
+        r = check(a.page, a.output, a.seed, a.set, a.through)
+        text = json.dumps(r, indent=1)
+        if a.json:
+            a.json.write_text(text)
+    except OSError as exc:
+        print(f"check failed: {exc}", file=sys.stderr)
+        return 1
     print(text)
     return 0 if r["verdict"] == "pass" else 1
 

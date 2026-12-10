@@ -39,14 +39,16 @@ SECTIONS = (("The feeling", "The feeling"),
 
 
 def _field(text: str, name: str) -> str:
-    m = re.search(rf"\*\*{re.escape(name)}:\*\*\s*(.+)", text)
-    if not m:
+    m = re.search(rf"^[ \t]*(?:-[ \t]+)?\*\*{re.escape(name)}:\*\*[ \t]*(.*)$",
+                  text, re.M)
+    if not m or not m.group(1).strip():
         raise ValueError(f"brief has no **{name}:** line")
     return m.group(1).strip()
 
 
 def _section(text: str, name: str) -> str:
-    m = re.search(rf"^## {re.escape(name)}[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    m = re.search(rf"^## {re.escape(name)}(?:[ \t]+\([^\n]*\))?[ \t]*\r?\n"
+                  r"(.*?)(?=^## |\Z)", text, re.S | re.M)
     if not m:
         raise ValueError(f"brief has no '## {name}' section")
     return m.group(1).strip()
@@ -66,11 +68,14 @@ def _tool_line(lang: str, w: str, h: str) -> str:
 
 def packet(brief: str, lang: str = "js") -> str:
     """The freehand packet for one brief."""
-    w, h = re.match(r"(\d+)x(\d+)", _field(brief, "Size")).groups()
+    size = re.fullmatch(r"([0-9]+)\s*[x×]\s*([0-9]+)(?:\s+\([^\n]*\))?", _field(brief, "Size"))
+    if not size or not all(map(int, size.groups())):
+        raise ValueError("brief size must be WIDTHxHEIGHT with positive dimensions")
+    w, h = size.groups()
     medium = re.sub(r"^invented:\s*", "an invented medium: ", _field(brief, "Medium"))
-    body = "\n\n".join(f"## {title}\n\n{_section(brief, name)}" for name, title in SECTIONS)
-    # A brief whose menu asks for faces (Procopia) must not be contradicted by the house rule.
-    faces = "" if re.search(r"\bfaces?\b", _section(brief, SECTIONS[1][0]), re.I) else " No faces."
+    sections = [(title, _section(brief, name)) for name, title in SECTIONS]
+    body = "\n\n".join(f"## {title}\n\n{content}" for title, content in sections)
+    faces = "" if any(re.search(r"\bfaces?\b", content, re.I) for _, content in sections[:2]) else " No faces."
     return f"""# Brief
 
 Make one masterpiece in {medium}. It must feel very human-made: every mark a mark of a hand
@@ -124,13 +129,16 @@ def main(argv=None) -> int:
     r.add_argument("brief", type=Path)
     r.add_argument("out", type=Path, help="folder to write REVISION.md into")
     a = ap.parse_args(argv)
-    a.out.mkdir(parents=True, exist_ok=True)
-    text = a.brief.read_text(encoding="utf-8")
-    if a.cmd == "packet":
-        dest, body = a.out / "PACKET.md", packet(text, a.lang)
-    else:
-        dest, body = a.out / "REVISION.md", revision(text)
-    dest.write_text(body, encoding="utf-8")
+    try:
+        text = a.brief.read_text(encoding="utf-8")
+        if a.cmd == "packet":
+            dest, body = a.out / "PACKET.md", packet(text, a.lang)
+        else:
+            dest, body = a.out / "REVISION.md", revision(text)
+        a.out.mkdir(parents=True, exist_ok=True)
+        dest.write_text(body, encoding="utf-8")
+    except (OSError, ValueError) as exc:
+        ap.exit(1, f"freehand: {exc}\n")
     print(dest)
     return 0
 
