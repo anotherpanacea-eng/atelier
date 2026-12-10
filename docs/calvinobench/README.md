@@ -1,10 +1,36 @@
 # CalvinoBench
 
+*Kublai Khan's empire is rotting into a formless ruin, and it will not outlast him. Marco Polo keeps
+its cities alive with tales of towns slung on spiderwebs and palaces doubled in still lakes. Lovely,
+says the Khan, but can you reproduce it?*
+
+**Cities & Benchmarks 1.** In CalvinoBench, every traveler gets the same fifty-five letters of
+introduction and an empty room. There is no paint in the room, only the instructions for making
+paint, which the traveler must write out by hand. When the traveler leaves, the guards make the
+picture again from those instructions. If a single grain of pigment lands elsewhere, the traveler is
+declared never to have arrived. Then judges walk the gallery without knowing who painted what, and
+choose, city by city.
+
+Like the Khan reducing his empire to a chessboard, the labs have spent years hillclimbing dismal bar
+charts and sterile scatterplots. Here they can hillclimb surreal landscapes instead. Each time a
+model paints one of these impossible places, it reveals the same default Venice hiding in its
+weights. No world model? No problem: these worlds never existed anyway.
+
+*"And the painters?" asks the Khan.*
+
+*"A nonexistent city deserves a nonexistent painter," says Polo. His workshop, Atelier, auditions
+imaginary artists with invented pasts, aesthetic grudges and stubborn theories of the medium, then
+hands one the brush. The empire is crumbling and the artists are fake, but the code reruns pixel for
+pixel.*
+
+CalvinoBench measures models and the harnesses that drive them. Bring your painter. Try it now.
+
+## In plain terms
+
 Fifty-five imaginary cities, one picture each, painted by a model that writes its own program.
-CalvinoBench is a friendly contest for code painters. Every entrant gets the same feeling brief per
-city, paints in code from an empty folder, and must hand over a program that reruns to the same
-picture pixel for pixel. A judge then picks the better picture, city by city, without knowing who
-painted which.
+Every entrant gets the same feeling brief per city, paints in code from an empty folder, and must
+hand over a program that reruns to the same picture pixel for pixel. A judge then picks the better
+picture, city by city, without knowing who painted which.
 
 It is also the quickest tour of how Atelier works. The bench uses the whole method end to end:
 feeling briefs, packets, medium-true passes with a ledger, the provenance check and contact
