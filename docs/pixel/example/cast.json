@@ -1,0 +1,47 @@
+{
+ "schema": "atelier-pixel/1",
+ "palette": "palette.json",
+ "note": "Invented example cast: three plain shapes for docs and tests.",
+ "sprites": [
+  {
+   "name": "cup",
+   "width": 8,
+   "height": 8,
+   "keys": {"K": "ink", "W": "paper", "A": "accent"},
+   "variants": {"dark": {"W": "ink", "K": "mid"}},
+   "rows": [
+    "........",
+    ".KKKKK..",
+    ".KWWWKKK",
+    ".KWAWK.K",
+    ".KWWWKKK",
+    ".KWWWK..",
+    "..KKK...",
+    "........"
+   ]
+  },
+  {
+   "name": "key",
+   "width": 8,
+   "height": 4,
+   "keys": {"K": "ink", "A": "#2d6aa8"},
+   "rows": [
+    ".KK.....",
+    "KAAKKKKK",
+    "KAAK.K.K",
+    ".KK....."
+   ]
+  },
+  {
+   "name": "blink",
+   "width": 5,
+   "height": 3,
+   "keys": {"K": "ink", "A": "accent"},
+   "frames": [
+    ["K...K", ".A.A.", "....."],
+    ["K...K", ".....", ".A.A."]
+   ],
+   "frame_ms": 400
+  }
+ ]
+}
