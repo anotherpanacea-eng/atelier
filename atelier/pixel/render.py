@@ -20,7 +20,7 @@ import sys
 import tempfile
 import zlib
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 SCHEMA = "atelier-pixel/1"
 PALETTE_SCHEMA = "atelier-pixel-palette/1"
@@ -277,7 +277,8 @@ def parse_cast(data, *, where="cast", base_dir=None, palette=None, stem="sprite"
         if "palette" in data:
             ref = data["palette"]
             if (not isinstance(ref, str) or not ref or "\x00" in ref or Path(ref).is_absolute()
-                    or Path(ref).drive or Path(ref).root):
+                    or Path(ref).drive or Path(ref).root
+                    or PureWindowsPath(ref).drive or PureWindowsPath(ref).root):
                 _fail(where, "palette must be a relative path string")
             if palette is None:
                 p = Path(base_dir or ".") / ref
