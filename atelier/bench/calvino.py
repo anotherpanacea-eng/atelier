@@ -102,6 +102,14 @@ Medium: {medium}.
 1. **Medium true.** {_section(brief, "Medium and passes")}
 2. **Traps.** {_section(brief, "Traps")}
 3. **Not a greeting card.** No glowing-window kitsch, no airbrush gradients, no sweetness. Every passage should show a hand and a material.
+4. **A place you could stand in.** Make a view of a real-seeming place in one hour and one
+   weather, and carry the city's idea in one or two concrete things inside it, never in a
+   diagram or symbol. Name a near foreground, a middle distance, a far distance and the sky, each
+   painted differently, and let one line (road, stair, wall, wire) lead from near to far. Vary
+   every kind of thing; give the eye one or two landmarks and districts that differ. Choose five
+   or six mixes for the whole picture before any paint, blend everything else from them, and
+   place one or two accents on purpose. Add a few small figures, animals or birds doing ordinary
+   things. Spend the time on the picture, not on simulating the material.
 
 ## Rules
 
