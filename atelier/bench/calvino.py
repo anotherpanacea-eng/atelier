@@ -102,14 +102,16 @@ Medium: {medium}.
 1. **Medium true.** {_section(brief, "Medium and passes")}
 2. **Traps.** {_section(brief, "Traps")}
 3. **Not a greeting card.** No glowing-window kitsch, no airbrush gradients, no sweetness. Every passage should show a hand and a material.
-4. **A place you could stand in.** Make a view of a real-seeming place in one hour and one
-   weather, and carry the city's idea in one or two concrete things inside it, never in a
-   diagram or symbol. Name a near foreground, a middle distance, a far distance and the sky, each
-   painted differently, and let one line (road, stair, wall, wire) lead from near to far. Vary
-   every kind of thing; give the eye one or two landmarks and districts that differ. Choose five
-   or six mixes for the whole picture before any paint, blend everything else from them, and
-   place one or two accents on purpose. Add a few small figures, animals or birds doing ordinary
-   things. Spend the time on the picture, not on simulating the material.
+4. **A view, not a diagram.** Choose the viewpoint on purpose: eye level in the street, a bird's-
+   eye view, a map, a section or a flat pattern can all work, but it must be a decided view of a
+   real-seeming place, with the city's idea carried in one or two concrete things inside it,
+   never in a symbol. In an eye-level or high view, name the near, middle and far, paint each
+   differently, and let one line (road, stair, wall, river) lead the eye through. In a flat view,
+   give it a clear centre and edges instead. Vary every kind of thing, and give the eye one or two
+   landmarks. Choose five or six mixes for the whole picture and one hour's light before any
+   paint, blend everything else from them, and place one or two accents on purpose. Small figures,
+   animals or birds doing ordinary things help a place feel lived in. Spend the time on the
+   picture, not on simulating the material.
 5. **It must read small.** Look at your picture at 400 pixels wide. If the place isn't there at
    that size, if it's a near-blank sheet or an even field of texture, it fails, however much
    craft is in the full-size file. Sparse and quiet are fine; invisible isn't.
