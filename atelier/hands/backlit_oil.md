@@ -112,6 +112,9 @@ seed moves the shafts themselves (they are decisions, not marks).
   colour and a thin, cool, dry contact shadow seat it. Flares drawn as two rigid struts on a
   slab read as a stand.
 - A weave at half the tooth: every scumble printed a fine checker, like a screen.
+- The scumble cut in round the big limbs but crossed the thin ones: the twigs vanished in the
+  light and each big limb ended in a square stub, as if sawn off. Cut in round every limb out to
+  the twigs, at its own tapering width, and give a round brush round ends.
 
 ## Still short of the study work
 
