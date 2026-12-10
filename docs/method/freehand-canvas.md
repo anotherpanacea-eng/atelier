@@ -25,6 +25,8 @@ up to twice by looking at its own render. The briefs were Invisible Cities brief
    language.
 
 All twelve pictures pass their provenance check (`provenance` for Python, `canvas check` for pages).
+Rounds 3 and 4 below add 4 and 12 more; all pass except one Python entry whose `sys.path` line,
+adding its own folder for its helper modules, is flagged for reading as the check intends.
 
 ## Findings
 
@@ -62,17 +64,70 @@ preview, a shareable page), and the earlier admired pages lean on those: their f
 about thirty lines of bristle paths clipped to a plane, and the rest of the page is planning the
 town. Python painters build the same thing from numpy stamps with a little more code.
 
+## Do passes undermine freehand? (round 3)
+
+Two tests, Fable 5.2 at default effort.
+
+**Born in passes.** The light brief plus one paragraph asking for the medium's passes (a plan,
+then each step as its own seeded function), Tamara and Valdrada in JavaScript. The pictures stayed
+freehand in ambition: the passes Tamara found a new composition (a gate and a raking shadow down a
+road) and laid twice the strokes; the passes Valdrada was murkier and flatter than the light one.
+One painter each, so call it a wash: asking for passes did not tame the light brief.
+
+![Light brief without passes (left) and with passes (right): Tamara, then Valdrada](../freehand/passes-born.jpg)
+
+**Revising a freehand page.** One owner-style note ("clouds read as cotton balls, signs as cute app
+icons; weather the signs, tear the clouds, keep the rest") on the light JavaScript Tamara, which
+drew everything from one random stream. One painter revised freely; the other first converted
+the page into passes, then redid only the cloud and sign passes. Both answered the note about
+equally well. The free reviser kept the rest of the picture by leaving the old cloud and sign code
+running unseen so the random stream stayed in step, and only 27% of pixels moved (1% of the land).
+Converting to passes rerolled the whole surface (82% of pixels changed before any fix), keeping the
+design and losing the exact marks.
+
+![Before, free revision, revision in passes](../freehand/revision-free-vs-passes.jpg)
+
+So: **passes pay when a picture is born in them**, and cost little there. **Retrofitting passes onto
+a finished freehand page costs its marks**; for a one-off fix, a careful free revision that keeps
+the random stream in step does as well.
+
+## Fable at max effort (round 4)
+
+Three of the hardest cities (Zoe, Hypatia, Procopia), each four ways: full or light packet, JS or
+Python. Each painter took 45 to 75 minutes. Rows are full packet then light brief; columns JS then
+Python.
+
+![Zoe at max effort](../freehand/max-zoe.jpg)
+![Hypatia at max effort](../freehand/max-hypatia.jpg)
+![Procopia at max effort](../freehand/max-procopia.jpg)
+
+The same pattern held. Language made no steady difference; the light brief made the pictures fuller
+(Zoe's roofs massed into a town rather than scattered tents; Hypatia's garden and reflection far
+richer). It also pushed Hypatia toward smooth, illustrative blossoms that the full packet's "not a
+greeting card" lesson exists to stop. Procopia stays hard in every cell: its brief asks for round
+smiling faces, and every painter drew exactly that.
+
+Against round one's default-effort Fable on the same full packet (left of each pair), max effort is
+cleaner and more resolved but not a different picture:
+
+![Default effort (left of each pair) vs max effort (right), full packet](../freehand/default-vs-max.jpg)
+
 ## How to use it
 
 - **Exploring a brief:** run freehand first, in whichever language the painter likes. Canvas
   JavaScript is a fine default because the page doubles as a viewable artifact.
 - **Then tighten:** carry the picture you like into the full packet, or add the traps as lessons
   one at a time when a freehand picture falls into one.
+- **If you expect to revise, ask for passes up front.** The light brief plus the passes paragraph
+  keeps the freehand ambition and makes later fixes one pass at a time. Don't convert a finished
+  freehand page to passes for a small fix; revise it in place and keep its random stream in step.
+- **Max effort** is for a picture you mean to keep, not for exploring: it cleans up a picture more
+  than it changes it.
 - **CalvinoBench:** a freehand entry is a harness variant. Say so in the entry ("freehand, js") so
   it is judged against full-packet entries knowingly.
 
 ## Caveats
 
-One painter per cell and the read above is not blind; treat it as a direction, not a result. A
+One painter per cell (28 pictures in all) and the reads above are not blind; treat it as a direction, not a result. A
 page reproduces pixel for pixel on the same machine and Chromium build; canvas antialiasing can
 differ between builds, so compare across machines by eye.

@@ -67,7 +67,9 @@ const [,, url, out, w, h, timeout] = process.argv;
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
-  await page.goto(url);
+  // A page that paints synchronously holds the load event until it finishes, so give the
+  // navigation the same budget as the paint.
+  await page.goto(url, {timeout: Number(timeout)});
   try {
     await page.waitForFunction(() => window.atelierDone === true, null, {timeout: Number(timeout)});
   } catch (e) {
