@@ -145,19 +145,20 @@ replaces it.
   lessons Fable got. It made the best Trude, Moriana and Procopia, and took about 0.2 points of
   a weekly Gemini plan per city.
 
-**First automated board.** Two Claude judges (Opus 5.5 and Sonnet 5.5) each voted on all 55
-round-one rows ([votes](round-1/), [rows](round-1/rows/)). They agreed on 41 of 55 cities.
+**First automated board.** Four judges from three model families each voted on all 55
+round-one rows ([votes](round-1/), [rows](round-1/rows/)): Opus 5.5 and Sonnet 5.5 (Anthropic),
+Sol 6.2 (OpenAI) and Neon High (Google).
 
-| Painter | Automated Elo |
-|---|---|
-| Fable 5.2 | 1622 |
-| Opus 5.5 (3 cities) | 1500 |
-| Sol 6.2 | 1378 |
+| Painter | Pooled | Opus judge | Sonnet judge | Neon judge | Sol judge |
+|---|---|---|---|---|---|
+| Fable 5.2 | 1622 | 1612 | 1632 | 1716 | 1563 |
+| Sol 6.2 | 1431 | 1388 | 1368 | 1554 | 1437 |
+| Opus 5.5 (3 cities) | 1448 | 1500 | 1500 | 1230 | 1500 |
 
-Both judges gave Fable about four cities in five, close to the unblinded read above, and both
-gave Sol Valdrada, Trude, Leandra, Chloe and Eutropia. The two caveats are serious. Both judges
-are Claude models judging a Claude painter, and both leaned slightly toward the right-hand
-picture. Judges from other model families come next.
+Every judge put Fable first, including Sol judging its own painter: it gave Fable 36 cities and
+itself 18. Pairs of judges agreed on 35 to 41 of the 55 cities. Opus's rating rests on three
+cities and means little. Two Claude judges against one each from the other families still
+tilts the pool, and the owner's blind vote is the human board.
 
 ![Where Sol won: Valdrada (Opus first), Olivia, Moriana and Thekla, Sol second in each pair](round-1-sol-wins.jpg)
 
