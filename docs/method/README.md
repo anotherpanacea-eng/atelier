@@ -15,6 +15,9 @@ The evidence is in [evidence.md](evidence.md).
 
 For landscapes and interiors, and for adding a person to one, see [scenes.md](scenes.md).
 
+To revise a finished picture and learn what the revision changed (an etcher's states), see
+[revising one plate](plate-states.md).
+
 For woodcut plates, see [relief printing with tone blocks](relief-printing.md) for assigning blocks,
 comparing pulls, and proofing color.
 
@@ -66,8 +69,27 @@ They read pictures and never draw into one, so the painter's script still import
   faults.
 - `python -m atelier.method.sheet OUT.jpg --row a.png b.png --crops 3`: the text-free sheet plus
   close crops whose windows the script chooses.
+- `python -m atelier.method.probe pack|page|score`: blind readers point to the far wall and trace a
+  route on one version each, scored against the painter's labels, so a revision's effect on seeing
+  and on going can be told apart. See [plate-states.md](plate-states.md).
 
 Why these tools exist, and the rules for adding more: [principles.md](principles.md).
+
+## Passes: redo one step of the medium
+
+A painter's script that follows the pass convention ([spec](../specs/medium-passes.md)) lays the
+picture as a plan plus the medium's own steps, each with its own seed, and writes a ledger. Then:
+
+- `python -m atelier.method.passes states draw.py --out DIR`: the picture after each pass, and a
+  strip of them, like proofs of a plate.
+- `python -m atelier.method.passes branch draw.py --vary glaze --seeds 3 4 5 --out DIR` (or
+  `--set strength=0.4,0.7`): the same picture with only that pass redone, on a blind sheet with
+  crops chosen by seed. The report says whether everything before the pass stayed identical.
+- `python -m atelier.method.passes check draw.py`: whether the same flags give the same ledger,
+  whether each pass's seed changes that pass and nothing before it, and a warning for any pass
+  setting the medium's note (`MEDIUM.md` beside the script, or `--medium`) does not name.
+- `python -m atelier.method.provenance draw.py --output k.png --ledger k.passes.json`: replays a
+  kept branch from its ledger and names the first pass whose digest differs on a mismatch.
 
 ## Running a coding model as the painter
 

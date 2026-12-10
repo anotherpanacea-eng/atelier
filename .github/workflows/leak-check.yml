@@ -1,0 +1,29 @@
+# Private-word leak check on every push to a PR, drafts and Markdown-only changes included.
+# It needs no Python setup and finishes in seconds. The test suite lives in tests.yml.
+name: leak-check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: leak-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  leak-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan the blobs, paths, commit messages and identities this PR adds
+        env:
+          # One private word or phrase per line. Without it the check warns and passes.
+          ATELIER_LEAK_WORDS: ${{ secrets.ATELIER_LEAK_WORDS }}
+        run: >
+          python3 tools/leak_check.py
+          --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"

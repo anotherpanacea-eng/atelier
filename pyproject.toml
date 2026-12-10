@@ -15,3 +15,8 @@ include = ["atelier*"]
 
 [tool.setuptools.package-data]
 atelier = ["kit/profiles/*.json", "kit/harness/expected*.json", "checks/objects/README.md", "hands/*.md"]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: renders a full plate or scene (several seconds each); the quick suite deselects these with -m \"not slow\"",
+]

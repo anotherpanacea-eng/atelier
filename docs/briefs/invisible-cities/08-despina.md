@@ -1,0 +1,46 @@
+# 08. Despina (Cities and desire 3)
+
+- **Feeling in one line:** one city on the border of two deserts, looking like escape from whichever side you come.
+- **Size:** 2400x1350 (wide)
+- **Medium:** watercolour on cold-pressed paper
+- **Hands to shelve:** `water.md`
+- **Invented medium:** no
+- **Anchor:** "Each city receives its form from the desert it opposes"
+
+## The feeling
+
+From the tableland the camel driver sees skyscraper tips, radar, red and white windsocks and
+chimney smoke, and thinks of a ship that will carry him off the desert: cranes, foreign ports,
+taverns, windows with a woman combing her hair. From the sea a sailor sees in the coastal haze the
+shape of a camel's hump and saddle, and thinks of a caravan carrying him off the desert of water:
+oases, palm shade, whitewashed courtyards, dancing. Both are right. The city has no shape of its own
+except the longing of whoever is approaching. Don't illustrate this; let it set the mood.
+
+## What the picture might hold (a menu to choose from)
+
+- A long horizon, sand on one side and sea on the other, meeting under the city.
+- The city as a single haze-softened silhouette that reads as rigging from the left and as a
+  humped back from the right, without being drawn as either.
+- Heat shimmer and sea haze of different colours meeting in the middle.
+
+## Leave out
+
+Ships, camels and riders. The doubleness lives in the silhouette, nowhere else.
+
+## Medium and passes
+
+1. `wash` (repeatable): wet-in-wet sky, warm on the land side, cool on the sea side, let them meet.
+2. `dry`.
+3. `glaze`: the silhouette in one or two glazes, its edge softened on the sea side where the haze is.
+4. `wash`: the sand and the sea, the water reflecting the sky as `water.md` says.
+5. `lift`: a few pale lines for shimmer.
+
+## Study folder
+
+Turner's watercolour sketches of coasts, Sargent's desert and Venice watercolours, 19th-century
+orientalist watercolours for heat haze (touch only).
+
+## Traps
+
+A clever optical illusion is a poster. The silhouette should be ambiguous the way a distant real
+thing is uncertain, with no trick in it.

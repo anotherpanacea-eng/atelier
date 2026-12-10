@@ -34,6 +34,15 @@ already there.
 [claude-paint](https://github.com/aliceisjustplaying/claude-paint) and https://stillwet.art,
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; changes made).>
 
+Work in the medium's own passes, in its order, on one surface: decide where things go in a plan
+first, then lay each pass (for example a gel sky, the ink, the snow) as its own function with its
+own random generator, seeded from the picture seed and the pass's name. Take `--seed NAME=N`,
+`--set NAME.key=value` and `--through NAME`, and write a ledger beside the picture (each pass's
+name, seed, settings and a short hash of the surface after it). Never draw a pass on its own sheet
+and blend it in. <Say whether invented media are allowed: if so, the painter writes MEDIUM.md
+first, naming the material, how it goes down and its passes; you may limit them to named passes.>
+<The convention and the tools that read it: docs/specs/medium-passes.md.>
+
 Run one command per call: no `;` or `&&` chains. Some painter sandboxes refuse a chained command
 and end the turn.
 

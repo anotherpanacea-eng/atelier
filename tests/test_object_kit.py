@@ -1,6 +1,7 @@
 import hashlib
 import unittest
 
+import pytest
 import numpy as np
 
 from atelier.checks import object_kit_room as R
@@ -40,6 +41,7 @@ def ymax(item, *names):
 class EachObject(unittest.TestCase):
     """Every object alone in the neutral room, through the perspective camera."""
 
+    @pytest.mark.slow
     def test_every_object_reproduces_shows_its_parts_and_uses_no_dabs(self):
         for name in R.NAMES:
             with self.subTest(name):
@@ -239,6 +241,7 @@ class WrappedLabel(unittest.TestCase):
                                 - ((mesh.vertices[mesh.triangles].mean(1) - base) @ axis)[:, None] * axis)
         self.assertTrue((normals_out > 0).all())
 
+    @pytest.mark.slow
     def test_label_has_square_ends_and_takes_the_light(self):
         scene = R.object_scene("bottle", 320, 320)
         items, cam, _ = R.single("bottle")

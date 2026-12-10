@@ -3,6 +3,7 @@ from itertools import product
 import unittest
 from unittest.mock import patch
 
+import pytest
 import numpy as np
 from scipy.ndimage import binary_dilation
 
@@ -11,6 +12,7 @@ from atelier.checks.posable_figure import Identity
 
 
 class CheekSupportTests(unittest.TestCase):
+    @pytest.mark.slow
     def test_both_contacts_and_wrist_seams_across_supported_identities(self):
         width, height = cheek_support.DESIGN
         y, x = np.mgrid[:height, :width].astype(float)
@@ -48,6 +50,7 @@ class CheekSupportTests(unittest.TestCase):
                 self.assertGreater(jaw_patches[1], jaw_patches[0])
                 self.assertLess(angles[1], angles[0])
 
+    @pytest.mark.slow
     def test_head_lowers_and_leans_and_landmarks_fit_uniformly(self):
         identity = Identity(hair="loose")
         touch = cheek_support.build_cheek_pose(360, 492, identity, support="touch")
@@ -73,6 +76,7 @@ class CheekSupportTests(unittest.TestCase):
         np.testing.assert_allclose(points(doubled), 2*points(rest))
         np.testing.assert_allclose(points(wider), points(rest) + (80, 0))
 
+    @pytest.mark.slow
     def test_scene_is_deterministic_with_native_regions_and_visible_iris(self):
         identity = Identity(eye_w=.01, glasses=True)
         scene = cheek_support.build_cheek_pose(360, 492, identity, seed=7)

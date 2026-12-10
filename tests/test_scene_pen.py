@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 import numpy as np
 from PIL import Image
 
@@ -107,6 +108,7 @@ class ScenePenTests(unittest.TestCase):
         S.form = np.full((S.H, S.W), 1e308, np.float64)
         self.assertTrue(np.isfinite(scene_pen.SceneStudy(S, PARTS).flow).all())
 
+    @pytest.mark.slow
     def test_override_is_exactly_local_and_keeps_only_paper_and_contour(self):
         S = fixture(160, 120)
         before = copy.deepcopy(S.__dict__)
@@ -204,6 +206,7 @@ class ScenePenTests(unittest.TestCase):
                     scene_pen.draw_from_scene(S, P, path, **options)
                 self.assertFalse(path.exists())
 
+    @pytest.mark.slow
     def test_comparison_panel_and_crop_pixels(self):
         metadata = compare(self.out)
         sheet = pixels(self.out / "comparison.png")

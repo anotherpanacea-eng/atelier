@@ -1,0 +1,10 @@
+{
+ "schema": "atelier-pixel-palette/1",
+ "note": "Invented for the atelier docs and tests. Not a project palette: a project picks its own colours.",
+ "colors": {
+  "ink": "#202024",
+  "paper": "#d6d6d0",
+  "mid": "#7a7a80",
+  "accent": "#2d6aa8"
+ }
+}
