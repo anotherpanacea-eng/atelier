@@ -101,4 +101,18 @@ was; a lower `load` gives a drier, more broken light.
 - Its shelves are mostly lost in shade with a few warm spines; ours show every book.
 - Its room has air: a faint blue haze round the window that ours lacks.
 
+## What did better: a painter painting from a motif
+
+A second trial gave a fresh painter only a light brief (one masterpiece, this subject, a knife)
+and no hand. It wrote a small ray caster of the room first (a motif: walls, a set-back window
+with real panes, the furniture as boxes and rolls), traced every floor and wall point toward the
+light through the panes, and only then painted, tier by tier from 200 px slabs to 2 px ticks,
+each mark sampling the motif blurred to its own size and stopping at strong edges. Its pools and
+bars came out of the geometry, its lost edges out of the blur, its air out of a traced haze. It
+read far more like the study than this hand's mask-filled plate did, or than a knife copying a
+soft value study mark for mark (that read as a filter over an illustration). Plan the light in
+geometry; let the blade be coarse where the motif is calm.
+
+To change one thing in such a plate afterward, see `docs/method/repaint.md`.
+
 ![The test plate, its states after each pass, and a detail of the pools](../../docs/knife_oil.jpg)
