@@ -138,6 +138,8 @@ painted from the first version of their briefs, which have since changed. The fr
 are a harness variant, judged knowing that: a light, ambitious brief with no traps list, mostly in
 JavaScript (Tamara and Valdrada from the light-brief round, Zoe, Hypatia and Procopia at max
 effort, Irene and Leonia from the same-packet round). Neon is set to paint the other 40 cities.
+The owner's blind votes on the freehand pairs (74, against each other and the round-one Fable
+picture) are in [votes-owner-freehand.json](round-1/votes-owner-freehand.json).
 
 **Round one has no official result yet.** The read below is Claude's, unblinded, and Claude
 painted two of the entries. It also compares painters across divisions. The owner's blind vote
