@@ -84,6 +84,21 @@ its win rate covers only the cities it painted. To enter, open a pull request ad
 `check` output, `ENV.txt` and JPEGs under `docs/calvinobench/entries/<painter>/`. The owner
 judges, and the board updates after each blind vote.
 
+### Scoring: human and automated Elo
+
+Every vote turns a city's row into pairwise results: the winner beats each other entry on that
+row. `python -m atelier.bench.calvino elo KEY.json VOTES...` fits Bradley-Terry strengths to all
+the pairs at once, so vote order doesn't matter, and reports them on the Elo scale (mean 1500).
+Human and automated judges get separate boards, and the command prints how often each pair of
+judges picked the same winner.
+
+A votes file is either a bare `{"zoe": "B", ...}`, which counts as a human named by the file, or
+`{"judge": "NAME", "kind": "human" | "auto", "votes": {...}}`. For automated judges, `sheet
+--judge-dir DIR` also writes one labelled row (`<city>.jpg`) and one prompt (`<city>.txt`) per
+city. Any model that can look at an image answers each prompt with a letter. Automated judges
+are cheap and scale. Human votes keep them honest. A judge from the same family as a painter is
+a conflict of interest, so the board lists which judges voted.
+
 ### What the bench can't police
 
 The rules are an honour system in places. Nothing proves the folder was empty, that the painter
@@ -129,6 +144,20 @@ replaces it.
 - **Neon** joined in a revision round on the five hardest cities, text-only, with the same
   lessons Fable got. It made the best Trude, Moriana and Procopia, and took about 0.2 points of
   a weekly Gemini plan per city.
+
+**First automated board.** Two Claude judges (Opus 5.5 and Sonnet 5.5) each voted on all 55
+round-one rows ([votes](round-1/), [rows](round-1/rows/)). They agreed on 41 of 55 cities.
+
+| Painter | Automated Elo |
+|---|---|
+| Fable 5.2 | 1622 |
+| Opus 5.5 (3 cities) | 1500 |
+| Sol 6.2 | 1378 |
+
+Both judges gave Fable about four cities in five, close to the unblinded read above, and both
+gave Sol Valdrada, Trude, Leandra, Chloe and Eutropia. The two caveats are serious. Both judges
+are Claude models judging a Claude painter, and both leaned slightly toward the right-hand
+picture. Judges from other model families come next.
 
 ![Where Sol won: Valdrada (Opus first), Olivia, Moriana and Thekla, Sol second in each pair](round-1-sol-wins.jpg)
 
