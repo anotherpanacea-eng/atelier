@@ -8,7 +8,7 @@ says the Khan, but can you reproduce it?*
 introduction and an empty room. There is no paint in the room, only the instructions for making
 paint, which the traveler must write out by hand. When the traveler leaves, the guards make the
 picture again from those instructions. If a single grain of pigment lands elsewhere, the traveler is
-declared never to have arrived. Then judges walk the gallery without knowing who painted what, and
+put to death, and the city's records are amended to show that no such traveler ever came. Then judges walk the gallery without knowing who painted what, and
 choose, city by city.
 
 Like the Khan reducing his empire to a chessboard, the labs have spent years hillclimbing dismal bar
