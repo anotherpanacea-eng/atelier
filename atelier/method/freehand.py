@@ -2,6 +2,11 @@
 canvas JavaScript.
 
     python -m atelier.method.freehand packet BRIEF.md OUT_DIR [--lang js|python]
+    python -m atelier.method.freehand revise BRIEF.md OUT_DIR
+
+Freehand is two steps. ``packet`` is the light brief the painter starts from. ``revise`` writes the
+brief's traps as revision notes, given to the same painter only after the first picture exists:
+it keeps what it has and fixes a trap only where the picture fell into one.
 
 ``BRIEF.md`` is a brief in the Invisible Cities shape (``docs/briefs/``): a ``**Size:**`` and a
 ``**Medium:**`` line and the sections "The feeling", "What the picture might hold" and "Leave out".
@@ -12,7 +17,12 @@ Why a separate mode: in the 2026-12-10 A/B (docs/method/freehand-canvas.md) the 
 little difference with the brief held fixed, and the light brief changed the picture a great deal
 in either language: denser, fuller, more invented specific things, and also more prone to the
 traps the full packet warns about (cute pictograms, storybook clouds). Use freehand mode to find
-a picture; use the full packet when the picture has to stay restrained and medium-true.
+a picture, then hand it the traps as revision notes rather than up front.
+
+The owner's blind pairwise vote (74 same-city pairs, 2026-12-10) backed this: the light brief won 8
+of 10 pairs that differed only in the brief, language split about evenly, and max effort on the
+full packet did not beat default effort. Revised light pages ranked first in the one city that had
+them.
 
 The JavaScript page is rendered and checked with ``atelier.method.canvas``.
 """
@@ -74,6 +84,32 @@ No text, letters or numbers. No faces. Never load an image or a font.
 """
 
 
+def revision(brief: str) -> str:
+    """Revision notes for a finished freehand picture: the brief's traps, given after the fact."""
+    traps = _section(brief, "Traps")
+    leave = _section(brief, "Leave out")
+    return f"""# Revision notes
+
+Your picture exists and it is good. Keep it. Look at it at full size and in small, then read the
+notes below. Where the picture falls into one of them, fix that place and nothing else. Where it
+doesn't, leave it alone; changing nothing is a fine answer.
+
+Revise in place, in the same file. Keep your random stream in step: anything new draws its random
+numbers from a second generator with its own seed, so every mark you didn't mean to change lands
+exactly where it was. Don't restructure the file and don't convert it to passes.
+
+## Traps to check
+
+{traps}
+
+## Still leave out
+
+{leave}
+
+Write a short note on what you changed and why, or that you changed nothing.
+"""
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m atelier.method.freehand", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -82,10 +118,17 @@ def main(argv=None) -> int:
     p.add_argument("brief", type=Path)
     p.add_argument("out", type=Path, help="folder to write PACKET.md into")
     p.add_argument("--lang", choices=("js", "python"), default="js")
+    r = sub.add_parser("revise", help="write the brief's traps as REVISION.md, for after picture one")
+    r.add_argument("brief", type=Path)
+    r.add_argument("out", type=Path, help="folder to write REVISION.md into")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
-    dest = a.out / "PACKET.md"
-    dest.write_text(packet(a.brief.read_text(encoding="utf-8"), a.lang), encoding="utf-8")
+    text = a.brief.read_text(encoding="utf-8")
+    if a.cmd == "packet":
+        dest, body = a.out / "PACKET.md", packet(text, a.lang)
+    else:
+        dest, body = a.out / "REVISION.md", revision(text)
+    dest.write_text(body, encoding="utf-8")
     print(dest)
     return 0
 

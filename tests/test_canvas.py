@@ -89,3 +89,14 @@ def test_freehand_packet_keeps_feeling_menu_and_size(lang, needle):
     assert needle in text
     # The full packet's ledger and traps stay out of freehand mode.
     assert "passes.json" not in text and "Traps" not in text
+
+
+def test_freehand_revision_gives_the_traps_after_the_picture(tmp_path):
+    brief = (BRIEFS / "06-tamara.md").read_text(encoding="utf-8")
+    text = freehand.revision(brief)
+    assert "Cute pictograms make it a children's book" in text
+    assert "random stream in step" in text and "Keep it." in text
+    # The traps arrive here, not in the first packet.
+    assert "children's book" not in freehand.packet(brief, "js")
+    assert freehand.main(["revise", str(BRIEFS / "06-tamara.md"), str(tmp_path)]) == 0
+    assert (tmp_path / "REVISION.md").read_text(encoding="utf-8") == text

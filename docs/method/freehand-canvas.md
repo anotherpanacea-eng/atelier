@@ -116,8 +116,10 @@ cleaner and more resolved but not a different picture:
 
 - **Exploring a brief:** run freehand first, in whichever language the painter likes. Canvas
   JavaScript is a fine default because the page doubles as a viewable artifact.
-- **Then tighten:** carry the picture you like into the full packet, or add the traps as lessons
-  one at a time when a freehand picture falls into one.
+- **Freehand is the default, traps come after.** Start from `freehand packet` (the light brief).
+  Once the first picture exists, give the same painter `freehand revise BRIEF.md OUT`: the
+  brief's traps as revision notes, fixed in place only where the picture fell into one. The full
+  packet stays for pictures that must be restrained and medium-true from the first mark.
 - **If you expect to revise, ask for passes up front.** The light brief plus the passes paragraph
   keeps the freehand ambition and makes later fixes one pass at a time. Don't convert a finished
   freehand page to passes for a small fix; revise it in place and keep its random stream in step.
@@ -126,8 +128,23 @@ cleaner and more resolved but not a different picture:
 - **CalvinoBench:** a freehand entry is a harness variant. Say so in the entry ("freehand, js") so
   it is judged against full-packet entries knowingly.
 
+## The owner's blind vote
+
+All 34 pictures (the 28 above, the two Tamara revisions, and the CalvinoBench Fable picture for six
+cities as a baseline) went onto a blind pairwise page: 74 same-city pairs, pick or tie, Elo by
+Bradley-Terry. The owner judged every pair (3 ties):
+
+- **Brief:** the light brief won 8 of the 10 pairs that differed only in the brief, and a light
+  version ranked first in every city that had one (max-effort Python in Zoe, Hypatia and
+  Procopia; Python in Valdrada).
+- **Language:** even. Python won 6 of 11 language-only pairs, JavaScript 5.
+- **Effort:** max effort on the full packet lost to the default-effort CalvinoBench picture in
+  Hypatia and Procopia. Effort buys polish, not taste.
+- **Revision:** the two revisions of the light JavaScript Tamara tied for first in Tamara, above
+  the unrevised page.
+
 ## Caveats
 
-One painter per cell (28 pictures in all) and the reads above are not blind; treat it as a direction, not a result. A
+One painter per cell and one judge; treat it as a direction, not a result. A
 page reproduces pixel for pixel on the same machine and Chromium build; canvas antialiasing can
 differ between builds, so compare across machines by eye.
