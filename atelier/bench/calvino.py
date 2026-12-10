@@ -110,6 +110,9 @@ Medium: {medium}.
    or six mixes for the whole picture before any paint, blend everything else from them, and
    place one or two accents on purpose. Add a few small figures, animals or birds doing ordinary
    things. Spend the time on the picture, not on simulating the material.
+5. **It must read small.** Look at your picture at 400 pixels wide. If the place isn't there at
+   that size, if it's a near-blank sheet or an even field of texture, it fails, however much
+   craft is in the full-size file. Sparse and quiet are fine; invisible isn't.
 
 ## Rules
 
