@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BRIEFS = ROOT / "docs" / "briefs" / "invisible-cities"
-LETTERS = "ABCDEFGHIJ"
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 def cities(briefs: Path = BRIEFS) -> list[tuple[int, str]]:
@@ -47,7 +47,9 @@ def brief_path(city: str, briefs: Path = BRIEFS) -> Path:
 
 def _section(text: str, name: str) -> str:
     m = re.search(r"^## " + re.escape(name) + r".*?\n(.*?)(?=^## |\Z)", text, re.S | re.M)
-    return m.group(1).strip() if m else ""
+    if not m or not m.group(1).strip():
+        raise ValueError(f"brief has no '## {name}' section")
+    return m.group(1).strip()
 
 
 def _field(text: str, name: str) -> str:
@@ -115,13 +117,13 @@ CC BY 4.0; changes made).)
 
 Work in the medium's own passes, in its order, on one surface: decide where things go in a plan
 first, then lay each pass as its own function with its own random generator, seeded from the
-picture seed and the pass's name (numpy SeedSequence([picture_seed, zlib.crc32(name)])). Write
+picture seed and the pass's name (numpy SeedSequence([picture_seed, zlib.crc32(name.encode())])). Write
 `draw.py` that takes `--seed N` (default 1), `--seed NAME=N`, `--set NAME.key=value`,
 `--through NAME` and `--out PATH` (default `picture.png`), and writes a ledger `PATH.passes.json`
 beside the picture in exactly this shape: `{{"picture_seed": N, "passes": [{{"name": "plan",
 "seed": S}}, {{"name": "glaze", "seed": S, "params": {{"strength": 0.7}}, "digest": "<sha256[:16]
 of the surface after it>"}}, ...]}}`. Each pass seed S is a plain integer (derive it from the
-SeedSequence, e.g. its generate_state(1)[0]), so that `--seed glaze=S` given back reproduces that
+SeedSequence, e.g. int(its generate_state(1)[0])), so that `--seed glaze=S` given back reproduces that
 pass, and params holds exactly what `--set` can change. The same command must reproduce the
 picture pixel for pixel. Never draw a pass on its own sheet and blend it in.
 {media_line}
@@ -129,7 +131,8 @@ picture pixel for pixel. Never draw a pass on its own sheet and blend it in.
 
 
 def check_entry(entry: Path, only=None, timeout=900) -> dict:
-    """Provenance verdict per city folder in ``entry``: pass, mismatch, flagged, missing..."""
+    """Provenance verdict per city in ``entry`` (every city, or only those named): pass,
+    mismatch, flagged, rerun failed, unverified, missing, or no ledger. Only pass is judged."""
     from atelier.method import provenance
     out = {}
     for _, slug in cities():
@@ -137,13 +140,14 @@ def check_entry(entry: Path, only=None, timeout=900) -> dict:
             continue
         d = entry / slug
         if not (d / "draw.py").exists() or not (d / "picture.png").exists():
-            if only:
-                out[slug] = "missing"
+            out[slug] = "missing"
             continue
         ledger = d / "picture.png.passes.json"
-        report = provenance.check(d / "draw.py", ["picture.png"], timeout=timeout,
-                                  ledger=ledger if ledger.exists() else None)
-        out[slug] = report["verdict"]
+        if not ledger.exists():
+            out[slug] = "no ledger"
+            continue
+        out[slug] = provenance.check(d / "draw.py", ["picture.png"], timeout=timeout,
+                                     ledger=ledger)["verdict"]
     return out
 
 
@@ -158,6 +162,8 @@ def _picture(d: Path) -> Path | None:
 def blind_rows(entries: dict[str, Path], only=None, seed=0):
     """Per city every entrant has a picture for: (slug, [(letter, painter, path)]), shuffled by
     ``seed`` and the city so the same painter does not always sit in the same column."""
+    if len(entries) > len(LETTERS):
+        raise ValueError(f"at most {len(LETTERS)} entrants on one sheet")
     rows = []
     for _, slug in cities():
         if only and slug not in only:
@@ -173,24 +179,55 @@ def blind_rows(entries: dict[str, Path], only=None, seed=0):
 
 
 def tally(votes: dict[str, str], key: dict[str, dict[str, str]]) -> dict:
-    """Wins per painter and head-to-head counts from one judge's blind votes."""
-    wins, entered, beat = Counter(), Counter(), Counter()
+    """Win rate per painter over the cities the judge voted on, and head-to-head counts (a win
+    over two rivals on one row beats each of them once). Unvoted cities count for no one."""
+    unknown = sorted(set(votes) - set(key))
+    if unknown:
+        raise ValueError(f"votes for cities not on the sheet: {', '.join(unknown)}")
+    wins, judged, beat = Counter(), Counter(), Counter()
     for slug, row in key.items():
-        for painter in row.values():
-            entered[painter] += 1
         pick = votes.get(slug)
         if pick is None:
             continue
         if pick not in row:
             raise ValueError(f"{slug}: vote {pick!r} is not a letter on that row")
         winner = row[pick]
-        wins[winner] += 1
         for painter in row.values():
+            judged[painter] += 1
             if painter != winner:
                 beat[(winner, painter)] += 1
-    board = sorted(entered, key=lambda p: (-wins[p], p))
-    return {"board": [{"painter": p, "wins": wins[p], "cities": entered[p]} for p in board],
+        wins[winner] += 1
+    rate = {p: wins[p] / judged[p] for p in judged}
+    board = sorted(judged, key=lambda p: (-rate[p], -judged[p], p))
+    return {"board": [{"painter": p, "wins": wins[p], "judged": judged[p],
+                       "win_rate": round(rate[p], 3)} for p in board],
             "head_to_head": {f"{a} over {b}": n for (a, b), n in sorted(beat.items())}}
+
+
+def labelled_sheet(rows, width=2000):
+    """One contact-sheet row per city with a margin naming the city and each column's letter,
+    so the judge can vote from the sheet alone."""
+    from PIL import Image, ImageDraw, ImageFont
+    from atelier.method.sheet import BACKGROUND, contact_sheet
+    margin, parts = max(34, width // 40), []
+    try:
+        font = ImageFont.load_default(size=margin * 2 // 3)
+    except TypeError:  # Pillow before 10.1 has one fixed-size default font
+        font = ImageFont.load_default()
+    for slug, cells in rows:
+        strip = contact_sheet([[p for _, _, p in cells]], width=width)
+        part = Image.new("RGB", (width, strip.height + margin), BACKGROUND)
+        part.paste(strip, (0, margin))
+        draw = ImageDraw.Draw(part)
+        letters = "   ".join(letter for letter, _, _ in cells)
+        draw.text((12, margin // 6), f"{slug}:   {letters}", fill=(225, 225, 225), font=font)
+        parts.append(part)
+    sheet = Image.new("RGB", (width, sum(p.height for p in parts)), BACKGROUND)
+    y = 0
+    for p in parts:
+        sheet.paste(p, (0, y))
+        y += p.height
+    return sheet
 
 
 def main(argv=None):
@@ -237,15 +274,18 @@ def main(argv=None):
             print(f"{slug}: {v}")
         if a.json:
             a.json.write_text(json.dumps(verdicts, indent=1), encoding="utf-8")
-        return 0 if verdicts and all(v == "pass" for v in verdicts.values()) else 1
+        passed = sum(v == "pass" for v in verdicts.values())
+        print(f"{passed}/{len(verdicts)} pass")
+        return 0 if verdicts and passed == len(verdicts) else 1
     elif a.cmd == "sheet":
-        from atelier.method.sheet import contact_sheet
-        entries = dict(e.split("=", 1) for e in a.entry)
+        pairs = [e.split("=", 1) for e in a.entry]
+        entries = dict(pairs)
+        if len(entries) != len(pairs):
+            raise SystemExit("two --entry options share a name")
         rows = blind_rows(entries, a.city, a.seed)
         if not rows:
             raise SystemExit("no city has pictures from two or more entrants")
-        contact_sheet([[p for _, _, p in r] for _, r in rows], width=a.width) \
-            .save(a.out, quality=90)
+        labelled_sheet(rows, width=a.width).save(a.out, quality=90)
         key = {slug: {letter: name for letter, name, _ in r} for slug, r in rows}
         a.out.with_suffix(".key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
         order = ", ".join(slug for slug, _ in rows)
@@ -254,9 +294,9 @@ def main(argv=None):
         votes = json.loads(a.votes.read_text(encoding="utf-8"))
         key = json.loads(a.key.read_text(encoding="utf-8"))
         result = tally(votes, key)
-        print("| painter | wins | cities |\n|---|---|---|")
+        print("| painter | win rate | wins | cities judged |\n|---|---|---|---|")
         for r in result["board"]:
-            print(f"| {r['painter']} | {r['wins']} | {r['cities']} |")
+            print(f"| {r['painter']} | {r['win_rate']:.0%} | {r['wins']} | {r['judged']} |")
         for k, n in result["head_to_head"].items():
             print(f"{k}: {n}")
     return 0

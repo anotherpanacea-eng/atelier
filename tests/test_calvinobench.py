@@ -35,10 +35,31 @@ def test_blind_votes_unblind_to_the_painter_shown(tmp_path):
     key = {slug: {letter: name for letter, name, _ in r} for slug, r in rows}
     votes = {slug: next(l for l, n in key[slug].items() if n == "bob") for slug in key}
     board = calvino.tally(votes, key)
-    assert board["board"][0] == {"painter": "bob", "wins": 2, "cities": 2}
+    assert board["board"][0] == {"painter": "bob", "wins": 2, "judged": 2, "win_rate": 1.0}
     assert board["head_to_head"] == {"bob over ann": 2}
+    sheet = calvino.labelled_sheet(rows, width=400)
+    assert sheet.width == 400 and sheet.height > 0
 
 
-def test_tally_refuses_a_letter_not_on_the_row():
+def test_unvoted_cities_count_for_no_one():
+    key = {"zoe": {"A": "ann", "B": "bob"}, "trude": {"A": "bob", "B": "ann"}}
+    board = calvino.tally({"zoe": "A"}, key)["board"]
+    assert board == [{"painter": "ann", "wins": 1, "judged": 1, "win_rate": 1.0},
+                     {"painter": "bob", "wins": 0, "judged": 1, "win_rate": 0.0}]
+
+
+def test_check_reports_missing_pictures_and_ledgers_without_passing(tmp_path):
+    d = tmp_path / "trude"
+    d.mkdir()
+    (d / "draw.py").write_text("print('hi')\n")
+    Image.new("RGB", (4, 4)).save(d / "picture.png")
+    assert calvino.check_entry(tmp_path, ["zoe", "trude"]) == {"zoe": "missing",
+                                                               "trude": "no ledger"}
+
+
+def test_tally_refuses_votes_it_cannot_place():
+    key = {"zoe": {"A": "ann", "B": "bob"}}
     with pytest.raises(ValueError):
-        calvino.tally({"zoe": "C"}, {"zoe": {"A": "ann", "B": "bob"}})
+        calvino.tally({"zoe": "C"}, key)
+    with pytest.raises(ValueError):
+        calvino.tally({"zeo": "A"}, key)

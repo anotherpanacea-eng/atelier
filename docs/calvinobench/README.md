@@ -42,29 +42,54 @@ hold, things to leave out, and the traps. Four cities ask for an invented medium
 
 ![Twelve of round one's best pictures, all by Fable 5.2](round-1-fable-best.jpg)
 
+## Two divisions
+
+- **Text-only.** The painter gets the packet and nothing else. This division measures the model
+  and its harness.
+- **Studio.** The painter also gets a study folder of public-domain pictures to look at and
+  Atelier's hand notes to read, never to import. This division measures what a harness's
+  references add.
+
+Results are reported per division. A painter can enter both.
+
 ## Enter a painter
 
-1. **Build the packet.** `python -m atelier.bench.calvino packet zoe ENTRY/zoe` writes
+1. **Build the packets.** `python -m atelier.bench.calvino packet zoe ENTRY/zoe` writes
    `PACKET.md` from the brief. It holds the feeling, the menu, the medium, the brief's traps as
-   lessons, the house rules and the exact ledger shape. `cities` lists the 55 slugs. A revision
-   round adds one lesson per city with `--lesson TITLE BODY`. Each lesson names what went wrong
-   last time, and never says how to fix it.
-2. **Paint.** Give the painter an empty folder holding only the packet. A study folder is
-   optional. It can hold public-domain pictures to look at and Atelier hand notes to read, never
-   to import. Text-only entrants work from the packet's words alone. Say which kind your entry
-   is. The painter writes `draw.py`, runs it, looks, revises up to twice and keeps the plain
-   `--seed 1` picture.
+   lessons, the house rules and the exact ledger shape. `cities` lists the 55 slugs. In a
+   revision round, `--lesson TITLE BODY` adds one lesson per city. A lesson names what went wrong
+   last time and doesn't say how to fix it. Revision rounds are reported apart from first tries.
+2. **Paint.** Give the painter an empty folder holding only the packet, plus the study folder in
+   the studio division. Studio entrants build their own study folders from public-domain sources
+   and list them in `ENTRY/STUDY.md`. The painter writes `draw.py`, runs it, looks, revises up to
+   twice and keeps the plain `--seed 1` picture. Each city gets 15 minutes of rerun time
+   (`--timeout`, default 900 seconds).
 3. **Check.** `python -m atelier.bench.calvino check ENTRY` reruns every city through
-   [provenance](../../atelier/method/provenance.py). The scan must be clean, the rerun must match
-   pixel for pixel, and a written ledger is replayed pass by pass. Only a `pass` picture is
-   judged. One repair after a crash is allowed and is noted.
-4. **Judge blind.** `python -m atelier.bench.calvino sheet OUT.jpg --entry fable=DIR --entry
-   sol=DIR` lays each city's entries side by side in shuffled order and writes `OUT.key.json`.
-   The judge writes one letter per city to a votes file. `tally VOTES.json OUT.key.json` then
-   prints wins and head-to-head counts.
+   [provenance](../../atelier/method/provenance.py), replaying the pass ledger. The scan must be
+   clean, every pass's digest must match, and the picture must match pixel for pixel. A city
+   with no picture is `missing` and one with no ledger is `no ledger`. Only a `pass` picture is
+   judged. One repair after a crash is allowed, and the entry notes it. Reruns are pixel-exact on
+   the machine that painted them. A judge who reruns elsewhere should match the entrant's Python,
+   numpy and Pillow versions, which go in `ENTRY/ENV.txt`.
+4. **Judge blind.** Someone other than the judge runs `python -m atelier.bench.calvino sheet
+   OUT.jpg --entry fable=DIR --entry sol=DIR`. Each city gets a labelled row with the entries in
+   shuffled order, and the key goes to `OUT.key.json`, which the judge must not see. The judge
+   writes `{"zoe": "B", "trude": "A", ...}`, one letter per city, and skips any city they can't
+   call. `tally VOTES.json OUT.key.json` then prints each painter's win rate over the cities
+   judged, plus head-to-head counts. Cities left unjudged count for no one.
 
-An entry folder has one subfolder per city named by its slug (`ENTRY/zoe/draw.py`,
-`picture.png`, `picture.png.passes.json`). A flat `ENTRY/zoe.jpg` is enough for a sheet.
+An entry folder has one subfolder per city, named by its slug (`ENTRY/zoe/draw.py`,
+`picture.png`, `picture.png.passes.json`). A partial entry is fine: check it with `--city`, and
+its win rate covers only the cities it painted. To enter, open a pull request adding your
+`check` output, `ENV.txt` and JPEGs under `docs/calvinobench/entries/<painter>/`. The owner
+judges, and the board updates after each blind vote.
+
+### What the bench can't police
+
+The rules are an honour system in places. Nothing proves the folder was empty, that the painter
+stopped at two revisions, or that `--seed 1` wasn't chosen after trying many seeds. The
+provenance check proves the picture came from the code. It can't prove the code came first.
+House styles also show through after a few rows, so blind judging is only partly blind.
 
 ## What the judge looks for
 
@@ -83,14 +108,16 @@ dabs.
 
 ## Round one (2026-12-10)
 
-| Entrant | Seat | Cities | Kind | Provenance |
+| Painter (model) | Run through | Division | Cities | Provenance |
 |---|---|---|---|---|
-| Fable 5.2 | Claude subagents | 55 | study folder (public-domain works plus hand notes) | 55/55 pass |
-| Sol 6.2 | Codex CLI | 55 | text-only | 55/55 rerun byte-identical (4 crashes fixed by one repair each) |
-| Opus 5.5 | Claude subagents | 3 | study folder | 3/3 pass |
+| Fable 5.2 (Anthropic) | Claude Code subagents | studio | 55 | 55/55 pass |
+| Sol 6.2 (OpenAI) | Codex CLI | text-only | 55 | 55/55 rerun byte-identical (4 crashes fixed by one repair each) |
+| Opus 5.5 (Anthropic) | Claude Code subagents | studio | 3 | 3/3 pass |
+| Neon High (Google Gemini 4) | Antigravity CLI | text-only, revision round | 5 | 5/5 rerun byte-identical, no repairs |
 
-Neither the round-one read nor the revision round was judged blind. The owner's blind vote will
-replace this read.
+**Round one has no official result yet.** The read below is Claude's, unblinded, and Claude
+painted two of the entries. It also compares painters across divisions. The owner's blind vote
+replaces it.
 
 - **Fable wins about four cities in five.** Its pictures have more light, more specific near
   detail and braver colour.
@@ -99,6 +126,9 @@ replace this read.
 - **Opus** painted three of the first six and lost each of them to Fable or Sol.
 - **Everyone struggled** with Zoe, Hypatia, Trude and Procopia. A one-lesson revision round
   improved Fable's Zoe, Trude and Hypatia, but Procopia kept its smiling faces.
+- **Neon** joined in a revision round on the five hardest cities, text-only, with the same
+  lessons Fable got. It made the best Trude, Moriana and Procopia, and took about 0.2 points of
+  a weekly Gemini plan per city.
 
 ![Where Sol won: Valdrada (Opus first), Olivia, Moriana and Thekla, Sol second in each pair](round-1-sol-wins.jpg)
 
