@@ -67,8 +67,10 @@ def _tool_line(lang: str, w: str, h: str) -> str:
 def packet(brief: str, lang: str = "js") -> str:
     """The freehand packet for one brief."""
     w, h = re.match(r"(\d+)x(\d+)", _field(brief, "Size")).groups()
-    medium = _field(brief, "Medium")
+    medium = re.sub(r"^invented:\s*", "an invented medium: ", _field(brief, "Medium"))
     body = "\n\n".join(f"## {title}\n\n{_section(brief, name)}" for name, title in SECTIONS)
+    # A brief whose menu asks for faces (Procopia) must not be contradicted by the house rule.
+    faces = "" if re.search(r"\bfaces?\b", _section(brief, SECTIONS[1][0]), re.I) else " No faces."
     return f"""# Brief
 
 Make one masterpiece in {medium}. It must feel very human-made: every mark a mark of a hand
@@ -80,7 +82,7 @@ Seed your own random generator so the same file always makes the same picture.
 
 {body}
 
-No text, letters or numbers. No faces. Never load an image or a font.
+No text, letters or numbers.{faces} Never load an image or a font.
 """
 
 

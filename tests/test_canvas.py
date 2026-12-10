@@ -100,3 +100,12 @@ def test_freehand_revision_gives_the_traps_after_the_picture(tmp_path):
     assert "children's book" not in freehand.packet(brief, "js")
     assert freehand.main(["revise", str(BRIEFS / "06-tamara.md"), str(tmp_path)]) == 0
     assert (tmp_path / "REVISION.md").read_text(encoding="utf-8") == text
+
+
+def test_freehand_house_rule_yields_to_a_brief_that_asks_for_faces():
+    procopia = (BRIEFS / "48-procopia.md").read_text(encoding="utf-8")
+    tamara = (BRIEFS / "06-tamara.md").read_text(encoding="utf-8")
+    assert "No faces." not in freehand.packet(procopia)
+    assert "No faces." in freehand.packet(tamara)
+    moriana = (BRIEFS / "36-moriana.md").read_text(encoding="utf-8")
+    assert "in an invented medium: a two-sided sheet" in freehand.packet(moriana)
