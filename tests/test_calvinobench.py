@@ -89,3 +89,10 @@ def test_a_tie_is_judged_but_gives_no_one_a_win():
     votes = {"zoe": "tie", "trude": "A"}
     assert calvino.matches(votes, key) == [("bob", "ann")]
     assert calvino.tally(votes, key)["head_to_head"] == {"bob over ann": 1}
+
+
+def test_agreement_handles_ties():
+    key = {"zoe": {"A": "x", "B": "y"}, "irene": {"A": "x", "B": "y"}}
+    a = {"zoe": calvino.TIE, "irene": "A"}
+    assert calvino.agreement(a, {"zoe": calvino.TIE, "irene": "B"}, key) == (1, 2)
+    assert calvino.agreement(a, {"zoe": "A", "irene": "A"}, key) == (1, 2)

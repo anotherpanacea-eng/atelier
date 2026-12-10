@@ -302,7 +302,8 @@ def elo(pairs, iterations=500, prior=1.0) -> dict[str, float]:
 def agreement(a: dict[str, str], b: dict[str, str], key) -> tuple[int, int]:
     """(same pick, cities both judged) for two judges."""
     both = [c for c in a if c in b]
-    return sum(key[c][a[c]] == key[c][b[c]] for c in both), len(both)
+    who = lambda c, v: v if v == TIE else key[c][v]
+    return sum(who(c, a[c]) == who(c, b[c]) for c in both), len(both)
 
 
 def main(argv=None):

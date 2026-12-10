@@ -160,6 +160,22 @@ itself 18. Pairs of judges agreed on 35 to 41 of the 55 cities. Opus's rating re
 cities and means little. Two Claude judges against one each from the other families still
 tilts the pool, and the owner's blind vote is the human board.
 
+**First human board.** The owner judged all 55 rows blind ([votes](round-1/votes-joshua.json)):
+Fable won 39, Sol 7, Opus 1, and 8 were ties.
+
+| Painter | Owner's Elo |
+|---|---|
+| Fable 5.2 | 1674 |
+| Opus 5.5 (3 cities) | 1456 |
+| Sol 6.2 | 1370 |
+
+Of the 47 cities the owner didn't call a tie, the Sonnet judge matched 35, Opus and Neon 31
+each, and Sol 29. The owner's notes also showed where the bench itself fell short: flat,
+graphic media (cyanotype, block print, woodcut, screenprint, mezzotint, knotted carpet) made
+the pictures he liked, while media that live on faint tone and physical accident (silverpoint,
+graphite, sgraffito, drypoint, fumage, dark-field monotype, fresco) came out as noise in code
+from every painter. Round two changes those briefs.
+
 ![Where Sol won: Valdrada (Opus first), Olivia, Moriana and Thekla, Sol second in each pair](round-1-sol-wins.jpg)
 
 Lessons the round taught the method:
