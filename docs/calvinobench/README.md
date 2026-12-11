@@ -131,7 +131,7 @@ dabs.
 | Fable 5.2 (Anthropic) | Claude Code subagents | studio | 55 | 55/55 pass |
 | Sol 6.2 (OpenAI) | Codex CLI | text-only | 55 | 55/55 rerun byte-identical (4 crashes fixed by one repair each) |
 | Opus 5.5 (Anthropic) | Claude Code subagents | studio | 3 | 3/3 pass |
-| Neon High (Google Gemini 4) | Antigravity CLI | text-only | 15 so far ([pictures](round-1/entries/neon-high/)) | 15/15 rerun byte-identical, no repairs |
+| Neon High (Google Gemini 4) | Antigravity CLI | text-only | 55, plus v2 of 4 ([pictures](round-1/entries/neon-high/)) | 59/59 rerun byte-identical (9 crashes fixed by one repair each) |
 | Fable 5.2, freehand (variant) | Claude Code subagents | text-only, light brief | 7 ([pictures](round-1/entries/fable-freehand/)) | JavaScript canvas pages; see `docs/method/freehand-canvas.md` |
 
 Neon's first five (Zoe, Hypatia, Trude, Procopia, Moriana) came from a revision round with the
@@ -140,7 +140,9 @@ Marozia, Theodora, Raissa) used the round-one packet. Procopia, Leonia, Despina 
 painted from the first version of their briefs, which have since changed. The freehand entries
 are a harness variant, judged knowing that: a light, ambitious brief with no traps list, mostly in
 JavaScript (Tamara and Valdrada from the light-brief round, Zoe, Hypatia and Procopia at max
-effort, Irene and Leonia from the same-packet round). Neon is set to paint the other 40 cities.
+effort, Irene and Leonia from the same-packet round). Neon painted the other 40 cities on
+2026-12-10, and repainted Procopia, Leonia, Despina and Raissa from their revised briefs
+(`<city>-v2.jpg`).
 The owner's blind votes on the freehand pairs (74, against each other and the round-one Fable
 picture) are in [votes-owner-freehand.json](round-1/votes-owner-freehand.json).
 
@@ -157,6 +159,18 @@ across divisions. The blind votes are reported below.
 - **Neon** joined in a revision round on the five hardest cities, text-only, with the same
   lessons Fable got. It made the best Trude, Moriana and Procopia, and took about 0.2 points of
   a weekly Gemini plan per city.
+
+**Neon against the owner's picks.** Once Neon had all 55, the owner judged it blind against
+the picture he had picked in round one for each city (Fable 47, Sol 7, Opus 1; a tie went to
+Fable), using the v2 pictures for the four revised briefs
+([votes](round-1/votes-owner-neon.json)). Neon won 28, the round-one picks 26, with one tie.
+Against Fable it was even, 23 each; against Sol, Neon won 5 of 7; Opus kept Valdrada. Neon's
+gains came mostly on the cities everyone had struggled with (Zoe, Hypatia, Procopia, Trude,
+Tamara), while Fable held most of its round-one best (Leonia, Eudoxia, Marozia, Zenobia,
+Esmeralda, Anastasia, Raissa). Two notes point at a gap in judging: in Fedora the owner picked
+Neon's picture while noting it ignored the brief's blue, and in Argia he called Neon's the
+better city and Fable's the better art. A judge should say separately whether a picture obeys
+the brief and whether it is good.
 
 **First automated board.** Four judges from three model families each voted on all 55
 round-one rows ([votes](round-1/), [rows](round-1/rows/)): Opus 5.5 and Sonnet 5.5 (Anthropic),
