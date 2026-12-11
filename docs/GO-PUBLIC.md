@@ -25,6 +25,9 @@ note why it was skipped.
       `docs/calvinobench/round-1/entries/`, and any round still running is marked as running.
 - [ ] **No source images.** Only pictures made in code, contact sheets of them, and comparison
       plates live here. No reference photos, study-folder pictures or owner uploads.
+- [x] **No embedded provenance metadata.** An audit on 2026-12-11 found one image with an
+      Anthropic C2PA manifest (`docs/water_day_night.jpg`, copied in from project files). Its
+      APP11 segment was removed; the pixels are unchanged. Check new images the same way.
 - [ ] **Machine paths.** No local machine names, drive letters or synced-folder paths in docs
       or code beyond generic mentions.
 
