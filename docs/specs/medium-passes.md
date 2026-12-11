@@ -201,6 +201,13 @@ a loaded state equals a from-scratch replay.
   instruction to change only the named passes. The ledger shows whether anything upstream moved.
   This is how a workshop worked (one hand lays in, another finishes) and gives a way to compare
   two models' glazing over identical ground.
+- **"Same picture, new colour."** The palette is a plan decision: five or six named mixes and the
+  light of the hour, which every pass reads. A painter given the script and told to change only
+  the palette, keeping the picture seed, every pass seed and every random draw (a colour pick that
+  consumed a number still consumes it), returns the same shapes and strokes in new colour. Tried
+  2026-12-10 on two one-shot JavaScript paintings: edge maps against the originals correlated 0.98
+  and 0.96, where a fresh run of the same brief scored 0.07. A fresh run re-rolls everything, so
+  a note about colour alone must go to the script, never back to an empty folder.
 - **Notes scoped to a pass.** An owner note can name a pass ("the snow is too even"). The lesson
   still goes in the packet as what to want and why; the pass name tells the next painter where it
   applies.
