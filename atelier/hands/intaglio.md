@@ -38,6 +38,22 @@ middle of the room, and the whole plate is bitten deeper.
   question showed a difference. Calibrate the first state before revising: if every reader already
   gets an answer right, or every reader gets it wrong, the question cannot detect a change.
 
+## Passes
+
+`Plate` is this medium's ledger: each pass has a name, a kind and its own seed, and `state(n)`
+replays the first `n` passes.
+
+| Pass | What it does | Settings |
+| --- | --- | --- |
+| `etch` | bite a set of lines into bare or bitten copper | `spacing`, `width`, `layers` |
+| `rebite` | add crossing lines to a passage already bitten, to darken it only | `spacing`, `layers` |
+| `burnish` | scrape an exact area back to bare copper so new work can go there | (the area, from the plan) |
+| `pull` | one impression: paper, ink and the wipe's film of plate tone | `film` |
+
+What carries between passes is the bitten line: a rebite only adds to it, a burnish clears it. A
+new seed for a late `etch` redraws only that passage; a heavier `film` is a darker impression of the
+same state, so vary it only as its own test.
+
 ## What readers did with a test plate (December 2026)
 
 A fixed-camera vaulted interior with a far wall seen through a great arch, a lowest stair, a

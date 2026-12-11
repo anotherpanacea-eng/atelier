@@ -1,8 +1,9 @@
 # Medium-true passes
 
-Status: increments 1 and 2 built (packet, method docs, `atelier.method.passes`, `provenance
---ledger`); increments 3 and 4 to come. A throwaway prototype (outside the repo) checked the
-mechanics on a small toned-ink study; see "Prototype" below.
+Status: built (packet, method docs, `atelier.method.passes`, `provenance --ledger`, Passes
+sections in the hand notes, the toned-ink plate converted, and painter branches).
+A throwaway prototype (outside the repo) checked the mechanics on a small toned-ink study; see
+"Prototype" below.
 
 ## The question
 
@@ -104,15 +105,15 @@ each does to the surface, and which can repeat. A first set, from the hands alre
 
 | Medium | Passes, in order | What carries between passes |
 | --- | --- | --- |
-| Oil (`linen_oil`, `landscape_glaze`, `engine`) | `tone_ground`, `underpainting` (dead colour), `dry`, `block_in`, `glaze` (repeatable), `scumble`, `accents` | wetness, film thickness and height; a glaze needs a dry film under it |
-| Toned ink (`toned_ink`, PR #49) | `gel_sky`, `ink`, `gel_snow` | gel under ink makes the pen skip; gel over ink covers it |
-| Pastel, chalk (`pastel`, `three_chalk`) | `lay_in`, `rub`, `fixative`, `top` | tooth filled by earlier layers; fixative restores some grip and darkens slightly |
-| Watercolour (`water`) | `wash` (repeatable), `dry`, `glaze`, `lift`, `body_colour` | wetness (wet-in-wet versus a dry edge), staining pigment that will not lift |
-| Woodblock (`woodblock`, relief-printing) | `key_block`, then each tone block in print order | registration; later inks over earlier ones |
+| Oil (`linen_oil`, `landscape_glaze`, `engine`) | `ground`, `masses`, `drag`, `forms`, `knife`, `rigger` in `linen_oil`; the glazing order below for the others | wetness, film thickness and height; a glaze needs a dry film under it |
+| Toned ink (`toned_ink`) | `gel_sky`, `ink`, `gel_light` | gel under ink makes the pen skip; gel over ink covers it |
+| Three chalks (`three_chalk`) | `lay_in`, `rub`, `sanguine`, `black`, `white` | tooth filled by earlier chalk; rubbing pushes it into the paper |
+| Watercolour (no hand yet; `water.md` is about painting water, in any medium) | `wash` (repeatable), `dry`, `glaze`, `lift`, `body_colour` | wetness (wet-in-wet versus a dry edge), staining pigment that will not lift |
+| Woodblock (`woodblock`, relief-printing) | `carve` (the plan), then one pull per block in print order | transparent inks multiply over earlier pulls; registration |
 | Flat-brush gouache (`flat_gouache`) | `wash`, `block_in` (repeatable, far to near), `scumble`, `overpaint`, `details`, `accents` | colour and ridge height of the film; a dry scumble catches only on ridges, a loaded pull covers |
 | Oil pastel (`oil_pastel`) | `lay_in`, `hatch` (repeatable), `top`, then light lines (`strings`, `wires`) | tooth packed by earlier layers: a stroke over heavy pastel breaks into flecks and lets it show |
 | Backlit oil (`backlit_oil`) | `tone_ground`, `underpainting`, `block_in` (far to near, wet into wet), `dry`, `glaze`, `scumble`, `accents` | wetness and ridge height; a glaze needs a dry film and only tints, a dry scumble deposits most on ridges and turns cool over dark |
-| Intaglio (`intaglio`, PR #48) | `etch`, `rebite`, `burnish`, then `pull` | bitten lines; burnish clears exactly its area |
+| Intaglio (`intaglio`) | `etch`, `rebite`, `burnish`, then `pull` | bitten lines; burnish clears exactly its area |
 
 The table is a starting point for each hand's note. A painter may invent a pass the table lacks if
 the medium has it (a palette-knife scrape, a stopping-out varnish), and names it as the medium
@@ -272,4 +273,7 @@ outside the repo) followed the script convention above with three passes, `gel_s
    toned-ink plate as the worked example.
 4. Painter branches (owner approved 2026-12-09): `branch --painter DIR` takes another painter's
    copy of the script, checks that every ledger digest up to the varied pass matches the kept
-   underpainting, and sets each painter's top pass side by side on one blind sheet.
+   underpainting, and sets each painter's top pass side by side on one blind sheet. The sheet's
+   order is shuffled by the crop seed and the key (which image is whose) goes to `KEY.json`, never
+   to the printed report, so the owner judges first. Check each painter's kept picture with
+   `provenance` against that painter's own script.
