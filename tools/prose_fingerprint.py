@@ -132,9 +132,9 @@ def build(sources: list[Path], baselines: list[Path], out: Path, baseline_max_fi
                 break
             common.update(h for h in _hashes(_read_source(p)) if h in private)
             bfiles += 1
+    if not private:
+        raise ValueError("no private text found; the existing file is left as it was")
     keep = sorted(private - common)
-    if not keep:
-        raise ValueError("no fingerprints to write; the existing file is left as it was")
     out.parent.mkdir(parents=True, exist_ok=True)
     opener = gzip.open if out.suffix == ".gz" else open
     with opener(out, "wt", encoding="ascii", newline="\n") as f:
