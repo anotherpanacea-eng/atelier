@@ -4,6 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atelier"
+license = "MIT"
 version = "0.1.0"
 description = "Procedural picture-making: the brief-packet method, mark models to read, optional checks and the old Scene kit."
 readme = "README.md"

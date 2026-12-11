@@ -14,11 +14,10 @@ note why it was skipped.
       findings. The list guards the owner's private corpus (pen names, book and character
       names, manuscript text), and the owner decided on 2026-12-10 that his own name is not on
       it and that history is not rewritten.
-- [ ] **Commit identities.** Some early commits carry the owner's personal email as author.
-      Making the repo public publishes them. Accept that, or rewrite before the flip (a
-      rewrite changes every hash after the first such commit and breaks open branches).
-- [ ] **Licence.** There is no `LICENSE` file. Pick one for the code and one for the pictures
-      and briefs (the owner's call), add it, and name it in the README.
+- [x] **Commit identities.** Some early commits carry the owner's personal email as author or
+      committer. The owner accepted publishing them (2026-12-11); no rewrite.
+- [x] **Licence.** The owner chose MIT for the code and CC BY 4.0 for the pictures
+      (2026-12-11): `LICENSE` and `LICENSE-pictures.md`. Name both in the README.
 - [ ] **README read.** The install note says the repo is private; drop that clause. Point the
       README at [CalvinoBench](calvinobench/README.md) and the
       [freehand mode](method/freehand-canvas.md), the two things a visitor came for.
