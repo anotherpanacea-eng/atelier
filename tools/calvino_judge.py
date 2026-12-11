@@ -71,7 +71,14 @@ def run(args):
                "--output-format", "json"]
         res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=900)
         try:
-            reply = json.loads(res.stdout)["result"]
+            out_json = json.loads(res.stdout)
+        except ValueError:
+            out_json = {}
+        if res.returncode != 0 or out_json.get("is_error"):
+            # A usage limit or API failure ends the run: every later call would fail the same way.
+            sys.exit(f"{item['id']}: the CLI failed, stopping ({(out_json.get('result') or res.stderr).strip()[:200]})")
+        try:
+            reply = out_json["result"]
             answer = json.loads(re.search(r"\{.*\}", reply, re.S).group(0))
         except Exception as exc:  # keep going; a missing answer is rerun next time
             print(f"{item['id']}: no answer ({exc})", file=sys.stderr)
