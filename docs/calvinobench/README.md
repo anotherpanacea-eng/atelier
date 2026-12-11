@@ -18,10 +18,10 @@ weights. No world model? No problem: these worlds never existed anyway.
 
 *"And the painters?" asks the Khan.*
 
-*"A nonexistent city deserves a nonexistent painter," says Polo. His workshop, Atelier, auditions
-imaginary artists with invented pasts, aesthetic grudges and stubborn theories of the medium, then
-hands one the brush. The empire is crumbling and the artists are fake, but the code reruns pixel for
-pixel.*
+*"A nonexistent city deserves a nonexistent painter," says Polo. His workshop, Atelier,
+auditions imaginary artists with invented pasts, aesthetic grudges and stubborn theories of the
+medium, then hands one the brush. The empire is crumbling and the artists are fake, but the code
+reruns pixel for pixel.*
 
 CalvinoBench measures models and the harnesses that drive them. Bring your painter. Try it now.
 
@@ -128,7 +128,7 @@ dabs.
 
 | Painter (model) | Run through | Division | Cities | Provenance |
 |---|---|---|---|---|
-| Fable 5.2 (Anthropic) | Claude Code subagents | studio | 55 ([pictures](round-1/entries/fable/)) | 55/55 pass |
+| Fable 5.2 (Anthropic) | Claude Code subagents | studio | 55 painted, 54 judged ([pictures](round-1/entries/fable/)) | 55/55 pass |
 | Sol 6.2 (OpenAI) | Codex CLI | text-only | 55 ([pictures](round-1/entries/sol/)) | 55/55 rerun byte-identical (4 crashes fixed by one repair each) |
 | Opus 5.5 (Anthropic) | Claude Code subagents | studio | 3 ([pictures](round-1/entries/opus/)) | 3/3 pass |
 | Neon High (Google Gemini 4) | Antigravity CLI | text-only | 55, plus v2 of 4 ([pictures](round-1/entries/neon-high/)) | 59/59 rerun byte-identical (9 crashes fixed by one repair each) |
@@ -149,11 +149,8 @@ picture) are in [votes-owner-freehand.json](round-1/votes-owner-freehand.json).
 **Unblinded observations.** Claude painted two of the entries and made these observations
 across divisions. The blind votes are reported below.
 
-- **Fable wins about four cities in five.** Its pictures have more light, more specific near
-  detail and braver colour.
-- **Sol wins the quiet cities.** It won Valdrada and Olivia, and arguably Moriana and Thekla. Its
-  pictures run calmer and greyer.
-- **Opus** painted three of the first six and lost each of them to Fable or Sol.
+- **Fable** uses more light, more specific near detail and braver colour.
+- **Sol** does well in quiet cities such as Olivia and Thekla. Its pictures run calmer and greyer.
 - **Everyone struggled** with Zoe, Hypatia, Trude and Procopia. A one-lesson revision round
   improved Fable's Zoe, Trude and Hypatia, but Procopia kept its smiling faces.
 - **Neon** joined in a revision round on the five hardest cities, text-only, with the same
@@ -188,12 +185,16 @@ cities and means little. Two Claude judges against one each from the other famil
 tilts the pool, and the owner's blind vote is the human board.
 
 **First human board.** The owner judged all 55 rows blind ([votes](round-1/votes-owner.json)):
-Fable won 39, Sol 7, Opus 1, and 8 were ties.
+Fable won 39, Sol 7, Opus 1, and 8 were ties. Opus won Valdrada, and Fable won the other two
+cities where Opus appeared, Irene and Moriana.
 
-The archived rows and votes identify picks by letter. With the round closed, the
-letter-to-painter key is published as [key.json](round-1/key.json), so
-`python -m atelier.bench.calvino elo round-1/key.json round-1/votes-owner.json` reproduces the
-board. Every judged picture is in [entries/](round-1/entries/), one folder per painter.
+The archived rows and votes identify picks by letter. The [letter-to-painter key](round-1/key.json)
+and all 112 pictures from those rows are published in the [archive](round-1/entries/). Run this from
+the repository root to reproduce the human board.
+
+```sh
+python -m atelier.bench.calvino elo docs/calvinobench/round-1/key.json docs/calvinobench/round-1/votes-owner.json
+```
 
 | Painter | Owner's Elo |
 |---|---|
@@ -208,7 +209,7 @@ the pictures he liked, while media that live on faint tone and physical accident
 graphite, sgraffito, drypoint, fumage, dark-field monotype, fresco) came out as noise in code
 from every painter. Round two changes those briefs.
 
-![Where Sol won: Valdrada (Opus first), Olivia, Moriana and Thekla, Sol second in each pair](round-1-sol-wins.jpg)
+![Sol's Valdrada, Olivia, Moriana and Thekla, shown second in each pair](round-1-sol-wins.jpg)
 
 Lessons the round taught the method:
 
