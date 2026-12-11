@@ -9,8 +9,8 @@ occur in a public-domain baseline are left out of the file when it is built, so 
 not fire.
 
 The hashes hold no prose, and the file never goes to GitHub, not even as an Actions secret: it sits
-in the owner's Dropbox, and the owner's PC runs the check (a daily sweep of every repo,
-fleet-coordination tools/prose_sweep.py, plus local runs before a push). With no file the check
+in the owner's Dropbox, and the owner's PC runs the check (local runs before a push, and an
+on-demand sweep of every repo, fleet-coordination tools/prose_sweep.py, e.g. before a repo goes public). With no file the check
 is skipped.
 
 A finding names the file and line where a matching run starts and how many words it covers,

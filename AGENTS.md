@@ -49,9 +49,9 @@ the session log.
   without any name (`tools/prose_fingerprint.py`). Both inputs stay off GitHub, Actions secrets
   included: the word list (one word or phrase per line) and the prose fingerprint file (hashes of
   every 8-word run of the private fiction, no text) live in the owner's Dropbox. In CI,
-  `leak-check.yml` therefore warns and passes; the owner's PC runs the real check, as a daily
-  sweep of every repo, all branches and PRs (fleet-coordination `tools/prose_sweep.py`), and
-  locally before a push:
+  `leak-check.yml` therefore warns and passes; the owner's PC runs the real check: an on-demand
+  sweep of every repo, all branches and PRs, before a repo goes public (fleet-coordination
+  `tools/prose_sweep.py`), and locally before a push:
   `python tools/leak_check.py --range origin/main..HEAD --words-file PATH --prose-fingerprints PATH`
   (or set `LEAK_WORDS_FILE` / `ATELIER_LEAK_WORDS` and `LEAK_PROSE_FINGERPRINTS`). Use `--all`
   in place of `--range` to scan the whole work tree. A word phrase also matches joined by
