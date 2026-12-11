@@ -169,6 +169,8 @@ class PainterBranchTest(unittest.TestCase):
             key = json.loads((out / "KEY.json").read_text())
             self.assertEqual(key["images"]["branch-01.png"]["script"], str(other))
             self.assertEqual(sorted(key["sheet_order"]), ["base.png", "branch-01.png"])
+            self.assertEqual(key["crop_seed"], 2)
+            self.assertNotIn("crop_seed", report)  # the seed would reveal the sheet order
             self.assertFalse(np.array_equal(pixels(out / "base.png"), pixels(out / "branch-01.png")))
 
     def test_a_painter_who_changed_the_underpainting_is_reported(self):
@@ -178,6 +180,25 @@ class PainterBranchTest(unittest.TestCase):
             other.write_text(other.read_text().replace("amount=0.3", "amount=0.6"))
             report = passes.branch(base, "b", Path(tmp) / "br", painters=[other], crops=0)
             self.assertFalse(report["all_upstream_unchanged"])
+
+
+    def test_a_painter_who_moved_the_pass_earlier_is_reported(self):
+        base = {"passes": [{"name": "a", "digest": "1"}, {"name": "b", "digest": "2"}]}
+        moved = {"passes": [{"name": "b", "digest": "3"}, {"name": "a", "digest": "4"}]}
+        self.assertFalse(passes._upstream(base, moved, "b"))
+
+
+class SettingsColumnTest(unittest.TestCase):
+    SOURCE = ("def lay(surface, plan, rng, brush=1, strength=1): pass\n"
+              "PASSES = [('lay', lay)]\n")
+
+    def test_prose_outside_the_settings_column_does_not_declare_a_setting(self):
+        note = ("## Palette\n\nAccents go to full strength.\n\n## Passes\n\n"
+                "| Pass | What it does | Settings |\n| --- | --- | --- |\n"
+                "| `lay` | lays in the sky | `brush` |\n")
+        warnings = passes.setting_warnings(self.SOURCE, note)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("strength", warnings[0])
 
 
 class ProvenanceLedgerTest(unittest.TestCase):

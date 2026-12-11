@@ -40,8 +40,8 @@ middle of the room, and the whole plate is bitten deeper.
 
 ## Passes
 
-`Plate` is this medium's ledger: each pass has a name, a kind and its own seed, and `state(n)`
-replays the first `n` passes.
+`Plate` is this medium's ledger. `Plate.state(n)` replays the first `n` plate passes. Etching and
+rebites use recorded seeds, burnishing uses a mask, and `pull` prints the resulting state.
 
 | Pass | What it does | Settings |
 | --- | --- | --- |

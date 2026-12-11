@@ -27,8 +27,8 @@ fifty wide dabs. Nothing is blended; value and colour change only from one pull 
 ## Palette
 
 Set the palette before the first pull, as a painter squeezes out tubes: five or six mixes for the
-whole picture, for example a sky blue, a cream white, a warm straw, a salmon, a sage and a navy.
-Every other colour on the sheet is a blend of those, pulled toward the light of the hour (cream on
+whole picture, for example a sky blue, a cream white, a warm straw, a warm red, a sage and a navy.
+Every other colour on the sheet is a blend of those (warm red and cream make salmon), pulled toward the light of the hour (cream on
 a fog morning), so all things share one air. Neighbouring houses differ mostly in value and
 warmth, rarely in hue; colour range narrows with distance until the far rows are nearly one tint
 of the fog. One or two accents (a red roof, a blue car) go to full strength, placed on purpose.

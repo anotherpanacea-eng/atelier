@@ -49,12 +49,16 @@ def run(script, out, args=(), timeout=TIMEOUT) -> dict:
     """Run ``script --out OUT args`` in the script's folder and return its ledger."""
     script, out = Path(script).absolute(), Path(out).absolute()
     out.parent.mkdir(parents=True, exist_ok=True)
+    led = ledger_path(out)
+    out.unlink(missing_ok=True)
+    led.unlink(missing_ok=True)
     proc = subprocess.run([sys.executable, "-E", "-s", script.name, "--out", str(out), *args],
                           cwd=script.parent, capture_output=True, text=True, timeout=timeout)
     if proc.returncode:
         raise RuntimeError(f"{script.name} {' '.join(args)} failed:\n{proc.stderr[-2000:]}")
-    led = ledger_path(out)
-    if not led.exists():
+    if not out.is_file():
+        raise RuntimeError(f"{script.name} wrote no picture at {out.name}")
+    if not led.is_file():
         raise RuntimeError(f"{script.name} wrote no ledger at {led.name}")
     return json.loads(led.read_text(encoding="utf-8"))
 
@@ -94,9 +98,11 @@ def args_from_ledger(ledger) -> list[str]:
 def _upstream(base, other, name) -> bool:
     """True if every entry before ``name`` has the same digest in both ledgers."""
     for (na, da), (nb, db) in zip(digests(base), digests(other)):
-        if na == name or nb == name:
+        if na != nb:
+            return False
+        if na == name:
             return True
-        if na != nb or da != db:
+        if da != db:
             return False
     return False
 
@@ -172,15 +178,17 @@ def branch(script, name, out_dir, seeds=(), settings=(), args=(), crops=3, crop_
             key[path.name] = {"script": str(Path(script)), "flags": extra}
         report["branches"].append(entry)
         images.append(path)
-    crop_seed = secrets.randbelow(10**9) if crop_seed is None else crop_seed
-    report["crop_seed"] = crop_seed
+    if painters or crops:
+        crop_seed = secrets.randbelow(10**9) if crop_seed is None else crop_seed
     if painters:
         order = list(images)
         random.Random(crop_seed).shuffle(order)
         images = order
-        key = {"sheet_order": [p.name for p in order], "images": key}
+        key = {"crop_seed": crop_seed, "sheet_order": [p.name for p in order], "images": key}
         (out_dir / "KEY.json").write_text(json.dumps(key, indent=2) + "\n", encoding="utf-8")
         report["key"] = "KEY.json"
+    elif crops:
+        report["crop_seed"] = crop_seed
     rows = [images]
     if crops:
         rows += sheet_mod.crop_rows(images, sheet_mod.crop_windows(crops, crop_seed))
@@ -213,8 +221,10 @@ def pass_settings(source) -> dict[str, list[str]]:
                     continue
                 a = fn.args
                 positional = a.posonlyargs + a.args
-                names = [x.arg for x in positional[len(positional) - len(a.defaults):]]
-                names += [x.arg for x, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]
+                first_default = len(positional) - len(a.defaults)
+                first_setting = max(len(a.posonlyargs), min(3, first_default))
+                names = [x.arg for x in positional[first_setting:]]
+                names += [x.arg for x in a.kwonlyargs]
                 found[item.elts[0].value] = names
     return found
 
@@ -225,7 +235,13 @@ def vocabulary(text) -> set[str]:
 
 
 def setting_warnings(source, medium_text) -> list[str]:
-    words = vocabulary(medium_text)
+    """A note with a Passes table is read from its Settings column; any other note, whole."""
+    section = re.search(r"(?ms)^## Passes[ \t]*\n(.*?)(?=^#{1,2} |\Z)", medium_text)
+    if section and "| Pass | What it does | Settings |" in section[1]:
+        cells = re.findall(r"(?m)^\| `\w+` \| [^|\n]* \| ([^|\n]*) \|$", section[1])
+        words = vocabulary("\n".join(cells))
+    else:
+        words = vocabulary(medium_text)
     return [f"{name}: setting '{s}' is not named in the medium's note"
             for name, settings in pass_settings(source).items() for s in settings
             if s.lower() not in words]

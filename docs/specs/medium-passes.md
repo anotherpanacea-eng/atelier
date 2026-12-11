@@ -203,9 +203,10 @@ a loaded state equals a from-scratch replay.
   This is how a workshop worked (one hand lays in, another finishes) and gives a way to compare
   two models' glazing over identical ground.
 - **"Same picture, new colour."** The palette is a plan decision: five or six named mixes and the
-  light of the hour, which every pass reads. A painter given the script and told to change only
-  the palette, keeping the picture seed, every pass seed and every random draw (a colour pick that
-  consumed a number still consumes it), returns the same shapes and strokes in new colour. Tried
+  light of the hour, which every pass reads. For a palette-only redo, keep the picture and pass
+  seeds, every random draw (a colour pick that consumed a number still consumes it), stroke paths,
+  masks and coverage fixed. Fixed seeds alone do not fix geometry: a pass that uses colour or value
+  to place marks or decide coverage must reuse its original decisions for the redo. Tried
   2026-12-10 on two one-shot JavaScript paintings: edge maps against the originals correlated 0.98
   and 0.96, where a fresh run of the same brief scored 0.07. A fresh run re-rolls everything, so
   a note about colour alone must go to the script, never back to an empty folder.
