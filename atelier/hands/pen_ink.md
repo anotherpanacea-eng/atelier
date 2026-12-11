@@ -54,6 +54,10 @@ far twigs. The one bright place (the lane's end) is bright because everything ro
   slope and bending at the tip, closer where the bank turns from the light and opening into paler
   patches where grass lies flat (`combed_grass`). Grass grows up in front of the roots so the
   trunks stand in the bank, not on it.
+- **A wooded lane never runs straight.** Old lanes follow the ground and the old field edges, so
+  they bend, dip and turn out of sight. Let the lane swing round a bend so its far end is hidden
+  or half hidden by a bank. A straight wedge to a vanishing point reads as a road plan, not a
+  lane (the owner's first note on the study plate).
 - **The lane is pulls across it.** Nearly flat lines across the lane, close in the bands of shadow
   the trees throw, open or absent where light lies, getting longer and wider apart toward the
   viewer. A few small flat hooks for stones.
