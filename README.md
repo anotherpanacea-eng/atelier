@@ -4,6 +4,11 @@ The home for making pictures with code: painted and drawn plates, teaching diagr
 themselves, drawings from 3D setups. Plates use no photographs and no image generation: every picture
 is invented and drawn in code, mark by mark.
 
+**[CalvinoBench](docs/calvinobench/README.md)** is the showcase: fifty-five of Calvino's invisible
+cities, each painted by a model that writes its own program, rerun pixel for pixel and judged blind.
+For the quickest way in, try [freehand mode](docs/method/freehand-canvas.md): a light, ambitious
+brief and an empty canvas page.
+
 ## What are you making?
 
 Each answer is one workflow. Keep each route's tools out of the other routes' working folders: tools
@@ -17,8 +22,7 @@ in reach set the look.
 | a reference image the owner looks at | [reference image](docs/routes/reference-image.md), never part of a plate | `image-api-workflow` |
 
 The skills live in `skills/`. Install them all in Claude Code with
-`/plugin marketplace add anotherpanacea-eng/atelier`, then `/plugin install atelier-skills@atelier-skills`
-(the repo is private, so the machine needs GitHub access).
+`/plugin marketplace add anotherpanacea-eng/atelier`, then `/plugin install atelier-skills@atelier-skills`.
 
 ## Plates: the method
 
@@ -53,3 +57,8 @@ A painter's script never imports any of these (the provenance check flags it). H
 checks are looked at, and the kit stays reproducible for anyone who wants its look.
 
 Module reference, running the harness and the Scene entry points: [docs/kit/README.md](docs/kit/README.md).
+
+## Licence
+
+Code is under the [MIT licence](LICENSE). Pictures are under
+[CC BY 4.0](LICENSE-pictures.md); credit "Atelier (anotherpanacea)".
