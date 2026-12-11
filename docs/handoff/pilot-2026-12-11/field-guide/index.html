@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>A Field Guide to Weather</title>
+<style>
+@font-face{font-family:"CasD";src:url(caslon-display.woff2)}
+@font-face{font-family:"CasT";src:url(caslon-text.woff2)}
+@font-face{font-family:"Grot";src:url(grotesk.woff2)}
+html,body{margin:0;background:transparent}
+#page{position:relative;width:1200px;height:1800px;overflow:hidden}
+.layer{position:absolute;inset:0}
+.layer svg{position:absolute;inset:0}
+.foil{color:#d9b25c}
+.kicker{position:absolute;top:210px;left:0;right:0;text-align:center;font-family:Grot;font-size:28px;letter-spacing:12px;text-transform:uppercase}
+.t1{position:absolute;top:290px;left:0;right:0;text-align:center;font-family:CasD;font-size:120px;line-height:1}
+.t2{position:absolute;top:420px;left:0;right:0;text-align:center;font-family:CasD;font-size:230px;line-height:1;letter-spacing:2px}
+.by{position:absolute;bottom:200px;left:0;right:0;text-align:center;font-family:CasT;font-style:italic;font-size:44px}
+.vol{position:absolute;bottom:140px;left:0;right:0;text-align:center;font-family:Grot;font-size:24px;letter-spacing:10px}
+</style></head>
+<body><div id="page">
+<section class="layer" data-layer="cloth" data-depth="0">
+  <svg width="1200" height="1800"><rect width="1200" height="1800" fill="#24453a"/></svg>
+</section>
+<section class="layer" data-layer="deboss-pattern" data-depth="1">
+  <svg width="1200" height="1800">
+   <defs><g id="c"><path d="M0 40 a22 22 0 0 1 30 -26 a30 30 0 0 1 56 6 a20 20 0 0 1 14 34 z" fill="none" stroke="#1b362d" stroke-width="5"/></g>
+   <g id="r"><path d="M0 0 l-8 22 M18 4 l-8 22 M36 0 l-8 22" stroke="#1b362d" stroke-width="5"/></g></defs>
+   <g>
+   
+<use href="#c" x="250" y="130"/>
+<use href="#c" x="400" y="130"/>
+<use href="#r" x="550" y="130"/>
+<use href="#c" x="700" y="130"/>
+<use href="#c" x="850" y="130"/>
+
+<use href="#c" x="175" y="680"/>
+<use href="#r" x="325" y="680"/>
+<use href="#c" x="475" y="680"/>
+<use href="#c" x="625" y="680"/>
+<use href="#r" x="775" y="680"/>
+<use href="#c" x="925" y="680"/>
+<use href="#c" x="175" y="1340"/>
+<use href="#r" x="325" y="1340"/>
+<use href="#c" x="475" y="1340"/>
+<use href="#c" x="625" y="1340"/>
+<use href="#r" x="775" y="1340"/>
+<use href="#c" x="925" y="1340"/>
+
+<use href="#c" x="250" y="1450"/>
+<use href="#c" x="400" y="1450"/>
+<use href="#r" x="550" y="1450"/>
+<use href="#c" x="700" y="1450"/>
+<use href="#c" x="850" y="1450"/>
+
+   </g>
+   <rect x="90" y="90" width="1020" height="1620" fill="none" stroke="#1b362d" stroke-width="6"/>
+   <rect x="110" y="110" width="980" height="1580" fill="none" stroke="#1b362d" stroke-width="2"/>
+  </svg>
+</section>
+<section class="layer" data-layer="foil-ornament" data-depth="2">
+  <svg width="1200" height="1800"><g fill="none" stroke="#d9b25c" stroke-width="5" stroke-linecap="round">
+   <line x1="600" y1="760" x2="600" y2="858"/><line x1="600" y1="898" x2="600" y2="1150"/><line x1="600" y1="1196" x2="600" y2="1260"/>
+   <path d="M600 800 L760 800 L720 830 L760 860 L600 860" fill="#d9b25c"/>
+   <path d="M600 800 L470 830 L600 845" />
+   <circle cx="600" cy="1020" r="120"/>
+   <text x="600" y="880" font-family="Grot" font-size="34" fill="#d9b25c" stroke="none" text-anchor="middle">N</text>
+   <text x="600" y="1186" font-family="Grot" font-size="34" fill="#d9b25c" stroke="none" text-anchor="middle">S</text>
+   <text x="745" y="1032" font-family="Grot" font-size="34" fill="#d9b25c" stroke="none" text-anchor="middle">E</text>
+   <text x="455" y="1032" font-family="Grot" font-size="34" fill="#d9b25c" stroke="none" text-anchor="middle">W</text>
+   <line x1="540" y1="1260" x2="660" y2="1260"/>
+  </g></svg>
+</section>
+<section class="layer foil" data-layer="foil-type" data-depth="3">
+  <div class="kicker">A Field Guide</div>
+  <div class="t1">to the</div>
+  <div class="t2">Weather</div>
+  <div class="by">kept by the Rooftop Observers</div>
+  <div class="vol">VOLUME II · WINDS &amp; RAIN</div>
+</section>
+</div></body></html>
