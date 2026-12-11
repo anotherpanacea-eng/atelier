@@ -46,15 +46,15 @@ the session log.
   quick suite locally while a PR is a draft.
 - The leak check (`tools/leak_check.py`) scans every blob, path, commit message and commit
   author/committer name and email a range adds for private words. A phrase also matches joined
-  by punctuation or nothing (`a-b`, `a_b`, `AB`) and wrapped across lines, `#` comments included. The list lives only in the `ATELIER_LEAK_WORDS` Actions secret, one word or
+  by punctuation or nothing (`a-b`, `a_b`, `AB`) and wrapped across lines, `#` comments included. The list lives outside the repo, as `leak-words.txt` in a private Dropbox folder that CI fetches through the `LEAK_CHECK_FOLDER_URL` secret (the older `ATELIER_LEAK_WORDS` secret is a fallback), one word or
   phrase per line, never in the repo; without it the check warns and passes. Before a push, run
   it locally against a list kept outside the repo:
   `python tools/leak_check.py --range origin/main..HEAD --words-file PATH` (or set
-  `ATELIER_LEAK_WORDS`). Use `--all` in place of `--range` to scan the whole work tree.
+  `ATELIER_LEAK_WORDS` or `LEAK_WORDS_FILE`). Use `--all` in place of `--range` to scan the whole work tree.
   Findings print the file and line and the word's number in the list, never the word.
 - The same check also catches private prose pasted without any name (`tools/prose_fingerprint.py`).
   It reads a fingerprint file kept outside the repo: hashes of every 8-word run of the private
-  fiction, no text. CI downloads it from the link in the `LEAK_PROSE_FINGERPRINTS_URL` secret;
+  fiction, no text. CI fetches it from the same private Dropbox folder;
   locally pass `--prose-fingerprints PATH` or set `LEAK_PROSE_FINGERPRINTS`. A run of 12 or more
   matching words is a finding, printed as file, line and word count, never the words.
 - PRs open as drafts and merge with a merge commit, never squash.

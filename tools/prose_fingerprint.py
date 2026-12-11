@@ -9,7 +9,7 @@ occur in a public-domain baseline are left out of the file when it is built, so 
 not fire.
 
 The hashes hold no prose and the file never enters the repo: locally it sits in a private folder,
-and in CI the workflow downloads it from a link kept in an Actions secret. With no file the check
+and CI downloads it from a private Dropbox folder whose share link is the LEAK_CHECK_FOLDER_URL secret. With no file the check
 is skipped, as the word list is.
 
 A finding names the file and line where a matching run starts and how many words it covers,

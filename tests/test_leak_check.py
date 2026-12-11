@@ -39,7 +39,8 @@ class LeakCheckTest(unittest.TestCase):
         self.base = commit(self.repo, {"README.md": "a generic plate\n"}, "start")
 
     def run_check(self, *args, words=WORDS, cwd=None):
-        env = {k: v for k, v in os.environ.items() if k != "ATELIER_LEAK_WORDS"}
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("ATELIER_LEAK_WORDS", "LEAK_WORDS_FILE", "LEAK_PROSE_FINGERPRINTS")}
         if words is not None:
             env["ATELIER_LEAK_WORDS"] = words
         return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=cwd or self.repo,
@@ -179,6 +180,18 @@ class LeakCheckTest(unittest.TestCase):
             fh.write(WORDS)
         self.addCleanup(os.unlink, fh.name)
         self.assert_flags(self.run_check("--all", "--words-file", fh.name, words=None))
+
+    def test_words_file_env_var(self):
+        commit(self.repo, {"d.md": "zorblatt\n"}, "add")
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
+            fh.write(WORDS)
+        self.addCleanup(os.unlink, fh.name)
+        os.environ["LEAK_WORDS_FILE"] = fh.name
+        self.addCleanup(os.environ.pop, "LEAK_WORDS_FILE")
+        env = {k: v for k, v in os.environ.items() if k != "ATELIER_LEAK_WORDS"}
+        result = subprocess.run([sys.executable, str(SCRIPT), "--all"], cwd=self.repo, env=env,
+                                capture_output=True, text=True)
+        self.assert_flags(result)
 
 
 # An invented "private" paragraph: no names or paths, nothing the word list could match.

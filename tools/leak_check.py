@@ -44,6 +44,8 @@ except ImportError:
     import prose_fingerprint
 
 ENV_VAR = "ATELIER_LEAK_WORDS"
+# Path of a word-list file; CI sets it from the private Dropbox folder. It wins over ENV_VAR.
+WORDS_FILE_VAR = "LEAK_WORDS_FILE"
 # Hashed 8-word runs of private prose, read from a file outside the repo (see
 # tools/prose_fingerprint.py). Empty means the prose check is off.
 PROSE_FINGERPRINTS: set[str] = set()
@@ -191,8 +193,9 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--range", metavar="BASE..HEAD",
                       help="scan every blob and commit message the range adds")
     mode.add_argument("--all", action="store_true", help="scan every tracked file")
-    ap.add_argument("--words-file", type=Path,
-                    help=f"read the word list from this file instead of ${ENV_VAR}")
+    ap.add_argument("--words-file", type=Path, default=os.environ.get(WORDS_FILE_VAR) or None,
+                    help=f"read the word list from this file instead of ${ENV_VAR} "
+                         f"(default ${WORDS_FILE_VAR})")
     ap.add_argument("--prose-fingerprints", type=Path, metavar="FILE",
                     default=os.environ.get(prose_fingerprint.ENV_VAR) or None,
                     help="private prose fingerprint file kept outside the repo "
