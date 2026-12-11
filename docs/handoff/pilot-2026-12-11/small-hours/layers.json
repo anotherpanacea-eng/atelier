@@ -1,0 +1,31 @@
+{
+ "width": 1200,
+ "height": 1600,
+ "layers": [
+  {
+   "name": "paper",
+   "depth": 0,
+   "file": "layer-0-paper.png"
+  },
+  {
+   "name": "moon",
+   "depth": 1,
+   "file": "layer-1-moon.png"
+  },
+  {
+   "name": "far-hills",
+   "depth": 2,
+   "file": "layer-2-far-hills.png"
+  },
+  {
+   "name": "near-roofs",
+   "depth": 3,
+   "file": "layer-3-near-roofs.png"
+  },
+  {
+   "name": "type",
+   "depth": 4,
+   "file": "layer-4-type.png"
+  }
+ ]
+}

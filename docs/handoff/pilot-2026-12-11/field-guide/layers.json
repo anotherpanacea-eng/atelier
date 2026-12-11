@@ -1,0 +1,26 @@
+{
+ "width": 1200,
+ "height": 1800,
+ "layers": [
+  {
+   "name": "cloth",
+   "depth": 0,
+   "file": "layer-0-cloth.png"
+  },
+  {
+   "name": "deboss-pattern",
+   "depth": 1,
+   "file": "layer-1-deboss-pattern.png"
+  },
+  {
+   "name": "foil-ornament",
+   "depth": 2,
+   "file": "layer-2-foil-ornament.png"
+  },
+  {
+   "name": "foil-type",
+   "depth": 3,
+   "file": "layer-3-foil-type.png"
+  }
+ ]
+}
