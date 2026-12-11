@@ -131,7 +131,7 @@ dabs.
 | Fable 5.2 (Anthropic) | Claude Code subagents | studio | 55 | 55/55 pass |
 | Sol 6.2 (OpenAI) | Codex CLI | text-only | 55 | 55/55 rerun byte-identical (4 crashes fixed by one repair each) |
 | Opus 5.5 (Anthropic) | Claude Code subagents | studio | 3 | 3/3 pass |
-| Neon High (Google Gemini 4) | Antigravity CLI | text-only | 55, plus v2 of 4 ([pictures](round-1/entries/neon-high/)) | first 15 rerun byte-identical, no repairs |
+| Neon High (Google Gemini 4) | Antigravity CLI | text-only | 55, plus v2 of 4 ([pictures](round-1/entries/neon-high/)) | 59/59 rerun byte-identical (9 crashes fixed by one repair each) |
 | Fable 5.2, freehand (variant) | Claude Code subagents | text-only, light brief | 7 ([pictures](round-1/entries/fable-freehand/)) | JavaScript canvas pages; see `docs/method/freehand-canvas.md` |
 
 Neon's first five (Zoe, Hypatia, Trude, Procopia, Moriana) came from a revision round with the
