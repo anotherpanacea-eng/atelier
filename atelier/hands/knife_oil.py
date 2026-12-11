@@ -65,28 +65,35 @@ def knife(cv, a, b, width, colour, rng, load=1.0, skew=0.0, pick=0.6, streak=6.0
     Returns the coverage laid, 0..1, the size of the canvas.
     """
     a, b = np.asarray(a, float), np.asarray(b, float)
-    L = max(float(np.hypot(*(b - a))), 1.0)
+    laid = np.zeros((cv.h, cv.w))
+    drag = float(np.hypot(*(b - a)))
+    if drag < 1e-9:  # no drag, no stroke
+        return laid
+    L = max(drag, 1.0)
     t = (b - a) / L
     n = np.array([-t[1], t[0]])
     e = np.cos(skew) * n + np.sin(skew) * t  # the blade's edge
     half = width / 2
-    corners = np.array([a + e * half, a - e * half, b + e * half, b - e * half])
+    nv = max(8, int(np.ceil(width)) + 8)
+    nu = int(L) + 8
+    lift_noise = _noise1(nv, rng, 4.0)  # the blade leaves unevenly
+    side_noise = _noise1(nu, rng, 12.0)  # and its edge wavers a little
+    reach_side = half * (1 + 0.04 * max(side_noise.max(), 0.0))  # the box holds the wobble
+    corners = np.array([a + e * reach_side, a - e * reach_side, b + e * reach_side,
+                        b - e * reach_side])
     x0, y0 = np.floor(corners.min(0) - 3).astype(int)
     x1, y1 = np.ceil(corners.max(0) + 3).astype(int)
     x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, cv.w), min(y1, cv.h)
-    laid = np.zeros((cv.h, cv.w))
     if x1 <= x0 or y1 <= y0:
         return laid
     Y, X = np.mgrid[y0:y1, x0:x1] + 0.5
     M = np.linalg.inv(np.column_stack([t, e]))
     U = M[0, 0] * (X - a[0]) + M[0, 1] * (Y - a[1])  # along the pull
     V = M[1, 0] * (X - a[0]) + M[1, 1] * (Y - a[1])  # along the blade
-    nv = max(8, int(np.ceil(width)) + 8)
     vi = np.clip((V + half + 4).astype(int), 0, nv - 1)
-    nu = int(L) + 8
     ui = np.clip((U + 4).astype(int), 0, nu - 1)
-    lift = L * (1 - 0.03 * np.abs(_noise1(nv, rng, 4.0)))[vi]  # the blade leaves unevenly
-    side = half * (1 + 0.04 * _noise1(nu, rng, 12.0))[ui]  # and its edge wavers a little
+    lift = L * (1 - 0.03 * np.abs(lift_noise))[vi]
+    side = half * (1 + 0.04 * side_noise)[ui]
     inside = (_smoothstep(-0.8, 0.8, U) * (1 - _smoothstep(lift - 1.2, lift + 1.2, U))
               * (1 - _smoothstep(side - 0.7, side + 0.7, np.abs(V))))
     region = (slice(y0, y1), slice(x0, x1))
@@ -123,8 +130,8 @@ def relief(cv, light=(-0.6, -0.8), strength=1.3, shine=0.2):
     the knife's edges and lips speak. Returns a PIL image; the canvas itself is not changed.
     """
     lx, ly = np.asarray(light, float) / np.hypot(*light)
-    h = cv.height
-    hb = (h + np.roll(h, 1, 0) + np.roll(h, -1, 0) + np.roll(h, 1, 1) + np.roll(h, -1, 1)) / 5
+    h = np.pad(cv.height, 1, mode="edge")  # replicate the edge: the film does not wrap round
+    hb = (h[1:-1, 1:-1] + h[:-2, 1:-1] + h[2:, 1:-1] + h[1:-1, :-2] + h[1:-1, 2:]) / 5
     gy, gx = np.gradient(hb)
     face = -(gx * lx + gy * ly) * strength  # > 0 where the slope rises toward the light
     out = cv.rgb * (1 + np.clip(face, -0.35, 0.35))[..., None]

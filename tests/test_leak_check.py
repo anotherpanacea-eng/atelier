@@ -186,9 +186,9 @@ class LeakCheckTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
             fh.write(WORDS)
         self.addCleanup(os.unlink, fh.name)
-        os.environ["LEAK_WORDS_FILE"] = fh.name
-        self.addCleanup(os.environ.pop, "LEAK_WORDS_FILE")
-        env = {k: v for k, v in os.environ.items() if k != "ATELIER_LEAK_WORDS"}
+        env = {k: v for k, v in os.environ.items()
+               if k not in ("ATELIER_LEAK_WORDS", "LEAK_PROSE_FINGERPRINTS")}
+        env["LEAK_WORDS_FILE"] = fh.name
         result = subprocess.run([sys.executable, str(SCRIPT), "--all"], cwd=self.repo, env=env,
                                 capture_output=True, text=True)
         self.assert_flags(result)
@@ -237,6 +237,15 @@ class ProseFingerprintTest(unittest.TestCase):
         commit(self.repo, {"d.md": f"{short} and then something else\n"}, "add")
         result = self.run_check("--all", "--prose-fingerprints", str(self.fp), words=None)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_named_but_unusable_fingerprint_file_fails_closed(self):
+        for name, body in (("empty.txt", "# header only\n"), ("junk.txt", "not a hash\n"),
+                           ("binary.txt", "caf\u00e9\n")):
+            bad = self.repo.parent / f"{self.repo.name}-{name}"
+            bad.write_text(body, encoding="utf-8")
+            self.addCleanup(bad.unlink)
+            result = self.run_check("--all", "--prose-fingerprints", str(bad), words=None)
+            self.assertEqual(result.returncode, 2, name + result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

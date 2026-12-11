@@ -27,29 +27,40 @@ from PIL import Image
 from scipy import ndimage
 
 
-def load_plan(path) -> list[np.ndarray]:
-    """The plan's arrays: one for an image or ``.npy``, every array of an ``.npz``."""
+def load_plan(path) -> list[np.ndarray] | dict[str, np.ndarray]:
+    """The plan's arrays: one for an image or ``.npy``; every array of an ``.npz``, by name."""
     p = Path(path)
     if p.suffix == ".npy":
         return [np.load(p)]
     if p.suffix == ".npz":
-        z = np.load(p, allow_pickle=False)
-        return [z[k] for k in sorted(z.files)]
-    return [np.asarray(Image.open(p))]
+        with np.load(p, allow_pickle=False) as z:
+            return {k: z[k] for k in z.files}
+    with Image.open(p) as im:
+        if im.mode in ("P", "PA"):  # compare colours, not palette indices
+            im = im.convert("RGBA")
+        return [np.asarray(im)]
 
 
 def plan_change(old, new, tol=0.0) -> np.ndarray:
     """Pixels where any plan array differs by more than ``tol`` (arrays shaped H x W or H x W x C)."""
+    if isinstance(old, dict) or isinstance(new, dict):
+        if not (isinstance(old, dict) and isinstance(new, dict)) or old.keys() != new.keys():
+            raise ValueError("the two plans hold different layers")
+        old, new = [old[k] for k in sorted(old)], [new[k] for k in sorted(new)]
     old, new = list(old), list(new)
     if len(old) != len(new):
         raise ValueError("the two plans hold different numbers of arrays")
     out = None
     for a, b in zip(old, new):
-        if a.shape[:2] != b.shape[:2]:
-            raise ValueError("plan arrays differ in size: the camera must stay fixed")
-        d = np.abs(np.asarray(a, float) - np.asarray(b, float))
-        d = d.reshape(d.shape[0], d.shape[1], -1).max(axis=-1)
-        m = d > tol
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        if a.shape != b.shape:
+            raise ValueError("plan arrays differ in shape: the camera must stay fixed")
+        if out is not None and a.shape[:2] != out.shape:
+            raise ValueError("plan layers differ in size")
+        with np.errstate(invalid="ignore"):
+            differs = np.abs(a - b) > tol
+        differs |= np.isnan(a) ^ np.isnan(b)
+        m = differs.reshape(*differs.shape[:2], -1).any(axis=-1)
         out = m if out is None else out | m
     return out
 
@@ -71,6 +82,8 @@ def repaint(kept, repainted, weights) -> np.ndarray:
     b = np.asarray(repainted, float)
     if a.shape != b.shape:
         raise ValueError("kept and repainted plates differ in size")
+    if weights.shape != a.shape[:2]:
+        raise ValueError("the plan and the plates differ in size")
     w = weights[..., None] if a.ndim == 3 else weights
     out = np.where(w > 0, a * (1 - w) + b * w, a)
     return out.round().clip(0, 255).astype(np.uint8)
@@ -90,8 +103,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     changed = plan_change(load_plan(a.plan_old), load_plan(a.plan_new), a.tol)
     w = area(changed, a.grow, a.feather)
-    kept = np.asarray(Image.open(a.kept).convert("RGB"))
-    new = np.asarray(Image.open(a.repainted).convert("RGB"))
+    if Path(a.out).suffix.lower() != ".png":
+        ap.error("--out must be a .png: a lossy format would change pixels outside the area")
+    with Image.open(a.kept) as k, Image.open(a.repainted) as r:
+        if k.mode != r.mode or k.mode not in ("RGB", "RGBA"):
+            ap.error(f"plates must both be RGB or both RGBA (got {k.mode} and {r.mode})")
+        kept, new = np.asarray(k), np.asarray(r)
     Image.fromarray(repaint(kept, new, w)).save(a.out)
     if a.mask:
         Image.fromarray((w * 255).round().astype(np.uint8)).save(a.mask)

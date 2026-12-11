@@ -208,6 +208,9 @@ def main(argv: list[str] | None = None) -> int:
         except OSError as exc:
             print(f"leak_check: cannot read prose fingerprints: {exc.strerror}", file=sys.stderr)
             return 2
+        except ValueError as exc:
+            print(f"leak_check: {exc}", file=sys.stderr)
+            return 2
 
     if args.range is not None and ".." not in args.range:
         print("leak_check: --range needs BASE..HEAD", file=sys.stderr)

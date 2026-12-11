@@ -47,6 +47,23 @@ class RepaintTest(unittest.TestCase):
         changed = rp.plan_change([depth, mat], [depth, mat2])
         self.assertEqual(int(changed.sum()), 1)
 
+    def test_the_margin_is_grown_before_any_feather(self):
+        changed = np.zeros((20, 20), bool)
+        changed[10, 10] = True
+        w = rp.area(changed, grow=2, feather=0)
+        self.assertEqual(w[10, 12], 1.0)
+        self.assertEqual(w[10, 13], 0.0)
+
+    def test_a_plan_of_another_size_is_refused(self):
+        with self.assertRaises(ValueError):
+            rp.repaint(self.kept, self.again, np.ones((100, 1)))
+
+    def test_a_depth_that_becomes_known_counts_as_a_change(self):
+        old = np.full((4, 4), np.nan)
+        new = old.copy()
+        new[1, 1] = 2.0
+        self.assertEqual(int(rp.plan_change([old], [new]).sum()), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

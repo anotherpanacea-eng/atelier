@@ -37,6 +37,7 @@ SHINGLE = 8
 MIN_WORDS = 12
 ENV_VAR = "LEAK_PROSE_FINGERPRINTS"
 _WORD = re.compile(r"[^\W_]+")
+_HASH = re.compile(r"[0-9a-f]{16}")
 
 
 def fold(text: str) -> str:
@@ -48,10 +49,22 @@ def shingle_hash(words: list[str]) -> str:
 
 
 def load(path: Path) -> set[str]:
-    """Read a fingerprint file (plain or .gz). Lines starting with # are comments."""
+    """Read a fingerprint file (plain or .gz). Lines starting with # are comments.
+
+    A file that was asked for must hold hashes: an empty, malformed or undecodable file raises
+    ValueError (with no file content in the message), so the check fails closed instead of
+    passing as clean."""
     opener = gzip.open if path.suffix == ".gz" else open
-    with opener(path, "rt", encoding="ascii") as f:
-        return {line.strip() for line in f if line.strip() and not line.startswith("#")}
+    try:
+        with opener(path, "rt", encoding="ascii") as f:
+            hashes = {line.strip() for line in f if line.strip() and not line.startswith("#")}
+    except (UnicodeDecodeError, EOFError, gzip.BadGzipFile) as exc:
+        raise ValueError(f"{path.name} is not a fingerprint file") from exc
+    if not hashes:
+        raise ValueError(f"{path.name} holds no fingerprints")
+    if not all(_HASH.fullmatch(h) for h in hashes):
+        raise ValueError(f"{path.name} holds lines that are not fingerprints")
+    return hashes
 
 
 def find_runs(text: str, fingerprints: set[str], min_words: int = MIN_WORDS) -> list[tuple[int, int]]:
@@ -105,6 +118,8 @@ def build(sources: list[Path], baselines: list[Path], out: Path, baseline_max_fi
           skip_dirs: set[str]) -> None:
     private, nfiles = set(), 0
     for root in sources:
+        if not root.is_dir():
+            raise ValueError(f"source folder not found: {root}")
         for p in root.rglob("*"):
             if (p.is_file() and p.suffix.lower() in {".md", ".txt", ".docx", ".rtf"}
                     and not skip_dirs.intersection(x.casefold() for x in p.parts)):
@@ -118,6 +133,8 @@ def build(sources: list[Path], baselines: list[Path], out: Path, baseline_max_fi
             common.update(h for h in _hashes(_read_source(p)) if h in private)
             bfiles += 1
     keep = sorted(private - common)
+    if not keep:
+        raise ValueError("no fingerprints to write; the existing file is left as it was")
     out.parent.mkdir(parents=True, exist_ok=True)
     opener = gzip.open if out.suffix == ".gz" else open
     with opener(out, "wt", encoding="ascii", newline="\n") as f:
@@ -141,10 +158,15 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--fingerprints", type=Path, required=True)
     s.add_argument("paths", type=Path, nargs="+")
     a = ap.parse_args(argv)
-    if a.cmd == "build":
-        build(a.src, a.baseline, a.out, a.baseline_max_files, {d.casefold() for d in a.skip_dir})
-        return 0
-    fp = load(a.fingerprints)
+    try:
+        if a.cmd == "build":
+            build(a.src, a.baseline, a.out, a.baseline_max_files,
+                  {d.casefold() for d in a.skip_dir})
+            return 0
+        fp = load(a.fingerprints)
+    except (OSError, ValueError) as exc:
+        print(f"prose_fingerprint: {getattr(exc, 'strerror', None) or exc}", file=sys.stderr)
+        return 2
     found = []
     for p in a.paths:
         found += findings(_read_source(p), str(p), fp)

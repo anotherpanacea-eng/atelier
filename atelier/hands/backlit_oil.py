@@ -192,6 +192,9 @@ def fan(source, wedges):
         ang = np.arctan2(np.asarray(y, float) - sy, np.asarray(x, float) - sx)
         out = np.zeros_like(ang)
         for a0, a1 in wedges:
+            if soft <= 0:  # a hard edge
+                out = np.maximum(out, ((ang >= a0) & (ang <= a1)).astype(float))
+                continue
             out = np.maximum(out, _smoothstep(a0 - soft, a0 + soft, ang)
                              * (1 - _smoothstep(a1 - soft, a1 + soft, ang)))
         return out
@@ -222,13 +225,14 @@ def round_limb(cv, pts, w0, w1, sun_side, rng, value=1.0, load=0.9):
     swell = 1 + 0.08 * np.convolve(rng.normal(0, 1, len(s) + 20), np.ones(21) / 4.6,
                                    "same")[10:-10]
     w = (w0 + (w1 - w0) * s / L) * swell
-    pull(cv, [tuple(p) for p in xy], float(w.mean()), np.array((138, 122, 142)) * value, rng,
-         load=load, dry=0.1, streak=6, taper=1 - w1 / w0)
+    taper = 1 - w[-1] / w[0]  # brushes start at the sampled width and end at the last one
+    pull(cv, [tuple(p) for p in xy], float(w[0]), np.array((138, 122, 142)) * value, rng,
+         load=load, dry=0.1, streak=6, taper=taper)
     for off, share, col in LIMB_BANDS:
         line = [tuple(p - n * off * ww * sun_side) for p, n, ww in zip(xy, nrm, w)]
-        tint = np.asarray(col, float) * (1.0 if off < -0.45 else value)
-        pull(cv, line[::2], max(1.5, float((w * share).mean())), tint, rng, load=load,
-             dry=0.3, streak=6, taper=1 - w1 / w0, opacity=0.85)
+        tint = np.asarray(col, float) * value
+        pull(cv, line, max(1.5, float(w[0] * share)), tint, rng, load=load,
+             dry=0.3, streak=6, taper=taper, opacity=0.85)
 
 
 def by_depth(depth, near_size, haze, near_colour=(35, 26, 34)):
