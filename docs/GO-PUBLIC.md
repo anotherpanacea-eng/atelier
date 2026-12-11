@@ -18,9 +18,9 @@ note why it was skipped.
       committer. The owner accepted publishing them (2026-12-11); no rewrite.
 - [x] **Licence.** The owner chose MIT for the code and CC BY 4.0 for the pictures
       (2026-12-11): `LICENSE` and `LICENSE-pictures.md`. Name both in the README.
-- [ ] **README read.** The install note says the repo is private; drop that clause. Point the
-      README at [CalvinoBench](calvinobench/README.md) and the
-      [freehand mode](method/freehand-canvas.md), the two things a visitor came for.
+- [x] **README read.** Dropped "the repo is private" from the install note, pointed the README
+      at [CalvinoBench](calvinobench/README.md) and [freehand mode](method/freehand-canvas.md),
+      and named both licences (2026-12-11).
 - [ ] **CalvinoBench state.** The round-one table matches the entries in
       `docs/calvinobench/round-1/entries/`, and any round still running is marked as running.
 - [ ] **No source images.** Only pictures made in code, contact sheets of them, and comparison
