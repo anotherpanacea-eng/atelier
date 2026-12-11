@@ -128,9 +128,9 @@ dabs.
 
 | Painter (model) | Run through | Division | Cities | Provenance |
 |---|---|---|---|---|
-| Fable 5.2 (Anthropic) | Claude Code subagents | studio | 55 | 55/55 pass |
-| Sol 6.2 (OpenAI) | Codex CLI | text-only | 55 | 55/55 rerun byte-identical (4 crashes fixed by one repair each) |
-| Opus 5.5 (Anthropic) | Claude Code subagents | studio | 3 | 3/3 pass |
+| Fable 5.2 (Anthropic) | Claude Code subagents | studio | 55 ([pictures](round-1/entries/fable/)) | 55/55 pass |
+| Sol 6.2 (OpenAI) | Codex CLI | text-only | 55 ([pictures](round-1/entries/sol/)) | 55/55 rerun byte-identical (4 crashes fixed by one repair each) |
+| Opus 5.5 (Anthropic) | Claude Code subagents | studio | 3 ([pictures](round-1/entries/opus/)) | 3/3 pass |
 | Neon High (Google Gemini 4) | Antigravity CLI | text-only | 55, plus v2 of 4 ([pictures](round-1/entries/neon-high/)) | 59/59 rerun byte-identical (9 crashes fixed by one repair each) |
 | Fable 5.2, freehand (variant) | Claude Code subagents | text-only, light brief | 7 ([pictures](round-1/entries/fable-freehand/)) | JavaScript canvas pages; see `docs/method/freehand-canvas.md` |
 
@@ -190,8 +190,10 @@ tilts the pool, and the owner's blind vote is the human board.
 **First human board.** The owner judged all 55 rows blind ([votes](round-1/votes-owner.json)):
 Fable won 39, Sol 7, Opus 1, and 8 were ties.
 
-The archived rows and votes identify picks by letter. Reproducing the painter totals and Elo
-requires the original round-one letter-to-painter key, which is absent from this archive.
+The archived rows and votes identify picks by letter. With the round closed, the
+letter-to-painter key is published as [key.json](round-1/key.json), so
+`python -m atelier.bench.calvino elo round-1/key.json round-1/votes-owner.json` reproduces the
+board. Every judged picture is in [entries/](round-1/entries/), one folder per painter.
 
 | Painter | Owner's Elo |
 |---|---|
