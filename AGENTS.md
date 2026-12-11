@@ -52,4 +52,9 @@ the session log.
   `python tools/leak_check.py --range origin/main..HEAD --words-file PATH` (or set
   `ATELIER_LEAK_WORDS`). Use `--all` in place of `--range` to scan the whole work tree.
   Findings print the file and line and the word's number in the list, never the word.
+- The same check also catches private prose pasted without any name (`tools/prose_fingerprint.py`).
+  It reads a fingerprint file kept outside the repo: hashes of every 8-word run of the private
+  fiction, no text. CI downloads it from the link in the `LEAK_PROSE_FINGERPRINTS_URL` secret;
+  locally pass `--prose-fingerprints PATH` or set `LEAK_PROSE_FINGERPRINTS`. A run of 12 or more
+  matching words is a finding, printed as file, line and word count, never the words.
 - PRs open as drafts and merge with a merge commit, never squash.

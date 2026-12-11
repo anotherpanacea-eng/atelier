@@ -1,5 +1,6 @@
 """The private-word leak check catches what a push would publish and never prints the word."""
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -178,6 +179,51 @@ class LeakCheckTest(unittest.TestCase):
             fh.write(WORDS)
         self.addCleanup(os.unlink, fh.name)
         self.assert_flags(self.run_check("--all", "--words-file", fh.name, words=None))
+
+
+# An invented "private" paragraph: no names or paths, nothing the word list could match.
+PRIVATE = ("the kettle had been cold for an hour before anyone admitted that the argument "
+           "was over and that nobody had won it, least of all the one who kept talking")
+
+
+class ProseFingerprintTest(unittest.TestCase):
+    """Private prose pasted with no name attached is caught, and never echoed."""
+
+    def setUp(self):
+        LeakCheckTest.setUp(self)
+        sys.path.insert(0, str(SCRIPT.parent))
+        self.addCleanup(sys.path.remove, str(SCRIPT.parent))
+        import prose_fingerprint
+        src = self.repo.parent / f"{self.repo.name}-private"
+        src.mkdir()
+        self.addCleanup(shutil.rmtree, src, True)
+        (src / "chapter.md").write_text(PRIVATE + "\n", encoding="utf-8")
+        self.fp = src / "fp.txt.gz"
+        prose_fingerprint.build([src], [], self.fp, 0, set())
+
+    run_check = LeakCheckTest.run_check
+
+    def test_pasted_prose_is_caught_without_echo(self):
+        pasted = PRIVATE.upper().replace(" that ", " --\nthat ").replace(",", ";")
+        commit(self.repo, {"notes.md": f"# notes\n\n> {pasted}\n"}, "add")
+        result = self.run_check("--range", f"{self.base}..HEAD", "--prose-fingerprints",
+                                str(self.fp), words=None)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(":3: private prose (", result.stdout)
+        self.assertNotIn("kettle", (result.stdout + result.stderr).lower())
+
+    def test_prose_in_a_commit_message_is_caught(self):
+        commit(self.repo, {"d.md": "generic\n"}, PRIVATE)
+        result = self.run_check("--range", f"{self.base}..HEAD", "--prose-fingerprints",
+                                str(self.fp), words=None)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("message:1: private prose", result.stdout)
+
+    def test_short_overlap_passes(self):
+        short = " ".join(PRIVATE.split()[:8])  # below the twelve-word floor
+        commit(self.repo, {"d.md": f"{short} and then something else\n"}, "add")
+        result = self.run_check("--all", "--prose-fingerprints", str(self.fp), words=None)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":
