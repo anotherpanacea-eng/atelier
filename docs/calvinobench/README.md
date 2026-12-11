@@ -206,3 +206,10 @@ Lessons the round taught the method:
 
 The briefs paraphrase and quote one short line each. No book text goes into a packet, a study
 folder or this repo.
+
+## Provenance of the files
+
+Every picture here is the file its painter's script wrote, and the check is the rerun: the same
+script and seed must make it again byte for byte. The files carry no embedded provenance
+metadata. Copies shared through Claude's project files carry an Anthropic C2PA manifest added on
+export, so they no longer match byte for byte; check against the files in this folder.

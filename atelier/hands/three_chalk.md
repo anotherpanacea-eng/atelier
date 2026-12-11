@@ -22,3 +22,17 @@ on a mid-toned sheet. Write your own marks; don't copy code.
 7. **White last, sparingly.** A few strokes and rubbed touches where the surface faces the light;
    on flesh, only the top lights.
 8. **Mass the hair.** A few massed tones in long directional strokes, without turn accents.
+
+## Passes
+
+| Pass | What it does | Settings |
+| --- | --- | --- |
+| `lay_in` | light broad strokes over the half-tones | `pressure` |
+| `rub` | rubbed inside each form, more on large planes, little on flesh | `rub` |
+| `sanguine` | red strokes modelling warm forms, in small loose groups | `pressure` |
+| `black` | turns, contacts and short broken contours on the shadow side | `pressure` |
+| `white` | a few strokes and rubbed touches where the surface faces the light, last | `pressure` |
+
+What carries between passes is the paper's tooth: chalk already in it takes less of the next chalk,
+and rubbing pushes it deeper so later strokes sit on top. `white` is the pass to branch; it is small
+and it changes where the light reads.

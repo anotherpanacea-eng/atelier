@@ -85,6 +85,9 @@ picture as a plan plus the medium's own steps, each with its own seed, and write
 - `python -m atelier.method.passes branch draw.py --vary glaze --seeds 3 4 5 --out DIR` (or
   `--set strength=0.4,0.7`): the same picture with only that pass redone, on a blind sheet with
   crops chosen by seed. The report says whether everything before the pass stayed identical.
+  `--painter OTHER/` adds another painter's copy of the script with its own version of the pass:
+  each must match the kept underpainting up to that pass, the sheet is shuffled, and who painted
+  which is written to `KEY.json` for after judging.
 - `python -m atelier.method.passes check draw.py`: whether the same flags give the same ledger,
   whether each pass's seed changes that pass and nothing before it, and a warning for any pass
   setting the medium's note (`MEDIUM.md` beside the script, or `--medium`) does not name.

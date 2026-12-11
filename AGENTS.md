@@ -45,11 +45,17 @@ the session log.
   `gh workflow run tests.yml --ref BRANCH`), because Actions minutes are billed here. Run the
   quick suite locally while a PR is a draft.
 - The leak check (`tools/leak_check.py`) scans every blob, path, commit message and commit
-  author/committer name and email a range adds for private words. A phrase also matches joined
-  by punctuation or nothing (`a-b`, `a_b`, `AB`) and wrapped across lines, `#` comments included. The list lives only in the `ATELIER_LEAK_WORDS` Actions secret, one word or
-  phrase per line, never in the repo; without it the check warns and passes. Before a push, run
-  it locally against a list kept outside the repo:
-  `python tools/leak_check.py --range origin/main..HEAD --words-file PATH` (or set
-  `ATELIER_LEAK_WORDS`). Use `--all` in place of `--range` to scan the whole work tree.
-  Findings print the file and line and the word's number in the list, never the word.
+  author/committer name and email a range adds for private words, and for private prose pasted
+  without any name (`tools/prose_fingerprint.py`). Both inputs stay off GitHub, Actions secrets
+  included: the word list (one word or phrase per line) and the prose fingerprint file (hashes of
+  every 8-word run of the private fiction, no text) live in the owner's Dropbox. In CI,
+  `leak-check.yml` therefore warns and passes; the owner's PC runs the real check: an on-demand
+  sweep of every repo, all branches and PRs, before a repo goes public (fleet-coordination
+  `tools/prose_sweep.py`), and locally before a push:
+  `python tools/leak_check.py --range origin/main..HEAD --words-file PATH --prose-fingerprints PATH`
+  (or set `LEAK_WORDS_FILE` / `ATELIER_LEAK_WORDS` and `LEAK_PROSE_FINGERPRINTS`). Use `--all`
+  in place of `--range` to scan the whole work tree. A word phrase also matches joined by
+  punctuation or nothing (`a-b`, `a_b`, `AB`) and wrapped across lines; a prose finding is a
+  run of 12 or more matching words. Findings print the file and line and the word's number in
+  the list or the run's length, never the words.
 - PRs open as drafts and merge with a merge commit, never squash.

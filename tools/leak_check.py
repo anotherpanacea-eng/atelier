@@ -38,7 +38,17 @@ import sys
 import unicodedata
 from pathlib import Path
 
+try:  # imported as tools.leak_check or run as tools/leak_check.py
+    from tools import prose_fingerprint
+except ImportError:
+    import prose_fingerprint
+
 ENV_VAR = "ATELIER_LEAK_WORDS"
+# Path of a word-list file; CI sets it from the private Dropbox folder. It wins over ENV_VAR.
+WORDS_FILE_VAR = "LEAK_WORDS_FILE"
+# Hashed 8-word runs of private prose, read from a file outside the repo (see
+# tools/prose_fingerprint.py). Empty means the prose check is off.
+PROSE_FINGERPRINTS: set[str] = set()
 
 
 def parse_words(text: str) -> list[str]:
@@ -71,7 +81,8 @@ def scan_text(text: str, where: str, rules) -> list[str]:
     for index, rx in rules:
         for m in rx.finditer(folded):
             hits[(folded.count("\n", 0, m.start()) + 1, index)] = None
-    return [f"{where}:{lineno}: private word #{index}" for lineno, index in sorted(hits)]
+    return ([f"{where}:{lineno}: private word #{index}" for lineno, index in sorted(hits)]
+            + prose_fingerprint.findings(text, where, PROSE_FINGERPRINTS))
 
 
 def _decodings(raw: bytes) -> list[str]:
@@ -182,9 +193,24 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--range", metavar="BASE..HEAD",
                       help="scan every blob and commit message the range adds")
     mode.add_argument("--all", action="store_true", help="scan every tracked file")
-    ap.add_argument("--words-file", type=Path,
-                    help=f"read the word list from this file instead of ${ENV_VAR}")
+    ap.add_argument("--words-file", type=Path, default=os.environ.get(WORDS_FILE_VAR) or None,
+                    help=f"read the word list from this file instead of ${ENV_VAR} "
+                         f"(default ${WORDS_FILE_VAR})")
+    ap.add_argument("--prose-fingerprints", type=Path, metavar="FILE",
+                    default=os.environ.get(prose_fingerprint.ENV_VAR) or None,
+                    help="private prose fingerprint file kept outside the repo "
+                         f"(default ${prose_fingerprint.ENV_VAR}); unset skips the prose check")
     args = ap.parse_args(argv)
+    PROSE_FINGERPRINTS.clear()
+    if args.prose_fingerprints:
+        try:
+            PROSE_FINGERPRINTS.update(prose_fingerprint.load(Path(args.prose_fingerprints)))
+        except OSError as exc:
+            print(f"leak_check: cannot read prose fingerprints: {exc.strerror}", file=sys.stderr)
+            return 2
+        except ValueError as exc:
+            print(f"leak_check: {exc}", file=sys.stderr)
+            return 2
 
     if args.range is not None and ".." not in args.range:
         print("leak_check: --range needs BASE..HEAD", file=sys.stderr)
@@ -198,10 +224,12 @@ def main(argv: list[str] | None = None) -> int:
     else:
         text = os.environ.get(ENV_VAR, "")
     rules = compile_words(parse_words(text))
-    if not rules:
-        print(f"::warning::leak_check skipped: no word list (set {ENV_VAR} or pass --words-file)",
-              file=sys.stderr)
+    if not rules and not PROSE_FINGERPRINTS:
+        print(f"::warning::leak_check skipped: no word list (set {ENV_VAR} or pass --words-file)"
+              f" and no prose fingerprints (set {prose_fingerprint.ENV_VAR})", file=sys.stderr)
         return 0
+    if not PROSE_FINGERPRINTS:
+        print(f"::warning::prose check skipped: set {prose_fingerprint.ENV_VAR}", file=sys.stderr)
 
     try:
         findings = scan_range(args.range, rules) if args.range else scan_worktree(rules)

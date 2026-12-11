@@ -3,6 +3,7 @@
     python -m atelier.method.passes states draw.py --out DIR
     python -m atelier.method.passes branch draw.py --vary glaze --seeds 3 4 5 --out DIR
     python -m atelier.method.passes branch draw.py --vary glaze --set strength=0.4,0.7 --out DIR
+    python -m atelier.method.passes branch draw.py --vary glaze --painter ../b/ --out DIR
     python -m atelier.method.passes check draw.py [--medium MEDIUM.md] [--json report.json]
 
 See ``docs/specs/medium-passes.md``. These tools run the painter's script with flags and read the
@@ -27,6 +28,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import random
 import re
 import secrets
 import subprocess
@@ -47,12 +49,16 @@ def run(script, out, args=(), timeout=TIMEOUT) -> dict:
     """Run ``script --out OUT args`` in the script's folder and return its ledger."""
     script, out = Path(script).absolute(), Path(out).absolute()
     out.parent.mkdir(parents=True, exist_ok=True)
+    led = ledger_path(out)
+    out.unlink(missing_ok=True)
+    led.unlink(missing_ok=True)
     proc = subprocess.run([sys.executable, "-E", "-s", script.name, "--out", str(out), *args],
                           cwd=script.parent, capture_output=True, text=True, timeout=timeout)
     if proc.returncode:
         raise RuntimeError(f"{script.name} {' '.join(args)} failed:\n{proc.stderr[-2000:]}")
-    led = ledger_path(out)
-    if not led.exists():
+    if not out.is_file():
+        raise RuntimeError(f"{script.name} wrote no picture at {out.name}")
+    if not led.is_file():
         raise RuntimeError(f"{script.name} wrote no ledger at {led.name}")
     return json.loads(led.read_text(encoding="utf-8"))
 
@@ -92,9 +98,11 @@ def args_from_ledger(ledger) -> list[str]:
 def _upstream(base, other, name) -> bool:
     """True if every entry before ``name`` has the same digest in both ledgers."""
     for (na, da), (nb, db) in zip(digests(base), digests(other)):
-        if na == name or nb == name:
+        if na != nb:
+            return False
+        if na == name:
             return True
-        if na != nb or da != db:
+        if da != db:
             return False
     return False
 
@@ -133,37 +141,69 @@ def _variants(name, seeds, settings):
     return variants
 
 
+def _painter_script(path, script):
+    """A painter's copy: a script file, or a folder holding a script of the base script's name."""
+    path = Path(path)
+    return path / Path(script).name if path.is_dir() else path
+
+
 def branch(script, name, out_dir, seeds=(), settings=(), args=(), crops=3, crop_seed=None,
-           timeout=TIMEOUT) -> dict:
+           timeout=TIMEOUT, painters=()) -> dict:
     """Run the script once per seed or setting of the pass ``name``, keeping everything else, and
-    report whether every entry before ``name`` matched the base run."""
+    report whether every entry before ``name`` matched the base run.
+
+    ``painters`` are other painters' copies of the script, each with its own version of the pass
+    (and of any pass after it). Each runs with the same flags; its ledger must match the base up to
+    ``name``, so the top passes sit over one identical underpainting. With painters the sheet is
+    shuffled by the crop seed and the key goes to ``KEY.json``, not to the report, so the owner
+    judges before learning which painter made which."""
     out_dir = Path(out_dir)
     base = run(script, out_dir / "base.png", args, timeout)
     if name not in [p["name"] for p in passes_of(base)]:
         raise ValueError(f"{name} is not a pass in the ledger")
+    jobs = [(script, [*args, *extra], extra) for extra in
+            (_variants(name, seeds, settings) if (seeds or settings or not painters) else [])]
+    jobs += [(_painter_script(p, script), list(args), None) for p in painters]
     report = {"pass": name, "base": "base.png", "branches": []}
-    images = [out_dir / "base.png"]
-    for i, extra in enumerate(_variants(name, seeds, settings), 1):
+    images, key = [out_dir / "base.png"], {"base.png": {"script": str(Path(script))}}
+    for i, (who, flags, extra) in enumerate(jobs, 1):
         path = out_dir / f"branch-{i:02d}.png"
-        led = run(script, path, [*args, *extra], timeout)
-        report["branches"].append({"image": path.name, "flags": extra,
-                                   "upstream_unchanged": _upstream(base, led, name)})
+        led = run(who, path, flags, timeout)
+        entry = {"image": path.name, "upstream_unchanged": _upstream(base, led, name),
+                 "has_pass": name in [p["name"] for p in passes_of(led)]}
+        if extra is None:
+            key[path.name] = {"script": str(who)}
+        else:
+            entry["flags"] = extra
+            key[path.name] = {"script": str(Path(script)), "flags": extra}
+        report["branches"].append(entry)
         images.append(path)
+    if painters or crops:
+        crop_seed = secrets.randbelow(10**9) if crop_seed is None else crop_seed
+    if painters:
+        order = list(images)
+        random.Random(crop_seed).shuffle(order)
+        images = order
+        key = {"crop_seed": crop_seed, "sheet_order": [p.name for p in order], "images": key}
+        (out_dir / "KEY.json").write_text(json.dumps(key, indent=2) + "\n", encoding="utf-8")
+        report["key"] = "KEY.json"
+    elif crops:
+        report["crop_seed"] = crop_seed
     rows = [images]
     if crops:
-        crop_seed = secrets.randbelow(10**9) if crop_seed is None else crop_seed
         rows += sheet_mod.crop_rows(images, sheet_mod.crop_windows(crops, crop_seed))
-        report["crop_seed"] = crop_seed
     sheet_mod.contact_sheet(rows).save(out_dir / "branches.jpg", quality=90)
     report["sheet"] = "branches.jpg"
-    report["all_upstream_unchanged"] = all(b["upstream_unchanged"] for b in report["branches"])
+    report["all_upstream_unchanged"] = all(
+        b["upstream_unchanged"] and b["has_pass"] for b in report["branches"])
     return report
 
 
 # ---------------------------------------------------------------- settings against the medium
 def pass_settings(source) -> dict[str, list[str]]:
-    """Settings each pass exposes, read from the script: the keyword parameters after
-    ``(surface, plan, rng)`` of each function named in ``PASSES``."""
+    """Settings each pass exposes, read from the script: the parameters with a default value of
+    each function named in ``PASSES``. The surface, the plan and the generator come first and
+    take no default, so a script that keeps the plan or the generator elsewhere still reads right."""
     tree = ast.parse(source)
     functions = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
     found = {}
@@ -180,7 +220,11 @@ def pass_settings(source) -> dict[str, list[str]]:
                 if fn is None:
                     continue
                 a = fn.args
-                names = [x.arg for x in a.posonlyargs + a.args][3:] + [x.arg for x in a.kwonlyargs]
+                positional = a.posonlyargs + a.args
+                first_default = len(positional) - len(a.defaults)
+                first_setting = max(len(a.posonlyargs), min(3, first_default))
+                names = [x.arg for x in positional[first_setting:]]
+                names += [x.arg for x in a.kwonlyargs]
                 found[item.elts[0].value] = names
     return found
 
@@ -191,7 +235,13 @@ def vocabulary(text) -> set[str]:
 
 
 def setting_warnings(source, medium_text) -> list[str]:
-    words = vocabulary(medium_text)
+    """A note with a Passes table is read from its Settings column; any other note, whole."""
+    section = re.search(r"(?ms)^## Passes[ \t]*\n(.*?)(?=^#{1,2} |\Z)", medium_text)
+    if section and "| Pass | What it does | Settings |" in section[1]:
+        cells = re.findall(r"(?m)^\| `\w+` \| [^|\n]* \| ([^|\n]*) \|$", section[1])
+        words = vocabulary("\n".join(cells))
+    else:
+        words = vocabulary(medium_text)
     return [f"{name}: setting '{s}' is not named in the medium's note"
             for name, settings in pass_settings(source).items() for s in settings
             if s.lower() not in words]
@@ -247,6 +297,8 @@ def main(argv=None):
             p.add_argument("--set", action="append", default=[], help="key=v1,v2 for that pass")
             p.add_argument("--crops", type=int, default=3)
             p.add_argument("--crop-seed", type=int)
+            p.add_argument("--painter", action="append", default=[],
+                           help="another painter's copy of the script, or its folder (repeatable)")
         if name == "check":
             p.add_argument("--medium", help="the medium's note (default: MEDIUM.md beside the script)")
     a = ap.parse_args(argv)
@@ -254,7 +306,7 @@ def main(argv=None):
         report = states(a.script, a.out, a.arg, a.timeout)
     elif a.cmd == "branch":
         report = branch(a.script, a.vary, a.out, a.seeds, a.set, a.arg, a.crops, a.crop_seed,
-                        a.timeout)
+                        a.timeout, a.painter)
     else:
         import tempfile
         with tempfile.TemporaryDirectory(prefix="atelier-passes-") as tmp:

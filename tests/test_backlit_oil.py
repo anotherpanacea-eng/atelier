@@ -87,6 +87,18 @@ class WetTest(unittest.TestCase):
         self.assertEqual(wet.wet.max(), 0)
 
 
+class RoundLimbTest(unittest.TestCase):
+    def test_a_limb_against_the_light_is_lighter_on_its_sun_side_with_a_warm_rim(self):
+        cv = bo.Canvas(300, 200, np.random.default_rng(16), tone=(230, 220, 225))
+        bo.round_limb(cv, [(150, 190), (150, 10)], 80, 70, sun_side=-1,
+                      rng=np.random.default_rng(17))
+        across = cv.rgb[60:140, 100:200].mean(axis=0)  # x from 100 to 200; the sun is at left
+        value = across.mean(axis=1)
+        self.assertGreater(value[15:50].mean(), value[50:85].mean() + 10)  # sun half lighter
+        warmth = across[:, 0] - across[:, 2]
+        self.assertGreater(warmth[8:18].max(), warmth[40:60].mean() + 15)  # a warm sun-side rim
+
+
 class DepthTest(unittest.TestCase):
     def test_far_things_are_smaller_and_nearer_the_haze_but_still_marks(self):
         haze = np.array((205, 190, 210), float)
@@ -110,6 +122,12 @@ class DepthTest(unittest.TestCase):
 
 
 class FanTest(unittest.TestCase):
+    def test_a_wider_soft_edge_spreads_the_light_into_the_shadow(self):
+        light = bo.fan((100, 0), [(np.radians(80), np.radians(88))])
+        just_out = (100 + 200 * np.cos(np.radians(89.2)), 200 * np.sin(np.radians(89.2)))
+        self.assertLess(float(light(*just_out)), 0.01)
+        self.assertGreater(float(light(*just_out, soft=0.06)), 0.15)
+
     def test_light_falls_inside_a_wedge_and_not_between(self):
         light = bo.fan((100, 0), [(np.radians(80), np.radians(88)),
                                   (np.radians(100), np.radians(110))])

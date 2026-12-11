@@ -156,6 +156,51 @@ class StatesAndBranchTest(unittest.TestCase):
                 passes.branch(painter(Path(tmp) / "p"), "glaze", Path(tmp) / "br", seeds=[3])
 
 
+class PainterBranchTest(unittest.TestCase):
+    def test_two_painters_over_one_underpainting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = painter(Path(tmp) / "first")
+            other = painter(Path(tmp) / "second")
+            other.write_text(other.read_text().replace("cover=0.5", "cover=0.95"))  # its own b
+            out = Path(tmp) / "br"
+            report = passes.branch(base, "b", out, painters=[other.parent], crop_seed=2)
+            self.assertTrue(report["all_upstream_unchanged"])
+            self.assertNotIn(str(other), json.dumps(report))  # who painted what stays in the key
+            key = json.loads((out / "KEY.json").read_text())
+            self.assertEqual(key["images"]["branch-01.png"]["script"], str(other))
+            self.assertEqual(sorted(key["sheet_order"]), ["base.png", "branch-01.png"])
+            self.assertEqual(key["crop_seed"], 2)
+            self.assertNotIn("crop_seed", report)  # the seed would reveal the sheet order
+            self.assertFalse(np.array_equal(pixels(out / "base.png"), pixels(out / "branch-01.png")))
+
+    def test_a_painter_who_changed_the_underpainting_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = painter(Path(tmp) / "first")
+            other = painter(Path(tmp) / "second")
+            other.write_text(other.read_text().replace("amount=0.3", "amount=0.6"))
+            report = passes.branch(base, "b", Path(tmp) / "br", painters=[other], crops=0)
+            self.assertFalse(report["all_upstream_unchanged"])
+
+
+    def test_a_painter_who_moved_the_pass_earlier_is_reported(self):
+        base = {"passes": [{"name": "a", "digest": "1"}, {"name": "b", "digest": "2"}]}
+        moved = {"passes": [{"name": "b", "digest": "3"}, {"name": "a", "digest": "4"}]}
+        self.assertFalse(passes._upstream(base, moved, "b"))
+
+
+class SettingsColumnTest(unittest.TestCase):
+    SOURCE = ("def lay(surface, plan, rng, brush=1, strength=1): pass\n"
+              "PASSES = [('lay', lay)]\n")
+
+    def test_prose_outside_the_settings_column_does_not_declare_a_setting(self):
+        note = ("## Palette\n\nAccents go to full strength.\n\n## Passes\n\n"
+                "| Pass | What it does | Settings |\n| --- | --- | --- |\n"
+                "| `lay` | lays in the sky | `brush` |\n")
+        warnings = passes.setting_warnings(self.SOURCE, note)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("strength", warnings[0])
+
+
 class ProvenanceLedgerTest(unittest.TestCase):
     def test_a_branch_reproduces_from_its_ledger(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -56,6 +56,26 @@ sheet and white about a seventh, and bare blue is what is left between them.
 - **Wobble everything a little.** Every line is a hand's pull: a slow drift sideways, no ruler,
   both ends where they were meant to be.
 
+## Passes
+
+The two whites are separate passes with the ink between them, so the order is the medium's own.
+Each pass works on the one sheet of blue paper; where things stand (the towers, the houses, which
+windows are lit, how the tree forks, where the shadows fall) is the plan, decided before any pass.
+
+| Pass | What it does | Settings |
+| --- | --- | --- |
+| `gel_sky` | white ticks for the sky, laid first and around what will stand in front | `pressure` |
+| `ink` | the fineliner: structure, shadow planes, windows, the trunk's dark side, ticks at shadow edges | `pressure` |
+| `gel_light` | white laid last, over the ink: snow on what is level, lit sides, the lit window, ground snow | `pressure` |
+
+What carries between passes: the pen takes a little less where it crosses dried gel, and gel laid
+over ink covers it. `gel_light` is the pass to branch. A new seed for it lays different snow on the
+same drawing, and `python -m atelier.method.passes check` confirms the sky and ink stay identical.
+In the converted second plate the ground snow crossed the lamp post: the snow pass should leave
+uprights alone, which is a lesson for that pass, not for the drawing.
+
+![The second plate in passes: gel sky, then ink, then the last white](../../docs/toned_ink_passes.jpg)
+
 ## Faults seen in the first plates
 
 - Marks a pixel wide at cover size: the picture read as an engraving or a print. The nib in this
