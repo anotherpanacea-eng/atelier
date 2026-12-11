@@ -82,15 +82,26 @@ class Sheet:
             ImageDraw.Draw(self.reserve[g]).polygon([(x * self.s, y * self.s) for x, y in pts], fill=255)
 
     def lay(self, strokes, group):
-        """Draw ``(points, width)`` strokes for one depth group, around everything nearer."""
+        """Draw ``(points, width)`` strokes for one depth group, around everything nearer. Width 0
+        is a shape the pen fills solid (a leaf); a negative width is a line left as paper inside
+        shapes filled in the same call (a leaf's vein)."""
         layer = Image.new("L", self.ink.size, 0)
         d = ImageDraw.Draw(layer)
+        veins = []
         for pts, w in strokes:
             pts = np.asarray(pts, float) * self.s
-            if len(pts) > 1:
+            if len(pts) < 2:
+                continue
+            if w == 0:
+                d.polygon([tuple(p) for p in pts], fill=255)
+            elif w < 0:
+                veins.append((pts, -w))
+            else:
                 width = max(1, int(round(w * self.s)))
                 d.line([tuple(p) for p in pts], fill=255, width=width,
                        joint="curve" if width > 3 else None)
+        for pts, w in veins:
+            d.line([tuple(p) for p in pts], fill=0, width=max(1, int(round(w * self.s))))
         clip = np.asarray(self.reserve[group], np.uint8) > 127
         lay = np.where(clip, 0, np.asarray(layer, np.uint8))
         self.ink = Image.fromarray(np.maximum(np.asarray(self.ink, np.uint8), lay))
@@ -186,12 +197,16 @@ def trunk(rng, base, height, width, arch, arch_from, group, out, scale=1.0, maxl
              scale, 0.04, maxlevel, 0.2, kids)
 
 
-def bark(limb, rng, density, nib, light=LIGHT):
+def bark(limb, rng, density, nib, light=LIGHT, lit=1.0, twist=0.0):
     """Bark marks for one limb: short wavy pulls along the grain, thick on the side turned from the
     light and thinning to flecks toward it, the lit rim left as paper, and now and then a broken
     ring across the form, bowed to show it is round. Each mark's place is drawn continuously along
     the limb: snapping marks to the limb's vertices lines them up into rows like tank tread.
-    Returns ``(points, width)`` strokes."""
+
+    ``lit`` (0..1) is how much light reaches the limb at all. In shade the side toward the light
+    is a lighter grey, not paper: a trunk in the shade with a white half reads as cut out of card.
+    ``twist`` (radians) slants the grain across the form, most at the middle, for a trunk that
+    spirals. Returns ``(points, width)`` strokes."""
     t, n = limb.frame(light)
     run = np.r_[0, np.cumsum(np.hypot(*np.diff(limb.pts, axis=0).T))]
     area = float(np.sum(limb.wid[:-1] * np.diff(run)))
@@ -203,9 +218,11 @@ def bark(limb, rng, density, nib, light=LIGHT):
         c0 = limb.pts[j] * (1 - f) + limb.pts[j + 1] * f
         wj = limb.wid[j] * (1 - f) + limb.wid[j + 1] * f
         u = rng.uniform(-1, 1)                      # -1 shadow side, +1 lit side
-        keep = 0.98 - 0.8 * ((u + 1) / 2) ** 1.4
+        keep = 0.98 - (0.55 + 0.4 * lit) * ((u + 1) / 2) ** (1.4 - 0.6 * lit)
         if u > 0.75:
             keep *= 0.1                             # the lit rim stays paper
+        if u < 0.9:
+            keep = max(keep, 0.3 * (1 - lit))       # in shade the lit side is grey
         if rng.random() > keep:
             continue
         c = c0 + n[j] * u * wj / 2
@@ -214,7 +231,7 @@ def bark(limb, rng, density, nib, light=LIGHT):
             strokes.append((np.array([c - n[j] * ln / 2, c + t[j] * ln * 0.12, c + n[j] * ln / 2]), nib))
             continue
         ln = rng.uniform(3, 11) * (0.5 + 0.5 * min(1, wj / 30))
-        a = math.atan2(t[j, 1], t[j, 0]) + rng.normal(0, 0.18)
+        a = math.atan2(t[j, 1], t[j, 0]) + twist * math.sqrt(max(0.0, 1 - u * u)) + rng.normal(0, 0.18)
         dv = np.array([math.cos(a), math.sin(a)])
         pts = [c - dv * ln / 2 + dv * ln * i / 3 + n[j] * rng.normal(0, 0.5) for i in range(4)]
         strokes.append((np.array(pts), nib))
@@ -263,3 +280,110 @@ def shadow_crossing(limb, rng, per_px=0.55, nib=0.8, light=LIGHT):
         a1 = c + n[j] * u1 * wj / 2 + t[j] * rng.normal(0, 0.18) * wj * (u1 - u0)
         strokes.append((np.array([a0, (a0 + a1) / 2 + t[j] * rng.normal(0, 1.5), a1]), nib))
     return strokes
+
+
+def heaved_roots(rng, base, width, downhill, count=4, group="near"):
+    """Roots heaved up out of a bank: thick and short, spreading sideways from the trunk's foot and
+    turning down the slope (``downhill``, radians). Draw each as a limb, with bark, and lay crossing
+    under its shadow edge where it lifts off the ground. Roots aimed straight down read as stilts;
+    roots that spread and then turn downhill read as gripping. Returns Limb objects."""
+    out = []
+    for i in range(count):
+        side = (i / max(1, count - 1)) * 2 - 1
+        a = downhill - side * rng.uniform(0.8, 1.15)   # outward: right of the foot turns right
+        start = np.asarray(base, float) + [side * width * 0.42, -width * 0.12 * (1 - abs(side))]
+        pts = [start]
+        for _ in range(max(4, int(rng.uniform(0.6, 1.1) * width / 6))):
+            a += (downhill - a) * 0.12 + rng.normal(0, 0.05)
+            pts.append(pts[-1] + 6 * np.array([math.cos(a), math.sin(a)]))
+        w0 = width * rng.uniform(0.28, 0.4)
+        out.append(Limb(pts, w0 * np.linspace(1, 0.25, len(pts)) ** 0.8, group, 5))
+    return out
+
+
+def depth_fraction(k, near=1.0, far=6.0):
+    """Perspective along a receding wall: a fraction ``k`` of the way in depth (0 near, 1 far) as a
+    fraction of the way across the sheet. Equal steps in depth crowd together into the distance;
+    spacing bricks evenly on the sheet flattens the wall into a pattern."""
+    z = near + (far - near) * k
+    return (1 / near - 1 / z) / (1 / near - 1 / far)
+
+
+def wall_point(corners, k, v):
+    """A point on a wall face given by four corners (``nb``, ``nt``: near bottom and top; ``fb``,
+    ``ft``: far), ``k`` in depth and ``v`` up the wall (0 foot, 1 top). Put the near corners well
+    off the sheet, so the wall runs on past the viewer instead of ending in a corner on the page."""
+    u = depth_fraction(k)
+    b = corners["nb"] * (1 - u) + corners["fb"] * u
+    t = corners["nt"] * (1 - u) + corners["ft"] * u
+    return b * (1 - v) + t * v
+
+
+def brick_courses(corners, rng, courses=70, bricks=42, dark=None, nib=0.95):
+    """Brick in pen on a receding wall: course lines converging into the distance, a little broken
+    where mortar has gone; head joints in stretcher bond, staggered course by course; tone by
+    hatching single bricks through, more of them where ``dark(k, v)`` (0..1) is high. Tone laid as
+    a diagonal crossing over the whole wall hides the brick under a pelt of hair; hatch brick by
+    brick and keep any crossing to the wall's foot. Returns ``(points, width)`` strokes."""
+    strokes = []
+    for c in range(courses):
+        v = c / courses
+        pts = np.array([wall_point(corners, k, v) for k in np.linspace(0, 1, 120)])
+        for pc in np.array_split(pts, 14):
+            if rng.random() < 0.93:
+                strokes.append((wobble(pc, 0.5, rng), nib))
+        step = 1 / bricks
+        k = (step / 2) * (c % 2)
+        while k < 1:
+            a, b = wall_point(corners, k, v), wall_point(corners, k, v + 1 / courses)
+            if rng.random() < 0.8:
+                strokes.append((np.array([a, b]), nib * 0.75))
+            d = 0.6 if dark is None else dark(k, v)
+            if rng.random() < d:
+                k2 = min(1.0, k + step)
+                for f in np.sort(rng.uniform(0.05, 0.95, int(3 + 6 * d))):
+                    kk = k + (k2 - k) * f
+                    strokes.append((np.array([wall_point(corners, kk, v),
+                                              wall_point(corners, kk, v + 1 / courses)]), nib * 0.7))
+            k += step
+    return strokes
+
+
+def bramble(rng, root, reach, scale=1.0):
+    """A bramble stem: it leaps up and out from its root, arcs over and comes down, thorned along
+    its length, with leaves in threes at the joints, most filled. ``reach`` is the way it goes
+    (-1 left, 1 right). Returns ``(points, width)`` strokes; width 0 means a shape the pen fills."""
+    strokes = []
+    a = -math.pi / 2 + reach * rng.uniform(0.3, 1.0)
+    pts = [np.asarray(root, float)]
+    step = 5 * max(0.4, scale)
+    droop = rng.uniform(0.018, 0.035) / max(0.4, scale)
+    for _ in range(int(rng.uniform(140, 360) * scale / step)):
+        a += reach * droop + rng.normal(0, 0.03)
+        a = min(a, math.pi / 2 + 0.3) if reach > 0 else max(a, math.pi / 2 - 0.3)
+        pts.append(pts[-1] + step * np.array([math.cos(a), math.sin(a)]))
+    pts = np.array(pts)
+    strokes.append((wobble(pts, 0.6, rng), 1.4 * max(0.6, scale)))
+    d = np.gradient(pts, axis=0)
+    for j in range(2, len(pts) - 1, 2):
+        t = d[j] / (np.hypot(*d[j]) + 1e-9)
+        nrm = np.array([-t[1], t[0]]) * (1 if j % 4 else -1)
+        strokes.append((np.array([pts[j], pts[j] + nrm * 2.2 * scale - t * 1.2 * scale]), 0.6))
+        if j % 6 == 0:
+            for k in (-1, 0, 1):
+                ang = math.atan2(t[1], t[0]) + k * 0.9 + (0.95 if j % 12 else -0.95)
+                c = pts[j] + 8 * scale * np.array([math.cos(ang), math.sin(ang)])
+                leaf = np.array([c + 8 * scale * r * np.array([math.cos(ang + q), math.sin(ang + q)])
+                                 for q, r in ((0, 1.0), (1.6, 0.45), (3.14, 0.6), (-1.6, 0.45))])
+                strokes.append((leaf, 0) if rng.random() < 0.75 else (np.r_[leaf, leaf[:1]], 0.6))
+    return strokes
+
+
+def ivy_leaf(cx, cy, size, angle):
+    """One ivy leaf as a polygon: a point, two shoulders, rounded between. Fill most of a sheet's
+    leaves and leave each vein as a paper line; outline the rest, so a curtain of ivy reads as a
+    dark mass that still has leaves in it. Hang ivy from a wall's top in the wall's own plane;
+    blobs placed mid-wall read as pasted on."""
+    return np.array([(cx + size * r * math.cos(angle + i * math.pi / 4),
+                      cy + size * r * math.sin(angle + i * math.pi / 4))
+                     for i, r in enumerate((1.0, 0.72, 0.88, 0.74, 0.62, 0.74, 0.88, 0.72))])

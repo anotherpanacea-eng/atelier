@@ -62,6 +62,32 @@ far twigs. The one bright place (the lane's end) is bright because everything ro
   the trees throw, open or absent where light lies, getting longer and wider apart toward the
   viewer. A few small flat hooks for stones.
 
+## More subjects in the same manner
+
+The same hand, pushed further from the study work in two later plates (a lane whose light is
+round a bend, and a disused railway cutting between brick walls), added these moves.
+
+- **Light you cannot see the source of.** Put the source out of sight (round a bend, beyond a
+  bridge) and lay its light only where it would fall: the far bank, the lane's last stretch, the
+  high crowns. Near things stay in shade, so their lit sides are a lighter grey, not paper
+  (`bark(lit=...)`).
+- **Roots grip.** Roots heave out of the bank as thick short forms that spread sideways from the
+  foot and then turn downhill, lit on top, with crossing under the edge where they lift off
+  (`heaved_roots`). Aimed straight down they read as stilts; aimed across each other, as an X.
+- **Grain can spiral.** A twisted trunk's bark marks slant across it, most at its middle
+  (`bark(twist=...)`).
+- **Brick in pen.** Courses converge into the distance and crowd together there (`depth_fraction`,
+  `wall_point`); head joints stagger course by course; tone is single bricks hatched through, more
+  toward the foot and the far end (`brick_courses`). Put the wall's near end off the sheet.
+- **Ivy hangs.** Curtains from the wall's top, in the wall's plane, ragged at the bottom; leaves
+  small, about half filled with the vein left as paper and half outlined (`ivy_leaf`,
+  `Sheet.lay` with width 0 and negative widths).
+- **Brambles leap and fall.** Each stem jumps up and out, arcs over and comes down, thorned along
+  its length with leaves in threes (`bramble`). On a wall top they pour down the face; on open
+  ground they arch over the path.
+- **Iron rails** are a fine top line and a heavier line under it, broken where growth covers them,
+  drawn after the grass so they lie on it.
+
 ## Passes
 
 Pen work has an order too, and every pass works on the one sheet. Where things stand (the trees'
@@ -78,7 +104,7 @@ What carries between passes: ink only adds, and a line laid over dense ink barel
 deepen pass darkens without erasing the texture under it. `twigs` is the pass to branch: a new
 seed draws a different thicket behind the same trees.
 
-![A study plate in this manner, and its four passes](../../docs/pen_ink.jpg)
+![Three plates in this manner: the first lane, round the bend, the cutting](../../docs/pen_ink.jpg)
 
 ## Faults seen in the first plates
 
@@ -92,6 +118,14 @@ seed draws a different thicket behind the same trees.
   Long blades combed one way read as grass.
 - **A round hole under each trunk.** Reserving a full circle at the trunk's foot left a white
   crescent between trunk and bank. Leave the foot open.
+- **Blobs of ivy.** Lumpy shapes placed mid-wall, every leaf filled, read as black bats pasted on
+  the brick. Hang it from the top and fill about half the leaves.
+- **Hair on the brick.** A diagonal crossing laid over a whole wall for tone hid the courses. Hatch
+  brick by brick and keep crossing to the foot.
+- **Grass on the wall.** A grass region drawn as a rectangle ran up the wall faces. Clip ground
+  marks to the ground they belong to.
+- **A lane that runs straight.** Wooded lanes bend; a straight wedge to the vanishing point read
+  as a road plan (the owner's first note).
 - **Too much paper.** The first plate left two thirds of the sheet near white and read as a
   sketch. The thicket behind, the banks and the lane all need their own density.
 
@@ -100,8 +134,10 @@ seed draws a different thicket behind the same trees.
 - Its trunks twist and fork into many big limbs at mid height, and their roots heave out of the
   bank as forms with their own light and shadow; the plate's trunks are still straighter and stand
   on the bank.
-- Its sheet is near paper over about a sixth of its area; the plate's over about two fifths
-  (the far tunnel and the lane carry too little line), though its dark share matches.
+- Its sheet is near paper over about a sixth of its area; the plates' over two fifths or more
+  (the far distance and the ground carry too little line), though the dark share matches.
+- In the cutting, the canopy above reads as scribble rather than crowns meeting, and the brick
+  hatching is still more even than a hand's.
 - Its lane is a mid grey with bright puddles of light and curves away round a bend; the plate's is
   lighter and runs straight to the opening.
 - Its bank is a sculpted mass (rock, root and turf in different marks); the plate's is one combed
