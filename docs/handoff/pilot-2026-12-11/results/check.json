@@ -1,0 +1,30 @@
+{
+ "small-hours-nb3-design": {
+  "ok": true,
+  "matches": 258,
+  "inliers": 181,
+  "front_edges_within_2px": 0.999,
+  "chance_6px_shift": 0.415
+ },
+ "small-hours-nb3-design-depth": {
+  "ok": true,
+  "matches": 290,
+  "inliers": 199,
+  "front_edges_within_2px": 1.0,
+  "chance_6px_shift": 0.422
+ },
+ "field-guide-nb3-design": {
+  "ok": true,
+  "matches": 135,
+  "inliers": 67,
+  "front_edges_within_2px": 0.984,
+  "chance_6px_shift": 0.417
+ },
+ "field-guide-nb3-design-map": {
+  "ok": true,
+  "matches": 145,
+  "inliers": 76,
+  "front_edges_within_2px": 0.915,
+  "chance_6px_shift": 0.395
+ }
+}
