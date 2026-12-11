@@ -8,12 +8,12 @@ note why it was skipped.
 
 - [ ] **Open PRs landed or closed.** Every open PR either merged or closed with a note, so no
       draft with private context goes public with the repo.
-- [ ] **Full-history leak check.** Run
-      `python tools/leak_check.py --range $(git rev-list --max-parents=0 HEAD)..HEAD --words-file PATH`
-      plus `--all` on the work tree, with the owner's word list kept outside the repo. Zero
-      findings. The list guards the owner's private corpus (pen names, book and character
-      names, manuscript text), and the owner decided on 2026-12-10 that his own name is not on
-      it and that history is not rewritten.
+- [x] **Full-history leak check.** Done 2026-12-10/11: the owner's 37-name list against all 297
+      commits, every branch and PR ref, file contents, paths and commit messages, zero matches;
+      prose and image sweeps clean. The list guards the owner's private corpus (pen names, book
+      and character names, manuscript text); his own name is not on it, and history is not
+      rewritten. Re-run `python tools/leak_check.py --range ORIGIN..HEAD --words-file PATH` on
+      anything that lands after the sweep.
 - [x] **Commit identities.** Some early commits carry the owner's personal email as author or
       committer. The owner accepted publishing them (2026-12-11); no rewrite.
 - [x] **Licence.** The owner chose MIT for the code and CC BY 4.0 for the pictures
