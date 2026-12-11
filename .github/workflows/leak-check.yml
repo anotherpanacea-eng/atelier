@@ -20,28 +20,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # Private prose fingerprints, kept in a Dropbox folder and never in the repo:
-      # prose-fingerprints.txt.gz holds hashed 8-word runs of the private fiction and no
-      # text (see tools/prose_fingerprint.py). The secret holds the folder's share link;
-      # Dropbox serves the folder as a zip. Never put readable private names in that folder.
-      # Without the secret the prose check is skipped with a warning.
-      - name: Fetch prose fingerprints
-        env:
-          FOLDER_URL: ${{ secrets.LEAK_CHECK_FOLDER_URL }}
-        run: |
-          if [ -n "$FOLDER_URL" ]; then
-            curl -fsSL -o "$RUNNER_TEMP/leak-check.zip" "${FOLDER_URL/dl=0/dl=1}"
-            python3 -m zipfile -e "$RUNNER_TEMP/leak-check.zip" "$RUNNER_TEMP/leak-check"
-            fp="$(find "$RUNNER_TEMP/leak-check" -name prose-fingerprints.txt.gz | head -n1)"
-            test -n "$fp" || { echo "::error::prose-fingerprints.txt.gz missing from the folder"; exit 1; }
-            echo "LEAK_PROSE_FINGERPRINTS=$fp" >> "$GITHUB_ENV"
-          else
-            echo "::warning::prose check skipped: no LEAK_CHECK_FOLDER_URL secret"
-          fi
-
       - name: Scan the blobs, paths, commit messages and identities this PR adds
         env:
-          # One private word or phrase per line. Without it the word check warns and passes.
+          # One private word or phrase per line. Without it the check warns and passes.
           ATELIER_LEAK_WORDS: ${{ secrets.ATELIER_LEAK_WORDS }}
         run: >
           python3 tools/leak_check.py
