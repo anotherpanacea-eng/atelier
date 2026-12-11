@@ -181,20 +181,54 @@ def pull(cv, pts, width, colour, rng, load=1.0, dry=0.25, streak=7.0, opacity=0.
 def fan(source, wedges):
     """Light shafts as wedges fanned from one source, each ``(a0, a1)`` in radians.
 
-    Returns ``light(x, y)``: 1 inside a wedge, 0 in the shadow between, softened at the edges.
+    Returns ``light(x, y, soft=0.012)``: 1 inside a wedge, 0 in the shadow between, softened
+    over ``soft`` radians either side of each edge. Keep the edge crisp in the air near the sun
+    and widen it on the ground, where the light has spread and the meadow is rough.
     Glaze the gaps and scumble the wedges; never paint a shaft as a lighter band on its own.
     """
     sx, sy = source
 
-    def light(x, y):
+    def light(x, y, soft=0.012):
         ang = np.arctan2(np.asarray(y, float) - sy, np.asarray(x, float) - sx)
         out = np.zeros_like(ang)
         for a0, a1 in wedges:
-            out = np.maximum(out, _smoothstep(a0 - 0.012, a0 + 0.012, ang)
-                             * (1 - _smoothstep(a1 - 0.012, a1 + 0.012, ang)))
+            out = np.maximum(out, _smoothstep(a0 - soft, a0 + soft, ang)
+                             * (1 - _smoothstep(a1 - soft, a1 + soft, ang)))
         return out
 
     return light
+
+
+LIMB_BANDS = (  # across a round limb against the light: (offset toward the sun, share of width, RGB)
+    (-0.48, 0.07, (247, 215, 168)),   # warm rim on the sun side
+    (-0.38, 0.30, (142, 125, 146)),   # cool lit plane
+    (-0.12, 0.30, (126, 108, 132)),
+    (0.12, 0.32, (93, 74, 99)),       # darkest, just past the middle
+    (0.33, 0.22, (110, 92, 116)),     # reflected light
+    (0.46, 0.10, (104, 86, 108)),     # thin far edge, lighter than the core shadow
+)
+
+
+def round_limb(cv, pts, w0, w1, sun_side, rng, value=1.0, load=0.9):
+    """A round limb or trunk against the light, painted in bands that follow its own normal.
+
+    ``sun_side`` is +1 when the stroke's left-hand normal (``(-dy, dx)`` along the pull) faces
+    the light, -1 when it faces away. ``value`` < 1
+    darkens every band together (thin limbs against the sky). The outline swells a little
+    along its length; a ruled tube with one offset stripe reads as a pipe.
+    """
+    xy, nrm, s = _resample(pts, 3.0)
+    L = max(s[-1], 1)
+    swell = 1 + 0.08 * np.convolve(rng.normal(0, 1, len(s) + 20), np.ones(21) / 4.6,
+                                   "same")[10:-10]
+    w = (w0 + (w1 - w0) * s / L) * swell
+    pull(cv, [tuple(p) for p in xy], float(w.mean()), np.array((138, 122, 142)) * value, rng,
+         load=load, dry=0.1, streak=6, taper=1 - w1 / w0)
+    for off, share, col in LIMB_BANDS:
+        line = [tuple(p - n * off * ww * sun_side) for p, n, ww in zip(xy, nrm, w)]
+        tint = np.asarray(col, float) * (1.0 if off < -0.45 else value)
+        pull(cv, line[::2], max(1.5, float((w * share).mean())), tint, rng, load=load,
+             dry=0.3, streak=6, taper=1 - w1 / w0, opacity=0.85)
 
 
 def by_depth(depth, near_size, haze, near_colour=(35, 26, 34)):

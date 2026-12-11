@@ -47,7 +47,9 @@ and the eye reads the difference as light passing through air.
   that stops on a line reads as a cut-out.
 - **The grove stands in rows.** Place far trunks along lines on the ground that run to one
   vanishing point, spaced in depth so they crowd as they recede. Scattered trunks read as a wood;
-  rows read as an avenue, which carries the eye into the light.
+  rows read as an avenue, which carries the eye into the light. Paint most of them dark (few pale
+  birches) and let the haze take them slowly with depth (about `depth^2`): the glaze and the
+  scumble lighten them again, and a row mixed pale from the start ends up washed flat.
 - **Crowns are masses with holes.** Lay a few broad dark dabs per cluster first, then many small
   leaves that are full at the stem and pointed at the tip, sitting on and above the twigs. Limbs
   wander and lift toward the light; a limb may dip but never droops to the ground.
@@ -72,8 +74,15 @@ and the eye reads the difference as light passing through air.
 - **The meadow glows at its far edge.** A band of light gold where the grass meets the lit ground,
   then darker and redder toward the bottom. Stalks are thin dark lines; seed heads are round dark
   dabs with a rim of light on the sun side. Dark against the glow is what makes it glow.
-- **Limbs against the light are dark.** Only the trunk's near side shows bark; the limbs read as
-  dark lines thinning outward, with a little pale bark dragged along their upper sides.
+- **A trunk or big limb turns.** Paint it in bands that follow its own normal: a warm rim on the
+  sun side, a cool lit plane, the darkest band just past the middle, a reflected light, a thin
+  far edge lighter than the core. Let the outline swell a little at knots. Bark marks wrap round
+  it as short arcs, strongest where the form faces you, fading toward its edges. Big limbs get
+  the same bands, all darker (about 0.7 of the trunk's value, less as they thin); small limbs are
+  dark lines thinning outward.
+- **Pools have soft sides.** Widen the light's edge on the ground (about four times its width
+  in the air), shorten the level strokes toward a pool's sides, then work across each edge with
+  a dry brush of the mixed middle tone. Near the sun the shaft's edge stays crisp.
 
 ## Passes
 
@@ -112,19 +121,23 @@ seed moves the shafts themselves (they are decisions, not marks).
   colour and a thin, cool, dry contact shadow seat it. Flares drawn as two rigid struts on a
   slab read as a stand.
 - A weave at half the tooth: every scumble printed a fine checker, like a screen.
+- Bark banded with its darkest band on the sun side: a sign error between the stroke's normal
+  and the sun's side. Test the side against the sun's position, never the stroke's direction.
+- A round cut-in at a trunk's foot: the haze glaze and pools stopped on a disc under the trunk.
+  Cut in round the limbs' ends, never round a foot standing on the ground.
 - The scumble cut in round the big limbs but crossed the thin ones: the twigs vanished in the
   light and each big limb ended in a square stub, as if sawn off. Cut in round every limb out to
   the twigs, at its own tapering width, and give a round brush round ends.
 
 ## Still short of the study work
 
-After a second round (ground pools, rows, crown, feathered crows, weave, backlit blades):
+After a third round (avenue, round limbs, soft pools):
 
-- Its avenue is the strongest line in the picture, dark trunks marching into the light; ours
-  has rows, but glaze and scumble wash them nearly flat.
-- Its near tree is one massive trunk with bark that turns round the form; ours is a pale tube,
-  and its big limbs still read as pipes.
-- Its pools have soft, diffuse sides; ours keep the wedge's hard edge all the way down.
-- Its crows vary pose and angle widely, some seen side-on; ours are all seen from below.
+- Its near tree is one massive, gnarled trunk with a knot hole and bark that spirals; ours is a
+  straight round trunk with a tidy fork, and its big limbs still bend at joints like elbows.
+- Its far wood fades into a lit haze with flecks of backlit leaves; ours has rows, but the space
+  above them is busy with lilac dabs.
+- Its crows vary pose widely, some side-on; ours are all seen from below.
+- Its meadow is a tangle; ours is evenly spaced stalks and too many lollipop seed heads.
 
 ![The test plate, and the canvas after each pass](../../docs/backlit_oil.jpg)
