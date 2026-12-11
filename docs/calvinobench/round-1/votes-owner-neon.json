@@ -1,0 +1,400 @@
+{
+ "judge": "owner",
+ "kind": "human",
+ "round": "neon-vs-pick-2026-12-11",
+ "method": "blind pairwise: Neon High against the owner's round-one pick for each city (ties went to Fable); Procopia, Leonia, Despina and Raissa use Neon's v2 from the revised briefs",
+ "pairs": [
+  {
+   "city": "euphemia",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable"
+  },
+  {
+   "city": "olivia",
+   "A": "neon",
+   "B": "sol",
+   "vote": "A",
+   "winner": "neon",
+   "note": "not good, but A is better"
+  },
+  {
+   "city": "raissa",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable",
+   "note": "hard!!!"
+  },
+  {
+   "city": "theodora",
+   "A": "fable",
+   "B": "neon",
+   "vote": "B",
+   "winner": "neon"
+  },
+  {
+   "city": "ersilia",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "phyllis",
+   "A": "fable",
+   "B": "neon",
+   "vote": "B",
+   "winner": "neon"
+  },
+  {
+   "city": "anastasia",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable",
+   "note": "both gorgeous!!! slightly different but both good."
+  },
+  {
+   "city": "zemrude",
+   "A": "fable",
+   "B": "neon",
+   "vote": "B",
+   "winner": "neon"
+  },
+  {
+   "city": "moriana",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  },
+  {
+   "city": "zoe",
+   "A": "fable",
+   "B": "neon",
+   "vote": "B",
+   "winner": "neon"
+  },
+  {
+   "city": "berenice",
+   "A": "fable",
+   "B": "neon",
+   "vote": "B",
+   "winner": "neon"
+  },
+  {
+   "city": "andria",
+   "A": "neon",
+   "B": "sol",
+   "vote": "A",
+   "winner": "neon",
+   "note": "love both of these"
+  },
+  {
+   "city": "hypatia",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "perinthia",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  },
+  {
+   "city": "clarice",
+   "A": "neon",
+   "B": "fable",
+   "vote": "tie",
+   "winner": "tie",
+   "note": "love both of these."
+  },
+  {
+   "city": "isaura",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "baucis",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  },
+  {
+   "city": "olinda",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "thekla",
+   "A": "sol",
+   "B": "neon",
+   "vote": "B",
+   "winner": "neon"
+  },
+  {
+   "city": "diomira",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "tamara",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "maurilia",
+   "A": "fable",
+   "B": "neon",
+   "vote": "B",
+   "winner": "neon"
+  },
+  {
+   "city": "adelma",
+   "A": "neon",
+   "B": "sol",
+   "vote": "B",
+   "winner": "sol"
+  },
+  {
+   "city": "melania",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "eutropia",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  },
+  {
+   "city": "aglaura",
+   "A": "fable",
+   "B": "neon",
+   "vote": "B",
+   "winner": "neon"
+  },
+  {
+   "city": "zaira",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "valdrada",
+   "A": "neon",
+   "B": "opus",
+   "vote": "B",
+   "winner": "opus"
+  },
+  {
+   "city": "irene",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable"
+  },
+  {
+   "city": "beersheba",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable"
+  },
+  {
+   "city": "octavia",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  },
+  {
+   "city": "esmeralda",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  },
+  {
+   "city": "dorothea",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable"
+  },
+  {
+   "city": "zobeide",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable"
+  },
+  {
+   "city": "pyrrha",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "zirma",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  },
+  {
+   "city": "eudoxia",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable"
+  },
+  {
+   "city": "armilla",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  },
+  {
+   "city": "chloe",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable"
+  },
+  {
+   "city": "argia",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon",
+   "note": "A is the better city, B the better art"
+  },
+  {
+   "city": "zora",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable"
+  },
+  {
+   "city": "leandra",
+   "A": "fable",
+   "B": "neon",
+   "vote": "B",
+   "winner": "neon"
+  },
+  {
+   "city": "cecilia",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "leonia",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable"
+  },
+  {
+   "city": "despina",
+   "A": "fable",
+   "B": "neon",
+   "vote": "B",
+   "winner": "neon"
+  },
+  {
+   "city": "sophronia",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  },
+  {
+   "city": "laudomia",
+   "A": "neon",
+   "B": "sol",
+   "vote": "B",
+   "winner": "sol"
+  },
+  {
+   "city": "fedora",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon",
+   "note": "A is very good, but it's not obeying the prompt. where's the blue?"
+  },
+  {
+   "city": "trude",
+   "A": "neon",
+   "B": "sol",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "isidora",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "eusapia",
+   "A": "neon",
+   "B": "sol",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "zenobia",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  },
+  {
+   "city": "marozia",
+   "A": "fable",
+   "B": "neon",
+   "vote": "A",
+   "winner": "fable"
+  },
+  {
+   "city": "procopia",
+   "A": "neon",
+   "B": "fable",
+   "vote": "A",
+   "winner": "neon"
+  },
+  {
+   "city": "penthesilea",
+   "A": "neon",
+   "B": "fable",
+   "vote": "B",
+   "winner": "fable"
+  }
+ ]
+}
