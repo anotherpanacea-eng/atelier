@@ -105,4 +105,5 @@ only, after the pastel repaints now running:
 | Opus 5.5 | 2 (Irene and Moriana, of its three cities) |
 
 About 74 pictures. Freezing the packet too would mean a clean run of all 55 for Fable, Sol and
-Astra, since their round-one packets predate lessons 4 and 5.
+Astra, since their round-one packets predate lessons 4 and 5. The owner chose the smaller repaint
+(2026-12-12): changed cities only, so unchanged cities keep pictures made under older packets.
