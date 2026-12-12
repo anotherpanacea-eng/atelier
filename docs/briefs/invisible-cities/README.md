@@ -60,7 +60,7 @@ have no hand yet; the painter writes its own from the study folder.
 | 12 | [Fedora](12-fedora.md) | Cities and desire 4 | a grey city keeping its unmade futures in glass globes, each one blue | oil grisaille, blue glaze | glass, brush, backlit_oil |  |
 | 13 | [Zoe](13-zoe.md) | Cities and signs 3 | a city where every place is every function, and you can't find where it ends | hand block print | woodblock |  |
 | 14 | [Zenobia](14-zenobia.md) | Thin cities 2 | a ramshackle stilt city that every one of its people would build again | reed pen and wash | - |  |
-| 15 | [Euphemia](15-euphemia.md) | Trading cities 1 | a night market where memories are traded, so your own come home changed | soft pastel on black | pastel, three_chalk |  |
+| 15 | [Euphemia](15-euphemia.md) | Trading cities 1 | a night market where memories are traded, so your own come home changed | two-colour screenprint on black | woodblock |  |
 | 16 | [Zobeide](16-zobeide.md) | Cities and desire 5 | a white city built as a trap for a dream, which became an ordinary ugly town | white gel line on blue paper | toned_ink |  |
 | 17 | [Hypatia](17-hypatia.md) | Cities and signs 4 | a beautiful garden whose signs mean something other than what you learned | oil on wet white ground | water, brush, landscape_glaze |  |
 | 18 | [Armilla](18-armilla.md) | Thin cities 3 | a city of bare pipes against the sky, taken over by bathers and morning song | watercolour with masking | water, glass |  |
@@ -78,7 +78,7 @@ have no hand yet; the painter writes its own from the study folder.
 | 30 | [Melania](30-melania.md) | Cities and the dead 1 | a square where the same old comedy goes on while every actor in it dies and is replaced | cut-paper silhouettes | flat_gouache |  |
 | 31 | [Esmeralda](31-esmeralda.md) | Trading cities 5 | a water city with a new route every day, and swallows whose routes no map can hold | coloured drawing inks | water |  |
 | 32 | [Phyllis](32-phyllis.md) | Cities and eyes 4 | a city full of wonders that fades to a few points and routes once you live there | two-colour risograph | - |  |
-| 33 | [Pyrrha](33-pyrrha.md) | Cities and names 3 | the real city erasing the one you had imagined from its name | dusty soft pastel | pastel, oil_pastel |  |
+| 33 | [Pyrrha](33-pyrrha.md) | Cities and names 3 | the real city erasing the one you had imagined from its name | colour lithograph, dusty yellows | woodblock |  |
 | 34 | [Adelma](34-adelma.md) | Cities and the dead 2 | landing at dusk in a port where every face resembles someone dead | aquatint | intaglio, water |  |
 | 35 | [Eudoxia](35-eudoxia.md) | Cities and the sky 1 | a chaotic city whose true order is kept in a carpet, or the other way round | knotted pile carpet | - |  |
 | 36 | [Moriana](36-moriana.md) | Cities and eyes 5 | a dazzling city with a rusted back, two faces of one sheet that can never see each other | two-sided sheet | glass, flat_gouache | yes |
@@ -86,7 +86,7 @@ have no hand yet; the painter writes its own from the study folder.
 | 38 | [Eusapia](38-eusapia.md) | Cities and the dead 3 | a cheerful city copying the underground copy of itself made by its dead | relief engraving after Posada | woodblock |  |
 | 39 | [Beersheba](39-beersheba.md) | Cities and the sky 2 | the real heaven of a miserly city is a planet of its cast-off rubbish, and only there is it free | tempera on gold ground | - |  |
 | 40 | [Leonia](40-leonia.md) | Continuous cities 1 | a spotless city at the bottom of a valley walled by mountains of its own discards | oil, sublime landscape | brush, landscape_glaze, backlit_oil |  |
-| 41 | [Irene](41-irene.md) | Cities and names 5 | a city that exists only as seen from the plateau above it, at dusk, and changes if you go down | oil pastel | oil_pastel |  |
+| 41 | [Irene](41-irene.md) | Cities and names 5 | a city that exists only as seen from the plateau above it, at dusk, and changes if you go down | colour woodblock | woodblock |  |
 | 42 | [Argia](42-argia.md) | Cities and the dead 4 | a city with earth where its air should be, felt only as a door slamming under your ear at night | cut paper in layers | - |  |
 | 43 | [Thekla](43-thekla.md) | Cities and the sky 3 | a city always under construction so that its destruction can't begin, building to a blueprint of stars | cyanotype | - |  |
 | 44 | [Trude](44-trude.md) | Continuous cities 2 | arriving in a new city that is exactly the one you left, everywhere, forever | screenprint | flat_gouache |  |
@@ -105,24 +105,26 @@ have no hand yet; the painter writes its own from the study folder.
 
 In round-one judging (2026-12-10), flat, graphic treatments tended to read more clearly than
 treatments that depended on faint tone and physical accident. Fourteen briefs changed medium.
-Four of those also got a new angle (Aglaura, Ersilia, Leandra and Zemrude).
+Four of those also got a new angle (Aglaura, Ersilia, Leandra and Zemrude). On 2026-12-12 pastel
+was retired as well: no painter's pastel city read at thumbnail size, so Euphemia, Pyrrha and Irene
+moved to screenprint, lithograph and woodblock.
 See [Media that suit code](../../method/media-that-suit-code.md).
 
 - **Intaglio** (copper, plate states): Zora (worn engraving), Valdrada (mezzotint), Adelma
   (aquatint).
 - **Relief prints:** Diomira (colour woodblock), Isidora (chiaroscuro woodcut),
-  Dorothea, Eutropia (woodblock), Olinda (wood engraving), Theodora (woodcut), Cecilia (reduction
+  Dorothea, Eutropia, Irene (woodblock), Olinda (wood engraving), Theodora (woodcut), Cecilia (reduction
   linocut), Ersilia (linocut), Eusapia (relief engraving), Zirma (block print on cloth), Zoe
   (block print on paper).
-- **Stencil prints:** Maurilia, Olivia (pochoir), Trude, Zemrude (screenprint), Phyllis (risograph).
-- **Lithographs:** Sophronia, Aglaura.
+- **Stencil prints:** Maurilia, Olivia (pochoir), Trude, Zemrude, Euphemia (screenprint), Phyllis
+  (risograph).
+- **Lithographs:** Sophronia, Aglaura, Pyrrha.
 - **Photographic prints:** Andria, Thekla (cyanotype).
 - **Oil:** Fedora, Hypatia, Baucis, Clarice, Leonia, Berenice.
 - **Water media:** Despina, Armilla (watercolour); Octavia (ink wash); Zenobia (reed pen and
   wash); Esmeralda (drawing inks); Chloe (distemper); Beersheba (tempera on gold); Raissa
   (grisaille illumination); Perinthia (shell gold on indigo).
 - **Gouache:** Tamara, Procopia, Penthesilea (flat brush).
-- **Dry media:** Euphemia, Pyrrha (soft pastel), Irene (oil pastel).
 - **Line:** Zaira (measured pen drawing), Zobeide (gel pen), Marozia, Leandra (scratchboard).
 - **Craft media:** Anastasia (stone inlay), Eudoxia (carpet), Melania, Argia (cut paper),
   Laudomia (marbling).
@@ -130,7 +132,7 @@ See [Media that suit code](../../method/media-that-suit-code.md).
 
 ## A first batch, if wanted
 
-Six that test the most at once: **Baucis** (`backlit_oil` on a new subject), **Irene** (`oil_pastel`
+Six that test the most at once: **Baucis** (`backlit_oil` on a new subject), **Irene** (woodblock
 at a distance), **Valdrada** (mezzotint, and the no-mirroring rule under strain), **Isaura** and
 **Moriana** (two invented media), and **Leonia** (a palette written into the brief, as
 `scenes.md` advises).

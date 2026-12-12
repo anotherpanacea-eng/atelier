@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a city that exists only as seen from the plateau above it, at dusk, and changes if you go down.
 - **Size:** 2400x1350 (wide)
-- **Medium:** oil pastel on rough toned paper
-- **Hands to shelve:** `oil_pastel.md` (PR #52)
+- **Medium:** colour woodblock at dusk, seen from above, with bokashi gradation for the sky and the haze
+- **Hands to shelve:** `woodblock.md`
 - **Invented medium:** no
 - **Anchor:** "Irene is a name for a city in the distance"
 
@@ -31,18 +31,20 @@ Figures on the plateau, or at most one seated back, small. Nothing inside the to
 
 ## Medium and passes
 
-The oil pastel hand fits a dusk town from above: side-of-stick lay-ins, hatching at one shared slant,
-hard-pressed small lights, flecking at mark edges on the paper's tooth.
+Colour woodblock prints each colour from its own block, flat and slightly uneven. Dusk and the
+milky haze are bokashi, colour wiped graded onto the block; the town's lights are small cut shapes,
+many of them, a few missing.
 
-1. `lay_in`: dusk sky bands, the town's dark mass, the haze left bare.
-2. `hatch` (repeatable): shared slant over sky and town.
-3. `top`: the window dashes and signal fires, hard pressed.
-4. `haze`: pale strokes over the gullies, breaking on the packed pastel.
+1. `key`: the plateau edge and grass dark in the foreground, the town's outline far below.
+2. `bokashi`: the dusk sky graded from deep violet to pink at the horizon.
+3. `town`: the town's mass in one dusky rose, the gullies left for the haze.
+4. `lights` (repeatable): window and signal-fire shapes, crowded in places, sparse along alleys.
+5. `haze`: a pale bokashi wiped into the gullies over the town.
 
 ## Study folder
 
-The oil pastel study works; Whistler's nocturnes; night town views from hills.
+Kawase Hasui's and Hiroshi Yoshida's dusk views, shin-hanga towns seen from hills, Hiroshige's night scenes.
 
 ## Traps
 
-Glowing windows. Lights are pressed dashes on dark tooth, no halos, many missing.
+Glowing windows. Lights are small flat cut shapes, no halos, many missing.
