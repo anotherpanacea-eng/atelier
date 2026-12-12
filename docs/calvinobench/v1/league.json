@@ -1,0 +1,1240 @@
+{
+ "model": "claude-sonnet-5-5",
+ "rubric": "frozen v0 (fit/frozen.md = rubric v0)",
+ "painters": [
+  "astra",
+  "fable",
+  "neon",
+  "opus",
+  "sol"
+ ],
+ "pairs_judged": 338,
+ "pairs_missing": 0,
+ "ties": 0,
+ "elo": {
+  "astra": 1793.1,
+  "fable": 1594.9,
+  "neon": 1489.5,
+  "opus": 1193.9,
+  "sol": 1428.6
+ },
+ "won": {
+  "astra": [
+   140,
+   167
+  ],
+  "fable": [
+   89,
+   164
+  ],
+  "neon": [
+   62,
+   167
+  ],
+  "opus": [
+   1,
+   11
+  ],
+  "sol": [
+   46,
+   167
+  ]
+ },
+ "cities_painted": {
+  "astra": 55,
+  "fable": 54,
+  "neon": 55,
+  "opus": 3,
+  "sol": 55
+ },
+ "changed_brief_cities": [
+  "aglaura",
+  "argia",
+  "cecilia",
+  "diomira",
+  "ersilia",
+  "euphemia",
+  "eusapia",
+  "irene",
+  "isidora",
+  "leandra",
+  "moriana",
+  "olinda",
+  "olivia",
+  "penthesilea",
+  "phyllis",
+  "procopia",
+  "pyrrha",
+  "thekla",
+  "zaira",
+  "zemrude",
+  "zoe",
+  "zora"
+ ],
+ "great": [
+  {
+   "city": "olinda",
+   "painter": "astra",
+   "score": 8.67
+  }
+ ],
+ "terrible": [
+  {
+   "city": "dorothea",
+   "painter": "sol",
+   "score": 3.33
+  },
+  {
+   "city": "zobeide",
+   "painter": "fable",
+   "score": 3.0
+  },
+  {
+   "city": "fedora",
+   "painter": "neon",
+   "score": 2.33
+  }
+ ],
+ "pictures": [
+  {
+   "city": "olinda",
+   "painter": "astra",
+   "score": 8.67
+  },
+  {
+   "city": "marozia",
+   "painter": "astra",
+   "score": 8.33
+  },
+  {
+   "city": "theodora",
+   "painter": "astra",
+   "score": 8.33
+  },
+  {
+   "city": "diomira",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "isidora",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "zaira",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "tamara",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "zirma",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "isaura",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "maurilia",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "fedora",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "zoe",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "euphemia",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "hypatia",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "armilla",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "valdrada",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "olivia",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "sophronia",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "zemrude",
+   "painter": "neon",
+   "score": 8.0
+  },
+  {
+   "city": "aglaura",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "octavia",
+   "painter": "fable",
+   "score": 8.0
+  },
+  {
+   "city": "ersilia",
+   "painter": "fable",
+   "score": 8.0
+  },
+  {
+   "city": "baucis",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "melania",
+   "painter": "neon",
+   "score": 8.0
+  },
+  {
+   "city": "phyllis",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "moriana",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "beersheba",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "leonia",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "irene",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "argia",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "thekla",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "perinthia",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "raissa",
+   "painter": "fable",
+   "score": 8.0
+  },
+  {
+   "city": "andria",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "cecilia",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "penthesilea",
+   "painter": "fable",
+   "score": 8.0
+  },
+  {
+   "city": "berenice",
+   "painter": "astra",
+   "score": 8.0
+  },
+  {
+   "city": "anastasia",
+   "painter": "neon",
+   "score": 7.67
+  },
+  {
+   "city": "zenobia",
+   "painter": "astra",
+   "score": 7.67
+  },
+  {
+   "city": "leandra",
+   "painter": "neon",
+   "score": 7.67
+  },
+  {
+   "city": "pyrrha",
+   "painter": "fable",
+   "score": 7.67
+  },
+  {
+   "city": "adelma",
+   "painter": "astra",
+   "score": 7.67
+  },
+  {
+   "city": "eusapia",
+   "painter": "fable",
+   "score": 7.67
+  },
+  {
+   "city": "trude",
+   "painter": "astra",
+   "score": 7.67
+  },
+  {
+   "city": "laudomia",
+   "painter": "astra",
+   "score": 7.67
+  },
+  {
+   "city": "isidora",
+   "painter": "fable",
+   "score": 7.33
+  },
+  {
+   "city": "zaira",
+   "painter": "neon",
+   "score": 7.33
+  },
+  {
+   "city": "despina",
+   "painter": "fable",
+   "score": 7.33
+  },
+  {
+   "city": "isaura",
+   "painter": "neon",
+   "score": 7.33
+  },
+  {
+   "city": "maurilia",
+   "painter": "neon",
+   "score": 7.33
+  },
+  {
+   "city": "zoe",
+   "painter": "neon",
+   "score": 7.33
+  },
+  {
+   "city": "zenobia",
+   "painter": "fable",
+   "score": 7.33
+  },
+  {
+   "city": "chloe",
+   "painter": "astra",
+   "score": 7.33
+  },
+  {
+   "city": "eutropia",
+   "painter": "astra",
+   "score": 7.33
+  },
+  {
+   "city": "phyllis",
+   "painter": "neon",
+   "score": 7.33
+  },
+  {
+   "city": "clarice",
+   "painter": "fable",
+   "score": 7.33
+  },
+  {
+   "city": "thekla",
+   "painter": "fable",
+   "score": 7.33
+  },
+  {
+   "city": "trude",
+   "painter": "fable",
+   "score": 7.33
+  },
+  {
+   "city": "procopia",
+   "painter": "sol",
+   "score": 7.33
+  },
+  {
+   "city": "raissa",
+   "painter": "astra",
+   "score": 7.33
+  },
+  {
+   "city": "cecilia",
+   "painter": "fable",
+   "score": 7.33
+  },
+  {
+   "city": "marozia",
+   "painter": "fable",
+   "score": 7.33
+  },
+  {
+   "city": "dorothea",
+   "painter": "astra",
+   "score": 7.0
+  },
+  {
+   "city": "despina",
+   "painter": "astra",
+   "score": 7.0
+  },
+  {
+   "city": "zirma",
+   "painter": "fable",
+   "score": 7.0
+  },
+  {
+   "city": "zobeide",
+   "painter": "neon",
+   "score": 7.0
+  },
+  {
+   "city": "zemrude",
+   "painter": "fable",
+   "score": 7.0
+  },
+  {
+   "city": "octavia",
+   "painter": "neon",
+   "score": 7.0
+  },
+  {
+   "city": "leandra",
+   "painter": "astra",
+   "score": 7.0
+  },
+  {
+   "city": "melania",
+   "painter": "fable",
+   "score": 7.0
+  },
+  {
+   "city": "esmeralda",
+   "painter": "astra",
+   "score": 7.0
+  },
+  {
+   "city": "eudoxia",
+   "painter": "astra",
+   "score": 7.0
+  },
+  {
+   "city": "eudoxia",
+   "painter": "fable",
+   "score": 7.0
+  },
+  {
+   "city": "moriana",
+   "painter": "neon",
+   "score": 7.0
+  },
+  {
+   "city": "clarice",
+   "painter": "astra",
+   "score": 7.0
+  },
+  {
+   "city": "argia",
+   "painter": "fable",
+   "score": 7.0
+  },
+  {
+   "city": "trude",
+   "painter": "sol",
+   "score": 7.0
+  },
+  {
+   "city": "olinda",
+   "painter": "fable",
+   "score": 7.0
+  },
+  {
+   "city": "irene",
+   "painter": "sol",
+   "score": 6.75
+  },
+  {
+   "city": "diomira",
+   "painter": "sol",
+   "score": 6.67
+  },
+  {
+   "city": "despina",
+   "painter": "neon",
+   "score": 6.67
+  },
+  {
+   "city": "fedora",
+   "painter": "fable",
+   "score": 6.67
+  },
+  {
+   "city": "zoe",
+   "painter": "sol",
+   "score": 6.67
+  },
+  {
+   "city": "chloe",
+   "painter": "neon",
+   "score": 6.67
+  },
+  {
+   "city": "sophronia",
+   "painter": "fable",
+   "score": 6.67
+  },
+  {
+   "city": "aglaura",
+   "painter": "fable",
+   "score": 6.67
+  },
+  {
+   "city": "octavia",
+   "painter": "astra",
+   "score": 6.67
+  },
+  {
+   "city": "ersilia",
+   "painter": "astra",
+   "score": 6.67
+  },
+  {
+   "city": "ersilia",
+   "painter": "sol",
+   "score": 6.67
+  },
+  {
+   "city": "baucis",
+   "painter": "fable",
+   "score": 6.67
+  },
+  {
+   "city": "esmeralda",
+   "painter": "fable",
+   "score": 6.67
+  },
+  {
+   "city": "pyrrha",
+   "painter": "astra",
+   "score": 6.67
+  },
+  {
+   "city": "eudoxia",
+   "painter": "sol",
+   "score": 6.67
+  },
+  {
+   "city": "eusapia",
+   "painter": "neon",
+   "score": 6.67
+  },
+  {
+   "city": "leonia",
+   "painter": "sol",
+   "score": 6.67
+  },
+  {
+   "city": "thekla",
+   "painter": "neon",
+   "score": 6.67
+  },
+  {
+   "city": "procopia",
+   "painter": "astra",
+   "score": 6.67
+  },
+  {
+   "city": "cecilia",
+   "painter": "sol",
+   "score": 6.67
+  },
+  {
+   "city": "marozia",
+   "painter": "neon",
+   "score": 6.67
+  },
+  {
+   "city": "theodora",
+   "painter": "fable",
+   "score": 6.67
+  },
+  {
+   "city": "moriana",
+   "painter": "sol",
+   "score": 6.5
+  },
+  {
+   "city": "dorothea",
+   "painter": "fable",
+   "score": 6.33
+  },
+  {
+   "city": "zaira",
+   "painter": "fable",
+   "score": 6.33
+  },
+  {
+   "city": "tamara",
+   "painter": "fable",
+   "score": 6.33
+  },
+  {
+   "city": "zora",
+   "painter": "astra",
+   "score": 6.33
+  },
+  {
+   "city": "zora",
+   "painter": "sol",
+   "score": 6.33
+  },
+  {
+   "city": "euphemia",
+   "painter": "fable",
+   "score": 6.33
+  },
+  {
+   "city": "zobeide",
+   "painter": "astra",
+   "score": 6.33
+  },
+  {
+   "city": "chloe",
+   "painter": "sol",
+   "score": 6.33
+  },
+  {
+   "city": "valdrada",
+   "painter": "sol",
+   "score": 6.33
+  },
+  {
+   "city": "olivia",
+   "painter": "sol",
+   "score": 6.33
+  },
+  {
+   "city": "eutropia",
+   "painter": "fable",
+   "score": 6.33
+  },
+  {
+   "city": "aglaura",
+   "painter": "sol",
+   "score": 6.33
+  },
+  {
+   "city": "melania",
+   "painter": "astra",
+   "score": 6.33
+  },
+  {
+   "city": "esmeralda",
+   "painter": "neon",
+   "score": 6.33
+  },
+  {
+   "city": "beersheba",
+   "painter": "sol",
+   "score": 6.33
+  },
+  {
+   "city": "argia",
+   "painter": "neon",
+   "score": 6.33
+  },
+  {
+   "city": "laudomia",
+   "painter": "fable",
+   "score": 6.33
+  },
+  {
+   "city": "perinthia",
+   "painter": "neon",
+   "score": 6.33
+  },
+  {
+   "city": "procopia",
+   "painter": "neon",
+   "score": 6.33
+  },
+  {
+   "city": "andria",
+   "painter": "neon",
+   "score": 6.33
+  },
+  {
+   "city": "penthesilea",
+   "painter": "astra",
+   "score": 6.33
+  },
+  {
+   "city": "penthesilea",
+   "painter": "neon",
+   "score": 6.33
+  },
+  {
+   "city": "irene",
+   "painter": "fable",
+   "score": 6.25
+  },
+  {
+   "city": "diomira",
+   "painter": "fable",
+   "score": 6.0
+  },
+  {
+   "city": "anastasia",
+   "painter": "fable",
+   "score": 6.0
+  },
+  {
+   "city": "zora",
+   "painter": "neon",
+   "score": 6.0
+  },
+  {
+   "city": "zenobia",
+   "painter": "sol",
+   "score": 6.0
+  },
+  {
+   "city": "armilla",
+   "painter": "fable",
+   "score": 6.0
+  },
+  {
+   "city": "sophronia",
+   "painter": "neon",
+   "score": 6.0
+  },
+  {
+   "city": "ersilia",
+   "painter": "neon",
+   "score": 6.0
+  },
+  {
+   "city": "baucis",
+   "painter": "sol",
+   "score": 6.0
+  },
+  {
+   "city": "phyllis",
+   "painter": "fable",
+   "score": 6.0
+  },
+  {
+   "city": "phyllis",
+   "painter": "sol",
+   "score": 6.0
+  },
+  {
+   "city": "adelma",
+   "painter": "fable",
+   "score": 6.0
+  },
+  {
+   "city": "eusapia",
+   "painter": "astra",
+   "score": 6.0
+  },
+  {
+   "city": "thekla",
+   "painter": "sol",
+   "score": 6.0
+  },
+  {
+   "city": "trude",
+   "painter": "neon",
+   "score": 6.0
+  },
+  {
+   "city": "olinda",
+   "painter": "neon",
+   "score": 6.0
+  },
+  {
+   "city": "raissa",
+   "painter": "neon",
+   "score": 6.0
+  },
+  {
+   "city": "theodora",
+   "painter": "neon",
+   "score": 6.0
+  },
+  {
+   "city": "isidora",
+   "painter": "sol",
+   "score": 5.67
+  },
+  {
+   "city": "dorothea",
+   "painter": "neon",
+   "score": 5.67
+  },
+  {
+   "city": "zaira",
+   "painter": "sol",
+   "score": 5.67
+  },
+  {
+   "city": "zora",
+   "painter": "fable",
+   "score": 5.67
+  },
+  {
+   "city": "zirma",
+   "painter": "neon",
+   "score": 5.67
+  },
+  {
+   "city": "isaura",
+   "painter": "sol",
+   "score": 5.67
+  },
+  {
+   "city": "zoe",
+   "painter": "fable",
+   "score": 5.67
+  },
+  {
+   "city": "euphemia",
+   "painter": "neon",
+   "score": 5.67
+  },
+  {
+   "city": "hypatia",
+   "painter": "fable",
+   "score": 5.67
+  },
+  {
+   "city": "armilla",
+   "painter": "sol",
+   "score": 5.67
+  },
+  {
+   "city": "chloe",
+   "painter": "fable",
+   "score": 5.67
+  },
+  {
+   "city": "valdrada",
+   "painter": "neon",
+   "score": 5.67
+  },
+  {
+   "city": "zemrude",
+   "painter": "astra",
+   "score": 5.67
+  },
+  {
+   "city": "zemrude",
+   "painter": "sol",
+   "score": 5.67
+  },
+  {
+   "city": "pyrrha",
+   "painter": "neon",
+   "score": 5.67
+  },
+  {
+   "city": "clarice",
+   "painter": "sol",
+   "score": 5.67
+  },
+  {
+   "city": "beersheba",
+   "painter": "fable",
+   "score": 5.67
+  },
+  {
+   "city": "leonia",
+   "painter": "fable",
+   "score": 5.67
+  },
+  {
+   "city": "laudomia",
+   "painter": "sol",
+   "score": 5.67
+  },
+  {
+   "city": "perinthia",
+   "painter": "fable",
+   "score": 5.67
+  },
+  {
+   "city": "procopia",
+   "painter": "fable",
+   "score": 5.67
+  },
+  {
+   "city": "andria",
+   "painter": "sol",
+   "score": 5.67
+  },
+  {
+   "city": "cecilia",
+   "painter": "neon",
+   "score": 5.67
+  },
+  {
+   "city": "moriana",
+   "painter": "fable",
+   "score": 5.5
+  },
+  {
+   "city": "moriana",
+   "painter": "opus",
+   "score": 5.5
+  },
+  {
+   "city": "irene",
+   "painter": "neon",
+   "score": 5.5
+  },
+  {
+   "city": "despina",
+   "painter": "sol",
+   "score": 5.33
+  },
+  {
+   "city": "isaura",
+   "painter": "fable",
+   "score": 5.33
+  },
+  {
+   "city": "maurilia",
+   "painter": "fable",
+   "score": 5.33
+  },
+  {
+   "city": "maurilia",
+   "painter": "sol",
+   "score": 5.33
+  },
+  {
+   "city": "fedora",
+   "painter": "sol",
+   "score": 5.33
+  },
+  {
+   "city": "zenobia",
+   "painter": "neon",
+   "score": 5.33
+  },
+  {
+   "city": "hypatia",
+   "painter": "neon",
+   "score": 5.33
+  },
+  {
+   "city": "armilla",
+   "painter": "neon",
+   "score": 5.33
+  },
+  {
+   "city": "olivia",
+   "painter": "neon",
+   "score": 5.33
+  },
+  {
+   "city": "aglaura",
+   "painter": "neon",
+   "score": 5.33
+  },
+  {
+   "city": "adelma",
+   "painter": "neon",
+   "score": 5.33
+  },
+  {
+   "city": "eudoxia",
+   "painter": "neon",
+   "score": 5.33
+  },
+  {
+   "city": "eusapia",
+   "painter": "sol",
+   "score": 5.33
+  },
+  {
+   "city": "raissa",
+   "painter": "sol",
+   "score": 5.33
+  },
+  {
+   "city": "berenice",
+   "painter": "neon",
+   "score": 5.33
+  },
+  {
+   "city": "isidora",
+   "painter": "neon",
+   "score": 5.0
+  },
+  {
+   "city": "anastasia",
+   "painter": "astra",
+   "score": 5.0
+  },
+  {
+   "city": "zirma",
+   "painter": "sol",
+   "score": 5.0
+  },
+  {
+   "city": "olivia",
+   "painter": "fable",
+   "score": 5.0
+  },
+  {
+   "city": "eutropia",
+   "painter": "sol",
+   "score": 5.0
+  },
+  {
+   "city": "leandra",
+   "painter": "fable",
+   "score": 5.0
+  },
+  {
+   "city": "leandra",
+   "painter": "sol",
+   "score": 5.0
+  },
+  {
+   "city": "melania",
+   "painter": "sol",
+   "score": 5.0
+  },
+  {
+   "city": "esmeralda",
+   "painter": "sol",
+   "score": 5.0
+  },
+  {
+   "city": "penthesilea",
+   "painter": "sol",
+   "score": 5.0
+  },
+  {
+   "city": "theodora",
+   "painter": "sol",
+   "score": 5.0
+  },
+  {
+   "city": "berenice",
+   "painter": "fable",
+   "score": 5.0
+  },
+  {
+   "city": "berenice",
+   "painter": "sol",
+   "score": 5.0
+  },
+  {
+   "city": "irene",
+   "painter": "opus",
+   "score": 4.75
+  },
+  {
+   "city": "diomira",
+   "painter": "neon",
+   "score": 4.67
+  },
+  {
+   "city": "anastasia",
+   "painter": "sol",
+   "score": 4.67
+  },
+  {
+   "city": "zobeide",
+   "painter": "sol",
+   "score": 4.67
+  },
+  {
+   "city": "sophronia",
+   "painter": "sol",
+   "score": 4.67
+  },
+  {
+   "city": "eutropia",
+   "painter": "neon",
+   "score": 4.67
+  },
+  {
+   "city": "octavia",
+   "painter": "sol",
+   "score": 4.67
+  },
+  {
+   "city": "beersheba",
+   "painter": "neon",
+   "score": 4.67
+  },
+  {
+   "city": "perinthia",
+   "painter": "sol",
+   "score": 4.67
+  },
+  {
+   "city": "andria",
+   "painter": "fable",
+   "score": 4.67
+  },
+  {
+   "city": "tamara",
+   "painter": "sol",
+   "score": 4.33
+  },
+  {
+   "city": "euphemia",
+   "painter": "sol",
+   "score": 4.33
+  },
+  {
+   "city": "valdrada",
+   "painter": "opus",
+   "score": 4.33
+  },
+  {
+   "city": "leonia",
+   "painter": "neon",
+   "score": 4.33
+  },
+  {
+   "city": "argia",
+   "painter": "sol",
+   "score": 4.33
+  },
+  {
+   "city": "tamara",
+   "painter": "neon",
+   "score": 4.0
+  },
+  {
+   "city": "hypatia",
+   "painter": "sol",
+   "score": 4.0
+  },
+  {
+   "city": "baucis",
+   "painter": "neon",
+   "score": 4.0
+  },
+  {
+   "city": "pyrrha",
+   "painter": "sol",
+   "score": 4.0
+  },
+  {
+   "city": "adelma",
+   "painter": "sol",
+   "score": 4.0
+  },
+  {
+   "city": "laudomia",
+   "painter": "neon",
+   "score": 4.0
+  },
+  {
+   "city": "marozia",
+   "painter": "sol",
+   "score": 4.0
+  },
+  {
+   "city": "clarice",
+   "painter": "neon",
+   "score": 3.67
+  },
+  {
+   "city": "olinda",
+   "painter": "sol",
+   "score": 3.67
+  },
+  {
+   "city": "dorothea",
+   "painter": "sol",
+   "score": 3.33
+  },
+  {
+   "city": "zobeide",
+   "painter": "fable",
+   "score": 3.0
+  },
+  {
+   "city": "fedora",
+   "painter": "neon",
+   "score": 2.33
+  }
+ ],
+ "elo_without_changed_briefs": {
+  "astra": 1823.0,
+  "fable": 1616.0,
+  "neon": 1488.9,
+  "opus": 1170.4,
+  "sol": 1401.7
+ },
+ "elo_ci": {
+  "astra": [
+   1702,
+   1891
+  ],
+  "fable": [
+   1517,
+   1676
+  ],
+  "neon": [
+   1415,
+   1564
+  ],
+  "opus": [
+   967,
+   1360
+  ],
+  "sol": [
+   1339,
+   1501
+  ]
+ },
+ "elo_ci_method": "95% bootstrap over cities: resample the cities with replacement (1000 draws, seed 20261212), refit Bradley-Terry Elo on the decided pairs of the drawn cities, report the 2.5 and 97.5 percentiles."
+}

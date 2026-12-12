@@ -1,0 +1,37 @@
+{
+ "fable": {
+  "minutes": 9.7,
+  "cities_measured": 25,
+  "tokens": 142043,
+  "cities_with_tokens": 25,
+  "note": "Claude Code agentic runs (claude -p, model claude-fable-5-2) for the pictures repainted locally on 2026-12-12 (pastel retirements and v1 brief changes); minutes from the run's duration_ms, tokens = uncached input + cache writes + output, cache reads excluded. Round-one pictures were painted in cloud sessions with no logs here, so they are not measured."
+ },
+ "opus": {
+  "minutes": 9.1,
+  "cities_measured": 2,
+  "tokens": 150002,
+  "cities_with_tokens": 2,
+  "note": "Claude Code agentic runs (claude -p, model claude-opus-5-5) for the pictures repainted locally on 2026-12-12 (pastel retirements and v1 brief changes); minutes from the run's duration_ms, tokens = uncached input + cache writes + output, cache reads excluded. Round-one pictures were painted in cloud sessions with no logs here, so they are not measured."
+ },
+ "sol": {
+  "minutes": 5.4,
+  "cities_measured": 55,
+  "tokens": 41354,
+  "cities_with_tokens": 30,
+  "note": "Codex CLI, gpt-6.2-sol, one text reply per city (+1 repair on a crash): generation wall time from done.json; tokens are Codex's 'tokens used' (round one only; the 12-12 repaint harness did not record them)."
+ },
+ "neon": {
+  "minutes": 9.2,
+  "cities_measured": 55,
+  "tokens": 117744,
+  "cities_with_tokens": 46,
+  "note": "agy CLI, gemini-4-neon-high, one text reply per city (+1 repair on a crash): wall time from done.json; tokens = agy usage total_tokens (input + output) where recorded (rounds 1-3; not the 12-12 repaints)."
+ },
+ "astra": {
+  "minutes": 11.6,
+  "cities_measured": 55,
+  "tokens": 44896,
+  "cities_with_tokens": 55,
+  "note": "Codex CLI, gpt-6.3-astra (high effort), one text reply per city (+1 repair on a crash): city_minutes / generation wall time and Codex 'tokens used' from done.json, including the -v2 repaint folders."
+ }
+}
