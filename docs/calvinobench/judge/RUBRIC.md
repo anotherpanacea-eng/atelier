@@ -18,10 +18,7 @@ city, unsigned, at full size. It answers in JSON.
    plainer one that keeps it, but a picture that spells the idea out (labels, symbols, a cartoon
    of the concept) loses too.
 3. **The medium is believable.** It looks made by a hand in a material: the brief's medium, done
-   with conviction. Flat, graphic media (woodcut, block print, screenprint, cyanotype, mezzotint,
-   carpet) tend to come out well in code; media that live on faint tone and accident
-   (silverpoint, graphite, drypoint, fresco) often come out as noise. Noise loses, whatever the
-   medium was meant to be. Honour what the brief names: its medium, and any colour it singles
+   with conviction. Noise loses, whatever the medium was meant to be. Honour what the brief names: its medium, and any colour it singles
    out.
 4. **Design decisions, not defaults.** Clean value structure, a set palette, deliberate
    composition and one or two specific, witty details (a tail out of a door, a single colour where
@@ -46,20 +43,31 @@ city, on one scale for all cities:
 - **1-3, terrible:** illegible, noise, incoherent, childish, or the medium failed.
 
 The great and terrible shelves on the bench's pages come from these scores, averaged over
-judges.
+judges. The shelves are experimental: calibration checks the judge's picks, and a judge could
+agree on every pick while putting pictures on the wrong shelf. They need checking against the
+owner's own quality calls before they count.
 
 ## Answer
 
+The pick is one of the letters shown, or `"tie"`. Every picture shown gets a whole-number score
+from 1 to 10. For two pictures:
+
 ```json
-{"pick": "A" | "B" | "C" | "tie", "scores": {"A": 7, "B": 4}, "why": "one sentence"}
+{"pick": "A", "scores": {"A": 7, "B": 4}, "why": "one sentence"}
 ```
+
+An answer that breaks these rules is not saved, and the decision is asked again on the next run.
 
 ## Calibration
 
 `owner-judgments.json` holds the owner's 110 blind same-city decisions (round one, and Neon
 against his round-one pick), split by city into `tune` and `holdout`. This rubric was written from
-his notes on `tune` cities only. The judge's agreement with him is reported on `holdout`
-decisions he didn't call a tie, beside the round-one baseline: a plain Sonnet 5.5 judge with no
-rubric matched him on 35 of 47 such cities. (The media lesson in point 3 also appears in
-`docs/method/media-that-suit-code.md`, written from all of round one, so it is not fully blind to
-the holdout.)
+his notes on `tune` cities only. Agreement is reported per split and per round, on decisions he
+didn't call a tie, with any unanswered decisions counted.
+
+- **Briefs.** The judge reads each city's feeling and medium as they stood in round one
+  (`4c6b72d`). Fifteen cities changed after round-one judging. Neon-vs-pick decisions in those
+  cities are left out, because the two pictures were painted from different briefs.
+- **Baseline.** A plain Sonnet 5.5 judge with no rubric matched the owner on 19 of 24 decided
+  round-one `holdout` cities (16 of 23 on `tune`; 35 of 47 overall). Compare the rubric judge on
+  the same round-one `holdout` cases. There is no plain-judge baseline for the Neon round.
