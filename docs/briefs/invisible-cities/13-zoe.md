@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a city where every place is every function, and you can't find where it ends.
 - **Size:** 2400x1350 (wide)
-- **Medium:** etching with aquatint, warm sepia ink on cream paper, plate mark showing
-- **Hands to shelve:** `intaglio.md` (bitten line and plate tone)
+- **Medium:** hand block print in two inks, indigo and madder red, on off-white cotton paper
+- **Hands to shelve:** `woodblock.md` (relief edge, slight misregistration, paper as a value)
 - **Invented medium:** no
 - **Anchor:** "What line separates the inside from the outside"
 
@@ -33,22 +33,23 @@ what is inside it.
 
 ## Medium and passes
 
-The repeated fronts are one bitten plate: the same house etched again and again in line, each a
-little less deep as the street recedes. Aquatint lays the dusk tone over the whole street, and the
-doorways are stopped out so they print as the only warm, open places.
+A block printer stamps a handful of carved blocks again and again, each impression a little
+crooked and uneven in ink. One block makes every house front, so the street repeats itself; the
+rooms behind the doors are each cut fresh.
 
-1. `ground`: cream paper and the plate's bevelled edge.
-2. `line`: the façades etched in line, near houses bitten deepest, far ones lightly.
-3. `aquatint`: one tone bitten over street and sky, doorways stopped out.
-4. `interiors`: each doorway's room in a few lines and a warm wipe of ink.
-5. `wipe`: plate tone left in the street, wiped clean in the doorways; the plate mark.
+1. `ground`: off-white cotton paper, no tone.
+2. `fronts` (repeatable): the one house-front block in indigo, stamped down both sides of the
+   street, smaller as it recedes.
+3. `rooms`: each open doorway filled with its own small madder-red block: forge, bath, ledgers,
+   bed, brazier, throne.
+4. `street`: the road and sky left as paper, with a few indigo stamps for the far houses.
 
 ## Study folder
 
-Rembrandt's and Whistler's etched streets, Goya's aquatints, Canaletto's etched vedute.
+Indian dabu and ajrakh block prints, Japanese katazome stencils, early printed town views.
 
 ## Traps
 
-A field of identical icons seen from above. The picture is a street you could walk down, and the
-sameness is in the fronts while the rooms behind them all differ. A grey haze over everything: the
-doorways must carry warm, readable light at thumbnail size.
+A field of identical icons seen from above, or wallpaper. The picture is a street you could walk
+down: the sameness is in the fronts, and the rooms behind them all differ. The doorways must read
+at thumbnail size.

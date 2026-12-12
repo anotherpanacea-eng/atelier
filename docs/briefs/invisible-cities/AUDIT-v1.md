@@ -11,8 +11,9 @@ same packet. This audit read all 55 against two tests and proposes the set to fr
 2. **A place to stand.** Does the brief give the painter a vantage and a scene (near, middle, far,
    one light), or does it ask for a picture of the conceit (a field of icons, a plan, a diagram)?
    In the generator-enhanced pilot, rewriting Zoe and Moriana this way took both cities from
-   losing to winning 17 of 18 of the owner's blind pairs. Medium and composition changed together
-   there; a control separating them is still running, and its result should be read before merge.
+   losing to winning 17 of 18 of the owner's blind pairs. A 12-pair control (atelier PR #73) then
+   split medium from view: for Zoe the view did the work and the block print held; for Moriana
+   the oil did the work and the stage view lost.
 
 Evidence per city: the owner's round-one blind pick (Fable, Sol or Opus on the original briefs),
 his Neon round (Neon High against that pick, Neon mostly on the current briefs), and a look at
@@ -38,7 +39,7 @@ current brief, 21 of them already rewritten since round one.
 | 10 | Isaura | keep | Invented wicking ink, but both pictures read as a place; Neon won. |
 | 11 | Maurilia | keep | Pochoir square, a place; Neon won. |
 | 12 | Fedora | keep | Neon dropped the blue (owner: "where's the blue?"); a painter miss, since the brief is explicit. |
-| 13 | Zoe | **both** | Weak for all as a field of roofs; owner: "Needs a new prompt, this is boring". Now the approved eye-level street of open doors, in etching with aquatint. |
+| 13 | Zoe | **composition** | Weak for all as a field of roofs; owner: "Needs a new prompt, this is boring". Now an eye-level street of open doors. The control kept the block print: the street won both view-only pairs, and his top Zoe was the street as a two-ink block print (3-0). |
 | 14 | Zenobia | keep | Reed pen and wash stilt city; Fable won both rounds. |
 | 15 | Euphemia | keep (rewritten 12-12) | Pastel retired today; repaint in progress. Watch: "a ring of fires from above" risks a diagram. |
 | 16 | Zobeide | keep | High maze view, but the owner picked Fable's both rounds. Watch. |
@@ -61,7 +62,7 @@ current brief, 21 of them already rewritten since round one.
 | 33 | Pyrrha | keep (rewritten 12-12) | Pastel retired today; repaint in progress. |
 | 34 | Adelma | keep | Aquatint dock; Sol won both rounds. |
 | 35 | Eudoxia | keep | The carpet is the subject and reads well; tie, then Fable. |
-| 36 | Moriana | **both** | Weak for all as a sheet with a ghost behind it; owner: "Prompt problem". Now the approved theatre flat seen from the wings, in oil. |
+| 36 | Moriana | **both** | Weak for all as a sheet with a ghost behind it; owner: "Prompt problem". The control: oil won both medium-only pairs, the stage-from-the-wings view lost both view-only pairs, and his top pick (3-0) was a frontal oil city with rust shacks crowding it. The brief now asks for that. |
 | 37 | Clarice | keep | Oil capriccio; owner: "love both of these". |
 | 38 | Eusapia | keep (rewritten 12-10) | Posada relief engraving; Neon won. |
 | 39 | Beersheba | keep | Tempera on gold icon; Fable won both rounds. |
@@ -86,8 +87,8 @@ Plan views that work (Anastasia, Andria, Perinthia, Eudoxia) stay: the owner lik
 read as designed objects. The place-to-stand test is for briefs whose pictures came back as icons.
 
 One caution on media: the model judges agree with the owner on ink (19 of 20) and watercolour (11
-of 12) but are near a coin flip on intaglio and oil, where he is pickier. Zoe moves into intaglio
-and Moriana into oil, so those two cities need the owner's eye after the v1 run.
+of 12) but are near a coin flip on intaglio and oil, where he is pickier. Moriana moves into oil,
+so it needs the owner's eye after the v1 run.
 
 ## What v1 means for repainting
 

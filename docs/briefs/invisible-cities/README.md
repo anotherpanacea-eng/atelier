@@ -61,7 +61,7 @@ have no hand yet; the painter writes its own from the study folder.
 | 10 | [Isaura](10-isaura.md) | Thin cities 1 | a whole city pulled upward by a black lake nobody sees | wicking ink | water | yes |
 | 11 | [Maurilia](11-maurilia.md) | Cities and memory 5 | the metropolis already wearing the tender colours of a postcard it will one day be | pochoir | flat_gouache |  |
 | 12 | [Fedora](12-fedora.md) | Cities and desire 4 | a grey city keeping its unmade futures in glass globes, each one blue | oil grisaille, blue glaze | glass, brush, backlit_oil |  |
-| 13 | [Zoe](13-zoe.md) | Cities and signs 3 | a city where every place is every function, and you can't find where it ends | etching with aquatint | intaglio |  |
+| 13 | [Zoe](13-zoe.md) | Cities and signs 3 | a city where every place is every function, and you can't find where it ends | hand block print, a street of open doors | woodblock |  |
 | 14 | [Zenobia](14-zenobia.md) | Thin cities 2 | a ramshackle stilt city that every one of its people would build again | reed pen and wash | - |  |
 | 15 | [Euphemia](15-euphemia.md) | Trading cities 1 | a night market where memories are traded, so your own come home changed | two-colour screenprint on black | woodblock |  |
 | 16 | [Zobeide](16-zobeide.md) | Cities and desire 5 | a white city built as a trap for a dream, which became an ordinary ugly town | white gel line on blue paper | toned_ink |  |
@@ -84,7 +84,7 @@ have no hand yet; the painter writes its own from the study folder.
 | 33 | [Pyrrha](33-pyrrha.md) | Cities and names 3 | the real city erasing the one you had imagined from its name | colour lithograph, dusty yellows | woodblock |  |
 | 34 | [Adelma](34-adelma.md) | Cities and the dead 2 | landing at dusk in a port where every face resembles someone dead | aquatint | intaglio, water |  |
 | 35 | [Eudoxia](35-eudoxia.md) | Cities and the sky 1 | a chaotic city whose true order is kept in a carpet, or the other way round | knotted pile carpet | - |  |
-| 36 | [Moriana](36-moriana.md) | Cities and eyes 5 | a dazzling city with a rusted back, two faces of one sheet that can never see each other | oil, a stage flat seen from the wings | brush, glass |  |
+| 36 | [Moriana](36-moriana.md) | Cities and eyes 5 | a dazzling city with a rusted back, two faces of one sheet that can never see each other | oil, the splendid front with rust crowding it | brush, glass |  |
 | 37 | [Clarice](37-clarice.md) | Cities and names 4 | the same fragments of splendour shuffled again and again, in hovels and then in museums | oil capriccio | brush, backlit_oil |  |
 | 38 | [Eusapia](38-eusapia.md) | Cities and the dead 3 | a cheerful city copying the underground copy of itself made by its dead | relief engraving after Posada | woodblock |  |
 | 39 | [Beersheba](39-beersheba.md) | Cities and the sky 2 | the real heaven of a miserly city is a planet of its cast-off rubbish, and only there is it free | tempera on gold ground | - |  |
@@ -113,12 +113,11 @@ was retired as well: no painter's pastel city read at thumbnail size, so Euphemi
 moved to screenprint, lithograph and woodblock.
 See [Media that suit code](../../method/media-that-suit-code.md).
 
-- **Intaglio** (copper, plate states): Zoe (etching with aquatint), Valdrada (mezzotint), Adelma
-  (aquatint).
+- **Intaglio** (copper, plate states): Valdrada (mezzotint), Adelma (aquatint).
 - **Relief prints:** Diomira (colour woodblock), Isidora (chiaroscuro woodcut),
   Dorothea, Eutropia, Irene (woodblock), Olinda (wood engraving), Theodora (woodcut), Cecilia (reduction
-  linocut), Ersilia (linocut), Eusapia (relief engraving), Zirma (block print on cloth), Zora
-  (black-line woodcut).
+  linocut), Ersilia (linocut), Eusapia (relief engraving), Zirma (block print on cloth), Zoe
+  (block print on paper), Zora (black-line woodcut).
 - **Stencil prints:** Maurilia, Olivia (pochoir), Trude, Zemrude, Euphemia (screenprint), Phyllis
   (risograph).
 - **Lithographs:** Sophronia, Aglaura, Pyrrha.
