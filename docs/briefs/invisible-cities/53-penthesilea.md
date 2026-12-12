@@ -2,7 +2,7 @@
 
 - **Feeling in one line:** outskirts with no city inside them, and the fear that there is no outside either.
 - **Size:** 3200x1200 (panorama)
-- **Medium:** opaque gouache with a flat brush, dusk, with a dry scumble of haze
+- **Medium:** opaque gouache with a flat brush, dusk, five or six flat mixes
 - **Hands to shelve:** `flat_gouache.md` (PR #51)
 - **Invented medium:** no
 - **Anchor:** "Penthesilea is only the outskirts of itself"
@@ -21,10 +21,13 @@ mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- A long low panorama of edge-land at dusk: fences, sheds, fields, a few tall thin facades.
-- A Ferris wheel small and still in the middle distance.
-- Opaque polyhedrons on one horizon and spires on the other, both pale, both far.
-- A few lit windows, scattered unevenly.
+Stand on a cinder road at a plank fence, at dusk, where the city is supposed to begin.
+
+- Near: the fence, a corrugated shed, a puddle, the road going on.
+- Middle: mangy fields, pale buildings back to back, a Ferris wheel small and still.
+- Far: a cluster of tall thin façades like a snaggle-toothed comb that promises a centre, and past
+  it more of the same.
+- A few windows lit, crowded here, sparse there.
 
 ## Leave out
 
@@ -32,20 +35,19 @@ A centre or focal monument. Figures.
 
 ## Medium and passes
 
-Flat planes of sheds and fences cut clean; fields and sky in dry comb-ended dabs; dusk haze dragged
-over everything as a scumble that catches only ridges.
+Flat planes cut clean, far to near, in five or six mixes: grey-mauve sky, two field greens, shed
+grey, pale building ochre, near-black for the fence.
 
 1. `wash`.
-2. `block_in` (far to near): sky, horizon shapes, fields, sheds.
-3. `scumble`: the dusk haze, long level pulls.
-4. `overpaint`: fences and facades.
-5. `accents`: window dashes, few, flat.
+2. `block_in` (far to near): sky, horizon shapes, fields, buildings, sheds.
+3. `overpaint`: fence, road edges, the Ferris wheel's spokes.
+4. `accents`: window dashes, few, flat.
 
 ## Study folder
 
-The flat gouache study works, Edward Hopper's watercolours of edges, L. S. Lowry's industrial
-outskirts.
+The flat gouache study works, Edward Hopper's watercolours of edges, L. S. Lowry's industrial outskirts.
 
 ## Traps
 
-Glowing windows and a pretty sunset. Dusk is grey-mauve and the windows are flat dashes.
+Haze and murk. The dusk is in the colours, and every plane is flat and readable at thumbnail size.
+Glowing windows and a pretty sunset: the windows are flat dashes.

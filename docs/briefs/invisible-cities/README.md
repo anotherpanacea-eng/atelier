@@ -35,6 +35,9 @@ Each file is the middle of a packet. To hand one to a painter:
 - **The idea stays out of the picture.** Each city has a conceit (a reflection with no love in it,
   a carpet that is a map). Paint the place in its medium and let the conceit live in the choices;
   never draw a diagram of it.
+- **A place to stand.** Where a brief names a vantage (a street at eye level, the wings of a stage,
+  the rim of a valley), keep it. Briefs that gave the painter a place to stand beat briefs that
+  asked for a picture of the conceit; see [AUDIT-v1.md](AUDIT-v1.md).
 
 ## Hands named here
 
@@ -52,13 +55,13 @@ have no hand yet; the painter writes its own from the study folder.
 | 4 | [Zaira](04-zaira.md) | Cities and memory 3 | a city whose past lives in its measurements, like the lines of a hand | pen-and-ink measured drawing | - |  |
 | 5 | [Anastasia](05-anastasia.md) | Cities and desire 2 | every desire awake at once, and the quiet suspicion that you are the city's slave | pietra dura stone inlay | glass |  |
 | 6 | [Tamara](06-tamara.md) | Cities and signs 1 | the relief of leaving a city that tells you what to think, and catching yourself reading the clouds | flat-brush gouache | flat_gouache |  |
-| 7 | [Zora](07-zora.md) | Cities and memory 4 | a city so perfectly memorised that it stopped being alive and faded away | engraving, worn plate | intaglio |  |
+| 7 | [Zora](07-zora.md) | Cities and memory 4 | a city so perfectly memorised that it stopped being alive and faded away | black-line woodcut, far end uncut | woodblock |  |
 | 8 | [Despina](08-despina.md) | Cities and desire 3 | one city on the border of two deserts, looking like escape from whichever side you come | watercolour | water |  |
 | 9 | [Zirma](09-zirma.md) | Cities and signs 2 | a city that repeats itself so something will stick, and a memory that multiplies what it saw | hand block print on cotton | woodblock |  |
 | 10 | [Isaura](10-isaura.md) | Thin cities 1 | a whole city pulled upward by a black lake nobody sees | wicking ink | water | yes |
 | 11 | [Maurilia](11-maurilia.md) | Cities and memory 5 | the metropolis already wearing the tender colours of a postcard it will one day be | pochoir | flat_gouache |  |
 | 12 | [Fedora](12-fedora.md) | Cities and desire 4 | a grey city keeping its unmade futures in glass globes, each one blue | oil grisaille, blue glaze | glass, brush, backlit_oil |  |
-| 13 | [Zoe](13-zoe.md) | Cities and signs 3 | a city where every place is every function, and you can't find where it ends | hand block print | woodblock |  |
+| 13 | [Zoe](13-zoe.md) | Cities and signs 3 | a city where every place is every function, and you can't find where it ends | hand block print, a street of open doors | woodblock |  |
 | 14 | [Zenobia](14-zenobia.md) | Thin cities 2 | a ramshackle stilt city that every one of its people would build again | reed pen and wash | - |  |
 | 15 | [Euphemia](15-euphemia.md) | Trading cities 1 | a night market where memories are traded, so your own come home changed | two-colour screenprint on black | woodblock |  |
 | 16 | [Zobeide](16-zobeide.md) | Cities and desire 5 | a white city built as a trap for a dream, which became an ordinary ugly town | white gel line on blue paper | toned_ink |  |
@@ -66,7 +69,7 @@ have no hand yet; the painter writes its own from the study folder.
 | 18 | [Armilla](18-armilla.md) | Thin cities 3 | a city of bare pipes against the sky, taken over by bathers and morning song | watercolour with masking | water, glass |  |
 | 19 | [Chloe](19-chloe.md) | Trading cities 2 | strangers whose glances do everything and whose bodies do nothing | distemper on card | - |  |
 | 20 | [Valdrada](20-valdrada.md) | Cities and eyes 1 | a city and its reflection, eyes locked, with no love between them | mezzotint | water, intaglio |  |
-| 21 | [Olivia](21-olivia.md) | Cities and signs 5 | a city of filigree and peacocks that every word for it covers in soot | pochoir | flat_gouache |  |
+| 21 | [Olivia](21-olivia.md) | Cities and signs 5 | a city of filigree and peacocks that every word for it covers in soot | pochoir, seen through a sooty screen | flat_gouache |  |
 | 22 | [Sophronia](22-sophronia.md) | Thin cities 4 | the fairground is the permanent city, and it is left waiting while the banks and ministries go on tour | colour lithograph | woodblock |  |
 | 23 | [Eutropia](23-eutropia.md) | Trading cities 3 | a people who move house into identical cities whenever they grow tired, and stay the same | woodblock, one block reprinted | woodblock |  |
 | 24 | [Zemrude](24-zemrude.md) | Cities and eyes 2 | the city of the downcast gaze, with the bright upper city only remembered | two-part screenprint | - |  |
@@ -81,7 +84,7 @@ have no hand yet; the painter writes its own from the study folder.
 | 33 | [Pyrrha](33-pyrrha.md) | Cities and names 3 | the real city erasing the one you had imagined from its name | colour lithograph, dusty yellows | woodblock |  |
 | 34 | [Adelma](34-adelma.md) | Cities and the dead 2 | landing at dusk in a port where every face resembles someone dead | aquatint | intaglio, water |  |
 | 35 | [Eudoxia](35-eudoxia.md) | Cities and the sky 1 | a chaotic city whose true order is kept in a carpet, or the other way round | knotted pile carpet | - |  |
-| 36 | [Moriana](36-moriana.md) | Cities and eyes 5 | a dazzling city with a rusted back, two faces of one sheet that can never see each other | two-sided sheet | glass, flat_gouache | yes |
+| 36 | [Moriana](36-moriana.md) | Cities and eyes 5 | a dazzling city with a rusted back, two faces of one sheet that can never see each other | oil, the splendid front with rust crowding it | brush, glass |  |
 | 37 | [Clarice](37-clarice.md) | Cities and names 4 | the same fragments of splendour shuffled again and again, in hovels and then in museums | oil capriccio | brush, backlit_oil |  |
 | 38 | [Eusapia](38-eusapia.md) | Cities and the dead 3 | a cheerful city copying the underground copy of itself made by its dead | relief engraving after Posada | woodblock |  |
 | 39 | [Beersheba](39-beersheba.md) | Cities and the sky 2 | the real heaven of a miserly city is a planet of its cast-off rubbish, and only there is it free | tempera on gold ground | - |  |
@@ -110,17 +113,16 @@ was retired as well: no painter's pastel city read at thumbnail size, so Euphemi
 moved to screenprint, lithograph and woodblock.
 See [Media that suit code](../../method/media-that-suit-code.md).
 
-- **Intaglio** (copper, plate states): Zora (worn engraving), Valdrada (mezzotint), Adelma
-  (aquatint).
+- **Intaglio** (copper, plate states): Valdrada (mezzotint), Adelma (aquatint).
 - **Relief prints:** Diomira (colour woodblock), Isidora (chiaroscuro woodcut),
   Dorothea, Eutropia, Irene (woodblock), Olinda (wood engraving), Theodora (woodcut), Cecilia (reduction
   linocut), Ersilia (linocut), Eusapia (relief engraving), Zirma (block print on cloth), Zoe
-  (block print on paper).
+  (block print on paper), Zora (black-line woodcut).
 - **Stencil prints:** Maurilia, Olivia (pochoir), Trude, Zemrude, Euphemia (screenprint), Phyllis
   (risograph).
 - **Lithographs:** Sophronia, Aglaura, Pyrrha.
 - **Photographic prints:** Andria, Thekla (cyanotype).
-- **Oil:** Fedora, Hypatia, Baucis, Clarice, Leonia, Berenice.
+- **Oil:** Fedora, Hypatia, Baucis, Moriana, Clarice, Leonia, Berenice.
 - **Water media:** Despina, Armilla (watercolour); Octavia (ink wash); Zenobia (reed pen and
   wash); Esmeralda (drawing inks); Chloe (distemper); Beersheba (tempera on gold); Raissa
   (grisaille illumination); Perinthia (shell gold on indigo).
@@ -128,11 +130,11 @@ See [Media that suit code](../../method/media-that-suit-code.md).
 - **Line:** Zaira (measured pen drawing), Zobeide (gel pen), Marozia, Leandra (scratchboard).
 - **Craft media:** Anastasia (stone inlay), Eudoxia (carpet), Melania, Argia (cut paper),
   Laudomia (marbling).
-- **Invented media:** Isaura (wicking ink), Moriana (two-sided sheet), Berenice (aging oil).
+- **Invented media:** Isaura (wicking ink), Berenice (aging oil).
 
 ## A first batch, if wanted
 
 Six that test the most at once: **Baucis** (`backlit_oil` on a new subject), **Irene** (woodblock
 at a distance), **Valdrada** (mezzotint, and the no-mirroring rule under strain), **Isaura** and
-**Moriana** (two invented media), and **Leonia** (a palette written into the brief, as
+**Berenice** (two invented media), and **Leonia** (a palette written into the brief, as
 `scenes.md` advises).

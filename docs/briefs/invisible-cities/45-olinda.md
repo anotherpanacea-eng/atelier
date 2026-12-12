@@ -2,7 +2,7 @@
 
 - **Feeling in one line:** a city that grows from a pinpoint at its heart, pushing every older city outward in rings.
 - **Size:** 2048x2048 (square)
-- **Medium:** wood engraving on end grain, printed with the block's own growth rings faintly visible
+- **Medium:** wood engraving on end grain: fine white lines cut into black
 - **Hands to shelve:** `woodblock.md` (printing habits)
 - **Invented medium:** no
 - **Anchor:** "like tree trunks which each year add one more ring"
@@ -20,29 +20,31 @@ barely visible. Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- A city seen from above in concentric rings, outer rings oldest and largest in scale, inner rings
-  smaller and newer.
-- At the centre, a tiny dense city, and in its centre a point.
+Stand on the old outer wall of Olinda at dusk and look in toward its heart.
+
+- The wall you stand on and the old quarter below it, large in scale: roofs, chimneys, a racecourse.
+- Inside it another wall and another quarter, the same city smaller and newer, and inside that
+  another, stepping down like terraces into the distance.
+- At the heart, a city the size of a soup plate, and in its middle a point of new roofs.
 
 ## Leave out
 
-A literal magnifying glass. Labels or dates.
+A literal magnifying glass. Labels or dates. A plan seen from straight above.
 
 ## Medium and passes
 
-Wood engraving cuts with burins into the end grain of boxwood, so fine white lines on black. On
-end grain the growth rings of the block itself can show faintly in a print: concentric rings
-under concentric rings.
+Wood engraving cuts with burins into the end grain of boxwood: fine white lines on black, tighter
+and finer as the rings shrink toward the heart.
 
-1. `block`: end-grain block with its own growth rings and a check or two.
-2. `engrave` (repeatable): white lines cut, finer toward the centre.
-3. `ink`: rolled thin and even.
-4. `pull`: burnished by hand, light pressure variation showing the grain.
+1. `block`: solid black.
+2. `engrave` (repeatable): white lines cut, coarse near the viewer, finest at the heart.
+3. `pull`: rolled thin, burnished by hand, slight pressure variation.
 
 ## Study folder
 
-Thomas Bewick's vignettes, Gustave Doré's engravers, Escher's wood engravings, end-grain blocks.
+Thomas Bewick's vignettes, Gustave Doré's engravers, Escher's wood engravings, Lynd Ward's city views.
 
 ## Traps
 
-A geometric mandala. The rings are a city, irregular and lived in, cut by hand.
+A geometric mandala or a target. The rings are walls and quarters you can see over, irregular and
+lived in, and the viewer stands on one of them.

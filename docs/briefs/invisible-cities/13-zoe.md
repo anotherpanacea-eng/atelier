@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a city where every place is every function, and you can't find where it ends.
 - **Size:** 2400x1350 (wide)
-- **Medium:** hand block print in two inks: four small carved blocks stamped over and over
-- **Hands to shelve:** `woodblock.md` for how a relief edge behaves
+- **Medium:** hand block print in two inks, indigo and madder red, on off-white cotton paper
+- **Hands to shelve:** `woodblock.md` (relief edge, slight misregistration, paper as a value)
 - **Invented medium:** no
 - **Anchor:** "What line separates the inside from the outside"
 
@@ -18,30 +18,38 @@ the howl of wolves? Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- Many pyramid roofs, all of the same weight, none more important.
-- No centre and no edge: roofs thin out into dark that may be country.
-- A faint pale track wandering through, going nowhere in particular.
+Stand at eye level in one long street of Zoe at dusk.
+
+- The same small pyramid-roofed house repeated down both sides into the distance, every door open.
+- Through each doorway a different lit interior, and none of them belongs with its neighbour: a
+  forge's glow, steam from a bath, a table of ledgers and gold, an unmade bed, smoke from an
+  oracle's brazier, a carved chair like a throne.
+- The street running on past where you can see, with no gate and no last house.
 
 ## Leave out
 
-Wolves, people, any building that stands out.
+Signs, people, wolves, and any façade that differs from the others. Nothing outside a door says
+what is inside it.
 
 ## Medium and passes
 
-A block printer stamps a handful of carved blocks again and again; each impression varies in ink
-and pressure and lands a little crooked. Four blocks make every building in Zoe: one pyramid roof,
-one doorway, one window, one market awning. Since every place is every function, the same blocks
-make all of them.
+A block printer stamps a handful of carved blocks again and again, each impression a little
+crooked and uneven in ink. One block makes every house front, so the street repeats itself; the
+rooms behind the doors are each cut fresh.
 
 1. `ground`: off-white cotton paper, no tone.
-2. `roofs` (repeatable): the pyramid-roof block in dark indigo, all of the same weight, no centre.
-3. `marks` (repeatable): the other three blocks in madder red, scattered under the roofs.
-4. `fade`: impressions thinning out toward the edges, uneven, into empty paper that may be country.
+2. `fronts` (repeatable): the one house-front block in indigo, stamped down both sides of the
+   street, smaller as it recedes.
+3. `rooms`: each open doorway filled with its own small madder-red block: forge, bath, ledgers,
+   bed, brazier, throne.
+4. `street`: the road and sky left as paper, with a few indigo stamps for the far houses.
 
 ## Study folder
 
-Indian dabu and ajrakh block prints, Japanese katazome stencils, Zirma's round-one picture.
+Indian dabu and ajrakh block prints, Japanese katazome stencils, early printed town views.
 
 ## Traps
 
-Wallpaper. The stamping is irregular, and a pale track wanders through where no block landed.
+A field of identical icons seen from above, or wallpaper. The picture is a street you could walk
+down: the sameness is in the fronts, and the rooms behind them all differ. The doorways must read
+at thumbnail size.

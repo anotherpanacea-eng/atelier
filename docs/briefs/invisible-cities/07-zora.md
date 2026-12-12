@@ -1,10 +1,10 @@
 # 07. Zora (Cities and memory 4)
 
 - **Feeling in one line:** a city so perfectly memorised that it stopped being alive and faded away.
-- **Size:** 3200x1200 (frieze)
-- **Medium:** line engraving on copper, delivered as a late impression from a worn plate
-- **Hands to shelve:** `intaglio.md` (PR #48)
-- **Invented medium:** no (plate wear is a real printing fact)
+- **Size:** 2400x1350 (wide)
+- **Medium:** black-line woodcut with one pale tone block; the far end of the street left uncut
+- **Hands to shelve:** `woodblock.md` (relief edge, paper as a value)
+- **Invented medium:** no
 - **Anchor:** "The earth has forgotten her."
 
 ## The feeling
@@ -19,28 +19,33 @@ it has worn thin. Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- One long street front read left to right in strict order, a sequence of small buildings and
-  fixtures, evenly spaced like notes.
-- The right-hand end, toward the harbour, worn almost to bare paper.
+Stand at the head of Zora's one street and look down it toward the harbour.
+
+- Near you, cut sharp and dense: the barber's striped awning, the copper clock, the fountain with
+  nine jets.
+- Further on, in strict order and fewer lines: the astronomer's glass tower, the melon kiosk, the
+  statue of the hermit and the lion.
+- Toward the harbour the cutter stopped: a few key lines, then bare paper where the rest of the
+  street should be.
 
 ## Leave out
 
-People and the learned men's lists. No numbers or labels on the facades.
+People and the learned men's lists. No numbers or labels on the façades.
 
 ## Medium and passes
 
-An engraved plate wears with every pull: the shallowest lines go first, the deep ones last, and a
-late impression is grey and broken where an early one was black. Make the medium do the forgetting.
+A woodcut forgets by not being cut. The near street is fully carved, the middle has only its key
+lines, and the far end is paper the block never touched. Fade by leaving things out, never by greying.
 
-1. `engrave`: burin lines, swelling and tapering, cross-hatching for shade.
-2. `pull` (repeat N times): each pull wears the plate a little; nothing is kept but the wear.
-3. `final_pull`: the delivered impression, from the worn plate.
+1. `key_block`: black line, densest near, sparser down the street, absent at the end.
+2. `tone_block`: one pale grey-ochre tone under the near and middle street only.
+3. `print`: slight unevenness of ink, and the plank's grain showing in large black areas.
 
 ## Study folder
 
-Early and late impressions of the same engraved plate (old master reproductive engravings, view
-books), architectural elevation engravings.
+Incunabula and early printed town views, Félix Vallotton's woodcuts, Japanese street woodcuts.
 
 ## Traps
 
-A uniform fade reads as a gradient filter. Wear follows line depth and where the wiping hand pressed.
+A gradient fade or a grey filter. Every mark is solid black or bare paper; the forgetting is in
+how many marks there are. A frieze of evenly spaced icons: this is a street you stand in.
