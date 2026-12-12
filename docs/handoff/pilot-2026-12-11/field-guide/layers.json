@@ -5,22 +5,22 @@
   {
    "name": "cloth",
    "depth": 0,
-   "file": "layer-0-cloth.png"
+   "file": "layer-0.png"
   },
   {
    "name": "deboss-pattern",
    "depth": 1,
-   "file": "layer-1-deboss-pattern.png"
+   "file": "layer-1.png"
   },
   {
    "name": "foil-ornament",
    "depth": 2,
-   "file": "layer-2-foil-ornament.png"
+   "file": "layer-2.png"
   },
   {
    "name": "foil-type",
    "depth": 3,
-   "file": "layer-3-foil-type.png"
+   "file": "layer-3.png"
   }
  ]
 }

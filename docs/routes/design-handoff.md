@@ -32,8 +32,10 @@ at before a code painter starts.
    no visible difference when the prompt already named the layers.
 5. **Check.** `python -m atelier.handoff.layers check DIR result.jpg --out PREFIX` warps the result
    back onto the design with one perspective transform and reports the share of the front layer's
-   edges (usually the type) that land within 2 px of an edge in the result, beside a chance level
-   from the same edges shifted 6 px. It also writes an overlay with the design's type outline in
+   edges (usually the type) that land within 2 px of an edge in the result (edge agreement after
+   registration), beside the same edges shifted 6 px for comparison. It registers on what lies
+   behind the type when that holds; otherwise on the whole design, with a warning that a type layer
+   moved as a whole could then read as kept. It also writes an overlay with the design's type outline in
    red. Then look at detail crops at 2x: the number says where the type is, the crops say whether
    it is still the same type.
 
@@ -49,23 +51,14 @@ anyone can see which part was drawn and which was generated.
 Two designs, two arms each, Nano Banana 3 at 2K, 1,068 ElevenLabs credits. Files, prompts and
 measurements: [docs/handoff/pilot-2026-12-11](../handoff/pilot-2026-12-11/README.md).
 
-- **Layout and type survived.** After one perspective transform, 92 to 100% of the type's edges
-  sit within 2 px of an edge in the result (chance about 41%), including the three-quarter view of
+- **Layout and type survived.** After one perspective transform, 85 to 100% of the type's edges
+  sit within 2 px of an edge in the result (the 6 px shifted comparison gives 35 to 42%), including the three-quarter view of
   the book, where the model had to put the whole cover in perspective. At 2x the glyphs are the
   same faces with the same tracking; small type (24 px letterspaced capitals) held.
 - **Material and light are the model's real contribution**: paper fibre, cut edges, shadows
   between layers, cloth weave, deboss grooves and foil that catches light on some strokes.
-- **Where it drifted.** It "corrected" one deliberate detail: the design breaks the vane's shaft
-  around N and S, and both book runs drew the shaft through the letters. It added things the
+- **Where it drifted.** It added things the
   prompt did not ask for: a wooden frame in one shadow-box run, a navy mat in the other. The depth
   map did not visibly help either design.
 - **Risk to watch.** The finish tends toward clean product photography. That suits a mockup; for a
   picture the owner wants to love, name an imperfect light and a worn material in the prompt.
-
-## Generated images as inspiration for code painters (not built)
-
-The other direction, a generated image in front of a code painter, is still closed by the
-[reference-image route](reference-image.md): a generated image never enters a plate or a
-painter's folder. The pieces exist outside the repo (guide prompts for a gouache and a pastel
-guide from the 2026-12-09 hillside round). Opening it is an owner decision; until then this route
-only runs model to model in the other order.
