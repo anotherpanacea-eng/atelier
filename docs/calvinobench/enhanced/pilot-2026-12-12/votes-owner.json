@@ -1,0 +1,37 @@
+{
+ "judge": "joshua",
+ "kind": "human",
+ "votes": {
+  "w01": "A",
+  "w02": "A",
+  "w03": "tie",
+  "w04": "A",
+  "w05": "A",
+  "w06": "B",
+  "w07": "A",
+  "w08": "tie",
+  "w09": "B",
+  "w10": "A",
+  "w11": "B",
+  "w12": "B",
+  "w13": "B",
+  "w14": "B",
+  "w15": "A",
+  "w16": "B",
+  "w17": "A",
+  "w18": "A",
+  "w19": "B",
+  "w20": "A",
+  "w21": "A",
+  "w22": "B",
+  "w23": "A",
+  "w24": "B",
+  "w25": "A"
+ },
+ "notes": {
+  "w02": "Seems like a prompt failure",
+  "w03": "Needs a new prompt, this is boring",
+  "w08": "Both bad. Prompt failure",
+  "w16": "Prompt problem"
+ }
+}
