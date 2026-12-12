@@ -153,7 +153,21 @@ frontal city with shacks in front rather than a sheet seen through, so that cell
 the old view.
 
 Blind page: all six pairs within each city (12), picture only; pairs that change only the view or
-only the medium get their own boards. [Key](control/judging-page-key.json). Results to follow.
+only the medium get their own boards. [Key](control/judging-page-key.json),
+[owner's votes](control/votes-owner.json).
+
+**Owner's blind result (12 pairs, no ties): the two cities split.**
+
+| City | Change the view only | Change the medium only | Top picture |
+|---|---|---|---|
+| Zoe | new view won 2-0 | 1-1 (block print beat etching on the street; etching beat block print on the field) | new view, old medium: the street as a two-block print, 3-0 |
+| Moriana | old view won 2-0 | oil won 2-0 | old view, new medium: the frontal city in oil, 3-0 |
+
+So Zoe's gain came from the view (the street), and its best medium is the old block print.
+Moriana's came from the medium (oil); the stage seen from the wings lost to the frontal view in
+both media. Caveat on Moriana: its "old view" oil base drifted to a frontal city with shacks in
+front rather than a sheet seen through, so what won is that frontal-city view, which is close to
+neither brief. n = 1 judge, one picture per cell.
 
 ## First observations (unblinded, by the painter)
 
