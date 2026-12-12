@@ -112,6 +112,7 @@ each does to the surface, and which can repeat. A first set, from the hands alre
 | Woodblock (`woodblock`, relief-printing) | `carve` (the plan), then one pull per block in print order | transparent inks multiply over earlier pulls; registration |
 | Flat-brush gouache (`flat_gouache`) | `wash`, `block_in` (repeatable, far to near), `scumble`, `overpaint`, `details`, `accents` | colour and ridge height of the film; a dry scumble catches only on ridges, a loaded pull covers |
 | Oil pastel (`oil_pastel`) | `lay_in`, `hatch` (repeatable), `top`, then light lines (`strings`, `wires`) | tooth packed by earlier layers: a stroke over heavy pastel breaks into flecks and lets it show |
+| Pen and ink (`pen_ink`) | `outline`, `texture`, `twigs`, `deepen` | ink only adds; a line over dense ink barely shows, so deepening never erases the texture under it |
 | Backlit oil (`backlit_oil`) | `tone_ground`, `underpainting`, `block_in` (far to near, wet into wet), `dry`, `glaze`, `scumble`, `accents` | wetness and ridge height; a glaze needs a dry film and only tints, a dry scumble deposits most on ridges and turns cool over dark |
 | Intaglio (`intaglio`) | `etch`, `rebite`, `burnish`, then `pull` | bitten lines; burnish clears exactly its area |
 
