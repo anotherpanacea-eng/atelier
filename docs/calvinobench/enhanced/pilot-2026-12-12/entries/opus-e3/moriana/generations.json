@@ -1,0 +1,54 @@
+{
+ "class": "E3",
+ "layer_through": "backlight",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "generations": [
+  {
+   "tag": "moriana/E3/finish",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:18:27Z",
+   "seconds": 11.2,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "Finish this layout as a painting on a thin sheet of paper painted on both sides, seen flat from the front with light behind it, the sheet filling the frame. Front: pale luminous gouache, a splendid city of translucent alabaster arches, coral columns under serpentine-green pediments, glass villas like aquariums with faint silver fish-tailed shadows swimming inside. Through the paper, only where the fibres and the front paint are thin, the mirrored, blurred dark shapes of a rust city of corrugated shacks, sooty pipes and heaps of tins painted on the back. Paper fibre clouding visible. Not a double exposure. Keep the composition, the placement of every shape, the viewpoint and the palette of the attached code-made layout exactly; only turn it into a real, handmade picture in the named medium. No text, letters or numbers. Wide landscape format, full frame, no border, no hands, no room, no photo of the artwork.\n",
+   "inputs": [
+    {
+     "file": "moriana-layer.png",
+     "sha256": "cbceb478999d3da51aa870af22afa8b7abbf26b9c9aac23e524276f1fd37b6d9",
+     "kept_as": "gen/layer.png"
+    }
+   ],
+   "output": {
+    "file": "gen/finish.jpg",
+    "mime": "image/jpeg",
+    "sha256": "d9a6c9331ef43f7c2ed4ed361831f36eab73b99fa1284b0e35daa47cd312d1cb"
+   },
+   "usage": {
+    "promptTokenCount": 1315,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 3568,
+    "promptTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1120
+     },
+     {
+      "modality": "TEXT",
+      "tokenCount": 195
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 573,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

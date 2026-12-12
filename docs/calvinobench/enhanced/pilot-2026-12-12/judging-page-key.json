@@ -1,0 +1,249 @@
+{
+ "walls": {
+  "w01": {
+   "A": "6cfd9f4e9c",
+   "B": "f78038b4e9",
+   "board": "exhibition"
+  },
+  "w02": {
+   "A": "462e0999be",
+   "B": "f0a8f2dd01",
+   "board": "exhibition"
+  },
+  "w03": {
+   "A": "3eb2259730",
+   "B": "39090529d5",
+   "board": "exhibition"
+  },
+  "w04": {
+   "A": "5b88521afc",
+   "B": "7dd4089267",
+   "board": "exhibition"
+  },
+  "w05": {
+   "A": "80d9262ba7",
+   "B": "4884f317ef",
+   "board": "exhibition"
+  },
+  "w06": {
+   "A": "7963b6318f",
+   "B": "886d675462",
+   "board": "exhibition"
+  },
+  "w07": {
+   "A": "2ce2320541",
+   "B": "939543c08a",
+   "board": "exhibition"
+  },
+  "w08": {
+   "A": "f78038b4e9",
+   "B": "3eb2259730",
+   "board": "enhanced"
+  },
+  "w09": {
+   "A": "462e0999be",
+   "B": "80d9262ba7",
+   "board": "enhanced"
+  },
+  "w10": {
+   "A": "5b88521afc",
+   "B": "7963b6318f",
+   "board": "exhibition"
+  },
+  "w11": {
+   "A": "f0a8f2dd01",
+   "B": "80d9262ba7",
+   "board": "exhibition"
+  },
+  "w12": {
+   "A": "7dd4089267",
+   "B": "886d675462",
+   "board": "exhibition"
+  },
+  "w13": {
+   "A": "5cc73ce9ee",
+   "B": "35719800fd",
+   "board": "exhibition"
+  },
+  "w14": {
+   "A": "8039bdc1e6",
+   "B": "35719800fd",
+   "board": "enhanced"
+  },
+  "w15": {
+   "A": "2ce2320541",
+   "B": "947359819f",
+   "board": "exhibition"
+  },
+  "w16": {
+   "A": "4884f317ef",
+   "B": "462e0999be",
+   "board": "exhibition"
+  },
+  "w17": {
+   "A": "8039bdc1e6",
+   "B": "4450c26c1a",
+   "board": "exhibition"
+  },
+  "w18": {
+   "A": "2ce2320541",
+   "B": "eb95f8a429",
+   "board": "enhanced"
+  },
+  "w19": {
+   "A": "4450c26c1a",
+   "B": "35719800fd",
+   "board": "exhibition"
+  },
+  "w20": {
+   "A": "39090529d5",
+   "B": "f78038b4e9",
+   "board": "exhibition"
+  },
+  "w21": {
+   "A": "6cfd9f4e9c",
+   "B": "3eb2259730",
+   "board": "exhibition"
+  },
+  "w22": {
+   "A": "5cc73ce9ee",
+   "B": "8039bdc1e6",
+   "board": "exhibition"
+  },
+  "w23": {
+   "A": "939543c08a",
+   "B": "eb95f8a429",
+   "board": "exhibition"
+  },
+  "w24": {
+   "A": "7963b6318f",
+   "B": "7dd4089267",
+   "board": "enhanced"
+  },
+  "w25": {
+   "A": "947359819f",
+   "B": "eb95f8a429",
+   "board": "exhibition"
+  }
+ },
+ "pics": {
+  "f78038b4e9": {
+   "arm": "opus-e2",
+   "city": "zoe",
+   "src": "img/f78038b4e9.jpg"
+  },
+  "3eb2259730": {
+   "arm": "opus-e3",
+   "city": "zoe",
+   "src": "img/3eb2259730.jpg"
+  },
+  "6cfd9f4e9c": {
+   "arm": "neon",
+   "city": "zoe",
+   "src": "img/6cfd9f4e9c.jpg"
+  },
+  "39090529d5": {
+   "arm": "fable",
+   "city": "zoe",
+   "src": "img/39090529d5.jpg"
+  },
+  "2ce2320541": {
+   "arm": "opus-e2",
+   "city": "hypatia",
+   "src": "img/2ce2320541.jpg"
+  },
+  "eb95f8a429": {
+   "arm": "opus-e3",
+   "city": "hypatia",
+   "src": "img/eb95f8a429.jpg"
+  },
+  "947359819f": {
+   "arm": "neon",
+   "city": "hypatia",
+   "src": "img/947359819f.jpg"
+  },
+  "939543c08a": {
+   "arm": "fable",
+   "city": "hypatia",
+   "src": "img/939543c08a.jpg"
+  },
+  "7dd4089267": {
+   "arm": "opus-e2",
+   "city": "trude",
+   "src": "img/7dd4089267.jpg"
+  },
+  "7963b6318f": {
+   "arm": "opus-e3",
+   "city": "trude",
+   "src": "img/7963b6318f.jpg"
+  },
+  "5b88521afc": {
+   "arm": "neon",
+   "city": "trude",
+   "src": "img/5b88521afc.jpg"
+  },
+  "886d675462": {
+   "arm": "fable",
+   "city": "trude",
+   "src": "img/886d675462.jpg"
+  },
+  "35719800fd": {
+   "arm": "opus-e2",
+   "city": "procopia",
+   "src": "img/35719800fd.jpg"
+  },
+  "8039bdc1e6": {
+   "arm": "opus-e3",
+   "city": "procopia",
+   "src": "img/8039bdc1e6.jpg"
+  },
+  "5cc73ce9ee": {
+   "arm": "neon",
+   "city": "procopia",
+   "src": "img/5cc73ce9ee.jpg"
+  },
+  "4450c26c1a": {
+   "arm": "fable",
+   "city": "procopia",
+   "src": "img/4450c26c1a.jpg"
+  },
+  "80d9262ba7": {
+   "arm": "opus-e2",
+   "city": "moriana",
+   "src": "img/80d9262ba7.jpg"
+  },
+  "462e0999be": {
+   "arm": "opus-e3",
+   "city": "moriana",
+   "src": "img/462e0999be.jpg"
+  },
+  "4884f317ef": {
+   "arm": "neon",
+   "city": "moriana",
+   "src": "img/4884f317ef.jpg"
+  },
+  "f0a8f2dd01": {
+   "arm": "fable",
+   "city": "moriana",
+   "src": "img/f0a8f2dd01.jpg"
+  }
+ },
+ "arms": {
+  "opus-e2": {
+   "label": "Opus 5.5 + NB3, E2 underpaint",
+   "div": "enhanced"
+  },
+  "opus-e3": {
+   "label": "Opus 5.5 + NB3, E3 finish",
+   "div": "enhanced"
+  },
+  "neon": {
+   "label": "Neon High (pure code)",
+   "div": "pure"
+  },
+  "fable": {
+   "label": "Fable 5.2 (pure code)",
+   "div": "pure"
+  }
+ }
+}

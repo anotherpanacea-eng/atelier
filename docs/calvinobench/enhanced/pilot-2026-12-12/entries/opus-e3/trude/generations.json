@@ -1,0 +1,54 @@
+{
+ "class": "E3",
+ "layer_through": "screens",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "generations": [
+  {
+   "tag": "trude/E3/finish",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:18:04Z",
+   "seconds": 24.0,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "Finish this layout as a screenprint in five flat colours on off-white paper: one flat ink per screen, toothed stencil edges, visible mesh texture, slight misregistration between colours. A suburban street of small greenish and yellowish houses, all similar, a roundabout with a flowerbed, a low airport terminal and control tower at the end of the road. Industrial sameness, melancholy, not a vector illustration. No people. Keep the composition, the placement of every shape, the viewpoint and the palette of the attached code-made layout exactly; only turn it into a real, handmade picture in the named medium. No text, letters or numbers. Wide landscape format, full frame, no border, no hands, no room, no photo of the artwork.\n",
+   "inputs": [
+    {
+     "file": "trude-layer.png",
+     "sha256": "d08126016882ad960872c92ffcd693340beece4ecd2708b267ae22fe924e7bfe",
+     "kept_as": "gen/layer.png"
+    }
+   ],
+   "output": {
+    "file": "gen/finish.jpg",
+    "mime": "image/jpeg",
+    "sha256": "2a329ca44a72c84a980d4105f7d69717a93af3d6732e630bd98293eac373a212"
+   },
+   "usage": {
+    "promptTokenCount": 1275,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 5180,
+    "promptTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1120
+     },
+     {
+      "modality": "TEXT",
+      "tokenCount": 155
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 2225,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

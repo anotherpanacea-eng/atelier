@@ -1,0 +1,27 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "ground",
+   "seed": 966999640,
+   "params": {},
+   "digest": "ce3dc1c38130cd16"
+  },
+  {
+   "name": "street",
+   "seed": 1824542872,
+   "params": {},
+   "digest": "e85e5ebed26a7ef9"
+  },
+  {
+   "name": "finish",
+   "seed": 3212175611,
+   "params": {},
+   "digest": "5a7a2476e58a8019"
+  }
+ ]
+}

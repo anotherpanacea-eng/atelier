@@ -1,0 +1,44 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "round": "control",
+ "generations": [
+  {
+   "tag": "control/zoe-c-street-block/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T16:19:12Z",
+   "seconds": 13.5,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "A hand-pulled block print on off-white cotton paper, two inks only: dark indigo and madder red. Eye level in a long street at dusk: identical small houses with pyramid roofs repeat down both sides into the distance, every door open. Through each doorway a different interior, cut as simple flat shapes in madder red: a forge's fire, steam from a bath, a table of gold and ledgers, a bed, smoke from a brazier, a carved chair like a throne. The facades are exactly alike; nothing outside tells which is which. Each impression varies in ink density and pressure, with wood grain, carved edges and blotchy ink. No signs, no text, no people. Real printmaking texture, visibly handmade, not digital. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/base.jpg",
+    "mime": "image/jpeg",
+    "sha256": "66776a1405ec89d293b013c36ccb43f2b3b90c4ed38bc3bd637abad65b71e268"
+   },
+   "usage": {
+    "promptTokenCount": 163,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 3247,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 163
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 1404,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "generations": [
+  {
+   "tag": "trude/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:08:11Z",
+   "seconds": 14.6,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "A screenprint in five flat colours on off-white paper, with slight misregistration between colours, toothed stencil edges and visible mesh texture. A suburban street of small greenish and yellowish houses, all nearly the same, with pitched roofs; a roundabout with a round flowerbed in the foreground; the road leads to a low airport terminal and a control tower at the end. Flat colour shapes, no gradients, industrial sameness, a mid-century travel-poster restraint but melancholy, not cheerful. Absolutely no letters, numbers, signs or text anywhere. No people. Real printed ink on paper, not a vector illustration. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/base.jpg",
+    "mime": "image/jpeg",
+    "sha256": "544952883a2fc92d50268fd8d5c80a40f5a5d41f307bcfb5aa3114224b0cab8c"
+   },
+   "usage": {
+    "promptTokenCount": 131,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 3395,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 131
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 1584,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

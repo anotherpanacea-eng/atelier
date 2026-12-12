@@ -1,0 +1,65 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "paper",
+   "seed": 2863970235,
+   "params": {},
+   "digest": "3d31915200ae6d62"
+  },
+  {
+   "name": "light",
+   "seed": 1993103483,
+   "params": {
+    "tooth": 0.25,
+    "misreg": 4.0,
+    "opacity": 0.93
+   },
+   "digest": "50c94403de484d80"
+  },
+  {
+   "name": "pale",
+   "seed": 1704292476,
+   "params": {
+    "tooth": 0.25,
+    "misreg": 4.0,
+    "opacity": 0.93
+   },
+   "digest": "40874d91617525be"
+  },
+  {
+   "name": "middle",
+   "seed": 336992911,
+   "params": {
+    "tooth": 0.25,
+    "misreg": 4.0,
+    "opacity": 0.93
+   },
+   "digest": "ea1906d9810d89c5"
+  },
+  {
+   "name": "shadow",
+   "seed": 3738161724,
+   "params": {
+    "tooth": 0.25,
+    "misreg": 4.0,
+    "opacity": 0.93
+   },
+   "digest": "d1be9f7a0ffa44b5"
+  },
+  {
+   "name": "key",
+   "seed": 420720141,
+   "params": {
+    "tooth": 0.25,
+    "misreg": 4.0,
+    "opacity": 0.93
+   },
+   "digest": "01b429c68c53a772"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "wash",
+   "seed": 2495024833,
+   "params": {},
+   "digest": "14208b882ee1a9b7"
+  },
+  {
+   "name": "block_in",
+   "seed": 2591579909,
+   "params": {
+    "brush": 34
+   },
+   "digest": "5f1d80e14236f644"
+  },
+  {
+   "name": "overpaint",
+   "seed": 1472417277,
+   "params": {
+    "brush": 17
+   },
+   "digest": "5dfd5adb3091818a"
+  },
+  {
+   "name": "details",
+   "seed": 391718501,
+   "params": {
+    "brush": 12
+   },
+   "digest": "4d0c7d096f82542f"
+  },
+  {
+   "name": "frame",
+   "seed": 4008501569,
+   "params": {},
+   "digest": "4d0c7d096f82542f"
+  }
+ ]
+}

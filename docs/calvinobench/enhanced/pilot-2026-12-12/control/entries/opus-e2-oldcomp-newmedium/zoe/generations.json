@@ -1,0 +1,44 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "round": "control",
+ "generations": [
+  {
+   "tag": "control/zoe-c-field-etching/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T16:19:33Z",
+   "seconds": 21.2,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "An etching with aquatint, warm sepia ink on cream paper, plate mark visible, fine hatched and cross-hatched lines with grainy aquatint tone. A city seen from slightly above, made of hundreds of identical small houses with pyramid roofs, all the same size and weight, none more important, no centre; each with a doorway and a window. The roofs thin out irregularly toward the edges into empty paper. A faint pale track wanders through the city, going nowhere in particular. No people, no animals, no building that stands out, no text or letters. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/base.jpg",
+    "mime": "image/jpeg",
+    "sha256": "dfbbd4b44b86804318b113014ad57f9549b7a6b934b36df32bd053550bd0b71d"
+   },
+   "usage": {
+    "promptTokenCount": 123,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 3864,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 123
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 2061,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

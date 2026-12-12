@@ -1,0 +1,48 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "imprimatura",
+   "seed": 2723098809,
+   "params": {},
+   "digest": "4335a3a15790c0a4"
+  },
+  {
+   "name": "block_in",
+   "seed": 2591579909,
+   "params": {
+    "size": 30,
+    "jewel": 1.15
+   },
+   "digest": "4a360749f9b665a8"
+  },
+  {
+   "name": "model",
+   "seed": 444082166,
+   "params": {
+    "jewel": 1.15
+   },
+   "digest": "074c428f589e4c8d"
+  },
+  {
+   "name": "scumble",
+   "seed": 2681883854,
+   "params": {
+    "strength": 0.45
+   },
+   "digest": "cddbd8c8f515e149"
+  },
+  {
+   "name": "impasto",
+   "seed": 2898866004,
+   "params": {
+    "count": 1400
+   },
+   "digest": "425cc7cf3497e89f"
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "generations": [
+  {
+   "tag": "procopia/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:08:36Z",
+   "seconds": 24.8,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "An opaque gouache painting made with a flat brush: square-ended strokes, unshaded flat shapes, matte paint, visible bristle marks. The view through an inn-room window with a curtain edge: a ditch, a small bridge, a low wall, a medlar tree, a field of corn, a yellow hump of a hill, one white cloud and a small trapezoid of blue sky. The view is half buried in people seen only from behind and far off: round crowns of heads, hats, shoulders and backs in flat pulls of colour, a few hands on shoulders, crowding the wall and the hill like a field of stones. Calm and polite, not creepy, not cute. No faces at all, everyone faces away. No text. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/unused-base-1.jpg",
+    "mime": "image/jpeg",
+    "sha256": "d76d8520b6c61ed30ab467b0fc1df636fcd17d0be06da07989cf5e175edf4065",
+    "missing": "overwritten on disk by a duplicate call; only its hash survives"
+   },
+   "usage": {
+    "promptTokenCount": 159,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 4567,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 159
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 2728,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": false,
+   "note": "made and not used (a duplicate call from a relaunched batch, or a first try replaced)"
+  },
+  {
+   "tag": "procopia/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:08:42Z",
+   "seconds": 23.4,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "An opaque gouache painting made with a flat brush: square-ended strokes, unshaded flat shapes, matte paint, visible bristle marks. The view through an inn-room window with a curtain edge: a ditch, a small bridge, a low wall, a medlar tree, a field of corn, a yellow hump of a hill, one white cloud and a small trapezoid of blue sky. The view is half buried in people seen only from behind and far off: round crowns of heads, hats, shoulders and backs in flat pulls of colour, a few hands on shoulders, crowding the wall and the hill like a field of stones. Calm and polite, not creepy, not cute. No faces at all, everyone faces away. No text. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/base.jpg",
+    "mime": "image/jpeg",
+    "sha256": "780f7b0ac3e7a88f5dc53cfceac9e646db65ccd08edb90643ae5f24f98bb2b4a"
+   },
+   "usage": {
+    "promptTokenCount": 159,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 4271,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 159
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 2432,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

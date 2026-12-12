@@ -1,0 +1,37 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "paper",
+   "seed": 2863970235,
+   "params": {},
+   "digest": "270fc6a4af110aa6"
+  },
+  {
+   "name": "madder",
+   "seed": 1481272499,
+   "params": {
+    "tooth": 0.3,
+    "misreg": 5.0,
+    "opacity": 0.9,
+    "grain": 0.0
+   },
+   "digest": "3a3dc5188d998420"
+  },
+  {
+   "name": "indigo",
+   "seed": 3549081313,
+   "params": {
+    "tooth": 0.3,
+    "misreg": 5.0,
+    "opacity": 0.93,
+    "grain": 1.57
+   },
+   "digest": "040c77f520340429"
+  }
+ ]
+}

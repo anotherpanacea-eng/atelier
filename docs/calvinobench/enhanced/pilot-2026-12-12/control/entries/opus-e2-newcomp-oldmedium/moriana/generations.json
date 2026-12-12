@@ -1,0 +1,44 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "round": "control",
+ "generations": [
+  {
+   "tag": "control/moriana-c-flat-gouache/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T16:19:45Z",
+   "seconds": 11.6,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "A painting in pale, thin gouache on thin handmade paper, paper fibre and brush marks visible, paint thin in places so the paper shows. A tall theatre backdrop standing on a dark stage, seen obliquely from the wings so its thin edge runs down the middle of the picture. On the left, the painted audience side catches warm footlights: a splendid city of translucent alabaster gates, coral columns, glass villas like aquariums with silver fish-shapes inside. On the right, its back faces us under a bare work light: raw timber battens, nailed planks, rusting corrugated sheet, sacking, sooty pipes, a rope tied off to a cleat. Pale, luminous palette even in the dark parts. No people, no text. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/base.jpg",
+    "mime": "image/jpeg",
+    "sha256": "05f1cab1d79a88c1aa8f3544b5d7c2f0c94f1852843fb0ed93ee4935b19014fd"
+   },
+   "usage": {
+    "promptTokenCount": 156,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 2910,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 156
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 1074,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}
