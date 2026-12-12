@@ -1,0 +1,38 @@
+{
+ "small-hours-nb3-design": {
+  "ok": true,
+  "registration": "whole_design",
+  "matches": 235,
+  "inliers": 175,
+  "front_edges_within_2px": 0.999,
+  "shifted_6px": 0.409,
+  "warning": "too little behind the front layer registered; registered on the whole design, so a front layer moved as a whole can read as kept"
+ },
+ "small-hours-nb3-design-depth": {
+  "ok": true,
+  "registration": "whole_design",
+  "matches": 244,
+  "inliers": 184,
+  "front_edges_within_2px": 1.0,
+  "shifted_6px": 0.421,
+  "warning": "too little behind the front layer registered; registered on the whole design, so a front layer moved as a whole can read as kept"
+ },
+ "field-guide-nb3-design": {
+  "ok": true,
+  "registration": "whole_design",
+  "matches": 120,
+  "inliers": 61,
+  "front_edges_within_2px": 0.845,
+  "shifted_6px": 0.349,
+  "warning": "too little behind the front layer registered; registered on the whole design, so a front layer moved as a whole can read as kept"
+ },
+ "field-guide-nb3-design-map": {
+  "ok": true,
+  "registration": "whole_design",
+  "matches": 130,
+  "inliers": 64,
+  "front_edges_within_2px": 0.887,
+  "shifted_6px": 0.345,
+  "warning": "too little behind the front layer registered; registered on the whole design, so a front layer moved as a whole can read as kept"
+ }
+}

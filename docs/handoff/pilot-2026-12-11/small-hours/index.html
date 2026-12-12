@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Small Hours</title>
+<style>
+@font-face{font-family:"FrauncesD";src:url(../../fonts/fraunces-display.woff2)}
+@font-face{font-family:"FrauncesI";src:url(../../fonts/fraunces-italic.woff2);font-style:italic}
+@font-face{font-family:"Grot";src:url(../../fonts/grotesk.woff2)}
+html,body{margin:0;padding:0;background:transparent}
+#page{position:relative;width:1200px;height:1600px;overflow:hidden}
+.layer{position:absolute;inset:0}
+.layer svg{position:absolute;inset:0}
+/* type layer */
+.title{position:absolute;left:110px;top:120px;font-family:FrauncesD;font-weight:600;font-size:210px;line-height:.86;letter-spacing:-6px;color:#1d2a44}
+.sub{position:absolute;left:118px;top:520px;font-family:FrauncesI;font-style:italic;font-size:52px;color:#1d2a44}
+.meta{position:absolute;left:118px;bottom:118px;right:118px;display:flex;justify-content:space-between;font-family:Grot;font-size:30px;letter-spacing:4px;text-transform:uppercase;color:#f3e6c8}
+.rule{position:absolute;left:118px;right:118px;bottom:180px;height:3px;background:#f3e6c8}
+</style></head>
+<body><div id="page">
+<section class="layer" data-layer="paper" data-depth="0">
+  <svg width="1200" height="1600"><rect width="1200" height="1600" fill="#efe3c6"/>
+  <rect x="60" y="60" width="1080" height="1480" fill="none" stroke="#1d2a44" stroke-width="4"/></svg>
+</section>
+<section class="layer" data-layer="moon" data-depth="1">
+  <svg width="1200" height="1600"><circle cx="800" cy="860" r="250" fill="#e7a83a"/>
+  <circle cx="800" cy="860" r="250" fill="none" stroke="#c9862a" stroke-width="2"/></svg>
+</section>
+<section class="layer" data-layer="far-hills" data-depth="2">
+  <svg width="1200" height="1600"><path d="M60 1080 C 220 980, 360 1010, 470 1060 S 720 950, 860 1010 S 1060 1050, 1140 990 L1140 1540 L60 1540 Z" fill="#7d8aa6"/></svg>
+</section>
+<section class="layer" data-layer="near-roofs" data-depth="3">
+  <svg width="1200" height="1600">
+  <path d="M60 1540 L60 1230 L150 1160 L240 1230 L240 1190 L330 1190 L330 1120 L380 1080 L430 1120 L430 1210 L560 1210 L620 1150 L680 1210 L680 1170 L800 1170 L800 1250 L880 1180 L960 1250 L960 1140 L1010 1140 L1010 1100 L1040 1100 L1040 1140 L1140 1140 L1140 1540 Z" fill="#1d2a44"/>
+  <g fill="#f2c45a"><rect x="135" y="1260" width="30" height="44"/><rect x="360" y="1150" width="22" height="34"/><rect x="600" y="1250" width="40" height="40"/><rect x="865" y="1280" width="30" height="46"/><rect x="1060" y="1190" width="26" height="40"/><rect x="1000" y="1300" width="26" height="40"/><rect x="270" y="1240" width="22" height="34"/></g>
+  </svg>
+</section>
+<section class="layer" data-layer="type" data-depth="4">
+  <div class="title">Small<br>Hours</div>
+  <div class="sub">music for clocks, tides &amp; lamps</div>
+  <div class="rule"></div>
+  <div class="meta"><span>Friday 14 February</span><span>9 pm</span><span>The Glass House</span></div>
+</section>
+</div></body></html>
