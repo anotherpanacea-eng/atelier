@@ -109,10 +109,23 @@ project's shared files as `calvino-enhanced-20261212/opus-enhanced-r2-entries.ta
 
 [round2-vs-round1.jpg](round-2/round2-vs-round1.jpg) puts both rounds side by side. Round two is
 on a picture-only blind page (18 pairs: round two against itself, against round one and against
-the pure Neon and Fable pictures); [key](round-2/judging-page-key.json). Results to follow.
+the pure Neon and Fable pictures); [key](round-2/judging-page-key.json),
+[owner's votes](round-2/votes-owner.json).
+
+**Owner's blind result: round two won 17 of 18 pairs, no ties.**
+
+| Pairing | Result |
+|---|---|
+| Round two vs pure code (Neon, Fable) | 8-0 |
+| Round two vs round one | 7-1 (the one loss: Moriana round-two E3 lost to round-one E2) |
+| Round-two E2 vs round-two E3 | E2 2-0 (with round one, E2 beats E3 in 6 of 6 decided pairs) |
+
+Round-two E2 won all five of its pairs in both cities. The owner's read: his preference was
+"pretty strongly for the new media." Medium and composition still changed together here, so the
+control above is what would separate them.
 
 **Medium or composition?** Both changed at once, so this round can't separate them. The
-painter's guess: most of the gain is the composition. Round one's Zoe was a field of icons and
+painter's guess before judging: most of the gain is the composition. Round one's Zoe was a field of icons and
 Moriana a diagram of a sheet; round two gives each a place to stand (a street at eye level, a
 stage seen from the wings) with near and far, one light and small specifics, which is what lesson
 4 ("a view, not a diagram") asked for. The media were picked to suit those views. A cheap control
