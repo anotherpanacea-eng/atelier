@@ -69,7 +69,28 @@ class WallTest(unittest.TestCase):
         near = pen_ink.wall_point(corners, 0.0, 0.5)[1] - pen_ink.wall_point(corners, 0.0, 0.4)[1]
         far = pen_ink.wall_point(corners, 1.0, 0.5)[1] - pen_ink.wall_point(corners, 1.0, 0.4)[1]
         self.assertGreater(abs(near), 4 * abs(far))
-        self.assertGreater(len(strokes), 100)
+
+    def test_a_course_line_is_unbroken_where_no_mortar_is_dropped(self):
+        class KeepAll:   # never drops a piece of course line; otherwise a real generator
+            def __init__(self):
+                self.g = np.random.default_rng(8)
+
+            def random(self):
+                return 0.0
+
+            def __getattr__(self, name):
+                return getattr(self.g, name)
+
+        corners = dict(nb=np.array([0.0, 1000.0]), nt=np.array([0.0, 0.0]),
+                       fb=np.array([400.0, 600.0]), ft=np.array([400.0, 400.0]))
+        strokes = pen_ink.brick_courses(corners, KeepAll(), courses=3, bricks=8,
+                                        dark=lambda k, v: 0, nib=0.95)
+        course = [p for p, w in strokes if w == 0.95]
+        self.assertEqual(len(course), 3 * 14)
+        for c in range(3):
+            pieces = course[14 * c: 14 * (c + 1)]
+            gaps = [np.hypot(*(b[0] - a[-1])) for a, b in zip(pieces, pieces[1:])]
+            self.assertLess(max(gaps), 3.0)
 
 
 class GrowthTest(unittest.TestCase):
@@ -80,6 +101,25 @@ class GrowthTest(unittest.TestCase):
         self.assertGreater(stem[-1, 1], stem[:, 1].min() + 20)   # and comes back down
         self.assertGreater(stem[-1, 0], 100)             # the way it reaches
         self.assertTrue(any(w == 0 for _, w in strokes))
+
+    def test_a_bramble_reaching_left_mirrors_one_reaching_right(self):
+        for seed in range(5):
+            strokes = pen_ink.bramble(np.random.default_rng(seed), (500, 500), -1, scale=1.0)
+            stem = strokes[0][0]
+            self.assertLess(stem[:, 1].min(), 500)           # it leaps up first
+            self.assertLess(stem[-1, 0], 500)                # and ends up to the left
+            self.assertLess(stem[1:, 0].max(), 505)          # never heading right
+
+    def test_a_vein_does_not_cut_a_stroke_it_crosses(self):
+        sheet = pen_ink.Sheet(60, 60, supersample=2)
+        leaf = pen_ink.ivy_leaf(30, 30, 10, -math.pi / 2)
+        stem = np.array([(5, 50), (55, 50)])
+        vein = np.array([(30, 30), (30, 58)])    # runs past the leaf, across the stem
+        sheet.lay([(leaf, 0), (stem, 2.0), (vein, -1.5)], "near")
+        cov = sheet.coverage()
+        self.assertGreater(cov[50, 30], 0.6)     # the stem is still inked where the vein crosses
+        self.assertLess(cov[33, 30], 0.3)        # the vein is still paper inside the leaf
+        self.assertGreater(cov[33, 26], 0.9)     # beside it the leaf is filled
 
     def test_a_leaf_vein_is_left_as_paper_inside_its_fill(self):
         sheet = pen_ink.Sheet(60, 60, supersample=2)

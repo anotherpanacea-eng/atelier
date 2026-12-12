@@ -87,13 +87,15 @@ class Sheet:
         shapes filled in the same call (a leaf's vein)."""
         layer = Image.new("L", self.ink.size, 0)
         d = ImageDraw.Draw(layer)
+        fill = Image.new("L", self.ink.size, 0)   # filled shapes; veins cut only these
+        df = ImageDraw.Draw(fill)
         veins = []
         for pts, w in strokes:
             pts = np.asarray(pts, float) * self.s
             if len(pts) < 2:
                 continue
             if w == 0:
-                d.polygon([tuple(p) for p in pts], fill=255)
+                df.polygon([tuple(p) for p in pts], fill=255)
             elif w < 0:
                 veins.append((pts, -w))
             else:
@@ -101,9 +103,10 @@ class Sheet:
                 d.line([tuple(p) for p in pts], fill=255, width=width,
                        joint="curve" if width > 3 else None)
         for pts, w in veins:
-            d.line([tuple(p) for p in pts], fill=0, width=max(1, int(round(w * self.s))))
+            df.line([tuple(p) for p in pts], fill=0, width=max(1, int(round(w * self.s))))
         clip = np.asarray(self.reserve[group], np.uint8) > 127
-        lay = np.where(clip, 0, np.asarray(layer, np.uint8))
+        both = np.maximum(np.asarray(layer, np.uint8), np.asarray(fill, np.uint8))
+        lay = np.where(clip, 0, both)
         self.ink = Image.fromarray(np.maximum(np.asarray(self.ink, np.uint8), lay))
 
     def coverage(self):
@@ -273,7 +276,7 @@ def shadow_crossing(limb, rng, per_px=0.55, nib=0.8, light=LIGHT):
         j = int(np.clip(np.searchsorted(run, s) - 1, 0, len(run) - 2))
         f = (s - run[j]) / max(1e-6, run[j + 1] - run[j])
         c = limb.pts[j] * (1 - f) + limb.pts[j + 1] * f
-        wj = limb.wid[j]
+        wj = limb.wid[j] * (1 - f) + limb.wid[j + 1] * f
         u0 = -1.0 + rng.uniform(0, 0.1)
         u1 = rng.uniform(-0.75, -0.05) if rng.random() < 0.8 else rng.uniform(-0.1, 0.35)
         a0 = c + n[j] * u0 * wj / 2
@@ -329,9 +332,11 @@ def brick_courses(corners, rng, courses=70, bricks=42, dark=None, nib=0.95):
     for c in range(courses):
         v = c / courses
         pts = np.array([wall_point(corners, k, v) for k in np.linspace(0, 1, 120)])
-        for pc in np.array_split(pts, 14):
+        for idx in np.array_split(np.arange(len(pts)), 14):
+            # Each piece runs on to the next piece's first point, so only a dropped piece
+            # leaves a gap where mortar has gone.
             if rng.random() < 0.93:
-                strokes.append((wobble(pc, 0.5, rng), nib))
+                strokes.append((wobble(pts[idx[0]: idx[-1] + 2], 0.5, rng), nib))
         step = 1 / bricks
         k = (step / 2) * (c % 2)
         while k < 1:
@@ -360,7 +365,7 @@ def bramble(rng, root, reach, scale=1.0):
     droop = rng.uniform(0.018, 0.035) / max(0.4, scale)
     for _ in range(int(rng.uniform(140, 360) * scale / step)):
         a += reach * droop + rng.normal(0, 0.03)
-        a = min(a, math.pi / 2 + 0.3) if reach > 0 else max(a, math.pi / 2 - 0.3)
+        a = min(a, math.pi / 2 + 0.3) if reach > 0 else max(a, -3 * math.pi / 2 - 0.3)
         pts.append(pts[-1] + step * np.array([math.cos(a), math.sin(a)]))
     pts = np.array(pts)
     strokes.append((wobble(pts, 0.6, rng), 1.4 * max(0.6, scale)))

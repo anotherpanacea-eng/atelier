@@ -7,7 +7,7 @@ lanes, and any scene whose subject is a tangle that still has to read as one pla
 marks; don't copy code.
 
 The lesson comes from a pen-and-ink drawing by **Sarah Woolfenden** of a sunken lane under
-arching bare trees, shared by the owner in December 2026. Her drawing is not in this repo; it
+arching bare trees. Her drawing is not in this repo; it
 was studied for how the hand moves, and nothing here traces or copies it.
 
 ## The idea in one line
@@ -57,7 +57,7 @@ far twigs. The one bright place (the lane's end) is bright because everything ro
 - **A wooded lane never runs straight.** Old lanes follow the ground and the old field edges, so
   they bend, dip and turn out of sight. Let the lane swing round a bend so its far end is hidden
   or half hidden by a bank. A straight wedge to a vanishing point reads as a road plan, not a
-  lane (the owner's first note on the study plate).
+  lane.
 - **The lane is pulls across it.** Nearly flat lines across the lane, close in the bands of shadow
   the trees throw, open or absent where light lies, getting longer and wider apart toward the
   viewer. A few small flat hooks for stones.
@@ -125,7 +125,7 @@ seed draws a different thicket behind the same trees.
 - **Grass on the wall.** A grass region drawn as a rectangle ran up the wall faces. Clip ground
   marks to the ground they belong to.
 - **A lane that runs straight.** Wooded lanes bend; a straight wedge to the vanishing point read
-  as a road plan (the owner's first note).
+  as a road plan.
 - **Too much paper.** The first plate left two thirds of the sheet near white and read as a
   sketch. The thicket behind, the banks and the lane all need their own density.
 
