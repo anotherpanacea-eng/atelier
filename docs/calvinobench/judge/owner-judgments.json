@@ -1,0 +1,1883 @@
+{
+ "about": "The owner's blind same-city judgments, for calibrating the automatic judge. split is fixed by city (sha1 parity) so a city is never in both halves. Letters are the order the owner saw.",
+ "items": [
+  {
+   "id": "r1-adelma",
+   "city": "adelma",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/adelma.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/adelma.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-aglaura",
+   "city": "aglaura",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/aglaura.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/aglaura.jpg"
+    }
+   },
+   "owner": "tie"
+  },
+  {
+   "id": "r1-anastasia",
+   "city": "anastasia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/anastasia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/anastasia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-andria",
+   "city": "andria",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/andria.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/andria.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-argia",
+   "city": "argia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/argia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/argia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-armilla",
+   "city": "armilla",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/armilla.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/armilla.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-baucis",
+   "city": "baucis",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/baucis.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/baucis.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-beersheba",
+   "city": "beersheba",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/beersheba.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/beersheba.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-berenice",
+   "city": "berenice",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/berenice.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/berenice.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-cecilia",
+   "city": "cecilia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/cecilia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/cecilia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-chloe",
+   "city": "chloe",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/chloe.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/chloe.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-clarice",
+   "city": "clarice",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/clarice.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/clarice.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-despina",
+   "city": "despina",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/despina.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/despina.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-diomira",
+   "city": "diomira",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/diomira.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/diomira.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-dorothea",
+   "city": "dorothea",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/dorothea.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/dorothea.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-ersilia",
+   "city": "ersilia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/ersilia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/ersilia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-esmeralda",
+   "city": "esmeralda",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/esmeralda.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/esmeralda.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-eudoxia",
+   "city": "eudoxia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/eudoxia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/eudoxia.jpg"
+    }
+   },
+   "owner": "tie"
+  },
+  {
+   "id": "r1-euphemia",
+   "city": "euphemia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/euphemia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/euphemia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-eusapia",
+   "city": "eusapia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/eusapia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/eusapia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-eutropia",
+   "city": "eutropia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/eutropia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/eutropia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-fedora",
+   "city": "fedora",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/fedora.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/fedora.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-hypatia",
+   "city": "hypatia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/hypatia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/hypatia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-irene",
+   "city": "irene",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "opus",
+     "path": "docs/calvinobench/round-1/entries/opus/irene.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/irene.jpg"
+    },
+    "C": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/irene.jpg"
+    }
+   },
+   "owner": "C"
+  },
+  {
+   "id": "r1-isaura",
+   "city": "isaura",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/isaura.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/isaura.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-isidora",
+   "city": "isidora",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/isidora.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/isidora.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-laudomia",
+   "city": "laudomia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/laudomia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/laudomia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-leandra",
+   "city": "leandra",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/leandra.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/leandra.jpg"
+    }
+   },
+   "owner": "tie"
+  },
+  {
+   "id": "r1-leonia",
+   "city": "leonia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/leonia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/leonia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-marozia",
+   "city": "marozia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/marozia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/marozia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-maurilia",
+   "city": "maurilia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/maurilia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/maurilia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-melania",
+   "city": "melania",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/melania.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/melania.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-moriana",
+   "city": "moriana",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "opus",
+     "path": "docs/calvinobench/round-1/entries/opus/moriana.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/moriana.jpg"
+    },
+    "C": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/moriana.jpg"
+    }
+   },
+   "owner": "C"
+  },
+  {
+   "id": "r1-octavia",
+   "city": "octavia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/octavia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/octavia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-olinda",
+   "city": "olinda",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/olinda.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/olinda.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-olivia",
+   "city": "olivia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/olivia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/olivia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-penthesilea",
+   "city": "penthesilea",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/penthesilea.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/penthesilea.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-perinthia",
+   "city": "perinthia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/perinthia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/perinthia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-phyllis",
+   "city": "phyllis",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/phyllis.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/phyllis.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-procopia",
+   "city": "procopia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/procopia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/procopia.jpg"
+    }
+   },
+   "owner": "tie"
+  },
+  {
+   "id": "r1-pyrrha",
+   "city": "pyrrha",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/pyrrha.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/pyrrha.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-raissa",
+   "city": "raissa",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/raissa.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/raissa.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-sophronia",
+   "city": "sophronia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/sophronia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/sophronia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-tamara",
+   "city": "tamara",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/tamara.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/tamara.jpg"
+    }
+   },
+   "owner": "tie"
+  },
+  {
+   "id": "r1-thekla",
+   "city": "thekla",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/thekla.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/thekla.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-theodora",
+   "city": "theodora",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/theodora.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/theodora.jpg"
+    }
+   },
+   "owner": "tie"
+  },
+  {
+   "id": "r1-trude",
+   "city": "trude",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/trude.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/trude.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-valdrada",
+   "city": "valdrada",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "opus",
+     "path": "docs/calvinobench/round-1/entries/opus/valdrada.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/valdrada.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-zaira",
+   "city": "zaira",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zaira.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zaira.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-zemrude",
+   "city": "zemrude",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zemrude.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zemrude.jpg"
+    }
+   },
+   "owner": "tie"
+  },
+  {
+   "id": "r1-zenobia",
+   "city": "zenobia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zenobia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zenobia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-zirma",
+   "city": "zirma",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zirma.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zirma.jpg"
+    }
+   },
+   "owner": "tie"
+  },
+  {
+   "id": "r1-zobeide",
+   "city": "zobeide",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zobeide.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zobeide.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "r1-zoe",
+   "city": "zoe",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zoe.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zoe.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "r1-zora",
+   "city": "zora",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zora.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zora.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-euphemia",
+   "city": "euphemia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/euphemia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/euphemia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-olivia",
+   "city": "olivia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/olivia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/olivia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-raissa",
+   "city": "raissa",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/raissa.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/raissa-v2.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-theodora",
+   "city": "theodora",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/theodora.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/theodora.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-ersilia",
+   "city": "ersilia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/ersilia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/ersilia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-phyllis",
+   "city": "phyllis",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/phyllis.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/phyllis.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-anastasia",
+   "city": "anastasia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/anastasia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/anastasia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-zemrude",
+   "city": "zemrude",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zemrude.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zemrude.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-moriana",
+   "city": "moriana",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/moriana.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/moriana.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-zoe",
+   "city": "zoe",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zoe.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zoe.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-berenice",
+   "city": "berenice",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/berenice.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/berenice.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-andria",
+   "city": "andria",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/andria.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/andria.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-hypatia",
+   "city": "hypatia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/hypatia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/hypatia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-perinthia",
+   "city": "perinthia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/perinthia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/perinthia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-clarice",
+   "city": "clarice",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/clarice.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/clarice.jpg"
+    }
+   },
+   "owner": "tie"
+  },
+  {
+   "id": "neon-isaura",
+   "city": "isaura",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/isaura.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/isaura.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-baucis",
+   "city": "baucis",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/baucis.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/baucis.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-olinda",
+   "city": "olinda",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/olinda.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/olinda.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-thekla",
+   "city": "thekla",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/thekla.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/thekla.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-diomira",
+   "city": "diomira",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/diomira.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/diomira.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-tamara",
+   "city": "tamara",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/tamara.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/tamara.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-maurilia",
+   "city": "maurilia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/maurilia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/maurilia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-adelma",
+   "city": "adelma",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/adelma.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/adelma.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-melania",
+   "city": "melania",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/melania.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/melania.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-eutropia",
+   "city": "eutropia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/eutropia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/eutropia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-aglaura",
+   "city": "aglaura",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/aglaura.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/aglaura.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-zaira",
+   "city": "zaira",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zaira.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zaira.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-valdrada",
+   "city": "valdrada",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/valdrada.jpg"
+    },
+    "B": {
+     "painter": "opus",
+     "path": "docs/calvinobench/round-1/entries/opus/valdrada.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-irene",
+   "city": "irene",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/irene.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/irene.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-beersheba",
+   "city": "beersheba",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/beersheba.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/beersheba.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-octavia",
+   "city": "octavia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/octavia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/octavia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-esmeralda",
+   "city": "esmeralda",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/esmeralda.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/esmeralda.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-dorothea",
+   "city": "dorothea",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/dorothea.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/dorothea.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-zobeide",
+   "city": "zobeide",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zobeide.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zobeide.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-pyrrha",
+   "city": "pyrrha",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/pyrrha.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/pyrrha.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-zirma",
+   "city": "zirma",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zirma.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zirma.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-eudoxia",
+   "city": "eudoxia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/eudoxia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/eudoxia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-armilla",
+   "city": "armilla",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/armilla.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/armilla.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-chloe",
+   "city": "chloe",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/chloe.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/chloe.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-argia",
+   "city": "argia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/argia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/argia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-zora",
+   "city": "zora",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zora.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zora.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-leandra",
+   "city": "leandra",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/leandra.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/leandra.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-cecilia",
+   "city": "cecilia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/cecilia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/cecilia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-leonia",
+   "city": "leonia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/leonia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/leonia-v2.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-despina",
+   "city": "despina",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/despina.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/despina-v2.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-sophronia",
+   "city": "sophronia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/sophronia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/sophronia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-laudomia",
+   "city": "laudomia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/laudomia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/laudomia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-fedora",
+   "city": "fedora",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/fedora.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/fedora.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-trude",
+   "city": "trude",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/trude.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/trude.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-isidora",
+   "city": "isidora",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/isidora.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/isidora.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-eusapia",
+   "city": "eusapia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/eusapia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/eusapia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-zenobia",
+   "city": "zenobia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zenobia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zenobia.jpg"
+    }
+   },
+   "owner": "B"
+  },
+  {
+   "id": "neon-marozia",
+   "city": "marozia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/marozia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/marozia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-procopia",
+   "city": "procopia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/procopia-v2.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/procopia.jpg"
+    }
+   },
+   "owner": "A"
+  },
+  {
+   "id": "neon-penthesilea",
+   "city": "penthesilea",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/penthesilea.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/penthesilea.jpg"
+    }
+   },
+   "owner": "B"
+  }
+ ]
+}
