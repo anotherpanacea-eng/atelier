@@ -1,0 +1,44 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "round": 2,
+ "generations": [
+  {
+   "tag": "zoe2/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T16:05:57Z",
+   "seconds": 13.9,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "An etching with aquatint, warm sepia ink on cream paper, plate mark visible, fine hatched and cross-hatched lines with grainy aquatint tone. Eye level in a long street at dusk: identical small houses with pyramid roofs repeat down both sides into the distance, every door open. Through each doorway a different lit interior: a forge glowing, steam from a bath, a table of gold and ledgers, an unmade bed, smoke from an oracle's brazier, a carved chair like a throne. The facades are exactly alike; nothing outside tells which is which. No signs, no text, no people. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/base.jpg",
+    "mime": "image/jpeg",
+    "sha256": "65db62273c542d9c913f4709b213b16058ee2b365eb09f1243e5efb4b471ce4f"
+   },
+   "usage": {
+    "promptTokenCount": 135,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 3276,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 135
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 1461,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

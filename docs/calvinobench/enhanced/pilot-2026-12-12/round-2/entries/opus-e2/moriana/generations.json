@@ -1,0 +1,44 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "round": 2,
+ "generations": [
+  {
+   "tag": "moriana2/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T16:06:21Z",
+   "seconds": 24.7,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "An oil painting of a tall theatre backdrop standing on a dark stage, seen obliquely from the wings so its thin edge runs down the middle of the picture. On the left, the painted audience side catches warm footlights: a splendid city of translucent alabaster gates, coral columns, glass villas like aquariums with silver fish-shapes inside. On the right, its back faces us under a bare work light: raw timber battens, nailed planks, rusting corrugated sheet, sacking, sooty pipes, a rope tied off to a cleat. Visible brushwork. No people, no text. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/base.jpg",
+    "mime": "image/jpeg",
+    "sha256": "bfb751e13082ed26c424f2995858aedda23aabb85269ebbed51d2aad5add3cd3"
+   },
+   "usage": {
+    "promptTokenCount": 125,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 4405,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 125
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 2600,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "ground",
+   "seed": 966999640,
+   "params": {},
+   "digest": "fba46a8c36bcd6e3"
+  },
+  {
+   "name": "first_bite",
+   "seed": 2073286552,
+   "params": {
+    "angle": 18,
+    "spacing": 7.0
+   },
+   "digest": "da338c18867e036d"
+  },
+  {
+   "name": "second_bite",
+   "seed": 956056304,
+   "params": {
+    "angle": -52,
+    "spacing": 6.5
+   },
+   "digest": "016ff8efc5952da9"
+  },
+  {
+   "name": "third_bite",
+   "seed": 3170373979,
+   "params": {
+    "angle": 80,
+    "spacing": 5.5
+   },
+   "digest": "291c19ff37adad94"
+  },
+  {
+   "name": "aquatint",
+   "seed": 1964102277,
+   "params": {
+    "depth": 0.55
+   },
+   "digest": "064b11bd7791ca49"
+  },
+  {
+   "name": "wipe",
+   "seed": 3068356810,
+   "params": {
+    "plate_tone": 0.08,
+    "warm": 0.8
+   },
+   "digest": "aa4943ae2ee1c983"
+  }
+ ]
+}

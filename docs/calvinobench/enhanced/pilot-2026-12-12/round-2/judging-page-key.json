@@ -1,0 +1,182 @@
+{
+ "walls": {
+  "w01": {
+   "A": "85fc95a74e",
+   "B": "924ca3598e",
+   "board": "enhanced"
+  },
+  "w02": {
+   "A": "8c96035093",
+   "B": "fa9033adfa",
+   "board": "exhibition"
+  },
+  "w03": {
+   "A": "4c4bbabaf3",
+   "B": "0f4e20c04e",
+   "board": "enhanced"
+  },
+  "w04": {
+   "A": "4c4bbabaf3",
+   "B": "387ae61ffb",
+   "board": "enhanced"
+  },
+  "w05": {
+   "A": "fa9033adfa",
+   "B": "1c69bed23c",
+   "board": "exhibition"
+  },
+  "w06": {
+   "A": "271f9e38e8",
+   "B": "3592dfa09f",
+   "board": "exhibition"
+  },
+  "w07": {
+   "A": "3592dfa09f",
+   "B": "b3cd3a1cbd",
+   "board": "exhibition"
+  },
+  "w08": {
+   "A": "85fc95a74e",
+   "B": "2e0a567be9",
+   "board": "enhanced"
+  },
+  "w09": {
+   "A": "4c4bbabaf3",
+   "B": "fa9033adfa",
+   "board": "enhanced"
+  },
+  "w10": {
+   "A": "271f9e38e8",
+   "B": "85fc95a74e",
+   "board": "exhibition"
+  },
+  "w11": {
+   "A": "4c4bbabaf3",
+   "B": "1c69bed23c",
+   "board": "exhibition"
+  },
+  "w12": {
+   "A": "3592dfa09f",
+   "B": "2e0a567be9",
+   "board": "enhanced"
+  },
+  "w13": {
+   "A": "3592dfa09f",
+   "B": "924ca3598e",
+   "board": "enhanced"
+  },
+  "w14": {
+   "A": "fa9033adfa",
+   "B": "387ae61ffb",
+   "board": "enhanced"
+  },
+  "w15": {
+   "A": "0f4e20c04e",
+   "B": "fa9033adfa",
+   "board": "enhanced"
+  },
+  "w16": {
+   "A": "b3cd3a1cbd",
+   "B": "85fc95a74e",
+   "board": "exhibition"
+  },
+  "w17": {
+   "A": "3592dfa09f",
+   "B": "85fc95a74e",
+   "board": "enhanced"
+  },
+  "w18": {
+   "A": "8c96035093",
+   "B": "4c4bbabaf3",
+   "board": "exhibition"
+  }
+ },
+ "pics": {
+  "fa9033adfa": {
+   "arm": "r2-e2",
+   "city": "zoe",
+   "src": "img/fa9033adfa.jpg"
+  },
+  "4c4bbabaf3": {
+   "arm": "r2-e3",
+   "city": "zoe",
+   "src": "img/4c4bbabaf3.jpg"
+  },
+  "0f4e20c04e": {
+   "arm": "r1-e2",
+   "city": "zoe",
+   "src": "img/0f4e20c04e.jpg"
+  },
+  "387ae61ffb": {
+   "arm": "r1-e3",
+   "city": "zoe",
+   "src": "img/387ae61ffb.jpg"
+  },
+  "1c69bed23c": {
+   "arm": "neon",
+   "city": "zoe",
+   "src": "img/1c69bed23c.jpg"
+  },
+  "8c96035093": {
+   "arm": "fable",
+   "city": "zoe",
+   "src": "img/8c96035093.jpg"
+  },
+  "3592dfa09f": {
+   "arm": "r2-e2",
+   "city": "moriana",
+   "src": "img/3592dfa09f.jpg"
+  },
+  "85fc95a74e": {
+   "arm": "r2-e3",
+   "city": "moriana",
+   "src": "img/85fc95a74e.jpg"
+  },
+  "2e0a567be9": {
+   "arm": "r1-e2",
+   "city": "moriana",
+   "src": "img/2e0a567be9.jpg"
+  },
+  "924ca3598e": {
+   "arm": "r1-e3",
+   "city": "moriana",
+   "src": "img/924ca3598e.jpg"
+  },
+  "b3cd3a1cbd": {
+   "arm": "neon",
+   "city": "moriana",
+   "src": "img/b3cd3a1cbd.jpg"
+  },
+  "271f9e38e8": {
+   "arm": "fable",
+   "city": "moriana",
+   "src": "img/271f9e38e8.jpg"
+  }
+ },
+ "arms": {
+  "r2-e2": {
+   "label": "Round 2: Opus + NB3, E2 underpaint",
+   "div": "enhanced"
+  },
+  "r2-e3": {
+   "label": "Round 2: Opus + NB3, E3 finish",
+   "div": "enhanced"
+  },
+  "r1-e2": {
+   "label": "Round 1: Opus + NB3, E2 underpaint",
+   "div": "enhanced"
+  },
+  "r1-e3": {
+   "label": "Round 1: Opus + NB3, E3 finish",
+   "div": "enhanced"
+  },
+  "neon": {
+   "label": "Neon High (pure code)",
+   "div": "pure"
+  },
+  "fable": {
+   "label": "Fable 5.2 (pure code)",
+   "div": "pure"
+  }
+ }
+}

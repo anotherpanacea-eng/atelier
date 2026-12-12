@@ -87,6 +87,38 @@ sacking, sooty pipes, a rope tied off to a cleat. Visible brushwork. No people, 
 
 These go to the briefs' owner before round two; no new generations until the owner says so.
 
+## Round two: the rewritten Zoe and Moriana
+
+The owner approved the rewrites and asked for both classes again. Four generator calls, each
+launched once: two bases for E2 and two finishes for E3 (prompts in
+[round-2/prompts](round-2/prompts/)). All four entries pass `enhanced check`. Code, logs, ledgers
+and 1600-pixel JPEGs are in [round-2/entries](round-2/entries/); the full files are in the
+project's shared files as `calvino-enhanced-20261212/opus-enhanced-r2-entries.tar.gz`.
+
+- **Zoe E2**: the code re-etches the generated street: three bites of parallel hatching at
+  different angles, density from the base's tone, then an aquatint grain and a warm wipe that
+  only reaches the lit doorways.
+- **Zoe E3**: the code lays out a one-point street of identical pyramid-roofed fronts with
+  coloured open doors; the generator finished it as a toned etching and filled each door with a
+  different room.
+- **Moriana E2**: an oil repaint over a generated backstage view: umber imprimatura, a block-in
+  on a jittered grid, finer strokes where the base has detail, a dark scumble over the wings and
+  warm impasto on the lights.
+- **Moriana E3**: the code lays the front face (arches, coral columns) on the left and the back
+  (battens, rust sheet, sacking, rope, work light) on the right; the generator finished it in oil.
+
+[round2-vs-round1.jpg](round-2/round2-vs-round1.jpg) puts both rounds side by side. Round two is
+on a picture-only blind page (18 pairs: round two against itself, against round one and against
+the pure Neon and Fable pictures); [key](round-2/judging-page-key.json). Results to follow.
+
+**Medium or composition?** Both changed at once, so this round can't separate them. The
+painter's guess: most of the gain is the composition. Round one's Zoe was a field of icons and
+Moriana a diagram of a sheet; round two gives each a place to stand (a street at eye level, a
+stage seen from the wings) with near and far, one light and small specifics, which is what lesson
+4 ("a view, not a diagram") asked for. The media were picked to suit those views. A cheap control
+would be one city in the new composition with the old medium (Zoe street as a block print) and
+the old composition in the new medium (Zoe roof field as an etching): four calls.
+
 
 ## First observations (unblinded, by the painter)
 

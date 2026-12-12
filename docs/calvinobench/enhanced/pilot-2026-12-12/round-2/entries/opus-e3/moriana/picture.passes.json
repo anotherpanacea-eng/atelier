@@ -1,0 +1,33 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "stage",
+   "seed": 3158385393,
+   "params": {},
+   "digest": "2a7b1d518412e4d8"
+  },
+  {
+   "name": "front",
+   "seed": 2397284324,
+   "params": {},
+   "digest": "c12b31463b954adf"
+  },
+  {
+   "name": "back",
+   "seed": 1089264486,
+   "params": {},
+   "digest": "8036ea057c49b992"
+  },
+  {
+   "name": "finish",
+   "seed": 3212175611,
+   "params": {},
+   "digest": "aaac830373178858"
+  }
+ ]
+}
