@@ -63,10 +63,14 @@ def stage(item: dict, folder: Path) -> list[str]:
     return names
 
 
-def prompt(item: dict, names: list[str]) -> str:
+def judging_text(path: Path) -> str:
+    """The part of a rubric the judge sees: everything before its Calibration section."""
+    return path.read_text(encoding="utf-8").split("## Calibration")[0]
+
+
+def prompt(item: dict, names: list[str], rubric_path: Path = JUDGE / "RUBRIC.md") -> str:
     feel, medium = brief(item["city"])
-    rubric = (JUDGE / "RUBRIC.md").read_text(encoding="utf-8")
-    rubric = rubric.split("## Calibration")[0]
+    rubric = judging_text(rubric_path)
     pics = "\n".join(f"Picture {n.split('.')[0]}: {n}" for n in names)
     return (f"{rubric}\n\n## This city\n\nFeeling: {feel}\nMedium: {medium}\n\n"
             f"Open each picture in this folder with your Read tool and look at it at full size:\n"
@@ -97,7 +101,7 @@ def run(args):
         letters = sorted(item["pictures"])
         with tempfile.TemporaryDirectory(prefix="calvino-judge-") as tmp:
             names = stage(item, Path(tmp))
-            cmd = ["claude", "-p", prompt(item, names), "--model", args.model,
+            cmd = ["claude", "-p", prompt(item, names, Path(args.rubric)), "--model", args.model,
                    "--allowedTools", "Read(./**)", "--output-format", "json"]
             res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
                                  timeout=900, cwd=tmp)
@@ -151,6 +155,150 @@ def score(args):
                   f"{r['ties']} owner ties skipped)")
 
 
+RULES_START, RULES_END = "## What wins", "## Scores"
+MAX_RULE_WORDS = 700
+
+
+def split_rubric(text: str) -> tuple[str, str, str]:
+    """(head, rules, tail): the rule-writer may rewrite only the rules (What wins ... Ties)."""
+    head, rest = text.split(RULES_START, 1)
+    rules, tail = rest.split(RULES_END, 1)
+    return head, RULES_START + rules, RULES_END + tail
+
+
+def banned_words() -> set[str]:
+    """City and painter names: a rule that names one is fitting a case, not stating a taste."""
+    names = {p.stem.split("-", 1)[1] for p in BRIEFS.glob("[0-9][0-9]-*.md")}
+    return names | {"fable", "sol", "opus", "neon", "sonnet", "gemini", "gpt", "claude"}
+
+
+def rules_ok(rules: str) -> str | None:
+    words = re.findall(r"[a-z]+", rules.lower())
+    hit = sorted(set(words) & banned_words())
+    if hit:
+        return f"names a city or painter: {', '.join(hit)}"
+    if len(words) > MAX_RULE_WORDS:
+        return f"{len(words)} words, over {MAX_RULE_WORDS}"
+    if not rules.startswith(RULES_START):
+        return "does not start with the What wins section"
+    return None
+
+
+def tune_result(version_dir: Path, items: list[dict]) -> tuple[int, int, list[dict]]:
+    """(agree, decided, misses) for the rubric whose answers are in version_dir."""
+    agree = decided = 0
+    misses = []
+    for item in items:
+        f = version_dir / f"{item['id']}.json"
+        if item["owner"] == "tie" or not f.exists():
+            continue
+        a = json.loads(f.read_text())
+        decided += 1
+        if a["pick"] == item["owner"]:
+            agree += 1
+        else:
+            misses.append({**item, "judge": a})
+    return agree, decided, misses
+
+
+def public_notes() -> dict[str, str]:
+    """Owner notes that are already public (the Neon round's vote file), keyed by item id."""
+    path = ROOT / "docs/calvinobench/round-1/votes-owner-neon.json"
+    pairs = json.loads(path.read_text())["pairs"]
+    return {f"neon-{p['city']}": p["note"] for p in pairs if p.get("note")}
+
+
+def write_rules(rubric_path: Path, misses: list[dict], agree: int, decided: int,
+                model: str) -> str:
+    """Ask the rule-writer for revised rules, shown only tune misses (pictures, his pick, notes)."""
+    head, rules, tail = split_rubric(rubric_path.read_text(encoding="utf-8").split("## Calibration")[0])
+    notes = public_notes()
+    with tempfile.TemporaryDirectory(prefix="calvino-rules-") as tmp:
+        lines = []
+        for n, m in enumerate(misses, 1):
+            feel, medium = brief(m["city"])
+            pics = []
+            for L, p in sorted(m["pictures"].items()):
+                src = ROOT / p["path"]
+                name = f"case{n:02d}-{L}{src.suffix}"
+                shutil.copyfile(src, Path(tmp) / name)
+                pics.append(name)
+            lines.append(f"### Case {n}\nFeeling: {feel}\nMedium: {medium}\n"
+                         f"Pictures: {', '.join(pics)}\nThe owner picked: {m['owner']}\n"
+                         f"The judge picked: {m['judge']['pick']} ({m['judge'].get('why', '')})"
+                         + (f"\nThe owner's note: {notes[m['id']]}" if m["id"] in notes else ""))
+        text = (
+            "You write the rules a picture judge follows. The goal: rules under which the judge's "
+            "picks coincide with the owner's, so the judge is principled but open to his taste.\n\n"
+            f"With the current rules the judge agreed with the owner on {agree} of {decided} "
+            "decided cases. Below are the cases it got wrong. Open every picture with your Read "
+            "tool and look at it, then work out what the owner saw that the rules missed.\n\n"
+            "Rewrite the rules. They must state general taste, never a case: name no city, no "
+            "painter, no model, and no single picture. Keep them short (under "
+            f"{MAX_RULE_WORDS} words), ordered by weight, and keep a Ties section. Change only "
+            "what the misses argue for; a rule that fixes one case and breaks three is worse.\n\n"
+            f"## Current rules\n\n{rules}\n\n## Cases the judge got wrong\n\n"
+            + "\n\n".join(lines)
+            + "\n\nAnswer with the new rules only, as Markdown starting with \"## What wins\".")
+        cmd = ["claude", "-p", text, "--model", model, "--allowedTools", "Read(./**)",
+               "--output-format", "json"]
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                             timeout=1800, cwd=tmp)
+    out_json = json.loads(res.stdout or "{}")
+    if res.returncode != 0 or out_json.get("is_error"):
+        sys.exit(f"rule-writer failed, stopping ({(out_json.get('result') or res.stderr).strip()[:200]})")
+    reply = out_json["result"].strip()
+    reply = reply[reply.find(RULES_START):] if RULES_START in reply else reply
+    reply = re.sub(r"\n```\s*$", "", reply).strip() + "\n\n"
+    return head + reply + tail
+
+
+def fit(args):
+    """Fit the rules to the owner's tune decisions, then freeze the best for one holdout run.
+
+    v0 is RUBRIC.md. Each round: the judge answers every tune decision under vK; the rule-writer
+    sees only vK's tune misses and writes vK+1. The version with the best tune agreement (the
+    earlier one on a tie) is copied to OUT/frozen.md. Holdout answers never reach the writer.
+    """
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    items = [i for i in json.loads((JUDGE / "owner-judgments.json").read_text())["items"]
+             if i["split"] == "tune" and usable(i)]
+    v0 = out / "rubric-v0.md"
+    if not v0.exists():
+        shutil.copyfile(JUDGE / "RUBRIC.md", v0)
+    results = []
+    for k in range(args.rounds + 1):
+        rubric = out / f"rubric-v{k}.md"
+        vdir = out / f"v{k}"
+        run(argparse.Namespace(split="tune", model=args.model, out=str(vdir), rubric=str(rubric)))
+        agree, decided, misses = tune_result(vdir, items)
+        results.append((k, agree, decided))
+        print(f"v{k}: tune agreed on {agree} of {decided}")
+        if k == args.rounds or not misses:
+            break
+        nxt = out / f"rubric-v{k + 1}.md"
+        if not nxt.exists():
+            for attempt in range(2):
+                text = write_rules(rubric, misses, agree, decided, args.writer_model or args.model)
+                problem = rules_ok(split_rubric(text.split("## Calibration")[0])[1])
+                if problem is None:
+                    break
+                print(f"v{k + 1} rejected: {problem}", file=sys.stderr)
+            else:
+                sys.exit(f"rule-writer gave unusable rules twice ({problem}); stopping")
+            nxt.write_text(text, encoding="utf-8")
+    best = max(results, key=lambda r: (r[1] / max(r[2], 1), -r[0]))
+    shutil.copyfile(out / f"rubric-v{best[0]}.md", out / "frozen.md")
+    (out / "fit.json").write_text(json.dumps(
+        {"model": args.model, "writer": args.writer_model or args.model,
+         "rounds": [{"version": k, "agree": a, "decided": d} for k, a, d in results],
+         "frozen": f"v{best[0]}"}, indent=1))
+    print(f"frozen: v{best[0]} ({best[1]} of {best[2]} on tune). Now run the holdout once:\n"
+          f"  python tools/calvino_judge.py run --split holdout --rubric {out / 'frozen.md'} "
+          f"--out {out / 'holdout'}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -158,11 +306,17 @@ def main(argv=None):
     r.add_argument("--split", default="holdout", choices=["tune", "holdout", "all"])
     r.add_argument("--model", default="claude-sonnet-5-5")
     r.add_argument("--out", required=True)
+    r.add_argument("--rubric", default=str(JUDGE / "RUBRIC.md"))
+    f = sub.add_parser("fit")
+    f.add_argument("--out", required=True)
+    f.add_argument("--rounds", type=int, default=2)
+    f.add_argument("--model", default="claude-sonnet-5-5")
+    f.add_argument("--writer-model", default=None, help="defaults to the judge model")
     s = sub.add_parser("score")
     s.add_argument("out")
     s.add_argument("--split", default="all", choices=["tune", "holdout", "all"])
     a = ap.parse_args(argv)
-    run(a) if a.cmd == "run" else score(a)
+    {"run": run, "fit": fit, "score": score}[a.cmd](a)
 
 
 if __name__ == "__main__":
