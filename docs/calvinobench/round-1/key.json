@@ -1,0 +1,224 @@
+{
+ "adelma": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "aglaura": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "anastasia": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "andria": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "argia": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "armilla": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "baucis": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "beersheba": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "berenice": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "cecilia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "chloe": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "clarice": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "despina": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "diomira": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "dorothea": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "ersilia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "esmeralda": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "eudoxia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "euphemia": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "eusapia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "eutropia": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "fedora": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "hypatia": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "irene": {
+  "A": "opus",
+  "B": "sol",
+  "C": "fable"
+ },
+ "isaura": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "isidora": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "laudomia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "leandra": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "leonia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "marozia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "maurilia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "melania": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "moriana": {
+  "A": "opus",
+  "B": "sol",
+  "C": "fable"
+ },
+ "octavia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "olinda": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "olivia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "penthesilea": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "perinthia": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "phyllis": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "procopia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "pyrrha": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "raissa": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "sophronia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "tamara": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "thekla": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "theodora": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "trude": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "valdrada": {
+  "A": "opus",
+  "B": "sol"
+ },
+ "zaira": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "zemrude": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "zenobia": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "zirma": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "zobeide": {
+  "A": "fable",
+  "B": "sol"
+ },
+ "zoe": {
+  "A": "sol",
+  "B": "fable"
+ },
+ "zora": {
+  "A": "fable",
+  "B": "sol"
+ }
+}
