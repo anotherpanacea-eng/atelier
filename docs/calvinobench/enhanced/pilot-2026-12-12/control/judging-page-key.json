@@ -1,0 +1,124 @@
+{
+ "walls": {
+  "w01": {
+   "A": "2667c86b74",
+   "B": "f9874e72bd",
+   "board": "both"
+  },
+  "w02": {
+   "A": "8d29e7866b",
+   "B": "c95ffc5bbd",
+   "board": "composition"
+  },
+  "w03": {
+   "A": "8aacf4842a",
+   "B": "2667c86b74",
+   "board": "medium"
+  },
+  "w04": {
+   "A": "f9874e72bd",
+   "B": "8aacf4842a",
+   "board": "composition"
+  },
+  "w05": {
+   "A": "c2fb66cbab",
+   "B": "8d29e7866b",
+   "board": "medium"
+  },
+  "w06": {
+   "A": "69861f4e27",
+   "B": "c2fb66cbab",
+   "board": "composition"
+  },
+  "w07": {
+   "A": "8aacf4842a",
+   "B": "c9f231d350",
+   "board": "both"
+  },
+  "w08": {
+   "A": "f9874e72bd",
+   "B": "c9f231d350",
+   "board": "medium"
+  },
+  "w09": {
+   "A": "8d29e7866b",
+   "B": "69861f4e27",
+   "board": "both"
+  },
+  "w10": {
+   "A": "c95ffc5bbd",
+   "B": "69861f4e27",
+   "board": "medium"
+  },
+  "w11": {
+   "A": "c2fb66cbab",
+   "B": "c95ffc5bbd",
+   "board": "both"
+  },
+  "w12": {
+   "A": "c9f231d350",
+   "B": "2667c86b74",
+   "board": "composition"
+  }
+ },
+ "pics": {
+  "f9874e72bd": {
+   "arm": "old-old",
+   "city": "zoe",
+   "src": "img/f9874e72bd.jpg"
+  },
+  "2667c86b74": {
+   "arm": "new-new",
+   "city": "zoe",
+   "src": "img/2667c86b74.jpg"
+  },
+  "8aacf4842a": {
+   "arm": "new-old",
+   "city": "zoe",
+   "src": "img/8aacf4842a.jpg"
+  },
+  "c9f231d350": {
+   "arm": "old-new",
+   "city": "zoe",
+   "src": "img/c9f231d350.jpg"
+  },
+  "8d29e7866b": {
+   "arm": "old-old",
+   "city": "moriana",
+   "src": "img/8d29e7866b.jpg"
+  },
+  "69861f4e27": {
+   "arm": "new-new",
+   "city": "moriana",
+   "src": "img/69861f4e27.jpg"
+  },
+  "c95ffc5bbd": {
+   "arm": "new-old",
+   "city": "moriana",
+   "src": "img/c95ffc5bbd.jpg"
+  },
+  "c2fb66cbab": {
+   "arm": "old-new",
+   "city": "moriana",
+   "src": "img/c2fb66cbab.jpg"
+  }
+ },
+ "arms": {
+  "old-old": {
+   "label": "Old view, old medium (round 1)",
+   "div": "enhanced"
+  },
+  "new-new": {
+   "label": "New view, new medium (round 2)",
+   "div": "enhanced"
+  },
+  "new-old": {
+   "label": "New view, old medium (control)",
+   "div": "enhanced"
+  },
+  "old-new": {
+   "label": "Old view, new medium (control)",
+   "div": "enhanced"
+  }
+ }
+}

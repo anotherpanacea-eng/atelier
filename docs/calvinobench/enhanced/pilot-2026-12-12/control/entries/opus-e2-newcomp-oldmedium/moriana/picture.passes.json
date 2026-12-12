@@ -1,0 +1,39 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "paper",
+   "seed": 2863970235,
+   "params": {},
+   "digest": "cbabfa1dce276800"
+  },
+  {
+   "name": "washes",
+   "seed": 350372686,
+   "params": {
+    "lift": 0.14
+   },
+   "digest": "d9649f0e16cabee9"
+  },
+  {
+   "name": "thin",
+   "seed": 2379745519,
+   "params": {
+    "amount": 0.35
+   },
+   "digest": "305f9cea754c881c"
+  },
+  {
+   "name": "lights",
+   "seed": 183267859,
+   "params": {
+    "count": 900
+   },
+   "digest": "3ae1f113f945a1f5"
+  }
+ ]
+}

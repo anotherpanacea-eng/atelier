@@ -1,0 +1,44 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "round": "control",
+ "generations": [
+  {
+   "tag": "control/moriana-c-sheet-oil/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T16:20:07Z",
+   "seconds": 22.1,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "An oil painting with visible brushwork, seen flat and frontal, filling the frame edge to edge. A splendid city: translucent alabaster gates, coral-pink columns under pediments inlaid with green serpentine, villas all of glass like aquariums with faint silvery fish-tailed shadows swimming inside. Showing through the city as if the canvas were thin and lit from behind, mirrored, blurred and dark: a rust city of corrugated sheet metal, sacking, nailed planks, sooty pipes and heaps of tins. Not a double exposure photograph; one painted surface. No people, no text, no frame, no room. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/base.jpg",
+    "mime": "image/jpeg",
+    "sha256": "bc6f8c7d7fdc99158f8907172b0527bef509c2d2fee83b26ce259a6ebbcb9a11"
+   },
+   "usage": {
+    "promptTokenCount": 128,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 3483,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 128
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 1675,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

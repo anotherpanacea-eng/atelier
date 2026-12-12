@@ -133,6 +133,28 @@ would be one city in the new composition with the old medium (Zoe street as a bl
 the old composition in the new medium (Zoe roof field as an etching): four calls.
 
 
+## Control: medium or view?
+
+Round two changed the view and the medium together. The owner approved a four-call control
+that swaps them: each city's new view in its old medium, and its old view in its new medium.
+All four are E2 (the class that won both rounds), all pass `enhanced check`; entries in
+[control/entries](control/entries/), prompts in [control/prompts](control/prompts/), and
+[control-2x2.jpg](control/control-2x2.jpg) shows each city's four cells.
+
+| City | Old view, old medium | New view, old medium | Old view, new medium | New view, new medium |
+|---|---|---|---|---|
+| Zoe | round 1: roof field, block print | street, two-block print | roof field, etching | round 2: street, etching |
+| Moriana | round 1: sheet, pale gouache | stage from the wings, pale gouache | city with rust behind, oil | round 2: stage from the wings, oil |
+
+Code for the new cells: a two-block print renderer (indigo and madder blocks cut from the base),
+the round-two etching renderer with a tone stretch for this plate, a flat gouache renderer, and
+the round-two oil renderer unchanged. One caveat: the "old view" Moriana base came back as a
+frontal city with shacks in front rather than a sheet seen through, so that cell is only roughly
+the old view.
+
+Blind page: all six pairs within each city (12), picture only; pairs that change only the view or
+only the medium get their own boards. [Key](control/judging-page-key.json). Results to follow.
+
 ## First observations (unblinded, by the painter)
 
 - **Each class inherits a different half of the picture.** E2 keeps the generator's composition
