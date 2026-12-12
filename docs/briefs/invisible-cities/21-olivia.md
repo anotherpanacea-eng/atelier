@@ -2,7 +2,7 @@
 
 - **Feeling in one line:** a city of filigree and peacocks that every word for it covers in soot.
 - **Size:** 1600x2560 (tall)
-- **Medium:** pochoir: gouache brushed through cut stencils, then a black stencil laid over most of it
+- **Medium:** pochoir: gouache brushed through cut stencils, with a black stencil for the sooty room
 - **Hands to shelve:** `flat_gouache.md` for how gouache sits
 - **Invented medium:** no
 - **Anchor:** "Falsehood is never in words; it is in things."
@@ -20,9 +20,12 @@ set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- A patio seen through a carved screen, a lawn, spinning water jets, a white peacock spread.
-- Filigree window tracery around it.
-- Soot over everything, thick at the top, thin where it has been wiped back.
+Stand in a dark, sooty room and look out through its carved stone screen.
+
+- The screen fills most of the picture, black with soot, its filigree cut in a crisp pattern.
+- Through the openings, sharp and bright: a patio, a lawn, spinning water jets, a white peacock
+  with its tail spread.
+- Inside the room, near you: a greasy sill, a fringed cushion gone black.
 
 ## Leave out
 
@@ -31,13 +34,12 @@ The lathes and the trailers. The industry is only soot.
 ## Medium and passes
 
 Pochoir brushes gouache through one cut stencil per colour, so every shape is flat with a crisp
-edge and the brush marks show inside it. Build the bright city first: patio, lawn, water jets,
-the white peacock, the filigree screen. Then cut one black stencil that covers most of it, the way
-words cover a city, leaving only the openings the stencil missed.
+edge and the brush marks show inside it. Paint the bright patio first, then lay the room and its
+screen over it in black, so the city shows only through the openings.
 
-1. `colours` (repeatable): one stencil per colour, each brushed with visible stipple.
-2. `filigree`: white tracery stencil over the window frames.
-3. `black`: one large black stencil over everything, with openings where the city shows.
+1. `colours` (repeatable): sky, lawn, water jets, the peacock, one stencil per colour, visible stipple.
+2. `room`: the near sill and cushion in two dark browns.
+3. `screen`: one black stencil cut with the filigree, over everything.
 
 ## Study folder
 
@@ -45,4 +47,5 @@ Art Deco pochoir plates (Benito, Barbier, Lepape), Indian jali screens, Matisse'
 
 ## Traps
 
-Soot as grey smoke. The black is flat and cut, and what shows through is sharp.
+Soot as grey smoke or abstract blotches. The black is a flat, cut screen, the room is a real room,
+and what shows through is sharp and small enough to want.

@@ -2,9 +2,9 @@
 
 - **Feeling in one line:** a dazzling city with a rusted back, two faces of one sheet that can never see each other.
 - **Size:** 1600x2560 (tall)
-- **Medium:** invented: a two-sided sheet, painted on the back first, then the front, seen with light behind
-- **Hands to shelve:** `glass.md` (glass villas), `flat_gouache.md` (PR #51)
-- **Invented medium:** yes (declare in MEDIUM.md)
+- **Medium:** oil: warm stage light on the painted front, a bare work light on the back
+- **Hands to shelve:** `brush.md` (stroke and impasto), `glass.md` (the glass villas on the painted front)
+- **Invented medium:** no
 - **Anchor:** "like a sheet of paper, with a figure on either side"
 
 ## The feeling
@@ -20,30 +20,35 @@ set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- The front: alabaster, coral, glass villas, pale and luminous.
-- Showing through from behind where the paper is thin: the dark rust city, reversed, blurred.
+Stand in the wings of a dark stage. Moriana is a tall painted backdrop standing on it, seen at an
+angle so that its thin edge runs down the picture and both faces show.
+
+- The audience side catching the footlights: alabaster gates, coral columns, glass villas like
+  aquariums with silver shapes swimming inside.
+- The back, toward us, under one bare work light: raw battens, nailed planks, rusting sheet,
+  sacking, a sooty pipe, a rope tied off to a cleat.
+- The edge itself, thin as a plank, with no depth behind either face.
 
 ## Leave out
 
-Figures, except the swimming shadows in the glass villas.
+People, an audience, and any lettering on the flats. Nothing stands behind the backdrop but stage.
 
 ## Medium and passes
 
-Declare a thin paper painted on both sides. The verso (the rust city) is painted first and dries;
-the recto (the splendid city) goes over the front. Light behind the sheet carries the verso through
-in proportion to the paper's thinness and the recto's opacity, mirrored and softened. The paper's
-own fibre clouding varies how much shows.
+Oil on a toned ground, painted lean to fat.
 
-1. `paper`: thin sheet with uneven fibre density.
-2. `verso`: the rust city in dark, heavy paint, laid as its own picture.
-3. `dry`.
-4. `recto`: the front city in pale gouache, thin in places, opaque in others.
-5. `backlight`: the material's translucency computed from fibre, verso and recto films.
+1. `ground`: warm umber imprimatura.
+2. `block_in`: the stage dark, the flat's two faces and its edge as big shapes.
+3. `front`: the splendid city in pale, high-key paint, warm from the footlights.
+4. `back`: timber, rust and sacking in broken, cooler strokes under the work light.
+5. `lights`: impasto on the brightest points of both lights; the dark left thin.
 
 ## Study folder
 
-Watercolours on thin paper held to light, show-through in old books, Japanese paper lanterns.
+Backstage paintings (Degas's wings, Sickert's music halls), theatre scenery seen from behind,
+capriccio painters for the splendid front.
 
 ## Traps
 
-A double exposure blend. The verso shows only through fibre and thin paint, never as an overlay.
+A double exposure or a sheet held to a window. The two faces never overlap: one edge, two sides.
+The front is splendid enough to want and the back is plain enough to believe.
