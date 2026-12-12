@@ -9,7 +9,8 @@ owns layout and type, an image model owns depth, material and light.
 The page contract:
 
 - One ``index.html`` with one ``<div id="page">`` at the design's size. Fonts and pictures load
-  only from files beside the page (``url(font.woff2)``); the render refuses the network.
+  only from files in the page's folder or in the shared ``docs/handoff/fonts`` folder (more with
+  ``--allow DIR``); the render refuses the network and any other local file.
 - Inside it, one ``<section class="layer" data-layer="NAME" data-depth="N">`` per layer, each
   covering the whole page (``position:absolute; inset:0``). Depth 0 is the back; the highest
   depth is the front. Two layers may share a depth.
@@ -17,17 +18,23 @@ The page contract:
 ``render`` opens the page in headless Chromium and writes:
 
 - ``design.png``: the page as the reader sees it;
-- ``layer-K-NAME.png``: each layer alone on a transparent ground;
+- ``layer-K.png``: each layer alone on a transparent ground (its name is in ``layers.json``);
 - ``depth.png``: a grey depth map, back layers dark and front layers light, nearer layers
   painted over farther ones (the image model reads it as "what sits in front of what");
 - ``layers.jpg``: a sheet of the layers and the depth map, for a person;
 - ``layers.json``: size, layer names and depths.
 
-``check`` answers "did the design survive the handoff?". It finds one perspective transform
-from the result back onto the design (SIFT features, RANSAC), warps the result into the design's
-frame, and asks how many of the front layer's edges (the type, usually) have an edge in the warped
-result within 2 px. A copy of the same edges shifted 6 px diagonally gives the chance level on
-the same picture, because a textured result (cloth, paper) has edges everywhere. Writes
+``check`` measures edge agreement after registration. It finds one perspective transform from
+the result back onto the design (SIFT features, RANSAC), matching features only outside the front
+layer, so a front layer that moved as a whole is not registered back into place (when there is
+too little behind it, it registers on the whole design and says so in ``registration`` and a
+``warning``). It warps the
+result into the design's frame and asks how many of the front layer's edges (the type, usually)
+have an edge in the warped result within 2 px. The same edges shifted 6 px diagonally give a
+shifted comparison on the same picture, because a textured result (cloth, paper) has edges
+everywhere; it is one deterministic offset, not a statistical chance level. When the front layer
+has no edges to measure (an opaque front layer), ``check`` reports it as unmeasurable instead
+of a score. Writes
 ``PREFIX-aligned.png`` and ``PREFIX-overlay.png`` (the design's front-layer outline in red over
 the warped result). It needs ``opencv-python-headless``; ``render`` needs Node with Playwright.
 """
@@ -46,12 +53,18 @@ from PIL import Image
 _NODE_RENDER = r"""
 const {chromium} = require('playwright');
 const path = require('path');
-const [, page_, out] = process.argv;
+const [, page_, out, allowJson] = process.argv;
+const roots = JSON.parse(allowJson).map(r => path.resolve(r) + path.sep);
+const allowed = u => {
+  if (!u.startsWith('file://')) return false;
+  const f = path.resolve(decodeURIComponent(new URL(u).pathname));
+  return roots.some(r => f.startsWith(r));
+};
 (async () => {
   const browser = await chromium.launch({args: ['--force-color-profile=srgb', '--disable-lcd-text']});
   try {
     const ctx = await browser.newContext({deviceScaleFactor: 1, offline: true, serviceWorkers: 'block'});
-    await ctx.route('**/*', r => r.request().url().startsWith('file://') ? r.continue() : r.abort());
+    await ctx.route('**/*', r => allowed(r.request().url()) ? r.continue() : r.abort());
     const p = await ctx.newPage();
     await p.goto('file://' + path.resolve(page_));
     await p.evaluate(() => document.fonts.ready);
@@ -67,7 +80,7 @@ const [, page_, out] = process.argv;
     for (let i = 0; i < layers.length; i++) {
       await p.$$eval('#page > .layer', (ls, i) => ls.forEach((l, j) => {
         l.style.visibility = j === i ? 'visible' : 'hidden'; }), i);
-      const f = `layer-${i}-${layers[i].name}.png`;
+      const f = `layer-${i}.png`;
       await box.screenshot({path: path.join(out, f), omitBackground: true});
       files.push(f);
     }
@@ -106,12 +119,17 @@ def _sheet(layers: list[dict], out: Path, width: int, height: int) -> None:
     sheet.save(out / "layers.jpg", quality=88)
 
 
-def render(page: Path, out: Path, timeout_s: int = 120) -> dict:
+SHARED_FONTS = Path(__file__).resolve().parents[2] / "docs" / "handoff" / "fonts"
+
+
+def render(page: Path, out: Path, allow: list[Path] | None = None, timeout_s: int = 120) -> dict:
     node = shutil.which("node")
     if not node:
         return {"ok": False, "error": "node not found; install Node and Playwright to render pages"}
     out.mkdir(parents=True, exist_ok=True)
-    proc = subprocess.run([node, "-e", _NODE_RENDER, "--", str(page), str(out)],
+    roots = [page.resolve().parent, SHARED_FONTS, *(allow or [])]
+    proc = subprocess.run([node, "-e", _NODE_RENDER, "--", str(page), str(out),
+                           json.dumps([str(Path(r).resolve()) for r in roots])],
                           capture_output=True, text=True, timeout=timeout_s)
     lines = [l for l in proc.stdout.splitlines() if l.startswith("{")]
     if not lines:
@@ -127,15 +145,14 @@ def render(page: Path, out: Path, timeout_s: int = 120) -> dict:
     return {"ok": True, **meta}
 
 
-def _front_edges(meta: dict, layer_dir: Path) -> np.ndarray:
-    import cv2
+def _front_mask(meta: dict, layer_dir: Path) -> np.ndarray:
     top = max(l["depth"] for l in meta["layers"])
     mask = np.zeros((meta["height"], meta["width"]), np.uint8)
     for l in meta["layers"]:
         if l["depth"] == top:
             a = np.asarray(Image.open(layer_dir / l["file"]).convert("RGBA"))[..., 3]
             mask |= (a > 128).astype(np.uint8) * 255
-    return cv2.Canny(mask, 50, 150) > 0
+    return mask
 
 
 def edge_hits(warped_bgr: np.ndarray, edges: np.ndarray, tol: float = 2.0) -> float:
@@ -145,6 +162,9 @@ def edge_hits(warped_bgr: np.ndarray, edges: np.ndarray, tol: float = 2.0) -> fl
     found = cv2.Canny(cv2.GaussianBlur(grey, (5, 5), 0), 60, 160)
     dist = cv2.distanceTransform(255 - found, cv2.DIST_L2, 3)
     return float((dist[edges] <= tol).mean()) if edges.any() else 0.0
+
+
+MIN_INLIERS = 40
 
 
 def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
@@ -158,31 +178,55 @@ def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
     if design is None or got is None:
         return {"ok": False, "error": "could not read design.png or the result"}
     h, w = design.shape[:2]
+    front = _front_mask(meta, layer_dir)
+    edges = cv2.Canny(front, 50, 150) > 0
+    if not edges.any():
+        return {"ok": False, "unmeasurable": True,
+                "error": "the front layer has no edges to measure (is it opaque?)"}
+    # Register on everything except the front layer, so a front layer that moved as a whole
+    # shows up as moved instead of being registered back into place.
+    # (eroded well clear of it, so no feature descriptor reaches into the front layer)
+    behind = cv2.erode(255 - front, np.ones((41, 41), np.uint8))
     sift = cv2.SIFT_create(8000)
-    k1, d1 = sift.detectAndCompute(cv2.cvtColor(design, cv2.COLOR_BGR2GRAY), None)
+    grey_design = cv2.cvtColor(design, cv2.COLOR_BGR2GRAY)
     k2, d2 = sift.detectAndCompute(cv2.cvtColor(got, cv2.COLOR_BGR2GRAY), None)
-    if d1 is None or d2 is None:
-        return {"ok": False, "error": "no features to match"}
-    pairs = cv2.BFMatcher().knnMatch(d2, d1, k=2)
-    good = [p[0] for p in pairs if len(p) == 2 and p[0].distance < 0.75 * p[1].distance]
-    if len(good) < 8:
-        return {"ok": False, "error": f"only {len(good)} feature matches; the result lost the design"}
-    src = np.float32([k2[m.queryIdx].pt for m in good])
-    dst = np.float32([k1[m.trainIdx].pt for m in good])
-    hom, inliers = cv2.findHomography(src, dst, cv2.RANSAC, 4.0)
-    if hom is None:
-        return {"ok": False, "error": "no transform found"}
+    if d2 is None:
+        return {"ok": False, "error": "no features in the result"}
+    fit = None
+    for registration, mask in (("behind_front", behind), ("whole_design", None)):
+        k1, d1 = sift.detectAndCompute(grey_design, mask)
+        if d1 is None or len(k1) < 8:
+            continue
+        pairs = cv2.BFMatcher().knnMatch(d2, d1, k=2)
+        good = [p[0] for p in pairs if len(p) == 2 and p[0].distance < 0.75 * p[1].distance]
+        if len(good) < 8:
+            continue
+        src = np.float32([k2[m.queryIdx].pt for m in good])
+        dst = np.float32([k1[m.trainIdx].pt for m in good])
+        hom, inliers = cv2.findHomography(src, dst, cv2.RANSAC, 4.0)
+        # Generated material behind the type rarely matches the flat design well; a fit on a
+        # handful of inliers is worse than registering on the whole design and saying so.
+        if hom is not None and (registration == "whole_design" or int(inliers.sum()) >= MIN_INLIERS):
+            fit = registration, good, hom, inliers
+            break
+    if fit is None:
+        return {"ok": False, "error": "no transform found; the result lost the design"}
+    registration, good, hom, inliers = fit
     warped = cv2.warpPerspective(got, hom, (w, h))
-    edges = _front_edges(meta, layer_dir)
     shifted = np.roll(np.roll(edges, 6, 0), 6, 1)
-    report = {"ok": True, "matches": len(good), "inliers": int(inliers.sum()),
+    report = {"ok": True, "registration": registration,
+              "matches": len(good), "inliers": int(inliers.sum()),
               "front_edges_within_2px": round(edge_hits(warped, edges), 3),
-              "chance_6px_shift": round(edge_hits(warped, shifted), 3)}
+              "shifted_6px": round(edge_hits(warped, shifted), 3)}
+    if registration == "whole_design":
+        report["warning"] = ("too little behind the front layer registered; registered on the "
+                             "whole design, so a front layer moved as a whole can read as kept")
     prefix.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(f"{prefix}-aligned.png", warped)
     over = warped.copy()
     over[cv2.dilate(edges.astype(np.uint8), np.ones((2, 2), np.uint8)) > 0] = (40, 40, 230)
-    cv2.imwrite(f"{prefix}-overlay.png", over)
+    for name, im in (("aligned", warped), ("overlay", over)):
+        if not cv2.imwrite(f"{prefix}-{name}.png", im):
+            return {"ok": False, "error": f"could not write {prefix}-{name}.png"}
     return report
 
 
@@ -193,13 +237,15 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("render", help="render a layered design page into design, layers and depth map")
     r.add_argument("page", type=Path)
     r.add_argument("--out", type=Path, required=True)
+    r.add_argument("--allow", type=Path, action="append", default=[],
+                   help="another folder the page may load fonts or pictures from")
     c = sub.add_parser("check", help="measure how well a result kept the design's front layer")
     c.add_argument("layers", type=Path, help="the folder render wrote")
     c.add_argument("result", type=Path)
     c.add_argument("--out", type=Path, required=True, help="prefix for the aligned and overlay images")
     c.add_argument("--json", type=Path)
     a = ap.parse_args(argv)
-    res = render(a.page, a.out) if a.cmd == "render" else check(a.layers, a.result, a.out)
+    res = render(a.page, a.out, a.allow) if a.cmd == "render" else check(a.layers, a.result, a.out)
     if a.cmd == "check" and a.json:
         a.json.write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))

@@ -24,12 +24,17 @@ the design plus its depth or layer map.
 `python -m atelier.handoff.layers check` ([check.json](results/check.json)): share of the type's
 edges within 2 px of an edge in the result, after warping the result back onto the design.
 
-| run | type edges within 2 px | chance (same edges shifted 6 px) |
+| run | type edges within 2 px | same edges shifted 6 px |
 |---|---|---|
-| small-hours, design | 99.9% | 41.5% |
-| small-hours, design + depth | 100% | 42.2% |
-| field-guide, design | 98.4% | 41.7% |
-| field-guide, design + map | 91.5% | 39.5% |
+| small-hours, design | 99.9% | 40.9% |
+| small-hours, design + depth | 100% | 42.1% |
+| field-guide, design | 84.5% | 34.9% |
+| field-guide, design + map | 88.7% | 34.5% |
+
+Re-run 2026-12-12 after review (OpenCV 5.1). All four registered on the whole design: the
+generated cloth and paper behind the type matched the flat design too weakly to register on
+alone, so these numbers can't rule out type that moved as a whole; the overlays can. The first
+run gave 98.4% and 91.5% for the field guide.
 
 Overlays (design type outline in red over the warped result) are in `results/*-overlay.jpg`.
 Detail crops at 2x, design above and result below:
@@ -44,8 +49,9 @@ Detail crops at 2x, design above and result below:
   when the camera moved to a three-quarter view. The faces, weights and tracking are the design's.
 - The image model added what code is weakest at: paper fibre and cut edges, layered shadows, cloth
   weave, deboss read by raking light, foil that catches light on some strokes and not others.
-- It made small unasked changes: the vane's shaft runs through N and S though the design breaks it
-  there, and the two shadow-box runs gained a navy mat and a wooden frame.
+- It made small unasked changes: the two shadow-box runs gained a navy mat and a wooden frame.
+  (An earlier note said the book runs drew the vane's shaft through N and S; the detail crop shows
+  the break around S kept, so that note is withdrawn.)
 - The depth or layer map made no visible difference here; naming the layers in the prompt did the
   work. It may matter for designs whose stacking is not obvious from colour.
 - The look leans toward polished product photography. Good for a mockup; for a picture, ask for a
