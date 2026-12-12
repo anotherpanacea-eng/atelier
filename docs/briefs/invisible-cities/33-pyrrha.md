@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** the real city erasing the one you had imagined from its name.
 - **Size:** 2400x1350 (wide)
-- **Medium:** soft pastel on warm sanded paper, dusty and yellowish
-- **Hands to shelve:** `pastel.py`, `oil_pastel.md` (PR #52) for flecking at mark edges
+- **Medium:** colour lithograph in dusty yellows, a few flat stones and a pale tint stone for the dust
+- **Hands to shelve:** `woodblock.md` (flat plates in register; the tint stone works like its bokashi)
 - **Invented medium:** no
 - **Anchor:** "this air in which a yellowish dust flies"
 
@@ -30,19 +30,19 @@ The goblet city, the bay, towers. People are absent or tiny.
 
 ## Medium and passes
 
-Pastel dust is the city's dust: side-of-stick lay-ins of warm yellow over everything, then firmer
-marks for lumber and vanes, then a dusty veil rubbed back over the far distance.
+A lithograph prints each colour from its own stone: flat, faintly grained by the crayon, in
+register. The dust is its own stone, a pale yellow tint printed over the far half so the town
+fades into it the way it fades into the air.
 
-1. `lay_in`: warm yellows and greys, side of the stick.
-2. `rub`: far distance softened.
-3. `fixative`.
-4. `top`: lumber edges, vane blades, a dark doorway.
-5. `dust`: a light veil of pale yellow pastel dragged over the far half.
+1. `key`: the drawing stone in warm dark grey: street edges, roof lines, lumber stacks, pump vanes.
+2. `ground`: one flat sandy yellow for road and lots, one grey for the low houses.
+3. `dust`: the tint stone, pale yellow, heaviest at the horizon, thinning toward you.
+4. `accent`: one dark stone for a doorway, the sawmill's shadow, a vane's blade.
 
 ## Study folder
 
-Degas's and Whistler's landscape pastels, Twachtman's pastels, plain-town photographs for staging
-only.
+Colour lithograph travel and railway posters in few flat inks, prairie-town prints, plain-town
+photographs for staging only.
 
 ## Traps
 

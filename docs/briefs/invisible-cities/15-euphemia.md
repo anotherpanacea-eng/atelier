@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a night market where memories are traded, so your own come home changed.
 - **Size:** 2400x1350 (wide)
-- **Medium:** soft pastel on black paper
-- **Hands to shelve:** `pastel.py` (tooth and sticks), `three_chalk.md` (paper as a value)
+- **Medium:** two-colour screenprint on black stock: fire orange and smoke grey, the paper left as the night
+- **Hands to shelve:** `woodblock.md` (flat colour, slight misregistration, paper as a value)
 - **Invented medium:** no
 - **Anchor:** "the city where memory is traded"
 
@@ -30,18 +30,20 @@ Wolves, sisters, battles: they are the stories, and the stories stay untold.
 
 ## Medium and passes
 
-Black paper is the darkness; pastel only goes where firelight lands. Smoke is pastel rubbed thin
-with a finger.
+The black stock is the darkness and is never printed. Two flat inks go only where firelight
+lands and where smoke drifts: hard-edged shapes, slightly out of register, with the ink thin
+where the squeegee pulled light. Everything has to read in two colours at thumbnail size.
 
-1. `lay_in`: side of the stick, warm oranges at each fire, low pressure.
-2. `rub`: smoke trails smudged from fire to fire.
-3. `fixative`.
-4. `top`: hard-pressed edges of light on sacks and carpets, a few sparks.
+1. `stencil`: cut the shapes: fire pools, lit faces of sacks and carpets, the smoke paths.
+2. `grey`: the smoke, one pull of warm grey in long connecting ribbons from fire to fire.
+3. `orange`: the fires and every edge they light, one pull, a hair off register from the grey.
+4. `pull` (optional): a few sparks as small knocked-out dots.
 
 ## Study folder
 
-Degas's pastels on dark paper, Millet's night pastels, Redon's pastels.
+Two-colour screenprints and gig posters on black stock, Japanese night prints for how little light a picture needs.
 
 ## Traps
 
-Cosy campfire scene. The fires are small in a big dark, and the dark is most of the picture.
+Cosy campfire scene. The fires are small in a big dark, and the dark is most of the picture, but
+the fires must still read at thumbnail size: an empty black sheet loses.
