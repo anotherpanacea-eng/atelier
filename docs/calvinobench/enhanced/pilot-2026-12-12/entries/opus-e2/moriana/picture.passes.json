@@ -1,0 +1,45 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "paper",
+   "seed": 2863970235,
+   "params": {},
+   "digest": "a29a05f43a681d05"
+  },
+  {
+   "name": "verso",
+   "seed": 3797612669,
+   "params": {},
+   "digest": "a29a05f43a681d05"
+  },
+  {
+   "name": "dry",
+   "seed": 1051744978,
+   "params": {},
+   "digest": "a29a05f43a681d05"
+  },
+  {
+   "name": "recto",
+   "seed": 2813148872,
+   "params": {
+    "full": 0.45
+   },
+   "digest": "b6556397a5118396"
+  },
+  {
+   "name": "backlight",
+   "seed": 3487494430,
+   "params": {
+    "paper_density": 0.4,
+    "scatter": 4.0,
+    "verso_dark": 0.85
+   },
+   "digest": "639f1381330f2c80"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "class": "E3",
+ "layer_through": "roofs",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "generations": [
+  {
+   "tag": "zoe/E3/finish",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:17:05Z",
+   "seconds": 10.1,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "Finish this layout as a hand-pulled block print on off-white cotton paper in two inks, dark indigo and madder red: every roof is the same small carved pyramid-roof block stamped again and again, each house body one of three small red blocks (doorway, window, market awning). Each impression varies in ink and pressure and lands a little crooked, with wood grain and blotchy edges. Impressions thin out unevenly toward the margins into empty paper. A faint pale track where no block landed wanders through. Not wallpaper. Keep the composition, the placement of every shape, the viewpoint and the palette of the attached code-made layout exactly; only turn it into a real, handmade picture in the named medium. No text, letters or numbers. Wide landscape format, full frame, no border, no hands, no room, no photo of the artwork.\n",
+   "inputs": [
+    {
+     "file": "zoe-layer.png",
+     "sha256": "4ec73fa7491c7845679e9447ac6f53c412f0b24fc761564ad96a5a705168cf0e",
+     "kept_as": "gen/layer.png"
+    }
+   ],
+   "output": {
+    "file": "gen/finish.jpg",
+    "mime": "image/jpeg",
+    "sha256": "ae73fc02b5b6cbf575aa79c6ef8358fbc63fefe9d9ce709f9bb9e812d4aeaa1b"
+   },
+   "usage": {
+    "promptTokenCount": 1298,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 3420,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 178
+     },
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1120
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 442,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

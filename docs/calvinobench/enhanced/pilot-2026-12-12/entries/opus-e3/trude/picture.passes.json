@@ -1,0 +1,27 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "paper",
+   "seed": 2863970235,
+   "params": {},
+   "digest": "2a3be7d6a19d6249"
+  },
+  {
+   "name": "screens",
+   "seed": 1781459701,
+   "params": {},
+   "digest": "b7e252147bfeb634"
+  },
+  {
+   "name": "finish",
+   "seed": 3212175611,
+   "params": {},
+   "digest": "7b31570ee7c1111f"
+  }
+ ]
+}

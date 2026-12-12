@@ -1,0 +1,120 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "generations": [
+  {
+   "tag": "moriana/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:09:01Z",
+   "seconds": 24.7,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "A painting on a thin sheet of paper held up against bright light, painted on both sides. On the front, in pale luminous gouache: a splendid city of translucent alabaster gates, coral columns under pediments inlaid with green serpentine, and villas all of glass like aquariums, with the faint shadows of dancing girls with silver scales swimming inside under medusa-shaped chandeliers. Showing through from the back of the paper, mirrored, blurred and dark, only where the paper fibres are thin and the front paint is thin: a rust city of corrugated sheet metal, sacking, nailed planks, sooty pipes and heaps of tins. The fibre clouding of the paper is visible. Not a double exposure: the hidden city is seen through paper. No text. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/unused-base-1.jpg",
+    "mime": "image/jpeg",
+    "sha256": "7a7a0ab3b874aefea708e57eb940da2a5af1f57838c8d81bc0c8fb7bf7d6f33a",
+    "missing": "overwritten on disk by a duplicate call; only its hash survives"
+   },
+   "usage": {
+    "promptTokenCount": 158,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 4505,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 158
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 2667,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": false,
+   "note": "made and not used (a duplicate call from a relaunched batch, or a first try replaced)"
+  },
+  {
+   "tag": "moriana/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:09:02Z",
+   "seconds": 19.9,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "A painting on a thin sheet of paper held up against bright light, painted on both sides. On the front, in pale luminous gouache: a splendid city of translucent alabaster gates, coral columns under pediments inlaid with green serpentine, and villas all of glass like aquariums, with the faint shadows of dancing girls with silver scales swimming inside under medusa-shaped chandeliers. Showing through from the back of the paper, mirrored, blurred and dark, only where the paper fibres are thin and the front paint is thin: a rust city of corrugated sheet metal, sacking, nailed planks, sooty pipes and heaps of tins. The fibre clouding of the paper is visible. Not a double exposure: the hidden city is seen through paper. No text. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/unused-base-2.jpg",
+    "mime": "image/jpeg",
+    "sha256": "f06a391b0827e90203302e2ed1f613608333c192656c7c71e83c807e226fbb58"
+   },
+   "usage": {
+    "promptTokenCount": 158,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 3416,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 158
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 1578,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": false,
+   "note": "made and not used (a duplicate call from a relaunched batch, or a first try replaced)"
+  },
+  {
+   "tag": "moriana/E2/recto",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:10:18Z",
+   "seconds": 24.6,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "Flat frontal view of a painting in pale, thin gouache on a sheet of thin handmade paper, the whole sheet filling the frame edge to edge, seen in ordinary front light (no backlight, no hands, no room, no window). A splendid city: translucent alabaster gates, coral-pink columns under pediments inlaid with green serpentine, villas all of glass like aquariums with faint silvery fish-tailed shadows swimming inside under medusa-shaped chandeliers. Pale and luminous palette: alabaster white, coral, sea-green, pearl. Paint thin in places so paper shows, opaque in others. Visible brush marks and paper fibre. No text, no people except the swimming shadows. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/recto.jpg",
+    "mime": "image/jpeg",
+    "sha256": "e8ca89f5499b7f046cc390f7dacddca41c3de4c55c70a8fa59034a2764bbd726"
+   },
+   "usage": {
+    "promptTokenCount": 144,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 4273,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 144
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 2449,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

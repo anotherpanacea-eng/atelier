@@ -1,0 +1,42 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "ground",
+   "seed": 966999640,
+   "params": {},
+   "digest": "9813e9bb048de9ac"
+  },
+  {
+   "name": "roofs",
+   "seed": 3314421533,
+   "params": {
+    "block": 84,
+    "edge_fade": 1.2
+   },
+   "digest": "ad365be70cabdb62"
+  },
+  {
+   "name": "marks",
+   "seed": 3550995035,
+   "params": {
+    "block": 84,
+    "edge_fade": 1.5,
+    "stray": 0.25
+   },
+   "digest": "6a2ab0fca144f0eb"
+  },
+  {
+   "name": "fade",
+   "seed": 4095472597,
+   "params": {
+    "strength": 0.7
+   },
+   "digest": "7120981b37aaae35"
+  }
+ ]
+}

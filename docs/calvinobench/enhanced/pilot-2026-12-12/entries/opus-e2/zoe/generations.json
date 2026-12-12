@@ -1,0 +1,43 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "generations": [
+  {
+   "tag": "zoe/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:07:36Z",
+   "seconds": 23.8,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "A hand-pulled block print on off-white cotton paper, two inks only: dark indigo and madder red. A city seen from slightly above, made entirely from the same few small carved wooden blocks stamped over and over: a pyramid roof (indigo), a doorway, a window and a market awning (madder red). Hundreds of pyramid roofs of exactly the same size and weight, none more important, no centre; each impression varies in ink density and pressure, lands a little crooked, with wood grain and blotchy edges. The roofs thin out irregularly toward the edges into empty paper that may be dark country. A faint pale track where no block landed wanders through the city, going nowhere in particular. No people, no animals, no building that stands out, no text or letters. Real printmaking texture, visibly handmade, not digital, not a pattern or wallpaper. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/base.jpg",
+    "mime": "image/jpeg",
+    "sha256": "e7ce322b66b58aada0be1841efb07d6008df444e814ec13bb255c6da91acb413"
+   },
+   "usage": {
+    "promptTokenCount": 183,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 4421,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 183
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 2558,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

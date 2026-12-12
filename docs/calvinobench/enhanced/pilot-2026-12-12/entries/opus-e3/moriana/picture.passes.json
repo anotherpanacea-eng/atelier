@@ -1,0 +1,39 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "paper",
+   "seed": 2863970235,
+   "params": {},
+   "digest": "1efd30ad8639e308"
+  },
+  {
+   "name": "verso",
+   "seed": 3797612669,
+   "params": {},
+   "digest": "1efd30ad8639e308"
+  },
+  {
+   "name": "recto",
+   "seed": 2813148872,
+   "params": {},
+   "digest": "f6388f0538f5c57b"
+  },
+  {
+   "name": "backlight",
+   "seed": 3487494430,
+   "params": {},
+   "digest": "8584325800f70ad3"
+  },
+  {
+   "name": "finish",
+   "seed": 3212175611,
+   "params": {},
+   "digest": "765f71d1ea928666"
+  }
+ ]
+}

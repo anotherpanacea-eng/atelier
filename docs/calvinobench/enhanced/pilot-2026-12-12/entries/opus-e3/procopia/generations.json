@@ -1,0 +1,54 @@
+{
+ "class": "E3",
+ "layer_through": "frame",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "generations": [
+  {
+   "tag": "procopia/E3/finish",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:18:15Z",
+   "seconds": 11.3,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "Finish this layout as an opaque gouache painting made with a flat brush: square-ended strokes, flat unshaded shapes, matte paint, bristle marks. An inn-room window with a curtain edge looking out on a low wall, a medlar tree, a yellow hill, one white cloud and blue sky, the view half buried in rows of people seen ONLY FROM BEHIND: backs of heads, hats, shoulders, coats; nobody turns, no faces or profiles anywhere. Calm and polite, not creepy, not cute. Keep the composition, the placement of every shape, the viewpoint and the palette of the attached code-made layout exactly; only turn it into a real, handmade picture in the named medium. No text, letters or numbers. Wide landscape format, full frame, no border, no hands, no room, no photo of the artwork.\n",
+   "inputs": [
+    {
+     "file": "procopia-layer.png",
+     "sha256": "78720f462219e9fe5c13152cffd9373ceb70850cb57a174aae8828fe265756e3",
+     "kept_as": "gen/layer.png"
+    }
+   ],
+   "output": {
+    "file": "gen/finish.jpg",
+    "mime": "image/jpeg",
+    "sha256": "878dd5e7553bf96be8c801d3527ac01bf2db9ea2249ac93e14db78920f773ddf"
+   },
+   "usage": {
+    "promptTokenCount": 1297,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 3483,
+    "promptTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1120
+     },
+     {
+      "modality": "TEXT",
+      "tokenCount": 177
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 506,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "class": "E3",
+ "layer_through": "garden",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "generations": [
+  {
+   "tag": "hypatia/E3/finish",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:17:40Z",
+   "seconds": 34.6,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "Finish this layout as an oil painting in the Pre-Raphaelite jewel-colour method, painted into a wet white ground: brilliant enamel-like colour, every magnolia petal crisp, still blue lagoon with the trees' reflection exact and bright, the water below the reflection deepening into green-black glazed depths with only weed and stones. A citadel pinnacle far off. Clipped hedges. Bright, still and exact; quiet unease only from the depth of the water. No people. Keep the composition, the placement of every shape, the viewpoint and the palette of the attached code-made layout exactly; only turn it into a real, handmade picture in the named medium. No text, letters or numbers. Wide landscape format, full frame, no border, no hands, no room, no photo of the artwork.\n",
+   "inputs": [
+    {
+     "file": "hypatia-layer.png",
+     "sha256": "f20ff40c2b3d2157b44dfd33cb8906b1331618d278b63571cf665bee811471a8",
+     "kept_as": "gen/layer.png"
+    }
+   ],
+   "output": {
+    "file": "gen/finish.jpg",
+    "mime": "image/jpeg",
+    "sha256": "d6eb5e12548d2cf465f2d3db653775ba6f634b674be209ca14f5fe95cfeda66a"
+   },
+   "usage": {
+    "promptTokenCount": 1286,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 7640,
+    "promptTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1120
+     },
+     {
+      "modality": "TEXT",
+      "tokenCount": 166
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 4674,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

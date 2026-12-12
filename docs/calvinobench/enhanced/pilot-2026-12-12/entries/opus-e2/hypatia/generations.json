@@ -1,0 +1,43 @@
+{
+ "class": "E2",
+ "painter": "Opus 5.5 (Claude Code, cloud thread)",
+ "generations": [
+  {
+   "tag": "hypatia/E2/base",
+   "model": "gemini-nano-banana-3",
+   "route": "gemini-api (Mac keychain key)",
+   "time_utc": "2026-12-12T15:07:56Z",
+   "seconds": 15.2,
+   "aspect": "16:9",
+   "size": "2K",
+   "prompt": "An oil painting in the Pre-Raphaelite jewel-colour method, painted into a wet white ground: brilliant, enamel-like, crisp colour. A magnolia garden in full flower beside a still blue lagoon; the magnolias' reflection in the water exact and bright. Below the reflection the water deepens into green-black glazed depths, where only weed and stones can be glimpsed. Far off, a single citadel pinnacle against a clear morning sky. Clipped hedges, a gravel path to the water. Bright, still, exact, lovely; the unease is quiet and comes only from the depth of the water. No people, no figures, no bodies, no crabs, no fantasy-art glow, no text. Visible fine brushwork, a real painting on panel. Wide landscape format.\n",
+   "inputs": [],
+   "output": {
+    "file": "gen/base.jpg",
+    "mime": "image/jpeg",
+    "sha256": "45ea6ed5fd8c9bf77a97560e7b848cbb24adcba79f863800682f8e2e7e15b6b3"
+   },
+   "usage": {
+    "promptTokenCount": 165,
+    "candidatesTokenCount": 1680,
+    "totalTokenCount": 3629,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 165
+     }
+    ],
+    "candidatesTokensDetails": [
+     {
+      "modality": "IMAGE",
+      "tokenCount": 1680
+     }
+    ],
+    "thoughtsTokenCount": 1784,
+    "serviceTier": "standard"
+   },
+   "model_text": [],
+   "used": true
+  }
+ ]
+}

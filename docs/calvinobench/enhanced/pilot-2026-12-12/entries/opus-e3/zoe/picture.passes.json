@@ -1,0 +1,27 @@
+{
+ "picture_seed": 1,
+ "passes": [
+  {
+   "name": "plan",
+   "seed": 339992051
+  },
+  {
+   "name": "ground",
+   "seed": 966999640,
+   "params": {},
+   "digest": "32a2fb062578839b"
+  },
+  {
+   "name": "roofs",
+   "seed": 3314421533,
+   "params": {},
+   "digest": "36f24e4ba7dced5a"
+  },
+  {
+   "name": "finish",
+   "seed": 3212175611,
+   "params": {},
+   "digest": "e28490190d318eeb"
+  }
+ ]
+}
