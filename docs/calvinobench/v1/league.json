@@ -1236,5 +1236,32 @@
    1501
   ]
  },
- "elo_ci_method": "95% bootstrap over cities: resample the cities with replacement (1000 draws, seed 20261212), refit Bradley-Terry Elo on the decided pairs of the drawn cities, report the 2.5 and 97.5 percentiles."
+ "elo_ci_method": "95% bootstrap over cities: resample the cities with replacement (1000 draws, seed 20261212), refit Bradley-Terry Elo on the decided pairs of the drawn cities, report the 2.5 and 97.5 percentiles.",
+ "reference": {
+  "baseline": {
+   "label": "Baseline (brief-blind script)",
+   "ranked": false,
+   "elo_six_way": 633,
+   "elo_ci": [
+    600,
+    657
+   ],
+   "six_way_elo_all": {
+    "astra": 1970,
+    "fable": 1772,
+    "neon": 1666,
+    "sol": 1605,
+    "opus": 1354,
+    "baseline": 633
+   },
+   "won": [
+    0,
+    222
+   ],
+   "ties": 0,
+   "pairs": 222,
+   "mean_score": 2.03,
+   "note": "One program that never reads the brief (baseline/draw.py), judged against every painter's league picture in every city by the same judge and rubric. Fitted in a separate six-way Bradley-Terry fit so it cannot move the ranked five-painter Elo; it shows where the floor sits."
+  }
+ }
 }
