@@ -1,0 +1,208 @@
+{
+ "elo": {
+  "astra": 1907,
+  "astra62": 1595,
+  "carbon": 1481,
+  "fable": 1704,
+  "haiku": 1230,
+  "hydrogen": 1456,
+  "luna": 1007,
+  "neon": 1630,
+  "opus": 1625,
+  "sol": 1558,
+  "sol61": 1417,
+  "sonnet": 1739,
+  "terra": 1149
+ },
+ "new_pairs": 1087,
+ "v1_pairs": 338,
+ "elo_ci": {
+  "astra": [
+   1840,
+   1997
+  ],
+  "astra62": [
+   1536,
+   1679
+  ],
+  "carbon": [
+   0,
+   1643
+  ],
+  "fable": [
+   1645,
+   1781
+  ],
+  "haiku": [
+   1059,
+   1329
+  ],
+  "hydrogen": [
+   1363,
+   1549
+  ],
+  "luna": [
+   750,
+   1121
+  ],
+  "neon": [
+   1575,
+   1711
+  ],
+  "opus": [
+   1552,
+   1703
+  ],
+  "sol": [
+   1492,
+   1624
+  ],
+  "sol61": [
+   1319,
+   1478
+  ],
+  "sonnet": [
+   1679,
+   1834
+  ],
+  "terra": [
+   1000,
+   1244
+  ]
+ },
+ "won_new_pairs": {
+  "astra": [
+   180,
+   217
+  ],
+  "astra62": [
+   51,
+   163
+  ],
+  "hydrogen": [
+   29,
+   164
+  ],
+  "opus": [
+   58,
+   156
+  ],
+  "sonnet": [
+   81,
+   164
+  ],
+  "fable": [
+   333,
+   432
+  ],
+  "neon": [
+   318,
+   438
+  ],
+  "carbon": [
+   1,
+   4
+  ],
+  "haiku": [
+   8,
+   109
+  ],
+  "luna": [
+   2,
+   109
+  ],
+  "sol61": [
+   21,
+   109
+  ],
+  "terra": [
+   5,
+   109
+  ]
+ },
+ "mean_score_new_pairs": {
+  "astra62": 5.72,
+  "astra": 7.39,
+  "hydrogen": 4.83,
+  "opus": 6.03,
+  "sonnet": 6.37,
+  "fable": 6.97,
+  "neon": 6.72,
+  "carbon": 4.75,
+  "haiku": 4.05,
+  "luna": 3.28,
+  "sol61": 5.14,
+  "terra": 4.13
+ },
+ "v1_scale_offset": -123,
+ "elo_v1_scale": {
+  "astra": 1784,
+  "astra62": 1472,
+  "carbon": 1358,
+  "fable": 1581,
+  "haiku": 1107,
+  "hydrogen": 1333,
+  "luna": 884,
+  "neon": 1507,
+  "opus": 1502,
+  "sol": 1435,
+  "sol61": 1294,
+  "sonnet": 1616,
+  "terra": 1026
+ },
+ "elo_ci_v1_scale": {
+  "astra": [
+   1717,
+   1874
+  ],
+  "astra62": [
+   1413,
+   1556
+  ],
+  "carbon": [
+   -123,
+   1520
+  ],
+  "fable": [
+   1522,
+   1658
+  ],
+  "haiku": [
+   936,
+   1206
+  ],
+  "hydrogen": [
+   1240,
+   1426
+  ],
+  "luna": [
+   627,
+   998
+  ],
+  "neon": [
+   1452,
+   1588
+  ],
+  "opus": [
+   1429,
+   1580
+  ],
+  "sol": [
+   1369,
+   1501
+  ],
+  "sol61": [
+   1196,
+   1355
+  ],
+  "sonnet": [
+   1556,
+   1711
+  ],
+  "terra": [
+   877,
+   1121
+  ]
+ },
+ "note": "elo/elo_ci: joint fit of v1 pairs.json + these pairs. *_v1_scale: shifted so astra, fable, neon, sol keep their v1 mean. Carbon is partial (2 cities). opus = its 52 new pictures plus its 3 v1 pictures."
+}
