@@ -152,8 +152,8 @@ def test_freehand_house_rule_yields_to_a_brief_that_asks_for_faces():
     tamara = (BRIEFS / "06-tamara.md").read_text(encoding="utf-8")
     assert "No faces." not in freehand.packet(procopia)
     assert "No faces." in freehand.packet(tamara)
-    moriana = (BRIEFS / "36-moriana.md").read_text(encoding="utf-8")
-    assert "in an invented medium: a two-sided sheet" in freehand.packet(moriana)
+    isaura = (BRIEFS / "10-isaura.md").read_text(encoding="utf-8")
+    assert "in an invented medium: wicking ink" in freehand.packet(isaura)
 
 
 def test_freehand_reports_invalid_size():
