@@ -11,13 +11,13 @@ These rules match the ones the Claude painters worked under in the v1 "more mode
    - Use only numpy, PIL and scipy.
    - Import nothing from any other folder, and never load an image's pixels into the program.
    - Make `--seed` default to 1.
-3. Run it from the city folder: `python draw.py --seed 1`.
-4. **Look at your picture.** Make a downscaled copy in `look/`, named `look/<city>-<n>.jpg` (for example with a one-line PIL command), and open it with your own image-viewing tool. Judge it as a picture.
+3. Run it from the city folder: `python3 draw.py --seed 1`.
+4. **Look at your picture.** Make a downscaled copy in the run folder's `look/` directory (outside the city folder, e.g. `../look/<city>-<n>.jpg` with a one-line PIL command), and open it with your own image-viewing tool. Judge it as a picture.
 5. Revise up to two times for the feeling, the light and the medium. Change only what you name.
 6. Keep total work on one city under about 40 minutes, and keep a single render under 10 minutes.
 7. Finish the city:
    - The final `<city>/picture.png`, with its ledger, must be the plain `--seed 1` run.
-   - Run it twice to two different `--out` paths in `look/` and confirm the two files are byte-identical.
+   - Run it twice to two different `--out` paths in the run folder's `look/` directory (`../look/...`) and confirm the two files are byte-identical.
    - Write `<city>/NOTES.md`: your tools, your passes, whether the reruns were byte-identical, and what you would fix next.
 8. Tick the city in `QUEUE.md` and go on to the next one.
 

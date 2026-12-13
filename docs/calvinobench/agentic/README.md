@@ -33,7 +33,7 @@ Keep each run folder outside any git repository, so the agent cannot see the bri
 
 - Open the run folder as the workspace, choose the Gemini model, and paste the prompt.
 - Allow shell commands for `python` in this folder.
-- The rules forbid the built-in image generator. Check the conversation for `generate_image` calls afterwards: a city that used one is excluded.
+- The rules forbid the built-in image generator. Check the conversation for `generate_image` or `image-generator` calls afterwards: a city that used one is excluded.
 
 **Fairness.** Use one fresh session per city where you can (the per-city prompt in `PROMPT.md`), since that is how the Claude painters ran. One long session working through the whole queue is fine too, but say so, because later cities can benefit from what the agent learned earlier.
 
@@ -51,7 +51,7 @@ Run this on the machine that painted:
 python tools/calvino_agentic.py collect --run ~/calvino-runs/codex-astra63
 ```
 
-It reruns every finished city through the same provenance check as v1 (`atelier.bench.calvino check`), which requires a byte-identical rerun with ledger replay. It writes `check.json`, and writes `entries/<label>/<city>.jpg` for the cities that pass. Only passing cities are judged.
+It reruns every finished city through the same provenance check as v1 (`atelier.bench.calvino check`), which requires a byte-identical rerun with ledger replay. It writes `check.json`, and writes `entries/<label>/<city>.jpg` for the cities that pass (removing stale JPGs for cities that fail). Pass `--cities zoe,trude` to recheck a subset and merge into `check.json`, or `--timeout N` to override the 900 s per-city limit. Only passing cities are judged.
 
 ## 4. Judge into the more-models table
 
@@ -63,4 +63,4 @@ python judge_more.py --anchors astra --new codex-astra63   # if it lands near th
 python judge_more.py --fit
 ```
 
-This uses the same judge, rubric and schedule as the more-models table, so the new row sits on the same scale. Shift by `v1_scale_offset` as in `../v1/more-models/board.json`. Label the row with its harness: "agentic (Codex)" or "agentic (Antigravity)".
+This uses the same judge, rubric and schedule as the more-models table, so the new row sits on the same scale. Shift the fitted ratings by the offset that keeps the four v1 anchors (`astra`, `fable`, `neon`, `sol`) at their v1 mean (as `v1_scale_offset` does in `../v1/more-models/board.json`; include the existing `more-models` pairs in `pairs/` if you want a single joint fit). Label the row with its harness: "agentic (Codex)" or "agentic (Antigravity)".
