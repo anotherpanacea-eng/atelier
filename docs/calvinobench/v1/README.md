@@ -34,3 +34,4 @@ Overlapping intervals mean the order between those painters is not settled.
 - `DATASHEET.md`: what this measures and its known limits. `CHANGELOG.md`: how v1 came to be.
 - `judge2.json`: a second-vendor judge (Gemini 4 Neon High) on every pair with the same rubric: 77% agreement with the main judge, same order for the four painters with full sets (Astra, Fable, Neon, Sol).
 - `order-swap.json`: the main judge again on 100 random pairs with the pictures' order swapped; 20% of winners changed.
+- `repeat-runs.json`: Fable, Sol, Neon and Astra repainted 10 random cities from scratch; mean scores moved by -0.1 to +0.4 and win rates by -3 to +13 points, and Astra stayed first. Not part of the Elo.
