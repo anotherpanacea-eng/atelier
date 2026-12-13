@@ -1,0 +1,99 @@
+{
+ "cities": [
+  "argia",
+  "armilla",
+  "chloe",
+  "eudoxia",
+  "irene",
+  "maurilia",
+  "olinda",
+  "phyllis",
+  "valdrada",
+  "zora"
+ ],
+ "judge": "claude-sonnet-5-5",
+ "rubric": "frozen v0",
+ "painters": {
+  "fable": {
+   "cities": 9,
+   "first_run": {
+    "mean_score": 6.21,
+    "win_rate": 0.429,
+    "decided": 28
+   },
+   "second_run": {
+    "mean_score": 6.59,
+    "win_rate": 0.562,
+    "decided": 32
+   },
+   "second_vs_first_head_to_head": {
+    "second": 6,
+    "first": 3,
+    "tie": 0
+   },
+   "mean_score_change": 0.38,
+   "win_rate_change": 0.134
+  },
+  "sol": {
+   "cities": 10,
+   "first_run": {
+    "mean_score": 5.77,
+    "win_rate": 0.387,
+    "decided": 31
+   },
+   "second_run": {
+    "mean_score": 6,
+    "win_rate": 0.452,
+    "decided": 31
+   },
+   "second_vs_first_head_to_head": {
+    "second": 6,
+    "first": 4,
+    "tie": 0
+   },
+   "mean_score_change": 0.23,
+   "win_rate_change": 0.065
+  },
+  "neon": {
+   "cities": 10,
+   "first_run": {
+    "mean_score": 6.13,
+    "win_rate": 0.387,
+    "decided": 31
+   },
+   "second_run": {
+    "mean_score": 6.03,
+    "win_rate": 0.355,
+    "decided": 31
+   },
+   "second_vs_first_head_to_head": {
+    "second": 6,
+    "first": 4,
+    "tie": 0
+   },
+   "mean_score_change": -0.1,
+   "win_rate_change": -0.032
+  },
+  "astra": {
+   "cities": 10,
+   "first_run": {
+    "mean_score": 7.74,
+    "win_rate": 0.903,
+    "decided": 31
+   },
+   "second_run": {
+    "mean_score": 7.81,
+    "win_rate": 0.935,
+    "decided": 31
+   },
+   "second_vs_first_head_to_head": {
+    "second": 7,
+    "first": 3,
+    "tie": 0
+   },
+   "mean_score_change": 0.06,
+   "win_rate_change": 0.032
+  }
+ },
+ "method": "10 cities drawn at random (seed 20261212). Fable, Sol, Neon and Astra each painted them again in fresh folders from the same v1 packets (Fable agentic; Sol, Neon and Astra one text reply with one repair, Astra on the same text harness rather than its round harness). Each second picture was judged against the same painter's league picture and against every other painter's league picture. first_run figures come from the main league's pairs on the same 10 cities; second_run from the repeat pairs against the other painters. Not part of the main Elo."
+}
