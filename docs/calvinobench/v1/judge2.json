@@ -1,0 +1,56 @@
+{
+ "judge": "gemini-4-neon-high (agy CLI)",
+ "rubric": "frozen v0",
+ "pairs": 338,
+ "agreement_all": 0.772,
+ "agreement_both_decided": 0.777,
+ "agreement_by_painter": {
+  "astra": 0.808,
+  "fable": 0.756,
+  "neon": 0.766,
+  "opus": 0.636,
+  "sol": 0.766
+ },
+ "elo": {
+  "astra": 1761,
+  "fable": 1561,
+  "neon": 1418,
+  "opus": 1464,
+  "sol": 1296
+ },
+ "elo_ci": {
+  "astra": [
+   1643,
+   1900
+  ],
+  "fable": [
+   1416,
+   1687
+  ],
+  "neon": [
+   1283,
+   1540
+  ],
+  "opus": [
+   1060,
+   1960
+  ],
+  "sol": [
+   1159,
+   1384
+  ]
+ },
+ "cities_most_disagreement": [
+  "eudoxia",
+  "moriana",
+  "penthesilea",
+  "trude",
+  "berenice",
+  "zora",
+  "zirma",
+  "laudomia",
+  "clarice",
+  "irene"
+ ],
+ "method": "Every final league pair judged again by a second-vendor judge with the same frozen v0 rubric, same brief text and same blind letters; agreement is the share of pairs where both judges name the same winning painter (or both tie)."
+}

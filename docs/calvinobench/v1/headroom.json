@@ -1,0 +1,90 @@
+{
+ "pictures": 222,
+ "score_scale": "1-10 per picture, mean over the pairs it appeared in",
+ "max_score": 8.67,
+ "median_score": 6.33,
+ "share_at_or_above_8": 0.167,
+ "great_count": 1,
+ "terrible_count": 3,
+ "histogram": {
+  "2": 1,
+  "3": 4,
+  "4": 22,
+  "5": 54,
+  "6": 63,
+  "7": 41,
+  "8": 37
+ },
+ "mean_score_by_painter": {
+  "astra": 7.5,
+  "fable": 6.42,
+  "neon": 5.92,
+  "opus": 4.86,
+  "sol": 5.47
+ },
+ "head_to_head_win_rate": {
+  "astra": {
+   "fable": 0.741,
+   "neon": 0.836,
+   "opus": 1.0,
+   "sol": 0.927
+  },
+  "fable": {
+   "astra": 0.259,
+   "neon": 0.667,
+   "opus": 0.5,
+   "sol": 0.704
+  },
+  "neon": {
+   "astra": 0.164,
+   "fable": 0.333,
+   "opus": 1.0,
+   "sol": 0.582
+  },
+  "opus": {
+   "astra": 0.0,
+   "fable": 0.5,
+   "neon": 0.0,
+   "sol": 0.0
+  },
+  "sol": {
+   "astra": 0.073,
+   "fable": 0.296,
+   "neon": 0.418,
+   "opus": 1.0
+  }
+ },
+ "head_to_head_decided": {
+  "astra": {
+   "fable": 54,
+   "neon": 55,
+   "opus": 3,
+   "sol": 55
+  },
+  "fable": {
+   "astra": 54,
+   "neon": 54,
+   "opus": 2,
+   "sol": 54
+  },
+  "neon": {
+   "astra": 55,
+   "fable": 54,
+   "opus": 3,
+   "sol": 55
+  },
+  "opus": {
+   "astra": 3,
+   "fable": 2,
+   "neon": 3,
+   "sol": 3
+  },
+  "sol": {
+   "astra": 55,
+   "fable": 54,
+   "neon": 55,
+   "opus": 3
+  }
+ },
+ "note": "Headroom: no picture reaches 10 and few clear the 'great' bar, so the benchmark is not saturated. head_to_head_win_rate[a][b] is the share of decided same-city pairs painter a won against painter b."
+}
