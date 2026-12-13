@@ -1,0 +1,29 @@
+{
+ "judge": "claude-sonnet-5-5",
+ "rubric": "frozen v0",
+ "pairs": 100,
+ "flip_rate": 0.2,
+ "flipped": [
+  "adelma--astra--neon",
+  "adelma--fable--neon",
+  "armilla--fable--neon",
+  "cecilia--neon--sol",
+  "chloe--astra--sol",
+  "clarice--astra--fable",
+  "diomira--fable--sol",
+  "ersilia--fable--sol",
+  "fedora--fable--sol",
+  "isaura--fable--sol",
+  "isidora--neon--sol",
+  "leandra--astra--neon",
+  "maurilia--astra--neon",
+  "moriana--astra--opus",
+  "moriana--neon--opus",
+  "moriana--neon--sol",
+  "trude--neon--sol",
+  "zaira--astra--fable",
+  "zobeide--astra--sol",
+  "zora--fable--neon"
+ ],
+ "method": "100 final pairs drawn at random (seed 20261212), judged again with pictures A and B swapped; a flip is any change in the winning painter, including to or from a tie."
+}
