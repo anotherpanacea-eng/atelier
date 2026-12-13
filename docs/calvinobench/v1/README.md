@@ -20,6 +20,9 @@ An automatic judge compared every pair of pictures of the same city, blind, and 
 The interval comes from resampling the cities 1000 times and refitting (`elo_ci` in `league.json`).
 Overlapping intervals mean the order between those painters is not settled.
 
+**Reference row (not ranked):** a brief-blind baseline script (`baseline/draw.py`) that paints the same generic street for every city lost all 222 of its pairs, mean score 2.03. In a separate six-way fit it sits at Elo 633 (600-657), about 720 points below the lowest painter on that scale. Its pictures are in `entries/baseline/`; the row is `reference` in `league.json`.
+
+
 ## Files
 
 - `league.json`: Elo, intervals, wins, per-picture scores, and the great (score at least 8.5) and terrible (at most 3.5) lists.
