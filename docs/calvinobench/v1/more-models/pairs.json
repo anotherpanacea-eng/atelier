@@ -11758,5 +11758,1333 @@
   "winner": "neon",
   "score_a": 4,
   "score_b": 8
+ },
+ {
+  "city": "adelma",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "adelma",
+  "painter_a": "carbon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 3,
+  "score_b": 7
+ },
+ {
+  "city": "adelma",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "adelma",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "aglaura",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "aglaura",
+  "painter_a": "agycarbon",
+  "painter_b": "carbon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "aglaura",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "aglaura",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "anastasia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "anastasia",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "anastasia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "andria",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "andria",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "andria",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "argia",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "argia",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "argia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "neon",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "armilla",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 4
+ },
+ {
+  "city": "armilla",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "armilla",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "baucis",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "baucis",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "baucis",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 4
+ },
+ {
+  "city": "beersheba",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "beersheba",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "beersheba",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "berenice",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "berenice",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 5,
+  "score_b": 6
+ },
+ {
+  "city": "berenice",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 4,
+  "score_b": 7
+ },
+ {
+  "city": "cecilia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "cecilia",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "cecilia",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "chloe",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "chloe",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "chloe",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "clarice",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "clarice",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "clarice",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 4,
+  "score_b": 7
+ },
+ {
+  "city": "despina",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "despina",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "despina",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "neon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "diomira",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "diomira",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 6
+ },
+ {
+  "city": "diomira",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "dorothea",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "dorothea",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 4
+ },
+ {
+  "city": "dorothea",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 4
+ },
+ {
+  "city": "ersilia",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "ersilia",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "ersilia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "neon",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "esmeralda",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "esmeralda",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "esmeralda",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "eudoxia",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "eudoxia",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "eudoxia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "euphemia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 4,
+  "score_b": 7
+ },
+ {
+  "city": "euphemia",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 4,
+  "score_b": 7
+ },
+ {
+  "city": "euphemia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "eusapia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "eusapia",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "eusapia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "eutropia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "eutropia",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "eutropia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 4
+ },
+ {
+  "city": "fedora",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "fedora",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "fedora",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 2
+ },
+ {
+  "city": "hypatia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "hypatia",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "hypatia",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "irene",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "irene",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "irene",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "neon",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "isaura",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "isaura",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "isaura",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "isidora",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "isidora",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "isidora",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "laudomia",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "laudomia",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "laudomia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 4
+ },
+ {
+  "city": "leandra",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "leandra",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "leandra",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "leonia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 4
+ },
+ {
+  "city": "leonia",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "leonia",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "marozia",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "marozia",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "marozia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "maurilia",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "maurilia",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "maurilia",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "melania",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "melania",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "melania",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "moriana",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "moriana",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "moriana",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "octavia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "octavia",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "octavia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "neon",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "olinda",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 9
+ },
+ {
+  "city": "olinda",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "olinda",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "olivia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "olivia",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "olivia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "penthesilea",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 5
+ },
+ {
+  "city": "penthesilea",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "penthesilea",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "neon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "perinthia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "perinthia",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "perinthia",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "phyllis",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "phyllis",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "phyllis",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "procopia",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "procopia",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "procopia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "pyrrha",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "pyrrha",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "pyrrha",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "neon",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "raissa",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "raissa",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "raissa",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "sophronia",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "sophronia",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "sophronia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "tamara",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "tamara",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "tamara",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "thekla",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "thekla",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "thekla",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "theodora",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "theodora",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "theodora",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "trude",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "trude",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "trude",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "valdrada",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "valdrada",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "zaira",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "zaira",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "zaira",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zemrude",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zemrude",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "zemrude",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "neon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zenobia",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zenobia",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zenobia",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "agycarbon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "zirma",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zirma",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 5
+ },
+ {
+  "city": "zirma",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "zobeide",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 4
+ },
+ {
+  "city": "zobeide",
+  "painter_a": "fable",
+  "painter_b": "agycarbon",
+  "winner": "agycarbon",
+  "score_a": 3,
+  "score_b": 6
+ },
+ {
+  "city": "zobeide",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "neon",
+  "score_a": 6,
+  "score_b": 4
+ },
+ {
+  "city": "zoe",
+  "painter_a": "agycarbon",
+  "painter_b": "astra",
+  "winner": "astra",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zoe",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "zoe",
+  "painter_a": "neon",
+  "painter_b": "agycarbon",
+  "winner": "neon",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "zora",
+  "painter_a": "astra",
+  "painter_b": "agycarbon",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "zora",
+  "painter_a": "agycarbon",
+  "painter_b": "fable",
+  "winner": "fable",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "zora",
+  "painter_a": "agycarbon",
+  "painter_b": "neon",
+  "winner": "neon",
+  "score_a": 5,
+  "score_b": 7
  }
 ]
