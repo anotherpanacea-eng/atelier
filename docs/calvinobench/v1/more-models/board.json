@@ -1,105 +1,118 @@
 {
  "elo": {
-  "agyhydrogen": 1561,
-  "agyneon": 1757,
-  "astra": 1881,
-  "astra62": 1571,
-  "carbon": 1463,
-  "fable": 1679,
-  "haiku": 1208,
-  "hydrogen": 1414,
-  "luna": 985,
-  "neon": 1608,
-  "opus": 1601,
-  "sol": 1535,
-  "sol61": 1394,
-  "sonnet": 1715,
-  "terra": 1127
+  "agycarbon": 1733,
+  "agyhydrogen": 1548,
+  "agyneon": 1746,
+  "astra": 1870,
+  "astra62": 1559,
+  "carbon": 1406,
+  "fable": 1672,
+  "haiku": 1195,
+  "hydrogen": 1401,
+  "luna": 972,
+  "neon": 1591,
+  "opus": 1589,
+  "sol": 1522,
+  "sol61": 1381,
+  "sonnet": 1703,
+  "terra": 1114
  },
- "new_pairs": 1470,
+ "new_pairs": 1636,
  "v1_pairs": 338,
  "elo_ci": {
+  "agycarbon": [
+   1678,
+   1806
+  ],
   "agyhydrogen": [
-   1498,
-   1633
+   1489,
+   1616
   ],
   "agyneon": [
-   1698,
-   1846
+   1686,
+   1832
   ],
   "astra": [
-   1813,
-   1967
+   1802,
+   1951
   ],
   "astra62": [
-   1511,
-   1653
+   1498,
+   1639
   ],
   "carbon": [
    0,
-   1625
+   1548
   ],
   "fable": [
-   1621,
-   1752
+   1614,
+   1741
   ],
   "haiku": [
-   1034,
-   1302
+   1021,
+   1289
   ],
   "hydrogen": [
-   1327,
-   1496
+   1315,
+   1478
   ],
   "luna": [
-   727,
-   1100
+   713,
+   1087
   ],
   "neon": [
-   1551,
-   1684
+   1535,
+   1661
   ],
   "opus": [
-   1530,
-   1680
+   1522,
+   1665
   ],
   "sol": [
-   1469,
-   1601
+   1451,
+   1588
   ],
   "sol61": [
-   1295,
-   1456
+   1279,
+   1437
   ],
   "sonnet": [
-   1655,
-   1802
+   1646,
+   1786
   ],
   "terra": [
-   973,
-   1219
+   952,
+   1203
   ]
  },
  "won_new_pairs": {
   "astra": [
-   264,
-   327
+   302,
+   382
+  ],
+  "agycarbon": [
+   89,
+   166
+  ],
+  "carbon": [
+   1,
+   6
+  ],
+  "fable": [
+   416,
+   594
+  ],
+  "neon": [
+   381,
+   603
   ],
   "agyhydrogen": [
    88,
    219
   ],
-  "fable": [
-   390,
-   540
-  ],
   "hydrogen": [
    43,
    219
-  ],
-  "neon": [
-   368,
-   548
   ],
   "agyneon": [
    90,
@@ -116,10 +129,6 @@
   "sonnet": [
    81,
    164
-  ],
-  "carbon": [
-   1,
-   4
   ],
   "haiku": [
    8,
@@ -139,100 +148,106 @@
   ]
  },
  "mean_score_new_pairs": {
+  "agycarbon": 6.48,
+  "astra": 7.34,
+  "carbon": 4.67,
+  "fable": 6.81,
+  "neon": 6.53,
   "agyhydrogen": 5.91,
-  "astra": 7.38,
-  "fable": 6.87,
   "hydrogen": 4.93,
-  "neon": 6.6,
   "agyneon": 6.55,
   "astra62": 5.72,
   "opus": 6.03,
   "sonnet": 6.37,
-  "carbon": 4.75,
   "haiku": 4.05,
   "luna": 3.28,
   "sol61": 5.14,
   "terra": 4.13
  },
- "v1_scale_offset": -99,
+ "v1_scale_offset": -87,
  "elo_v1_scale": {
-  "agyhydrogen": 1462,
-  "agyneon": 1658,
-  "astra": 1782,
+  "agycarbon": 1646,
+  "agyhydrogen": 1461,
+  "agyneon": 1659,
+  "astra": 1783,
   "astra62": 1472,
-  "carbon": 1364,
-  "fable": 1580,
-  "haiku": 1109,
-  "hydrogen": 1315,
-  "luna": 886,
-  "neon": 1509,
+  "carbon": 1319,
+  "fable": 1585,
+  "haiku": 1108,
+  "hydrogen": 1314,
+  "luna": 885,
+  "neon": 1504,
   "opus": 1502,
-  "sol": 1436,
-  "sol61": 1295,
+  "sol": 1435,
+  "sol61": 1294,
   "sonnet": 1616,
-  "terra": 1028
+  "terra": 1027
  },
  "elo_ci_v1_scale": {
+  "agycarbon": [
+   1591,
+   1719
+  ],
   "agyhydrogen": [
-   1399,
-   1534
+   1402,
+   1529
   ],
   "agyneon": [
    1599,
-   1747
+   1745
   ],
   "astra": [
-   1714,
-   1868
+   1715,
+   1864
   ],
   "astra62": [
-   1412,
-   1554
+   1411,
+   1552
   ],
   "carbon": [
-   -99,
-   1526
+   0,
+   1461
   ],
   "fable": [
-   1522,
-   1653
+   1527,
+   1654
   ],
   "haiku": [
-   935,
-   1203
+   934,
+   1202
   ],
   "hydrogen": [
    1228,
-   1397
+   1391
   ],
   "luna": [
-   628,
-   1001
+   626,
+   1000
   ],
   "neon": [
-   1452,
-   1585
+   1448,
+   1574
   ],
   "opus": [
-   1431,
-   1581
+   1435,
+   1578
   ],
   "sol": [
-   1370,
-   1502
+   1364,
+   1501
   ],
   "sol61": [
-   1196,
-   1357
+   1192,
+   1350
   ],
   "sonnet": [
-   1556,
-   1703
+   1559,
+   1699
   ],
   "terra": [
-   874,
-   1120
+   865,
+   1116
   ]
  },
- "note": "elo/elo_ci: joint fit of v1 pairs.json + these pairs. *_v1_scale: shifted so astra, fable, neon, sol keep their v1 mean. Carbon is partial (2 cities). opus = its 52 new pictures plus its 3 v1 pictures. agyneon/agyhydrogen = agentic Antigravity runs (render, look, revise) of Neon High and Hydrogen High, 2026-12-13."
+ "note": "elo/elo_ci: joint fit of v1 pairs.json + these pairs. *_v1_scale: shifted so astra, fable, neon, sol keep their v1 mean. carbon = blind Carbon, partial (2 cities). opus = its 52 new pictures plus its 3 v1 pictures. agyneon/agyhydrogen = agentic Antigravity runs (render, look, revise) of Neon High and Hydrogen High, 2026-12-13. agycarbon = agentic Antigravity run of Carbon High (gemini-4-carbon-high), 55/55, 2026-12-14."
 }
