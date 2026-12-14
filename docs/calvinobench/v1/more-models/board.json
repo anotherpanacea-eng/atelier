@@ -1,87 +1,113 @@
 {
  "elo": {
-  "astra": 1907,
-  "astra62": 1595,
-  "carbon": 1481,
-  "fable": 1704,
-  "haiku": 1230,
-  "hydrogen": 1456,
-  "luna": 1007,
-  "neon": 1630,
-  "opus": 1625,
-  "sol": 1558,
-  "sol61": 1417,
-  "sonnet": 1739,
-  "terra": 1149
+  "agyhydrogen": 1561,
+  "agyneon": 1757,
+  "astra": 1881,
+  "astra62": 1571,
+  "carbon": 1463,
+  "fable": 1679,
+  "haiku": 1208,
+  "hydrogen": 1414,
+  "luna": 985,
+  "neon": 1608,
+  "opus": 1601,
+  "sol": 1535,
+  "sol61": 1394,
+  "sonnet": 1715,
+  "terra": 1127
  },
- "new_pairs": 1087,
+ "new_pairs": 1470,
  "v1_pairs": 338,
  "elo_ci": {
+  "agyhydrogen": [
+   1498,
+   1633
+  ],
+  "agyneon": [
+   1698,
+   1846
+  ],
   "astra": [
-   1840,
-   1997
+   1813,
+   1967
   ],
   "astra62": [
-   1536,
-   1679
+   1511,
+   1653
   ],
   "carbon": [
    0,
-   1643
+   1625
   ],
   "fable": [
-   1645,
-   1781
+   1621,
+   1752
   ],
   "haiku": [
-   1059,
-   1329
+   1034,
+   1302
   ],
   "hydrogen": [
-   1363,
-   1549
+   1327,
+   1496
   ],
   "luna": [
-   750,
-   1121
+   727,
+   1100
   ],
   "neon": [
-   1575,
-   1711
+   1551,
+   1684
   ],
   "opus": [
-   1552,
-   1703
+   1530,
+   1680
   ],
   "sol": [
-   1492,
-   1624
+   1469,
+   1601
   ],
   "sol61": [
-   1319,
-   1478
+   1295,
+   1456
   ],
   "sonnet": [
-   1679,
-   1834
+   1655,
+   1802
   ],
   "terra": [
-   1000,
-   1244
+   973,
+   1219
   ]
  },
  "won_new_pairs": {
   "astra": [
-   180,
-   217
+   264,
+   327
+  ],
+  "agyhydrogen": [
+   88,
+   219
+  ],
+  "fable": [
+   390,
+   540
+  ],
+  "hydrogen": [
+   43,
+   219
+  ],
+  "neon": [
+   368,
+   548
+  ],
+  "agyneon": [
+   90,
+   164
   ],
   "astra62": [
    51,
    163
-  ],
-  "hydrogen": [
-   29,
-   164
   ],
   "opus": [
    58,
@@ -90,14 +116,6 @@
   "sonnet": [
    81,
    164
-  ],
-  "fable": [
-   333,
-   432
-  ],
-  "neon": [
-   318,
-   438
   ],
   "carbon": [
    1,
@@ -121,88 +139,100 @@
   ]
  },
  "mean_score_new_pairs": {
+  "agyhydrogen": 5.91,
+  "astra": 7.38,
+  "fable": 6.87,
+  "hydrogen": 4.93,
+  "neon": 6.6,
+  "agyneon": 6.55,
   "astra62": 5.72,
-  "astra": 7.39,
-  "hydrogen": 4.83,
   "opus": 6.03,
   "sonnet": 6.37,
-  "fable": 6.97,
-  "neon": 6.72,
   "carbon": 4.75,
   "haiku": 4.05,
   "luna": 3.28,
   "sol61": 5.14,
   "terra": 4.13
  },
- "v1_scale_offset": -123,
+ "v1_scale_offset": -99,
  "elo_v1_scale": {
-  "astra": 1784,
+  "agyhydrogen": 1462,
+  "agyneon": 1658,
+  "astra": 1782,
   "astra62": 1472,
-  "carbon": 1358,
-  "fable": 1581,
-  "haiku": 1107,
-  "hydrogen": 1333,
-  "luna": 884,
-  "neon": 1507,
+  "carbon": 1364,
+  "fable": 1580,
+  "haiku": 1109,
+  "hydrogen": 1315,
+  "luna": 886,
+  "neon": 1509,
   "opus": 1502,
-  "sol": 1435,
-  "sol61": 1294,
+  "sol": 1436,
+  "sol61": 1295,
   "sonnet": 1616,
-  "terra": 1026
+  "terra": 1028
  },
  "elo_ci_v1_scale": {
+  "agyhydrogen": [
+   1399,
+   1534
+  ],
+  "agyneon": [
+   1599,
+   1747
+  ],
   "astra": [
-   1717,
-   1874
+   1714,
+   1868
   ],
   "astra62": [
-   1413,
-   1556
+   1412,
+   1554
   ],
   "carbon": [
-   -123,
-   1520
+   -99,
+   1526
   ],
   "fable": [
    1522,
-   1658
+   1653
   ],
   "haiku": [
-   936,
-   1206
+   935,
+   1203
   ],
   "hydrogen": [
-   1240,
-   1426
+   1228,
+   1397
   ],
   "luna": [
-   627,
-   998
+   628,
+   1001
   ],
   "neon": [
    1452,
-   1588
+   1585
   ],
   "opus": [
-   1429,
-   1580
+   1431,
+   1581
   ],
   "sol": [
-   1369,
-   1501
+   1370,
+   1502
   ],
   "sol61": [
    1196,
-   1355
+   1357
   ],
   "sonnet": [
    1556,
-   1711
+   1703
   ],
   "terra": [
-   877,
-   1121
+   874,
+   1120
   ]
  },
- "note": "elo/elo_ci: joint fit of v1 pairs.json + these pairs. *_v1_scale: shifted so astra, fable, neon, sol keep their v1 mean. Carbon is partial (2 cities). opus = its 52 new pictures plus its 3 v1 pictures."
+ "note": "elo/elo_ci: joint fit of v1 pairs.json + these pairs. *_v1_scale: shifted so astra, fable, neon, sol keep their v1 mean. Carbon is partial (2 cities). opus = its 52 new pictures plus its 3 v1 pictures. agyneon/agyhydrogen = agentic Antigravity runs (render, look, revise) of Neon High and Hydrogen High, 2026-12-13."
 }
