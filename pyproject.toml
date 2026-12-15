@@ -11,6 +11,10 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy", "scipy", "Pillow"]
 
+[project.optional-dependencies]
+# atelier.handoff.layers check (render also needs Node with Playwright)
+handoff = ["opencv-python-headless"]
+
 [tool.setuptools.packages.find]
 include = ["atelier*"]
 

@@ -1,38 +1,143 @@
 {
- "small-hours-nb3-design": {
-  "ok": true,
-  "registration": "whole_design",
-  "matches": 235,
-  "inliers": 175,
-  "front_edges_within_2px": 0.999,
-  "shifted_6px": 0.409,
-  "warning": "too little behind the front layer registered; registered on the whole design, so a front layer moved as a whole can read as kept"
+ "note": "originals: the 2K files Nano Banana 3 returned through ElevenLabs on 2026-12-11 (not in the repo; size and sha256 below). committed_copies: the reduced JPEG copies in this folder, which anyone can re-measure.",
+ "originals": {
+  "small-hours-nb3-design": {
+   "ok": true,
+   "result": {
+    "file": "small-hours-nb3-design.jpg",
+    "width": 1752,
+    "height": 2336,
+    "sha256": "87da0ad6c91bc71656c1f2a4bac49dbdf03610f7955287d4d75bb856dc5cb918"
+   },
+   "registration": "whole_design",
+   "matches": 258,
+   "inliers": 181,
+   "front_edges_within_2px": 0.999,
+   "shifted_6px": 0.415,
+   "back_edges_within_2px": 0.361,
+   "back_edges_within_6px": 0.936,
+   "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
+  },
+  "small-hours-nb3-design-depth": {
+   "ok": true,
+   "result": {
+    "file": "small-hours-nb3-design-depth.jpg",
+    "width": 1752,
+    "height": 2336,
+    "sha256": "32a66a61f21552d08a14f5f112ee54348531ac696e4f2e224f34574d870a5c81"
+   },
+   "registration": "whole_design",
+   "matches": 290,
+   "inliers": 199,
+   "front_edges_within_2px": 1.0,
+   "shifted_6px": 0.422,
+   "back_edges_within_2px": 0.494,
+   "back_edges_within_6px": 0.608,
+   "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
+  },
+  "field-guide-nb3-design": {
+   "ok": true,
+   "result": {
+    "file": "field-guide-nb3-design.jpg",
+    "width": 1817,
+    "height": 2272,
+    "sha256": "e9d2f386efa197273776e30fded77d1b383cd1d8fb55bbf26a05023c48b2911d"
+   },
+   "registration": "whole_design",
+   "matches": 135,
+   "inliers": 67,
+   "front_edges_within_2px": 0.984,
+   "shifted_6px": 0.417,
+   "back_edges_within_2px": 0.978,
+   "back_edges_within_6px": 1.0,
+   "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
+  },
+  "field-guide-nb3-design-map": {
+   "ok": true,
+   "result": {
+    "file": "field-guide-nb3-design-map.jpg",
+    "width": 1817,
+    "height": 2272,
+    "sha256": "a635319b74df9d009be2bf362f3700586cfafdff705a1486f153ca26b6cefe10"
+   },
+   "registration": "whole_design",
+   "matches": 145,
+   "inliers": 76,
+   "front_edges_within_2px": 0.915,
+   "shifted_6px": 0.395,
+   "back_edges_within_2px": 0.942,
+   "back_edges_within_6px": 1.0,
+   "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
+  }
  },
- "small-hours-nb3-design-depth": {
-  "ok": true,
-  "registration": "whole_design",
-  "matches": 244,
-  "inliers": 184,
-  "front_edges_within_2px": 1.0,
-  "shifted_6px": 0.421,
-  "warning": "too little behind the front layer registered; registered on the whole design, so a front layer moved as a whole can read as kept"
- },
- "field-guide-nb3-design": {
-  "ok": true,
-  "registration": "whole_design",
-  "matches": 120,
-  "inliers": 61,
-  "front_edges_within_2px": 0.845,
-  "shifted_6px": 0.349,
-  "warning": "too little behind the front layer registered; registered on the whole design, so a front layer moved as a whole can read as kept"
- },
- "field-guide-nb3-design-map": {
-  "ok": true,
-  "registration": "whole_design",
-  "matches": 130,
-  "inliers": 64,
-  "front_edges_within_2px": 0.887,
-  "shifted_6px": 0.345,
-  "warning": "too little behind the front layer registered; registered on the whole design, so a front layer moved as a whole can read as kept"
+ "committed_copies": {
+  "small-hours-nb3-design": {
+   "ok": true,
+   "result": {
+    "file": "small-hours-nb3-design.jpg",
+    "width": 1050,
+    "height": 1400,
+    "sha256": "125b3fde0200596ce41d98c86a3ae33f9ef822109542e643fe59f6f46c50839d"
+   },
+   "registration": "whole_design",
+   "matches": 235,
+   "inliers": 175,
+   "front_edges_within_2px": 0.999,
+   "shifted_6px": 0.409,
+   "back_edges_within_2px": 0.369,
+   "back_edges_within_6px": 0.891,
+   "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
+  },
+  "small-hours-nb3-design-depth": {
+   "ok": true,
+   "result": {
+    "file": "small-hours-nb3-design-depth.jpg",
+    "width": 1050,
+    "height": 1400,
+    "sha256": "f46ab145ea2743d407c03b023ae95ba637d0746e55db71825c2f37cfb455057c"
+   },
+   "registration": "whole_design",
+   "matches": 244,
+   "inliers": 184,
+   "front_edges_within_2px": 1.0,
+   "shifted_6px": 0.421,
+   "back_edges_within_2px": 0.471,
+   "back_edges_within_6px": 0.561,
+   "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
+  },
+  "field-guide-nb3-design": {
+   "ok": true,
+   "result": {
+    "file": "field-guide-nb3-design.jpg",
+    "width": 1120,
+    "height": 1400,
+    "sha256": "d2b4d2562e5cf423d82fb6079a9f4976a8e76673fd74244014e24c6190ca3b55"
+   },
+   "registration": "whole_design",
+   "matches": 120,
+   "inliers": 61,
+   "front_edges_within_2px": 0.845,
+   "shifted_6px": 0.349,
+   "back_edges_within_2px": 0.746,
+   "back_edges_within_6px": 1.0,
+   "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
+  },
+  "field-guide-nb3-design-map": {
+   "ok": true,
+   "result": {
+    "file": "field-guide-nb3-design-map.jpg",
+    "width": 1120,
+    "height": 1400,
+    "sha256": "30c3cf9c667c83be9d9ccefb63103211a30c2baf2f9b7c35e92de07c1ffb0a50"
+   },
+   "registration": "whole_design",
+   "matches": 130,
+   "inliers": 64,
+   "front_edges_within_2px": 0.887,
+   "shifted_6px": 0.345,
+   "back_edges_within_2px": 0.855,
+   "back_edges_within_6px": 1.0,
+   "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
+  }
  }
 }

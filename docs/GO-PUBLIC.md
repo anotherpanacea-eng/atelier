@@ -24,7 +24,9 @@ note why it was skipped.
 - [ ] **CalvinoBench state.** The round-one table matches the entries in
       `docs/calvinobench/round-1/entries/`, and any round still running is marked as running.
 - [ ] **No source images.** Only pictures made in code, contact sheets of them, and comparison
-      plates live here. No reference photos, study-folder pictures or owner uploads.
+      plates live here. No reference photos, study-folder pictures or owner uploads. The one
+      exception is the design-handoff route: results finished by an image model live under
+      `docs/handoff/*/results/`, labelled with both models and keeping the model's watermark.
 - [x] **No embedded provenance metadata.** An audit on 2026-12-11 found one image with an
       Anthropic C2PA manifest (`docs/water_day_night.jpg`, copied in from project files). Its
       APP11 segment was removed; a fresh render from the study script reproduces the result byte
@@ -51,7 +53,9 @@ note why it was skipped.
 ## Provenance of the picture files
 
 Pictures in this repo are the files the painters' scripts wrote, with no embedded provenance
-metadata. Their provenance is the rerun: `python -m atelier.method.provenance` makes the picture
+metadata. (Image-model results on the design-handoff route are the exception: they cannot be
+rerun, so each result's size and sha256 are recorded beside its measurements, and the design that
+went in can be rendered again from its page.) Their provenance is the rerun: `python -m atelier.method.provenance` makes the picture
 again from the script and seed and compares it byte for byte. Copies of the same pictures that
 passed through Claude's project file store carry an Anthropic C2PA manifest stamped on export;
 those copies are not byte-identical to the originals, so check provenance against the files here.

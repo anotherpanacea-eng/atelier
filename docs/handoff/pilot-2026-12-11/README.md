@@ -22,21 +22,37 @@ the design plus its depth or layer map.
 ## Did the type survive?
 
 `python -m atelier.handoff.layers check` ([check.json](results/check.json)): share of the type's
-edges within 2 px of an edge in the result, after warping the result back onto the design.
+edges within 2 px of an edge in the result, after warping the result back onto the design, with
+the design's back edges scored under the same transform.
 
-| run | type edges within 2 px | same edges shifted 6 px |
-|---|---|---|
-| small-hours, design | 99.9% | 40.9% |
-| small-hours, design + depth | 100% | 42.1% |
-| field-guide, design | 84.5% | 34.9% |
-| field-guide, design + map | 88.7% | 34.5% |
+The score depends on the resolution of the file measured, so both are given. The originals are
+the 2K files the model returned (not in the repo; their size and sha256 are in `check.json`). The
+committed copies in `results/` are reduced JPEGs (about 0.6x) that anyone can re-measure.
 
-Re-run 2026-12-12 after review (OpenCV 5.1). All four registered on the whole design: the
-generated cloth and paper behind the type matched the flat design too weakly to register on
-alone, so these numbers can't rule out type that moved as a whole; the overlays can. The first
-run gave 98.4% and 91.5% for the field guide.
+| run | file | type edges within 2 px | same edges shifted 6 px | back edges within 2 / 6 px |
+|---|---|---|---|---|
+| small-hours, design | original 1752x2336 | 99.9% | 41.5% | 36% / 94% |
+| | copy 1050x1400 | 99.9% | 40.9% | 37% / 89% |
+| small-hours, design + depth | original 1752x2336 | 100% | 42.2% | 49% / 61% |
+| | copy 1050x1400 | 100% | 42.1% | 47% / 56% |
+| field-guide, design | original 1817x2272 | 98.4% | 41.7% | 98% / 100% |
+| | copy 1120x1400 | 84.5% | 34.9% | 75% / 100% |
+| field-guide, design + map | original 1817x2272 | 91.5% | 39.5% | 94% / 100% |
+| | copy 1120x1400 | 88.7% | 34.5% | 86% / 100% |
 
-Overlays (design type outline in red over the warped result) are in `results/*-overlay.jpg`.
+An earlier version of this page blamed the drop from 98.4% to 84.5% on a re-run after review; a
+second review found the cause: the first run measured the 2K originals and the re-run measured
+the reduced copies. Small type loses edges when the file is shrunk.
+
+All eight registered on the whole design: the generated cloth and paper behind the type matched
+the flat design too weakly to register on alone. The back-edge scores are the check on that. In
+the book, back edges (border, debossed clouds) land within 6 px everywhere, so the type did not
+move as a whole. In the shadow box they score lower for real reasons: the model replaced the thin
+navy border with a mat and frame (the top border scores zero), and each paper layer on its spacer
+sits a few px from the flat design's edge, into its shadow. At 2 px that reads as a miss.
+
+Overlays of the originals (design type outline in red, back edges in cyan, over the warped
+result) are in `results/*-overlay.jpg`.
 Detail crops at 2x, design above and result below:
 
 ![small-hours detail](results/detail-small-hours.jpg)
@@ -59,10 +75,19 @@ Detail crops at 2x, design above and result below:
 
 ## Reproduce
 
-    python -m atelier.handoff.layers render docs/handoff/pilot-2026-12-11/small-hours/index.html \
-        --out docs/handoff/pilot-2026-12-11/small-hours
-    python -m atelier.handoff.layers check docs/handoff/pilot-2026-12-11/small-hours \
-        RESULT.jpg --out /tmp/small-hours
+`check` needs only `design.png`, `layers.json` and the front layer's PNG, which are kept here
+(`small-hours/layer-4.png`, `field-guide/layer-3.png`), so the committed copies re-measure
+without a render:
 
-The render is pixel-identical on the machine that made it; across machines, font rasterising may
-differ slightly. The generations themselves are not reproducible.
+    pip install .[handoff]
+    python -m atelier.handoff.layers check docs/handoff/pilot-2026-12-11/field-guide \
+        docs/handoff/pilot-2026-12-11/results/field-guide-nb3-design.jpg --out /tmp/fg
+
+To render the layers again, render into a scratch folder, not this one:
+
+    python -m atelier.handoff.layers render docs/handoff/pilot-2026-12-11/small-hours/index.html \
+        --out /tmp/small-hours
+
+The render is pixel-identical on the machine that made it (checked again 2026-12-15: same
+`design.png`, `depth.png` and `layers.json`); across machines, font rasterising may differ
+slightly. The generations themselves are not reproducible.

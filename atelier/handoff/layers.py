@@ -10,10 +10,13 @@ The page contract:
 
 - One ``index.html`` with one ``<div id="page">`` at the design's size. Fonts and pictures load
   only from files in the page's folder or in the shared ``docs/handoff/fonts`` folder (more with
-  ``--allow DIR``); the render refuses the network and any other local file.
+  ``--allow DIR``); the render refuses the network and any other local file, and fails, listing
+  them, if the page asked for anything refused or a font failed to load (Chromium would
+  otherwise substitute a system face without a word).
 - Inside it, one ``<section class="layer" data-layer="NAME" data-depth="N">`` per layer, each
-  covering the whole page (``position:absolute; inset:0``). Depth 0 is the back; the highest
-  depth is the front. Two layers may share a depth.
+  covering the whole page (``position:absolute; inset:0``), listed back to front. Depth 0 is the
+  back; the highest depth is the front. Two layers may share a depth. ``html``, ``body`` and
+  ``#page`` stay transparent: the ground belongs in the back layer.
 
 ``render`` opens the page in headless Chromium and writes:
 
@@ -26,21 +29,28 @@ The page contract:
 
 ``check`` measures edge agreement after registration. It finds one perspective transform from
 the result back onto the design (SIFT features, RANSAC), matching features only outside the front
-layer, so a front layer that moved as a whole is not registered back into place (when there is
-too little behind it, it registers on the whole design and says so in ``registration`` and a
-``warning``). It warps the
-result into the design's frame and asks how many of the front layer's edges (the type, usually)
-have an edge in the warped result within 2 px. The same edges shifted 6 px diagonally give a
-shifted comparison on the same picture, because a textured result (cloth, paper) has edges
-everywhere; it is one deterministic offset, not a statistical chance level. When the front layer
-has no edges to measure (an opaque front layer), ``check`` reports it as unmeasurable instead
-of a score. Writes
-``PREFIX-aligned.png`` and ``PREFIX-overlay.png`` (the design's front-layer outline in red over
-the warped result). It needs ``opencv-python-headless``; ``render`` needs Node with Playwright.
+layer, so a front layer that moved as a whole is not registered back into place. When too little
+behind it matches, it registers on the whole design and says so in ``registration`` and a
+``warning``; a transform on fewer than 40 inliers, or on fewer than a quarter of the matches, is
+refused on either attempt (``ok: false``), since another design or an unrelated picture fits that
+well by chance. It warps the result into the design's frame and asks how many of the front
+layer's edges (the type, usually) have an edge in the warped result within 2 px. The same edges
+shifted 6 px diagonally give a comparison on the same picture, because a textured result (cloth,
+paper) has edges everywhere; it is one deterministic offset, not a statistical chance level. The
+design's back edges (away from the front layer) are scored the same way, so a front layer that
+moved as a whole fails on one side or the other whichever way the transform was fitted. When the
+front layer has no edges to measure (an opaque front layer), ``check`` reports it as unmeasurable
+instead of a score. The report records the result's file name, size and sha256, because the
+score depends on the resolution of the file measured. Writes ``PREFIX-aligned.png`` and
+``PREFIX-overlay.png`` (the design's front-layer outline in red and back edges in cyan over the
+warped result). ``check`` needs only ``design.png``, ``layers.json`` and the front layer's PNG.
+It needs ``opencv-python-headless`` (``pip install .[handoff]``); ``render`` needs Node with
+Playwright.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -52,29 +62,64 @@ from PIL import Image
 
 _NODE_RENDER = r"""
 const {chromium} = require('playwright');
+const fs = require('fs');
 const path = require('path');
+const url = require('url');
 const [, page_, out, allowJson] = process.argv;
-const roots = JSON.parse(allowJson).map(r => path.resolve(r) + path.sep);
+const real = f => { try { return fs.realpathSync(f); } catch (e) { return null; } };
+const roots = JSON.parse(allowJson).map(real).filter(Boolean).map(r => r.endsWith(path.sep) ? r : r + path.sep);
 const allowed = u => {
-  if (!u.startsWith('file://')) return false;
-  const f = path.resolve(decodeURIComponent(new URL(u).pathname));
-  return roots.some(r => f.startsWith(r));
+  if (!u.startsWith('file:')) return false;
+  let f;
+  try { f = real(url.fileURLToPath(u)); } catch (e) { return false; }
+  return f !== null && roots.some(r => f.startsWith(r));
 };
+const say = o => console.log(JSON.stringify(o));
 (async () => {
   const browser = await chromium.launch({args: ['--force-color-profile=srgb', '--disable-lcd-text']});
   try {
     const ctx = await browser.newContext({deviceScaleFactor: 1, offline: true, serviceWorkers: 'block'});
-    await ctx.route('**/*', r => allowed(r.request().url()) ? r.continue() : r.abort());
+    const refused = [], failed = [];
+    await ctx.route('**/*', r => {
+      const u = r.request().url();
+      if (allowed(u)) return r.continue();
+      refused.push(u); return r.abort();
+    });
     const p = await ctx.newPage();
-    await p.goto('file://' + path.resolve(page_));
+    p.on('requestfailed', r => { if (!refused.includes(r.url())) failed.push(r.url()); });
+    const pagePath = real(page_);
+    if (!pagePath) { say({ok: false, error: `no such page: ${page_}`}); return; }
+    await p.goto(url.pathToFileURL(pagePath).href, {waitUntil: 'load'});
     await p.evaluate(() => document.fonts.ready);
+    const badFonts = await p.evaluate(() => [...document.fonts].filter(f => f.status === 'error')
+      .map(f => `${f.family} ${f.style} ${f.weight}`));
+    if (refused.length || failed.length || badFonts.length) {
+      say({ok: false, error: 'the page asked for files it may not load or could not load; a font or picture would be substituted',
+           refused, failed, fonts_failed: badFonts});
+      return;
+    }
     const box = await p.$('#page');
-    if (!box) { console.log(JSON.stringify({ok: false, error: 'no <div id="page">'})); return; }
+    if (!box) { say({ok: false, error: 'no <div id="page">'}); return; }
     const bb = await box.boundingBox();
     await p.setViewportSize({width: Math.ceil(bb.width), height: Math.ceil(bb.height)});
     const layers = await p.$$eval('#page > .layer', ls => ls.map(l => ({
-      name: l.dataset.layer, depth: Number(l.dataset.depth)})));
-    if (!layers.length) { console.log(JSON.stringify({ok: false, error: 'no .layer sections'})); return; }
+      name: l.dataset.layer, depth: l.dataset.depth})));
+    if (!layers.length) { say({ok: false, error: 'no .layer sections'}); return; }
+    const problems = [];
+    let last = -1;
+    layers.forEach((l, i) => {
+      if (!l.name) problems.push(`layer ${i} has no data-layer name`);
+      if (!/^\d+$/.test(l.depth || '')) { problems.push(`layer ${i} (${l.name}) needs data-depth, a whole number 0 or more`); return; }
+      l.depth = Number(l.depth);
+      if (l.depth < last) problems.push(`layer ${i} (${l.name}) has depth ${l.depth} after depth ${last}; list layers back to front`);
+      last = Math.max(last, l.depth);
+    });
+    if (!problems.length && Math.min(...layers.map(l => l.depth)) !== 0) problems.push('the back layer must have data-depth="0"');
+    const grounds = await p.evaluate(() => ['html', 'body', '#page'].filter(s => {
+      const c = getComputedStyle(document.querySelector(s)).backgroundColor;
+      return !/rgba\(.*,\s*0\)$/.test(c) && c !== 'transparent'; }));
+    if (grounds.length) problems.push(`${grounds.join(', ')} has a background; put the ground in the back layer so the others stay transparent`);
+    if (problems.length) { say({ok: false, error: 'the page breaks the layer contract', problems}); return; }
     await box.screenshot({path: path.join(out, 'design.png')});
     const files = [];
     for (let i = 0; i < layers.length; i++) {
@@ -84,10 +129,9 @@ const allowed = u => {
       await box.screenshot({path: path.join(out, f), omitBackground: true});
       files.push(f);
     }
-    console.log(JSON.stringify({ok: true, width: Math.round(bb.width), height: Math.round(bb.height),
-      layers: layers.map((l, i) => ({...l, file: files[i]}))}));
+    say({ok: true, layers: layers.map((l, i) => ({...l, file: files[i]}))});
   } finally { await browser.close(); }
-})().catch(e => console.log(JSON.stringify({ok: false, error: String(e)})));
+})().catch(e => say({ok: false, error: String(e)}));
 """
 
 
@@ -128,20 +172,26 @@ def render(page: Path, out: Path, allow: list[Path] | None = None, timeout_s: in
         return {"ok": False, "error": "node not found; install Node and Playwright to render pages"}
     out.mkdir(parents=True, exist_ok=True)
     roots = [page.resolve().parent, SHARED_FONTS, *(allow or [])]
-    proc = subprocess.run([node, "-e", _NODE_RENDER, "--", str(page), str(out),
-                           json.dumps([str(Path(r).resolve()) for r in roots])],
-                          capture_output=True, text=True, timeout=timeout_s)
+    try:
+        proc = subprocess.run([node, "-e", _NODE_RENDER, "--", str(page), str(out),
+                               json.dumps([str(Path(r).resolve()) for r in roots])],
+                              capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": f"render took longer than {timeout_s} s"}
     lines = [l for l in proc.stdout.splitlines() if l.startswith("{")]
     if not lines:
         return {"ok": False, "error": (proc.stderr or proc.stdout).strip()[-600:]}
     res = json.loads(lines[-1])
     if not res.get("ok"):
         return res
-    w, h, layers = res["width"], res["height"], res["layers"]
-    Image.fromarray(depth_map(layers, out, w, h)).save(out / "depth.png")
+    layers = res["layers"]
+    w, h = Image.open(out / "design.png").size   # the size the screenshots really have
+    depth = depth_map(layers, out, w, h)
+    Image.fromarray(depth).save(out / "depth.png")
     _sheet(layers, out, w, h)
     meta = {"width": w, "height": h, "layers": layers}
-    (out / "layers.json").write_text(json.dumps(meta, indent=1) + "\n")
+    (out / "layers.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     return {"ok": True, **meta}
 
 
@@ -164,7 +214,15 @@ def edge_hits(warped_bgr: np.ndarray, edges: np.ndarray, tol: float = 2.0) -> fl
     return float((dist[edges] <= tol).mean()) if edges.any() else 0.0
 
 
-MIN_INLIERS = 40
+MIN_INLIERS = 40       # a transform resting on fewer matched features is not trusted
+MIN_INLIER_SHARE = 0.25  # nor one where most matches disagree with it
+
+
+def _describe(path: Path) -> dict:
+    data = path.read_bytes()
+    with Image.open(path) as im:
+        w, h = im.size
+    return {"file": path.name, "width": w, "height": h, "sha256": hashlib.sha256(data).hexdigest()}
 
 
 def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
@@ -172,27 +230,38 @@ def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
         import cv2
     except ImportError:
         return {"ok": False, "error": "check needs opencv: pip install opencv-python-headless"}
-    meta = json.loads((layer_dir / "layers.json").read_text())
+    try:
+        meta = json.loads((layer_dir / "layers.json").read_text(encoding="utf-8"))
+        front = _front_mask(meta, layer_dir)
+    except (OSError, ValueError, KeyError) as e:
+        return {"ok": False, "error": f"could not read the layer folder: {e}"}
     design = cv2.imread(str(layer_dir / "design.png"))
     got = cv2.imread(str(result))
     if design is None or got is None:
         return {"ok": False, "error": "could not read design.png or the result"}
     h, w = design.shape[:2]
-    front = _front_mask(meta, layer_dir)
+    if front.shape != (h, w):
+        return {"ok": False, "error": "the front layer and design.png differ in size"}
+    measured = {"result": _describe(result)}
     edges = cv2.Canny(front, 50, 150) > 0
     if not edges.any():
-        return {"ok": False, "unmeasurable": True,
+        return {"ok": False, "unmeasurable": True, **measured,
                 "error": "the front layer has no edges to measure (is it opaque?)"}
+    # The back: the design's own edges well away from the front layer. Scored under the same
+    # transform, they show a front layer that moved as a whole even when the transform had to
+    # be fitted on the front layer itself (one side or the other then fails).
+    near_front = cv2.dilate(front, np.ones((9, 9), np.uint8)) > 0
+    grey_design = cv2.cvtColor(design, cv2.COLOR_BGR2GRAY)
+    back_edges = (cv2.Canny(cv2.GaussianBlur(grey_design, (5, 5), 0), 60, 160) > 0) & ~near_front
     # Register on everything except the front layer, so a front layer that moved as a whole
     # shows up as moved instead of being registered back into place.
     # (eroded well clear of it, so no feature descriptor reaches into the front layer)
     behind = cv2.erode(255 - front, np.ones((41, 41), np.uint8))
     sift = cv2.SIFT_create(8000)
-    grey_design = cv2.cvtColor(design, cv2.COLOR_BGR2GRAY)
     k2, d2 = sift.detectAndCompute(cv2.cvtColor(got, cv2.COLOR_BGR2GRAY), None)
     if d2 is None:
-        return {"ok": False, "error": "no features in the result"}
-    fit = None
+        return {"ok": False, **measured, "error": "no features in the result"}
+    fit, best = None, (0, 0)
     for registration, mask in (("behind_front", behind), ("whole_design", None)):
         k1, d1 = sift.detectAndCompute(grey_design, mask)
         if d1 is None or len(k1) < 8:
@@ -204,26 +273,40 @@ def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
         src = np.float32([k2[m.queryIdx].pt for m in good])
         dst = np.float32([k1[m.trainIdx].pt for m in good])
         hom, inliers = cv2.findHomography(src, dst, cv2.RANSAC, 4.0)
-        # Generated material behind the type rarely matches the flat design well; a fit on a
-        # handful of inliers is worse than registering on the whole design and saying so.
-        if hom is not None and (registration == "whole_design" or int(inliers.sum()) >= MIN_INLIERS):
+        if hom is None:
+            continue
+        n = int(inliers.sum())
+        best = max(best, (n, len(good)))
+        # A fit on a handful of inliers, or on a minority of the matches, is a coincidence
+        # (another design, an unrelated picture), on either attempt.
+        if n >= MIN_INLIERS and n >= MIN_INLIER_SHARE * len(good):
             fit = registration, good, hom, inliers
             break
     if fit is None:
-        return {"ok": False, "error": "no transform found; the result lost the design"}
+        return {"ok": False, **measured, "best_inliers": best[0], "best_matches": best[1],
+                "error": f"no trustworthy transform (needs {MIN_INLIERS}+ inliers and "
+                         f"{MIN_INLIER_SHARE:.0%} of matches); the result lost the design or is "
+                         "not this design"}
     registration, good, hom, inliers = fit
     warped = cv2.warpPerspective(got, hom, (w, h))
     shifted = np.roll(np.roll(edges, 6, 0), 6, 1)
-    report = {"ok": True, "registration": registration,
+    report = {"ok": True, **measured, "registration": registration,
               "matches": len(good), "inliers": int(inliers.sum()),
               "front_edges_within_2px": round(edge_hits(warped, edges), 3),
-              "shifted_6px": round(edge_hits(warped, shifted), 3)}
+              "shifted_6px": round(edge_hits(warped, shifted), 3),
+              "back_edges_within_2px": round(edge_hits(warped, back_edges), 3) if back_edges.any() else None,
+              # Stacked material (paper on spacers, deboss) moves back edges a few px into
+              # their shadows; a layer moved as a whole misses by far more than 6 px.
+              "back_edges_within_6px": round(edge_hits(warped, back_edges, 6.0), 3) if back_edges.any() else None}
     if registration == "whole_design":
         report["warning"] = ("too little behind the front layer registered; registered on the "
-                             "whole design, so a front layer moved as a whole can read as kept")
+                             "whole design. Compare back_edges_within_2px: a front layer moved "
+                             "as a whole scores high on one side and low on the other")
     prefix.parent.mkdir(parents=True, exist_ok=True)
     over = warped.copy()
-    over[cv2.dilate(edges.astype(np.uint8), np.ones((2, 2), np.uint8)) > 0] = (40, 40, 230)
+    thick = np.ones((2, 2), np.uint8)
+    over[cv2.dilate(back_edges.astype(np.uint8), thick) > 0] = (220, 200, 0)   # back: cyan
+    over[cv2.dilate(edges.astype(np.uint8), thick) > 0] = (40, 40, 230)        # front: red
     for name, im in (("aligned", warped), ("overlay", over)):
         if not cv2.imwrite(f"{prefix}-{name}.png", im):
             return {"ok": False, "error": f"could not write {prefix}-{name}.png"}
@@ -247,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     res = render(a.page, a.out, a.allow) if a.cmd == "render" else check(a.layers, a.result, a.out)
     if a.cmd == "check" and a.json:
-        a.json.write_text(json.dumps(res, indent=1) + "\n")
+        a.json.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(res, indent=1))
     return 0 if res.get("ok") else 1
 

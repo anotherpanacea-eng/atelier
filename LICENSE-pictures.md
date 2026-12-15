@@ -5,6 +5,12 @@ contact sheets and comparison plates) are © 2026 anotherpanacea and licensed un
 [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/).
 Credit them as "Atelier (anotherpanacea)" with a link to this repository.
 
+Pictures under `docs/handoff/*/results/` were finished by an image model from designs made in
+code (see [the design-handoff route](docs/routes/design-handoff.md)); this licence covers them
+only to the extent the owner holds rights in them. The fonts in `docs/handoff/fonts/` are under
+the SIL Open Font License 1.1 ([docs/handoff/fonts/OFL.txt](docs/handoff/fonts/OFL.txt)), not
+this licence or MIT.
+
 Everything else, including the code that makes the pictures, is under the MIT licence in
 [LICENSE](LICENSE). Short quotations from published books in the briefs belong to their
 authors and are not covered by either licence.

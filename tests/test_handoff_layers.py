@@ -27,16 +27,13 @@ def test_depth_map_puts_nearer_layers_over_farther_ones(tmp_path):
 
 
 def _font(px):
-    try:
-        return ImageFont.truetype("DejaVuSerif.ttf", px)
-    except OSError:
-        pytest.skip("DejaVu Serif not installed")
+    return ImageFont.load_default(size=px)   # Pillow's bundled face: no system font needed
 
 
-def _ground(d, w, h, textured=True):
+def _ground(d, w, h, textured=True, seed=3):
     d.rectangle([0, 0, w, h], fill=(236, 226, 200, 255))
     if textured:   # something behind the type to register on: a border of marks
-        rng = np.random.default_rng(3)
+        rng = np.random.default_rng(seed)
         for _ in range(160):
             x, y = rng.integers(0, w), rng.choice([rng.integers(0, 70), rng.integers(h - 70, h)])
             r = int(rng.integers(4, 12))
@@ -119,15 +116,144 @@ def test_check_calls_an_opaque_front_layer_unmeasurable(tmp_path):
     assert not res["ok"] and res["unmeasurable"], res
 
 
+def test_check_refuses_a_picture_of_another_design(tmp_path):
+    pytest.importorskip("cv2")
+    _design(tmp_path)
+    other = Image.new("RGBA", (900, 600), (0, 0, 0, 0))
+    _ground(ImageDraw.Draw(other), 900, 600, seed=11)
+    d = ImageDraw.Draw(other)
+    d.text((60, 80), "Other Words", font=_font(110), fill=(120, 30, 30, 255))
+    d.text((60, 260), "Here Now", font=_font(110), fill=(120, 30, 30, 255))
+    other.convert("RGB").save(tmp_path / "other.png")
+    res = layers.check(tmp_path, tmp_path / "other.png", tmp_path / "out" / "other")
+    assert not res["ok"] and "transform" in res["error"], res
+    assert layers.main(["check", str(tmp_path), str(tmp_path / "other.png"),
+                        "--out", str(tmp_path / "out" / "cli")]) == 1
+
+
+def _shapes_ground(d, w, h):
+    """A ground with strong edges but almost no features to register on: a border and a disc."""
+    d.rectangle([0, 0, w, h], fill=(236, 226, 200, 255))
+    d.rectangle([20, 20, w - 21, h - 21], outline=(30, 40, 70, 255), width=6)
+    d.ellipse([560, 380, 760, 580], fill=(230, 150, 60, 255))
+
+
+def test_check_on_the_type_alone_still_shows_a_whole_type_move(tmp_path):
+    # Too little behind the type to register on, so the transform is fitted on the type itself
+    # and a type layer moved as a whole scores as kept; the back edges must show the move.
+    pytest.importorskip("cv2")
+    w, h = 900, 600
+    _write_layer(tmp_path / "layer-0.png", (w, h), lambda d: _shapes_ground(d, w, h))
+    _write_layer(tmp_path / "layer-1.png", (w, h), lambda d: _type(d))
+    design = Image.open(tmp_path / "layer-0.png")
+    design.alpha_composite(Image.open(tmp_path / "layer-1.png"))
+    design.convert("RGB").save(tmp_path / "design.png")
+    (tmp_path / "layers.json").write_text(json.dumps({"width": w, "height": h, "layers": [
+        {"name": "ground", "depth": 0, "file": "layer-0.png"},
+        {"name": "type", "depth": 1, "file": "layer-1.png"}]}))
+    kept = layers.check(tmp_path, tmp_path / "design.png", tmp_path / "out" / "kept")
+    assert kept["ok"] and kept["registration"] == "whole_design", kept
+    assert kept["back_edges_within_6px"] > 0.9
+
+    moved = Image.open(tmp_path / "layer-0.png").copy()
+    _write_layer(tmp_path / "moved-type.png", (w, h), lambda d: _type(d, dx=30, dy=25))
+    moved.alpha_composite(Image.open(tmp_path / "moved-type.png"))
+    moved.convert("RGB").save(tmp_path / "moved.png")
+    res = layers.check(tmp_path, tmp_path / "moved.png", tmp_path / "out" / "moved")
+    assert res["ok"] and res["registration"] == "whole_design", res
+    assert res["front_edges_within_2px"] > 0.9            # the type alone looks kept
+    assert res["back_edges_within_6px"] < 0.5             # the back says it moved
+
+
+def test_check_reports_a_missing_layer_file_instead_of_crashing(tmp_path):
+    pytest.importorskip("cv2")
+    _design(tmp_path)
+    (tmp_path / "layer-1.png").unlink()
+    res = layers.check(tmp_path, tmp_path / "design.png", tmp_path / "out" / "x")
+    assert not res["ok"] and "layer folder" in res["error"], res
+
+
+def test_check_records_which_file_it_measured(tmp_path):
+    pytest.importorskip("cv2")
+    _design(tmp_path)
+    res = layers.check(tmp_path, tmp_path / "design.png", tmp_path / "out" / "same")
+    assert res["result"]["width"] == 900 and len(res["result"]["sha256"]) == 64, res
+
+
 def _have_playwright():
     if not shutil.which("node"):
         return False
     return subprocess.run(["node", "-e", "require('playwright')"], capture_output=True).returncode == 0
 
 
+_PAGE = """<!DOCTYPE html><html><head><style>
+  @font-face{font-family:T;src:url(FONT)}
+  body{margin:0} #page{position:relative;width:200px;height:100px}
+  .layer{position:absolute;inset:0}
+</style></head><body><div id="page">
+  <section class="layer" data-layer="ground" data-depth="0" style="background:#123456"></section>
+  <section class="layer" data-layer="mark" data-depth="1">
+    <div style="position:absolute;left:150px;top:0;width:50px;height:100px;background:#fedcba"></div>
+    <img src="IMG" style="position:absolute;left:0;top:0;width:40px;height:40px">
+    <span style="font-family:T;position:absolute;left:60px;top:60px">Ag</span>
+  </section></div></body></html>"""
+
+render_test = pytest.mark.skipif(not _have_playwright(), reason="needs Node with Playwright")
+
+
+def _page(folder, img="pic.png", font="../../docs/handoff/fonts/grotesk.woff2", **subs):
+    folder.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (4, 4), (0, 255, 0)).save(folder / "pic.png")
+    html = _PAGE.replace("IMG", img).replace("FONT", font)
+    for k, v in subs.items():
+        html = html.replace(k, v)
+    (folder / "index.html").write_text(html, encoding="utf-8")
+    return folder / "index.html"
+
+
 @pytest.mark.slow
-@pytest.mark.skipif(not _have_playwright(), reason="needs Node with Playwright")
-def test_render_writes_each_layer_alone_and_loads_only_allowed_files(tmp_path):
+@render_test
+def test_render_loads_allowed_files_through_a_symlinked_folder(tmp_path):
+    fonts = layers.SHARED_FONTS / "grotesk.woff2"
+    real = tmp_path / "real"
+    page = _page(real / "design", font=fonts.as_uri())
+    (tmp_path / "link").symlink_to(real, target_is_directory=True)
+    res = layers.render(tmp_path / "link" / "design" / "index.html", tmp_path / "out")
+    assert res["ok"], res
+    mark = np.asarray(Image.open(tmp_path / "out" / res["layers"][1]["file"]).convert("RGBA"))
+    assert tuple(mark[20, 20]) == (0, 255, 0, 255)          # the picture beside the page loaded
+    assert mark[50, 175, 3] == 255 and mark[50, 100, 3] == 0  # the mark alone, ground transparent
+    assert res["width"] == 200 and res["height"] == 100
+    design = np.asarray(Image.open(tmp_path / "out" / "design.png").convert("RGB"))
+    assert tuple(design[50, 100]) == (0x12, 0x34, 0x56)
+    depth = np.asarray(Image.open(tmp_path / "out" / "depth.png"))
+    assert depth[50, 175] == 255 and depth[50, 100] == 40
+
+
+@pytest.mark.slow
+@render_test
+def test_render_fails_on_a_font_it_could_not_load(tmp_path):
+    page = _page(tmp_path / "design", font="missing.woff2")
+    res = layers.render(page, tmp_path / "out")
+    assert not res["ok"] and res["failed"] + res["fonts_failed"], res
+
+
+@pytest.mark.slow
+@render_test
+def test_render_refuses_layers_out_of_order_and_a_painted_page(tmp_path):
+    fonts = (layers.SHARED_FONTS / "grotesk.woff2").as_uri()
+    page = _page(tmp_path / "a", font=fonts, **{'data-depth="1"': 'data-depth="0"',
+                                                'data-depth="0" style': 'data-depth="1" style'})
+    res = layers.render(page, tmp_path / "out")
+    assert not res["ok"] and any("back to front" in p for p in res["problems"]), res
+    page = _page(tmp_path / "b", font=fonts, **{"body{margin:0}": "body{margin:0;background:#fff}"})
+    res = layers.render(page, tmp_path / "out")
+    assert not res["ok"] and any("background" in p for p in res["problems"]), res
+
+
+@pytest.mark.slow
+@render_test
+def test_render_refuses_the_network_and_outside_files_and_says_so(tmp_path):
     import http.server
     import threading
 
@@ -163,14 +289,7 @@ def test_render_writes_each_layer_alone_and_loads_only_allowed_files(tmp_path):
         res = layers.render(page, tmp_path / "out")
     finally:
         server.shutdown()
-    assert res["ok"], res
+    assert not res["ok"], res
     assert seen == []                                   # no request reached the network
-    assert [l["file"] for l in res["layers"]] == ["layer-0.png", "layer-1.png"]
-    assert [l["name"] for l in res["layers"]] == ["ground", "mark"]
-    mark = np.asarray(Image.open(tmp_path / "out" / res["layers"][1]["file"]).convert("RGBA"))
-    assert mark[50, 175, 3] == 255 and mark[50, 75, 3] == 0  # the mark alone, ground transparent
-    assert mark[80, 20, 3] == 0                          # the file outside the folder never loaded
-    design = np.asarray(Image.open(tmp_path / "out" / "design.png").convert("RGB"))
-    assert tuple(design[50, 75]) == (0x12, 0x34, 0x56)
-    depth = np.asarray(Image.open(tmp_path / "out" / "depth.png"))
-    assert depth[50, 175] > depth[50, 75]
+    assert any(u.startswith("http://127.0.0.1") for u in res["refused"])
+    assert any(u.endswith("outside.png") for u in res["refused"])

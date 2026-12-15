@@ -7,12 +7,18 @@ description: Plan image API projects with downscaled ideation, selection, and ma
 
 Explore at reduced resolution, review results, and generate selected finals at maximum quality through the provider's batch service where supported. Preserve the user's provider, model, and artistic direction.
 
-## In Atelier: reference only
+## In Atelier: references, and the design-handoff route
 
 Atelier makes pictures with code, mark by mark. A generated image never enters a plate: don't load it
 into a painter's script, trace it, sample its colors into a picture, or hand it to a painter as the
 picture. Use generated images only as references the owner looks at, such as a composition idea or a
 paint-quality target, and keep them outside the painter's empty folder.
+
+The one route where an image model makes the final pixels is the
+[design-handoff route](../../docs/routes/design-handoff.md): a coding model's layered design goes to
+the image model for material and light, and the result is labelled as made by both. That is not a
+plate, and its rules (labelling, keep the watermark, measure the type) are on the route page. This
+skill's spending rules apply to it unchanged.
 
 ## Establish the project
 
