@@ -6,7 +6,7 @@
   {
    "tag": "hypatia/E3/finish",
    "model": "gemini-nano-banana-3",
-   "route": "gemini-api (Mac keychain key)",
+   "route": "gemini-api",
    "time_utc": "2026-12-12T15:17:40Z",
    "seconds": 34.6,
    "aspect": "16:9",

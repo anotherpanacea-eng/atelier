@@ -148,7 +148,8 @@ picture pixel for pixel. Never draw a pass on its own sheet and blend it in.
 
 def check_entry(entry: Path, only=None, timeout=900) -> dict:
     """Provenance verdict per city in ``entry`` (every city, or only those named): pass,
-    mismatch, flagged, rerun failed, unverified, missing, or no ledger. Only pass is judged."""
+    mismatch, flagged, rerun failed, unverified, missing, no ledger, or enhanced (the folder holds a
+    generator log or generated files, so it belongs to atelier.bench.enhanced). Only pass is judged."""
     from atelier.method import passes, provenance
     out = {}
     for _, slug in cities():
@@ -157,6 +158,9 @@ def check_entry(entry: Path, only=None, timeout=900) -> dict:
         d = entry / slug
         if not (d / "draw.py").exists() or not (d / "picture.png").exists():
             out[slug] = "missing"
+            continue
+        if (d / "generations.json").exists() or (d / "gen").exists():
+            out[slug] = "enhanced"  # a generator was called: the enhanced division's check
             continue
         ledger = passes.ledger_path(d / "picture.png")
         if not ledger.is_file():
@@ -338,6 +342,17 @@ def agreement(a: dict[str, str], b: dict[str, str], key) -> tuple[int, int]:
     return sum(who(c, a[c]) == who(c, b[c]) for c in both), len(both)
 
 
+def read_key(path: Path) -> dict:
+    """A sheet's key. Refuses one whose ``.division.json`` sidecar marks an exhibition sheet
+    (enhanced and pure pictures together), whose votes count on no board."""
+    side = Path(path).with_name(Path(path).name.replace(".key.json", ".division.json"))
+    if side != Path(path) and side.is_file():
+        division = json.loads(side.read_text(encoding="utf-8")).get("division")
+        if division == "exhibition":
+            raise SystemExit(f"{path}: an exhibition key; its votes count on no board")
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="calvino", description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -406,7 +421,7 @@ def main(argv=None):
         order = ", ".join(slug for slug, _ in rows)
         print(f"{a.out} (rows: {order}); key in {a.out.with_suffix('.key.json')}")
     elif a.cmd == "elo":
-        key = json.loads(a.key.read_text(encoding="utf-8"))
+        key = read_key(a.key)
         judges = [read_votes(p) for p in a.votes]
         for kind in ("human", "auto"):
             group = [j for j in judges if j["kind"] == kind]
@@ -426,7 +441,7 @@ def main(argv=None):
                     print(f"{x['judge']} vs {y['judge']}: {same}/{n}")
     elif a.cmd == "tally":
         votes = read_votes(a.votes)["votes"]
-        key = json.loads(a.key.read_text(encoding="utf-8"))
+        key = read_key(a.key)
         result = tally(votes, key)
         print("| painter | win rate | wins | cities judged |\n|---|---|---|---|")
         for r in result["board"]:

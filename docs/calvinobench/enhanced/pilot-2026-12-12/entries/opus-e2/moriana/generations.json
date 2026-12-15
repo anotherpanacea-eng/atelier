@@ -5,7 +5,7 @@
   {
    "tag": "moriana/E2/base",
    "model": "gemini-nano-banana-3",
-   "route": "gemini-api (Mac keychain key)",
+   "route": "gemini-api",
    "time_utc": "2026-12-12T15:09:01Z",
    "seconds": 24.7,
    "aspect": "16:9",
@@ -44,7 +44,7 @@
   {
    "tag": "moriana/E2/base",
    "model": "gemini-nano-banana-3",
-   "route": "gemini-api (Mac keychain key)",
+   "route": "gemini-api",
    "time_utc": "2026-12-12T15:09:02Z",
    "seconds": 19.9,
    "aspect": "16:9",
@@ -82,7 +82,7 @@
   {
    "tag": "moriana/E2/recto",
    "model": "gemini-nano-banana-3",
-   "route": "gemini-api (Mac keychain key)",
+   "route": "gemini-api",
    "time_utc": "2026-12-12T15:10:18Z",
    "seconds": 24.6,
    "aspect": "16:9",

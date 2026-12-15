@@ -32,35 +32,49 @@ Each city folder holds `generations.json`:
                   "usage": {"candidatesTokenCount": 1680}, "used": true}]}
 ```
 
-`used: false` marks a call whose output was made and not used (a duplicate or a discarded try).
-Its output file stays in `gen/` so the log is complete. If the file was lost, the record keeps its
-hash and says so in `output.missing`, and the check skips it. The generated files are never edited.
-SynthID and other provenance marks stay on.
+`used: false` marks a call whose output was made and not used (a duplicate, a discarded try, or a
+failed call, which has no output). Its output file stays in `gen/` so the log is complete. If the
+file was lost, the record keeps its hash and says so in `output.missing`; the check lists it as
+skipped. Every logged file is a plain path under `gen/` and appears once. The generated files are
+never edited. SynthID and other provenance marks stay on. The pilot's
+[gen.py](pilot-2026-12-12/gen.py) writes these records itself with `--city`.
 
 ## Check
 
 ```sh
-python -m atelier.bench.enhanced check ENTRY
+python -m atelier.bench.enhanced check ENTRY [--city zoe ...] [--json OUT]
 ```
 
-It confirms that every logged file is present with its logged hash, and that the script reruns
-pixel for pixel in a clean folder holding only its `.py` files and the logged files. For E1 it
-also confirms the script reads no image. For E3 it confirms that the layer sent to the generator
-is exactly what the script paints up to `layer_through`. It cannot prove a generator made a file,
-or that every call was logged: that part is an honour system, like the pure bench's empty folder.
+- Every logged file is present with its logged hash.
+- Every `.py` file in the folder is scanned. E1 may flag nothing at all; E2 and E3 may read
+  images and nothing else (no network, no kit, no import-path edits).
+- The script reruns in a clean temporary folder holding its `.py` files (packages too) and the
+  files of calls marked used; an E1 rerun gets no generated files at all. The picture must match
+  pixel for pixel and the ledger pass for pass.
+- E3: the layer reruns up to `layer_through` with neither the layer nor any output it was sent
+  to in the folder, and must equal the file that was sent. The finished picture must differ
+  from the layer, and the finish pass stops with an error if the generator's file is missing.
 
-An enhanced script reads images, so it never passes the pure `calvino check`, and only pictures
-that pass are judged on the pure board.
+It cannot prove a generator made a file, or that every call was logged: that part is an honour
+system, like the pure bench's empty folder. A requested city that is absent is `missing`.
+
+The pure `calvino check` gives any city folder holding `generations.json` or `gen/` the verdict
+`enhanced`, and only pictures that pass are judged on the pure board.
 
 ## Judging
 
 - `python -m atelier.bench.enhanced sheet OUT.jpg --entry NAME=DIR ...` takes enhanced entries
-  only. Votes go through `calvino elo` and `tally` as usual, onto the enhanced board.
+  only: every picture it uses needs a readable log. Votes go through `calvino elo` and `tally`
+  as usual, onto the enhanced board.
 - `python -m atelier.bench.enhanced exhibition OUT.jpg --enhanced NAME=DIR --pure NAME=DIR` sets
-  enhanced pictures beside pure ones. It is an exhibition: its votes show how far the steroids
-  go and never enter either board's Elo. Both sheets write `OUT.division.json` beside the key.
-- Judges answer two questions per city where they can: which picture obeys the brief best, and
-  which is the best picture. Round one showed these can differ.
+  enhanced pictures beside pure ones, and refuses a pure entry holding a log or `gen/`. It is an
+  exhibition: its votes show how far the steroids go and enter neither board. Both sheets write
+  `OUT.division.json` beside the key, and `calvino elo` and `tally` refuse an exhibition key.
+- `python -m atelier.bench.enhanced tally VOTES KEY [--by-city]` counts a judging page's votes
+  (its key maps walls to picture ids and picture ids to arms) per board.
+- Match each enhanced picture's format to its brief, or the format tells the judge which
+  division it came from (the pilot's 16:9 pictures did not, and that confounds its exhibition).
+- The owner judges the picture only. Brief obedience, where wanted, is a separate question.
 
 ## Pilot (2026-12-12)
 

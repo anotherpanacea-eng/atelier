@@ -6,7 +6,7 @@
   {
    "tag": "procopia/E3/finish",
    "model": "gemini-nano-banana-3",
-   "route": "gemini-api (Mac keychain key)",
+   "route": "gemini-api",
    "time_utc": "2026-12-12T15:18:15Z",
    "seconds": 11.3,
    "aspect": "16:9",

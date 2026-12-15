@@ -12,14 +12,16 @@ Gemini API, 2K at 16:9, called by [gen.py](gen.py), which logs every call.
 
 Thirteen generator calls in all: five bases, one replacement recto for Moriana (the first base
 was a photo of a sheet held to a window, a double exposure the brief forbids), five finishes, and
-two duplicates from a relaunched batch (logged as unused; one of their files was overwritten and
-only its hash survives). About 48,000 output and thinking tokens, roughly one to three dollars of
+two duplicates from a relaunched batch (logged as unused; the relaunch overwrote both their
+files, so only their hashes survive, and gen.py now refuses to overwrite). About 48,000 output and thinking tokens, roughly one to three dollars of
 the Google Cloud credits at published Nano Banana rates. Each call took 10 to 35 seconds.
 
-The full-size pictures and generated files are in the project's shared files as
-`calvino-enhanced-20261212/opus-enhanced-entries.tar.gz`; this folder keeps the code, logs,
-ledgers and 1600-pixel JPEGs. To check, unpack it and run
-`python -m atelier.bench.enhanced check opus-e2` (and `opus-e3`).
+This folder keeps the code, logs, ledgers and 1600-pixel JPEGs. The full-size pictures and the
+generated files are not committed, so the folders here fail `check` as they stand (`log
+mismatch`); the owner's tarballs of the full entries hold them. [check-results.json](check-results.json)
+is the check of the full entries (all 18 pass, with the library versions used), and every
+committed `.py` file is byte-identical to the code that was checked. To recount any vote file,
+`python -m atelier.bench.enhanced tally VOTES KEY [--by-city]`.
 
 ## Sheets
 
@@ -36,7 +38,7 @@ only. Votes: [votes-owner.json](votes-owner.json); key: [judging-page-key.json](
 
 - **Enhanced board, E2 against E3:** E2 won all four decided pairs (Hypatia, Trude, Procopia,
   Moriana); Zoe was a tie ("both bad").
-- **Exhibition** (counts on no board): steroids 10, pure code 9, two ties. E2 against pure 6-4,
+- **Exhibition** (counts on no board): steroids 10, pure code 9, one tie. E2 against pure 6-4,
   E3 against pure 4-5.
 
 | City | Steroids | Pure | Note |
@@ -49,7 +51,11 @@ only. Votes: [votes-owner.json](votes-owner.json); key: [judging-page-key.json](
 
 So the steroids helped most where code painters had failed (Procopia's crowd, Moriana's two
 faces) and not at all on the flat graphic media code already does well (Trude's screenprint,
-Zoe's block print). Zoe and Moriana drew prompt complaints whoever painted them: see the
+Zoe's block print). **Confound:** every enhanced picture is 16:9, but the briefs set Hypatia and
+Moriana at 1600x2560 and Procopia at 2048x2048, and the pure pictures follow them. Steroids went
+10-2 in those three cities and 0-7 with one tie in the two where the formats matched, so the
+format may explain much of the split, and in those three cities the format also told the judge
+which division a picture came from. Zoe and Moriana drew prompt complaints whoever painted them: see the
 proposals below.
 
 ## Proposed rewrites: Zoe and Moriana
@@ -112,7 +118,7 @@ on a picture-only blind page (18 pairs: round two against itself, against round 
 the pure Neon and Fable pictures); [key](round-2/judging-page-key.json),
 [owner's votes](round-2/votes-owner.json).
 
-**Owner's blind result: round two won 17 of 18 pairs, no ties.**
+**Owner's blind result: round two won 15 of the 16 pairs against other pictures, no ties** (the other two pairs set round two's E2 against its E3).
 
 | Pairing | Result |
 |---|---|
@@ -120,7 +126,8 @@ the pure Neon and Fable pictures); [key](round-2/judging-page-key.json),
 | Round two vs round one | 7-1 (the one loss: Moriana round-two E3 lost to round-one E2) |
 | Round-two E2 vs round-two E3 | E2 2-0 (with round one, E2 beats E3 in 6 of 6 decided pairs) |
 
-Round-two E2 won all five of its pairs in both cities. The owner's read: his preference was
+Round-two E2 won all five of its pairs in both cities. The format confound above applies to
+Moriana's four pairs against pure code (portrait pure pictures, 16:9 enhanced ones). The owner's read: his preference was
 "pretty strongly for the new media." Medium and composition still changed together here, so the
 control above is what would separate them.
 

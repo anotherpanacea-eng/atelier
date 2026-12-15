@@ -6,7 +6,7 @@
   {
    "tag": "control/moriana-c-flat-gouache/E2/base",
    "model": "gemini-nano-banana-3",
-   "route": "gemini-api (Mac keychain key)",
+   "route": "gemini-api",
    "time_utc": "2026-12-12T16:19:45Z",
    "seconds": 11.6,
    "aspect": "16:9",

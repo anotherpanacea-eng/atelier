@@ -6,7 +6,7 @@
   {
    "tag": "zoe2/E2/base",
    "model": "gemini-nano-banana-3",
-   "route": "gemini-api (Mac keychain key)",
+   "route": "gemini-api",
    "time_utc": "2026-12-12T16:05:57Z",
    "seconds": 13.9,
    "aspect": "16:9",

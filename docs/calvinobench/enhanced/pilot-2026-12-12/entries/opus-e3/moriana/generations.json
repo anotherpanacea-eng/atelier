@@ -6,7 +6,7 @@
   {
    "tag": "moriana/E3/finish",
    "model": "gemini-nano-banana-3",
-   "route": "gemini-api (Mac keychain key)",
+   "route": "gemini-api",
    "time_utc": "2026-12-12T15:18:27Z",
    "seconds": 11.2,
    "aspect": "16:9",
