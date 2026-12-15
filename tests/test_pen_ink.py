@@ -65,10 +65,43 @@ class WallTest(unittest.TestCase):
     def test_courses_converge_on_the_far_end(self):
         corners = dict(nb=np.array([0.0, 1000.0]), nt=np.array([0.0, 0.0]),
                        fb=np.array([400.0, 600.0]), ft=np.array([400.0, 400.0]))
-        strokes = pen_ink.brick_courses(corners, np.random.default_rng(8), courses=10, bricks=8, dark=lambda k, v: 0)
-        near = pen_ink.wall_point(corners, 0.0, 0.5)[1] - pen_ink.wall_point(corners, 0.0, 0.4)[1]
-        far = pen_ink.wall_point(corners, 1.0, 0.5)[1] - pen_ink.wall_point(corners, 1.0, 0.4)[1]
-        self.assertGreater(abs(near), 4 * abs(far))
+        strokes = pen_ink.brick_courses(corners, np.random.default_rng(8), courses=10, bricks=8,
+                                        dark=lambda k, v: 0)
+        joints = [p for p, w in strokes if len(p) == 2]
+        heights = [abs(p[1][1] - p[0][1]) for p in joints]
+        self.assertGreater(len(joints), 40)
+        self.assertGreater(max(heights), 4 * min(heights))   # near joints tall, far ones short
+
+    def test_bricks_shrink_in_length_as_fast_as_the_wall_converges(self):
+        # reproduced bug: spacing assumed a 6:1 wall whatever its corners said
+        for far_h in (500.0, 200.0):
+            ratio = 1000.0 / far_h
+            corners = dict(nb=np.array([0.0, 1000.0]), nt=np.array([0.0, 0.0]),
+                           fb=np.array([1000.0, 500 + far_h / 2]), ft=np.array([1000.0, 500 - far_h / 2]))
+            xs = [pen_ink.wall_point(corners, k, 0.0)[0] for k in np.linspace(0, 1, 43)]
+            length = np.diff(xs)
+            height = [1000 - (1000 - far_h) * x / 1000 for x in xs[:-1]]
+            shape_near, shape_far = length[0] / height[0], length[-1] / height[-1]
+            self.assertAlmostEqual(shape_near / shape_far, ratio, delta=0.1 * ratio)
+
+    def test_head_joints_stagger_by_half_a_brick_course_to_course(self):
+        corners = dict(nb=np.array([0.0, 100.0]), nt=np.array([0.0, 0.0]),
+                       fb=np.array([400.0, 100.0 - 1e-3]), ft=np.array([400.0, 1e-3]))
+        class Every:   # keeps every joint; otherwise a real generator
+            def __init__(self):
+                self.g = np.random.default_rng(3)
+            def random(self):
+                return 0.0
+            def __getattr__(self, name):
+                return getattr(self.g, name)
+        strokes = pen_ink.brick_courses(corners, Every(), courses=2, bricks=8, dark=lambda k, v: 0, nib=1.0)
+        joints = [p for p, w in strokes if w == 0.75 and len(p) == 2]
+        first = sorted(p[0][0] for p in joints if p[0][1] > 99)
+        second = sorted(p[0][0] for p in joints if 49 < p[0][1] < 51)
+        self.assertEqual(len(first), 8)
+        self.assertEqual(len(second), 8)
+        gap = first[1] - first[0]
+        self.assertAlmostEqual(second[0] - first[0], gap / 2, delta=0.1 * gap)
 
     def test_a_course_line_is_unbroken_where_no_mortar_is_dropped(self):
         class KeepAll:   # never drops a piece of course line; otherwise a real generator
@@ -94,21 +127,41 @@ class WallTest(unittest.TestCase):
 
 
 class GrowthTest(unittest.TestCase):
-    def test_a_bramble_arcs_over_and_comes_down_with_filled_leaves(self):
-        strokes = pen_ink.bramble(np.random.default_rng(9), (100, 500), 1, scale=1.0)
-        stem = strokes[0][0]
-        self.assertLess(stem[:, 1].min(), 500)           # it leaps up first
-        self.assertGreater(stem[-1, 1], stem[:, 1].min() + 20)   # and comes back down
-        self.assertGreater(stem[-1, 0], 100)             # the way it reaches
-        self.assertTrue(any(w == 0 for _, w in strokes))
+    def test_brambles_arc_over_and_come_down_at_any_scale(self):
+        # reproduced bug: most stems never came down, and fewer did the larger they were drawn
+        for scale in (0.5, 1.0, 2.0):
+            for seed in range(12):
+                for reach in (1, -1):
+                    strokes = pen_ink.bramble(np.random.default_rng(seed), (500, 500), reach, scale=scale)
+                    stem = strokes[0][0]
+                    self.assertLess(stem[:, 1].min(), 500)                           # leaps up
+                    self.assertGreater(stem[-1, 1] - stem[:, 1].min(), 20 * scale)   # comes down
+                    self.assertGreater(reach * (stem[-1, 0] - 500), 0)               # the way it reaches
+                    self.assertTrue(any(w == 0 for _, w in strokes))
 
     def test_a_bramble_reaching_left_mirrors_one_reaching_right(self):
-        for seed in range(5):
-            strokes = pen_ink.bramble(np.random.default_rng(seed), (500, 500), -1, scale=1.0)
-            stem = strokes[0][0]
-            self.assertLess(stem[:, 1].min(), 500)           # it leaps up first
-            self.assertLess(stem[-1, 0], 500)                # and ends up to the left
-            self.assertLess(stem[1:, 0].max(), 505)          # never heading right
+        for seed in range(6):
+            right = pen_ink.bramble(np.random.default_rng(seed), (500, 500), 1)[0][0]
+            left = pen_ink.bramble(np.random.default_rng(seed), (500, 500), -1)[0][0]
+            self.assertLess(left[1:, 0].max(), 505)          # never heading right
+            self.assertGreater(right[1:, 0].min(), 495)      # never heading left
+
+    def test_limbs_heading_left_turn_no_more_than_their_mirror_images(self):
+        # reproduced bug: a heading past -pi pulled toward its lean the long way round, into loops
+        def worst_turn(ang, lean):
+            out = []
+            for seed in range(6):
+                pen_ink.grow(np.random.default_rng(seed), (0, 0), ang, 300, 8, lean, "n", out, maxlevel=4)
+            turns = []
+            for limb in out:
+                d = np.diff(limb.pts, axis=0)
+                turns.append(np.ptp(np.unwrap(np.arctan2(d[:, 1], d[:, 0]))))
+            return max(turns)
+        left = worst_turn(-3.4, -3.4)
+        mirror = math.pi - (-3.4) - 2 * math.pi          # the same heading reflected left to right
+        right = worst_turn(mirror, mirror)
+        self.assertLess(left, 2.5)
+        self.assertLess(left, right + 1.0)
 
     def test_a_vein_does_not_cut_a_stroke_it_crosses(self):
         sheet = pen_ink.Sheet(60, 60, supersample=2)
@@ -130,7 +183,63 @@ class GrowthTest(unittest.TestCase):
         self.assertLess(cov[20, 30], 0.3)
 
 
+class ShadowTest(unittest.TestCase):
+    def test_crossing_starts_at_the_shadow_edge_and_reaches_in(self):
+        limb = upright()
+        strokes = pen_ink.shadow_crossing(limb, np.random.default_rng(2))
+        self.assertGreater(len(strokes), 100)
+        starts = np.array([(p[0][0] - 200.0) / 20.0 for p, _ in strokes])
+        ends = np.array([(p[-1][0] - 200.0) / 20.0 for p, _ in strokes])
+        self.assertTrue(np.all(starts < -0.85))           # from the shadow edge (light is to the right)
+        self.assertTrue(np.all(ends > starts))            # in toward the middle
+        self.assertLess(np.median(ends), 0.0)             # most stop short of the lit half
+
+    def test_rings_stay_inside_the_limb(self):
+        # reproduced bug: rings centred near an edge ran out past it as bristles
+        limb = upright(width=110.0)
+        strokes = pen_ink.bark(limb, np.random.default_rng(5), 0.9, 1.0)
+        rings = [p for p, _ in strokes if len(p) == 3]
+        self.assertGreater(len(rings), 20)
+        for p in rings:
+            self.assertLessEqual(np.abs(p[:, 0] - 200.0).max(), 55.0 + 1e-6)
+
+    def test_the_dense_side_fades_where_a_limb_runs_along_the_light(self):
+        # reproduced bug: as a limb turned through the light's direction its dark edge jumped sides
+        light = (0.0, -1.0)
+        ys = np.zeros(80)
+        level = pen_ink.Limb(np.c_[np.arange(80) * 5.0, ys + 300], np.full(80, 40.0), "near", 0)
+        upright_limb = pen_ink.Limb(np.c_[ys + 200, 500 - np.arange(80) * 5.0], np.full(80, 40.0), "near", 0)
+        def lopsided(limb, axis, centre):
+            strokes = pen_ink.bark(limb, np.random.default_rng(1), 0.9, 1.0, light=light)
+            across = np.array([p.mean(axis=0)[axis] - centre for p, _ in strokes])
+            return abs((across > 0).sum() - (across < 0).sum()) / len(across)
+        self.assertGreater(lopsided(level, 1, 300.0), 0.3)       # faces the light: one side dense
+        self.assertLess(lopsided(upright_limb, 0, 200.0), 0.1)   # runs along it: sides alike
+
+    def test_a_wide_foot_takes_as_many_marks_per_area_as_a_thin_top(self):
+        n = 120
+        pts = np.c_[np.full(n, 200.0), 1000 - np.arange(n) * 5.0]
+        limb = pen_ink.Limb(pts, np.linspace(160, 40, n), "near", 0)
+        strokes = pen_ink.bark(limb, np.random.default_rng(4), 0.9, 1.0, light=(1.0, 0.0))
+        ys = np.array([p.mean(axis=0)[1] for p, _ in strokes])
+        third = n * 5.0 / 3
+        def per_area(lo, hi):
+            area = np.trapezoid(np.interp(np.linspace(lo, hi, 50), [400, 1000], [40, 160]), np.linspace(lo, hi, 50))
+            return ((ys >= lo) & (ys < hi)).sum() / area
+        bottom, top = per_area(1000 - third, 1000), per_area(1000 - 3 * third, 1000 - 2 * third)
+        self.assertLess(max(bottom, top) / min(bottom, top), 1.3)
+
+
 class SheetTest(unittest.TestCase):
+    def test_a_trunks_foot_is_left_open_for_the_ground(self):
+        # reproduced bug: a full circle reserved at the foot left a white crescent under the trunk
+        sheet = pen_ink.Sheet(400, 600, supersample=1)
+        trunk = upright(80, 300, 200)                     # foot at y=500
+        sheet.reserve_bodies([trunk], "near", hides=("ground",))
+        mask = np.asarray(sheet.reserve["ground"]) > 127
+        self.assertTrue(mask[400, 200])                   # the body is reserved
+        self.assertFalse(mask[530, 200])                  # below the foot is not
+
     def test_a_farther_line_stops_at_a_nearer_trunk_and_a_near_one_does_not(self):
         sheet = pen_ink.Sheet(400, 300, supersample=2)
         sheet.reserve_bodies([upright(40, 480, 200)], "near", hides=("far",))

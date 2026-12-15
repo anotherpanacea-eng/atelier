@@ -125,11 +125,11 @@ def wobble(pts, amp, rng, step=5.0):
     run = np.r_[0, np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]
     if run[-1] < 1:
         return pts
-    n = max(2, int(run[-1] / step))
+    n = int(run[-1] / step)
+    if n < 3:
+        return pts                      # too short to wander: keep its own bends
     at = np.linspace(0, run[-1], n)
     xy = np.c_[np.interp(at, run, pts[:, 0]), np.interp(at, run, pts[:, 1])]
-    if n < 3:
-        return xy
     dd = np.gradient(xy, axis=0)
     nrm = np.c_[-dd[:, 1], dd[:, 0]] / (np.hypot(dd[:, 0], dd[:, 1])[:, None] + 1e-9)
     drift = np.cumsum(rng.normal(0, 1, n))
@@ -147,7 +147,8 @@ def grow(rng, base, ang, length, width, lean, group, out, level=1, scale=1.0, be
     n = max(3, int(length / step))
     pts, a = [np.asarray(base, float)], ang
     for _ in range(n):
-        a += (rng.normal(0, 0.16) if rng.random() < 0.12 else rng.normal(0, 0.03)) + (lean - a) * bend
+        pull = (lean - a + math.pi) % (2 * math.pi) - math.pi     # the short way round
+        a += (rng.normal(0, 0.16) if rng.random() < 0.12 else rng.normal(0, 0.03)) + pull * bend
         pts.append(pts[-1] + step * np.array([math.cos(a), math.sin(a)]))
     pts = np.asarray(pts)
     wid = width * np.linspace(1.0, 0.35 if level < 2 else 0.15, len(pts)) ** 0.9
@@ -179,8 +180,9 @@ def trunk(rng, base, height, width, arch, arch_from, group, out, scale=1.0, maxl
     s = np.linspace(0, 1, n)
     ph = rng.uniform(0, 6.3, 2)
     wander = 0.11 * np.sin(2.6 * np.pi * s + ph[0]) + 0.06 * np.sin(5.3 * np.pi * s + ph[1])
-    ramp = np.clip((s - arch_from) / (1 - arch_from), 0, 1)
-    ang = -np.pi / 2 + arch * ramp ** 1.6 + wander + rng.normal(0, 0.02)
+    wander *= np.clip(s / 0.2, 0, 1) ** 2          # eased in, so the foot stands upright
+    ramp = np.clip((s - arch_from) / max(1e-6, 1 - arch_from), 0, 1)
+    ang = -np.pi / 2 + arch * ramp ** 1.6 + wander + rng.normal(0, 0.02) * np.clip(s / 0.2, 0, 1)
     pts = np.cumsum(np.c_[np.cos(ang), np.sin(ang)] * (height / n), axis=0)
     pts = np.r_[[np.zeros(2)], pts][:-1] + np.asarray(base, float)
     wid = width * (1 - 0.6 * s ** 1.2) * (1 + flare * 0.45 * np.exp(-s * 14))
@@ -200,6 +202,23 @@ def trunk(rng, base, height, width, arch, arch_from, group, out, scale=1.0, maxl
              scale, 0.04, maxlevel, 0.2, kids)
 
 
+def _facing(n, light):
+    """How squarely each normal faces the light, 0..1 (full beyond about 20 degrees off it). Where a limb runs along the light both its
+    sides are lit alike, so the dense edge must fade out there instead of jumping sides."""
+    lv = np.asarray(light, float)
+    return np.minimum(1.0, np.abs(n @ (lv / (np.hypot(*lv) + 1e-9))) / 0.35)
+
+
+def _place(limb, rng):
+    """A place along the limb, drawn by area: a wide foot takes more marks than a thin top."""
+    seg = np.hypot(*np.diff(limb.pts, axis=0).T)
+    area = np.r_[0, np.cumsum(0.5 * (limb.wid[:-1] + limb.wid[1:]) * seg)]
+    a = rng.uniform(0, area[-1])
+    j = int(np.clip(np.searchsorted(area, a) - 1, 0, len(area) - 2))
+    f = (a - area[j]) / max(1e-9, area[j + 1] - area[j])
+    return j, f
+
+
 def bark(limb, rng, density, nib, light=LIGHT, lit=1.0, twist=0.0):
     """Bark marks for one limb: short wavy pulls along the grain, thick on the side turned from the
     light and thinning to flecks toward it, the lit rim left as paper, and now and then a broken
@@ -211,26 +230,28 @@ def bark(limb, rng, density, nib, light=LIGHT, lit=1.0, twist=0.0):
     ``twist`` (radians) slants the grain across the form, most at the middle, for a trunk that
     spirals. Returns ``(points, width)`` strokes."""
     t, n = limb.frame(light)
-    run = np.r_[0, np.cumsum(np.hypot(*np.diff(limb.pts, axis=0).T))]
-    area = float(np.sum(limb.wid[:-1] * np.diff(run)))
+    face = _facing(n, light)
+    seg = np.hypot(*np.diff(limb.pts, axis=0).T)
+    area = float(np.sum(0.5 * (limb.wid[:-1] + limb.wid[1:]) * seg))
     strokes = []
     for _ in range(int(area * density / max(nib * 5.0, 1.0))):
-        s = rng.uniform(0, run[-1])
-        j = int(np.clip(np.searchsorted(run, s) - 1, 0, len(run) - 2))
-        f = (s - run[j]) / max(1e-6, run[j + 1] - run[j])
+        j, f = _place(limb, rng)
         c0 = limb.pts[j] * (1 - f) + limb.pts[j + 1] * f
         wj = limb.wid[j] * (1 - f) + limb.wid[j + 1] * f
         u = rng.uniform(-1, 1)                      # -1 shadow side, +1 lit side
-        keep = 0.98 - (0.55 + 0.4 * lit) * ((u + 1) / 2) ** (1.4 - 0.6 * lit)
-        if u > 0.75:
+        ue = u * face[j]                            # sides alike where the limb runs along the light
+        keep = 0.98 - (0.55 + 0.4 * lit) * ((ue + 1) / 2) ** (1.4 - 0.6 * lit)
+        if ue > 0.75:
             keep *= 0.1                             # the lit rim stays paper
-        if u < 0.9:
+        if ue < 0.9:
             keep = max(keep, 0.3 * (1 - lit))       # in shade the lit side is grey
         if rng.random() > keep:
             continue
         c = c0 + n[j] * u * wj / 2
         if rng.random() < 0.07 and wj > 10:
             ln = rng.uniform(0.15, 0.4) * wj
+            uc = float(np.clip(u, -(1 - ln / wj), 1 - ln / wj))   # both ends inside the limb
+            c = c0 + n[j] * uc * wj / 2
             strokes.append((np.array([c - n[j] * ln / 2, c + t[j] * ln * 0.12, c + n[j] * ln / 2]), nib))
             continue
         ln = rng.uniform(3, 11) * (0.5 + 0.5 * min(1, wj / 30))
@@ -269,11 +290,14 @@ def shadow_crossing(limb, rng, per_px=0.55, nib=0.8, light=LIGHT):
     placed at random along the limb. Laid at a fixed step from the edge they form a ladder; at
     random places with random reach they cross the bark into a dark that still has paper in it."""
     t, n = limb.frame(light)
+    face = _facing(n, light)
     run = np.r_[0, np.cumsum(np.hypot(*np.diff(limb.pts, axis=0).T))]
     strokes = []
     for _ in range(int(run[-1] * per_px)):
         s = rng.uniform(0, run[-1])
         j = int(np.clip(np.searchsorted(run, s) - 1, 0, len(run) - 2))
+        if rng.random() > face[j]:
+            continue                                # no shadow side where it runs along the light
         f = (s - run[j]) / max(1e-6, run[j + 1] - run[j])
         c = limb.pts[j] * (1 - f) + limb.pts[j + 1] * f
         wj = limb.wid[j] * (1 - f) + limb.wid[j + 1] * f
@@ -315,8 +339,12 @@ def depth_fraction(k, near=1.0, far=6.0):
 def wall_point(corners, k, v):
     """A point on a wall face given by four corners (``nb``, ``nt``: near bottom and top; ``fb``,
     ``ft``: far), ``k`` in depth and ``v`` up the wall (0 foot, 1 top). Put the near corners well
-    off the sheet, so the wall runs on past the viewer instead of ending in a corner on the page."""
-    u = depth_fraction(k)
+    off the sheet, so the wall runs on past the viewer instead of ending in a corner on the page.
+    The depth spacing comes from the wall's own convergence (near height over far height), so the
+    bricks shrink as fast as the wall does."""
+    near_h = np.hypot(*(np.asarray(corners["nt"], float) - corners["nb"]))
+    far_h = np.hypot(*(np.asarray(corners["ft"], float) - corners["fb"]))
+    u = depth_fraction(k, 1.0, max(1.0 + 1e-6, near_h / max(far_h, 1e-6)))
     b = corners["nb"] * (1 - u) + corners["fb"] * u
     t = corners["nt"] * (1 - u) + corners["ft"] * u
     return b * (1 - v) + t * v
@@ -338,8 +366,10 @@ def brick_courses(corners, rng, courses=70, bricks=42, dark=None, nib=0.95):
             if rng.random() < 0.93:
                 strokes.append((wobble(pts[idx[0]: idx[-1] + 2], 0.5, rng), nib))
         step = 1 / bricks
-        k = (step / 2) * (c % 2)
-        while k < 1:
+        for b_i in range(bricks):
+            k = step * b_i + (step / 2) * (c % 2)
+            if k >= 1:
+                break
             a, b = wall_point(corners, k, v), wall_point(corners, k, v + 1 / courses)
             if rng.random() < 0.8:
                 strokes.append((np.array([a, b]), nib * 0.75))
@@ -350,7 +380,6 @@ def brick_courses(corners, rng, courses=70, bricks=42, dark=None, nib=0.95):
                     kk = k + (k2 - k) * f
                     strokes.append((np.array([wall_point(corners, kk, v),
                                               wall_point(corners, kk, v + 1 / courses)]), nib * 0.7))
-            k += step
     return strokes
 
 
@@ -361,12 +390,16 @@ def bramble(rng, root, reach, scale=1.0):
     strokes = []
     a = -math.pi / 2 + reach * rng.uniform(0.3, 1.0)
     pts = [np.asarray(root, float)]
-    step = 5 * max(0.4, scale)
-    droop = rng.uniform(0.018, 0.035) / max(0.4, scale)
-    for _ in range(int(rng.uniform(140, 360) * scale / step)):
+    step = 5 * max(0.4, scale)                      # the shape is the same at every scale
+    droop = rng.uniform(0.03, 0.05)
+    least = int(rng.uniform(28, 72))
+    for i in range(4 * least):
         a += reach * droop + rng.normal(0, 0.03)
         a = min(a, math.pi / 2 + 0.3) if reach > 0 else max(a, -3 * math.pi / 2 - 0.3)
         pts.append(pts[-1] + step * np.array([math.cos(a), math.sin(a)]))
+        apex = min(p[1] for p in pts)
+        if i >= least and pts[-1][1] - apex > rng.uniform(25, 60) * scale:
+            break                                   # it has come down: stop here
     pts = np.array(pts)
     strokes.append((wobble(pts, 0.6, rng), 1.4 * max(0.6, scale)))
     d = np.gradient(pts, axis=0)

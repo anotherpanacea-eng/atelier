@@ -27,14 +27,15 @@ far twigs. The one bright place (the lane's end) is bright because everything ro
 
 ## Moves
 
-- **Far to near, and around.** Draw the far thicket first and let every farther line stop at the
-  edge of a nearer form, leaving a hairline of paper. That gap is what keeps a trunk standing in
+- **Far to near, and around.** Within every pass, draw the far things before the near ones and let
+  every farther line stop at the edge of a nearer form, leaving a hairline of paper. The plan
+  knows what stands where, so the far thicket can come in a later pass and still stop there. That gap is what keeps a trunk standing in
   front of the tangle (`Sheet.reserve_bodies`, `Sheet.lay`). A trunk's foot is left open so the
   bank can run up to it.
 - **The thicket is curved shoots, mostly rising.** The grey behind the trees is many long, thin,
   slightly bent lines that fan upward from the limbs, thinning toward the light. Straight lines at
   any angle read as spilled sticks.
-- **Trees grow on a slow curve.** A trunk rises upright, then leans by a set amount from part of
+- **Trees grow on a slow curve.** A trunk rises upright from its foot (its wander eases in), then leans by a set amount from part of
   the way up, wandering on two slow waves. Limbs run straight between knots and kink at them. A
   random walk at every step reads as a noodle (`trunk`, `grow`).
 - **An old beech divides.** One trunk splitting low into two limbs of near its own girth is the
@@ -95,10 +96,14 @@ lines and girths, the banks, the lane, the light) is the plan, decided before an
 
 | Pass | What it does | Settings |
 | --- | --- | --- |
-| `outline` | contours of trunks and limbs: the shadow edge whole and heavier, the lit edge broken | `pressure` |
-| `texture` | bark on every limb wide enough to have two edges, then the banks' grass and the lane's pulls | `pressure` |
-| `twigs` | the fine nib: the far thicket, every limb too thin for two contours as one line, sprays at the tips | `pressure`, `thicket` |
-| `deepen` | crossing on the near trunks' shadow sides, hollows, grass in front of the roots, the bank's lip and foot | `pressure` |
+| `outline` | contours of trunks and limbs: the shadow edge whole and heavier, the lit edge broken | `nib` |
+| `texture` | bark on every limb wide enough to have two edges, then the banks' grass and the lane's pulls | `nib`, `density` |
+| `twigs` | the fine nib: the far thicket, every limb too thin for two contours as one line, sprays at the tips | `nib`, `density` |
+| `deepen` | crossing on the near trunks' shadow sides, hollows, grass in front of the roots, the bank's lip and foot | `nib`, `density` |
+
+A technical pen has no pressure: its line is as wide as its nib, so a pass's weight is the nib it
+uses and how close it lays its lines. `deepen` can repeat (each round crosses again where it is
+darkest); the other three are laid once each.
 
 What carries between passes: ink only adds, and a line laid over dense ink barely shows, so the
 deepen pass darkens without erasing the texture under it. `twigs` is the pass to branch: a new
