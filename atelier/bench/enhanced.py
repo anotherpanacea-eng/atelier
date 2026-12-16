@@ -236,14 +236,24 @@ def check_city(city: Path, timeout: int = 900) -> dict:
     if diff is not None:
         return fail("mismatch", f"ledger differs from {diff}")
     if cls == "E2":
-        # the generated pixels must matter: with every generated output inverted (same name,
-        # size and format), the script must still run and the picture must change
+        # the generated pixels must matter: with every generated output perturbed (same name,
+        # size, mode, alpha and format), the script must still run and the picture must change.
+        # Two perturbations: colour inversion (caught by scripts that use tones but not
+        # positions) and a left-right mirror (caught by scripts that use positions, such as
+        # edge tracing, whose neighbour differences inversion leaves unchanged). Either one
+        # changing the picture shows dependence.
         outputs = {g["output"]["file"] for g in log["generations"] if g.get("used", True) is not False}
-        swapped = {n: _inverted(city / n) for n in outputs}
-        changed, _, err = _rerun(city, code, used, args, "picture.png", timeout, override=swapped)
-        if err is not None or changed == original:
-            return fail("generated files unused",
-                        err or "the picture comes back the same when the generated pixels change")
+        errors = []
+        for how in ("invert", "mirror"):
+            swapped = {n: _perturbed(city / n, how) for n in outputs}
+            changed, _, err = _rerun(city, code, used, args, "picture.png", timeout, override=swapped)
+            if err is None and changed != original:
+                break
+            if err is not None:
+                errors.append(f"{how}: {err}")
+        else:
+            return fail("generated files unused", "; ".join(errors) or
+                        "the picture comes back the same when the generated pixels change")
     if cls == "E3":
         bad = _check_e3(city, log, code, used, args, timeout)
         if bad:
@@ -251,15 +261,28 @@ def check_city(city: Path, timeout: int = 900) -> dict:
     return report
 
 
-def _inverted(path: Path) -> bytes:
-    """The image at ``path`` with its colours inverted, in the same size and format."""
+def _perturbed(path: Path, how: str) -> bytes:
+    """The image at ``path`` with its colour bands inverted (``invert``) or mirrored left to right
+    (``mirror``), in the same size, mode and format; an alpha band is kept as it is."""
     import io
     from PIL import ImageOps
     with Image.open(path) as im:
         fmt = im.format or "PNG"
-        rgb = im.convert("RGB")
+        im.load()
+        info = {k: v for k, v in im.info.items() if k in ("transparency", "dpi")}
+        if how == "mirror":
+            out = ImageOps.mirror(im)
+        else:
+            mode = im.mode
+            work = im if mode in ("L", "RGB", "LA", "RGBA") else im.convert("RGBA")
+            bands = list(work.split())
+            n = len(bands) - (1 if work.mode in ("LA", "RGBA") else 0)
+            bands[:n] = [ImageOps.invert(b) for b in bands[:n]]
+            out = Image.merge(work.mode, bands)
+            if out.mode != mode:
+                out = out.convert(mode)
     buf = io.BytesIO()
-    ImageOps.invert(rgb).save(buf, format=fmt)
+    out.save(buf, format=fmt, **info)
     return buf.getvalue()
 
 

@@ -11,7 +11,7 @@ the folder and logged as kept there (a retry may keep the same file again; a dif
 under the same name is refused). Every destination is checked before the request is sent, and
 every request that was sent is logged, even if saving its output then fails.
 """
-import argparse, base64, hashlib, json, mimetypes, os, shutil, sys, time, urllib.error, urllib.request
+import argparse, base64, hashlib, http.client, json, mimetypes, os, shutil, sys, time, urllib.error, urllib.request
 
 MODEL = "gemini-nano-banana-3"
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
@@ -125,7 +125,7 @@ try:
     resp = json.loads(raw)
     if not isinstance(resp, dict):
         raise ValueError("the reply is not a JSON object")
-except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError, ValueError) as e:
     record.update(used=False, seconds=round(time.time() - t0, 1),
                   error=f"{getattr(e, 'code', '')} {str(e)[:300]}".strip())
     print("FAILED", record["error"])

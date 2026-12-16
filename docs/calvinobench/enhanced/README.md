@@ -51,16 +51,27 @@ python -m atelier.bench.enhanced check ENTRY [--city zoe ...] [--json OUT]
 - The script reruns in a clean temporary folder holding its `.py` files (packages too) and the
   files of calls marked used; an E1 rerun gets no generated files at all. The picture must match
   pixel for pixel and the ledger pass for pass. The code that runs is the code that was scanned.
-- E2: rerun with every generated output inverted (same name, size and format), the script must
-  still run and the picture must change. The generated pixels have to matter.
+- E2: rerun twice with every generated output perturbed, once with its colours inverted and once
+  mirrored left to right (same name, size, mode, alpha and format). The script must run and the
+  picture must change under at least one. The generated pixels have to matter; edge tracing
+  passes through the mirror, since neighbour differences survive inversion.
 - E3: the layer reruns up to `layer_through` with neither the layer nor any output it was sent
-  to in the folder, and must equal the file that was sent. The finished picture must differ
-  The finished picture must be fully opaque, differ from the layer, and be the generator's output
-  converted to RGB and resized to the plate (Lanczos), with nothing painted after it, and the finish pass stops with an error if the
+  to in the folder, and must equal the file that was sent. The finished picture must be fully
+  opaque, differ from the layer, and be the generator's output converted to RGB and resized to
+  the plate (Lanczos), with nothing painted after it. The finish pass stops with an error if the
   generator's file is missing. A retried call may send the same kept layer again.
 
 It cannot prove a generator made a file, or that every call was logged: that part is an honour
 system, like the pure bench's empty folder. A requested city that is absent is `missing`.
+
+Known limits, left open because every entry is also approved by hand before it is judged:
+
+- A script that tests only an image's mode or metadata, or reads a retained copy identical to
+  the E3 finish, can satisfy the dependence checks without using the generated pixels.
+- The opacity check reads the alpha band; an RGB PNG with `tRNS` transparency is not caught.
+- `gen.py` compares kept destinations as written, so `gen/in.png` and `gen/./in.png` are not
+  seen as the same name before the request (the checker refuses the log afterwards), and a
+  `--log` path that is a directory is not refused before the request.
 
 The pure `calvino check` gives any city folder holding `generations.json` or `gen/` the verdict
 `enhanced`, the pure `calvino sheet` refuses such an entry, and only pictures that pass are

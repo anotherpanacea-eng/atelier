@@ -45,14 +45,14 @@ def _log(d, cls, calls, **extra):
 
 
 def _city(tmp_path, cls, body, layer=PAINT_LAYER, imports="", layer_through=None, helpers=None,
-          kept=None):
+          kept=None, out=None):
     d = tmp_path / "entry" / "zoe"
     (d / "gen").mkdir(parents=True)
     (d / "draw.py").write_text(DRAW.format(body=body, layer=layer, imports=imports))
     for name, text in (helpers or {}).items():
         (d / name).parent.mkdir(parents=True, exist_ok=True)
         (d / name).write_text(text)
-    Image.new("RGB", (8, 6), (200, 100, 50)).save(d / "gen" / "out.png")
+    (out or Image.new("RGB", (8, 6), (200, 100, 50))).save(d / "gen" / "out.png")
     inputs = []
     if cls == "E3":
         Image.new("RGB", (8, 6), (10, 20, 30)).save(d / "gen" / "layer.png")
@@ -137,6 +137,36 @@ def test_malformed_logs_are_refused(tmp_path, log):
 def test_e2_must_need_its_generated_pixels(tmp_path, body):
     # ignoring the generated file, or opening it and throwing its pixels away, both fail
     assert _verdict(_city(tmp_path, "E2", body)) == "generated files unused"
+
+
+EDGES = ('from PIL import ImageChops\n'
+         '    g = Image.open("gen/out.png").convert("L")\n'
+         '    ImageChops.difference(g, ImageChops.offset(g, 1, 0)).save(a.out)')
+
+
+def _step():
+    """A left-right step at x=3 of 8: inverting keeps its edges, mirroring moves them."""
+    im = Image.new("RGB", (8, 6), (20, 20, 20))
+    im.paste((230, 230, 230), (3, 0, 8, 6))
+    return im
+
+
+def test_e2_edge_tracing_counts_as_using_the_generated_pixels(tmp_path):
+    # neighbour differences survive colour inversion, so the mirror must show the dependence
+    assert _verdict(_city(tmp_path, "E2", EDGES, out=_step())) == "pass"
+
+
+def test_e2_perturbation_keeps_mode_and_alpha(tmp_path):
+    src = tmp_path / "a.png"
+    im = Image.new("RGBA", (8, 6), (200, 100, 50, 0))
+    im.paste((10, 10, 10, 255), (0, 0, 3, 6))
+    im.save(src)
+    import io
+    for how in ("invert", "mirror"):
+        out = Image.open(io.BytesIO(enhanced._perturbed(src, how)))
+        assert out.mode == "RGBA" and out.size == (8, 6)
+        assert sorted(out.getchannel("A").getdata()) == sorted(im.getchannel("A").getdata())
+        assert out.tobytes() != im.tobytes()
 
 
 def test_e2_reading_only_a_kept_input_fails(tmp_path):
