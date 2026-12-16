@@ -61,13 +61,23 @@ An answer that breaks these rules is not saved, and the decision is asked again 
 ## Calibration
 
 `owner-judgments.json` holds the owner's 110 blind same-city decisions (round one, and Neon
-against his round-one pick), split by city into `tune` and `holdout`. This rubric was written from
-his notes on `tune` cities only. Agreement is reported per split and per round, on decisions he
+against his round-one pick), split by city into `tune` and `holdout`. This rubric was drafted from his
+notes on `tune` cities, but it is not blind to `holdout`: the colour rule (rules 3 and 4,
+"any colour it singles out", "a single colour where the brief puts it") matches his one public
+note about colour, which is on a `holdout` city, and six of the seven public notes on these
+decisions are on `holdout` cities. Read holdout agreement on colour with that in mind. Agreement is reported per split and per round, on decisions he
 didn't call a tie, with any unanswered decisions counted.
 
 - **Briefs.** The judge reads each city's feeling and medium as they stood in round one
-  (`4c6b72d`). Fifteen cities changed after round-one judging. Neon-vs-pick decisions in those
-  cities are left out, because the two pictures were painted from different briefs.
-- **Baseline.** A plain Sonnet 5.5 judge with no rubric matched the owner on 19 of 24 decided
+  (`4c6b72d`), stored with each decision in `owner-judgments.json`. A decision whose two
+  pictures were painted from different briefs is marked `same_brief: false` there and left out:
+  the Neon-vs-pick decisions in the 15 cities whose feeling or medium changed before the Neon
+  round (`b48bf33`), and the three where Neon's v2 was painted from a revised brief body
+  (Leonia, Despina, Raissa). That leaves 92 of 110 decisions (`tune` 50, 43 not ties; `holdout`
+  42, 40 not ties). Membership is data, so later brief edits do not move it.
+- **Baseline.** A Sonnet 5.5 judge with the bench's built-in prompt and no rubric matched the owner on 19 of 24 decided
   round-one `holdout` cities (16 of 23 on `tune`; 35 of 47 overall). Compare the rubric judge on
-  the same round-one `holdout` cases. There is no plain-judge baseline for the Neon round.
+  the same round-one `holdout` cases. It is not a no-rubric control: that prompt
+  (`atelier/bench/calvino.py`) already tells the judge to penalise scattered marks, greeting-card
+  gloss and diagrams, and it saw the full feeling text and one labelled contact row. There is no
+  such baseline for the Neon round.

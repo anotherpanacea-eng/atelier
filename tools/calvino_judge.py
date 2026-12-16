@@ -5,13 +5,17 @@
 
 `run` calls the Claude CLI once per decision, one at a time, with the rubric, the city's
 feeling line and medium, and the pictures (the judge opens them with its Read tool). Each call
-runs in a fresh temporary folder holding only A.jpg, B.jpg (and C.jpg), and Read is limited to
-that folder, so the judge cannot open the owner's votes or the painter mapping. Briefs are read
-as they stood in round one (ROUND_ONE_BRIEFS). A Neon-vs-pick decision in a city whose feeling
-or medium changed since then is left out: its two pictures were painted from different briefs.
-Answers land in OUT/<id>.json; an existing answer is skipped, so a cut-off run resumes, and an
-answer that fails the checks is not written. `score` reports agreement with the owner on
-decisions he didn't call a tie, per split, round and judge model, with how many are missing.
+runs in a fresh temporary folder holding only A.jpg, B.jpg (and C.jpg), with only the Read tool,
+in restricted and safe mode (no user or project settings, CLAUDE.md, memory, hooks, plugins or
+MCP servers), and with permission prompts denied, so Read cannot leave that folder and the judge
+cannot open the owner's votes or the painter mapping. Briefs are the round-one feeling and
+medium stored in owner-judgments.json. A decision whose two pictures were painted from different
+briefs is flagged same_brief: false there and left out; membership is data, not a comparison
+with the checked-out commit. Answers land in OUT/<id>.json, stamped with the model, rubric,
+brief and picture hashes; an answer is reused only when its stamp matches, so a cut-off run
+resumes and a changed rubric, model or picture is asked again. An answer that fails the checks
+is not written. `score` reports agreement with the owner on decisions he didn't call a tie, per
+split, round, judge model and rubric, with how many are missing.
 
 Set CLAUDE_CONFIG_DIR to choose the seat, and --model to choose the judge.
 """
@@ -28,30 +32,80 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:  # `league` imports atelier.bench without `pip install -e .`
+    sys.path.insert(0, str(ROOT))
 JUDGE = ROOT / "docs/calvinobench/judge"
 BRIEFS = ROOT / "docs/briefs/invisible-cities"
 
 
-# The briefs as round one was painted and judged from. 9dbe6a4 and b48bf33 later changed the
-# feeling or medium of 15 cities; judging a round-one picture against its new brief is wrong.
-ROUND_ONE_BRIEFS = "4c6b72d"
+# The briefs as round one was painted and judged from (stored per item in owner-judgments.json),
+# and as the Neon round was painted from.
+ROUND_ONE_BRIEFS = "4c6b72d8b80a7c19147b967a48ce5f2609c46fcc"
+NEON_ROUND_BRIEFS = "b48bf33a267755a531eb06de92812f174159150c"
+
+# The judge's sandbox: Read only, no settings, CLAUDE.md, memory, hooks, plugins or MCP servers,
+# and any permission prompt (such as Read outside the staging folder) denied.
+SANDBOX = ["--restricted", "--safe-mode", "--strict-mcp-config", "--tools", "Read",
+           "--allowedTools", "Read(./**)", "--permission-prompts", "none"]
+
+
+class CliFailed(SystemExit):
+    """The Claude CLI failed; every later call would fail the same way, so the run stops."""
 
 
 def brief(city: str, rev: str = ROUND_ONE_BRIEFS) -> tuple[str, str]:
-    listing = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", rev,
-                              "docs/briefs/invisible-cities/"],
-                             capture_output=True, text=True, check=True).stdout.split()
-    path = next(f for f in listing if re.search(rf"/\d\d-{city}\.md$", f))
-    text = subprocess.run(["git", "-C", str(ROOT), "show", f"{rev}:{path}"],
-                          capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    """A city's feeling line and medium at a git revision (needs that commit in the clone)."""
+    try:
+        listing = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", rev,
+                                  "docs/briefs/invisible-cities/"],
+                                 capture_output=True, text=True, check=True).stdout.split()
+        path = next(f for f in listing if re.search(rf"/\d\d-{city}\.md$", f))
+        text = subprocess.run(["git", "-C", str(ROOT), "show", f"{rev}:{path}"],
+                              capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    except (subprocess.CalledProcessError, StopIteration) as exc:
+        sys.exit(f"brief for {city} at {rev[:12]} is not in this clone; fetch full history "
+                 f"(git fetch --unshallow) ({exc})")
     feel = re.search(r"\*\*Feeling in one line:\*\* (.*)", text).group(1)
     medium = re.search(r"\*\*Medium:\*\* (.*)", text).group(1)
     return feel, medium
 
 
+def item_brief(item: dict) -> tuple[str, str]:
+    if "brief" in item:
+        return item["brief"]["feeling"], item["brief"]["medium"]
+    return brief(item["city"], item.get("brief_rev", ROUND_ONE_BRIEFS))
+
+
 def usable(item: dict) -> bool:
-    """False for a Neon-vs-pick decision whose city brief changed after round one."""
-    return item["round"] == "round-one" or brief(item["city"]) == brief(item["city"], "HEAD")
+    """False when the two pictures were painted from different briefs (fixed in the data)."""
+    return item.get("same_brief", True)
+
+
+def load_items() -> list[dict]:
+    return json.loads((JUDGE / "owner-judgments.json").read_text(encoding="utf-8"))["items"]
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def stamp(item: dict, rubric: Path, model: str) -> dict:
+    """What produced an answer: reuse it only when all of this still matches."""
+    feel, medium = item_brief(item)
+    return {"model": model, "rubric_sha256": sha256_file(rubric),
+            "brief_sha256": hashlib.sha256(f"{feel}\n{medium}".encode()).hexdigest(),
+            "pictures_sha256": {L: sha256_file(ROOT / p["path"])
+                                for L, p in sorted(item["pictures"].items())}}
+
+
+def reusable(dest: Path, want: dict) -> bool:
+    if not dest.exists():
+        return False
+    try:
+        have = json.loads(dest.read_text(encoding="utf-8"))
+    except ValueError:
+        return False
+    return have.get("stamp") == want
 
 
 def stage(item: dict, folder: Path) -> list[str]:
@@ -70,7 +124,7 @@ def judging_text(path: Path) -> str:
 
 
 def prompt(item: dict, names: list[str], rubric_path: Path = JUDGE / "RUBRIC.md") -> str:
-    feel, medium = brief(item["city"], item.get("brief_rev", ROUND_ONE_BRIEFS))
+    feel, medium = item_brief(item)
     rubric = judging_text(rubric_path)
     pics = "\n".join(f"Picture {n.split('.')[0]}: {n}" for n in names)
     return (f"{rubric}\n\n## This city\n\nFeeling: {feel}\nMedium: {medium}\n\n"
@@ -79,12 +133,35 @@ def prompt(item: dict, names: list[str], rubric_path: Path = JUDGE / "RUBRIC.md"
 
 
 def valid(answer: dict, letters: list[str]) -> bool:
-    """The pick is a shown letter or tie, and every shown letter has a whole score from 1 to 10."""
+    """The pick is a shown letter or tie, every shown letter has a whole score from 1 to 10, and
+    a picked letter has the top score (so the pick and the shelves cannot disagree)."""
     scores = answer.get("scores")
-    return (answer.get("pick") in letters + ["tie"] and isinstance(scores, dict)
-            and set(scores) == set(letters)
-            and all(isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 10
-                    for v in scores.values()))
+    pick = answer.get("pick")
+    ok = (pick in letters + ["tie"] and isinstance(scores, dict)
+          and set(scores) == set(letters)
+          and all(isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 10
+                  for v in scores.values()))
+    return ok and (pick == "tie" or scores[pick] == max(scores.values()))
+
+
+def call_cli(text: str, model: str, cwd: str, timeout: int) -> str:
+    """One sandboxed CLI call; returns the reply text. Stops the run on any CLI failure."""
+    cmd = ["claude", "-p", text, "--model", model, *SANDBOX, "--output-format", "json"]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                             timeout=timeout, cwd=cwd)
+    except subprocess.TimeoutExpired:
+        raise CliFailed(f"the CLI timed out after {timeout} s, stopping")
+    try:
+        out_json = json.loads(res.stdout)
+    except ValueError:
+        out_json = None
+    if res.returncode != 0 or not isinstance(out_json, dict) or out_json.get("is_error") \
+            or not isinstance(out_json.get("result"), str):
+        detail = (out_json or {}).get("result") if isinstance(out_json, dict) else None
+        raise CliFailed(f"the CLI failed or gave no result envelope, stopping "
+                        f"({str(detail or res.stderr or res.stdout).strip()[:200]})")
+    return out_json["result"]
 
 
 def ask(item: dict, rubric: Path, model: str) -> dict | None:
@@ -93,19 +170,11 @@ def ask(item: dict, rubric: Path, model: str) -> dict | None:
     letters = sorted(item["pictures"])
     with tempfile.TemporaryDirectory(prefix="calvino-judge-") as tmp:
         names = stage(item, Path(tmp))
-        cmd = ["claude", "-p", prompt(item, names, rubric), "--model", model,
-               "--allowedTools", "Read(./**)", "--output-format", "json"]
-        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                             timeout=900, cwd=tmp)
+        try:
+            reply = call_cli(prompt(item, names, rubric), model, tmp, 900)
+        except CliFailed as exc:
+            raise CliFailed(f"{item['id']}: {exc}") from None
     try:
-        out_json = json.loads(res.stdout)
-    except ValueError:
-        out_json = {}
-    if res.returncode != 0 or out_json.get("is_error"):
-        # A usage limit or API failure ends the run: every later call would fail the same way.
-        sys.exit(f"{item['id']}: the CLI failed, stopping ({(out_json.get('result') or res.stderr).strip()[:200]})")
-    try:
-        reply = out_json["result"]
         answer = json.loads(re.search(r"\{.*\}", reply, re.S).group(0))
     except Exception as exc:  # keep going; a missing answer is rerun next time
         print(f"{item['id']}: no answer ({exc})", file=sys.stderr)
@@ -119,31 +188,45 @@ def ask(item: dict, rubric: Path, model: str) -> dict | None:
 def run(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    items = json.loads((JUDGE / "owner-judgments.json").read_text())["items"]
-    for item in items:
+    rubric = Path(args.rubric)
+    for item in load_items():
         if args.split != "all" and item["split"] != args.split:
             continue
         if not usable(item):
             continue
         dest = out / f"{item['id']}.json"
-        if dest.exists():
+        want = stamp(item, rubric, args.model)
+        if reusable(dest, want):
             continue
-        answer = ask(item, Path(args.rubric), args.model)
+        answer = ask(item, rubric, args.model)
         if answer is None:
             continue
-        dest.write_text(json.dumps({"id": item["id"], "model": args.model, **answer}, indent=1))
+        dest.write_text(json.dumps({"id": item["id"], "model": args.model, **answer,
+                                    "stamp": want}, indent=1))
         print(item["id"], answer.get("pick"))
 
 
 def score(args):
-    items = [i for i in json.loads((JUDGE / "owner-judgments.json").read_text())["items"]
-             if usable(i)]
+    folder = Path(args.out)
+    if not folder.is_dir():
+        sys.exit(f"{folder} is not a folder of answers")
+    items = [i for i in load_items() if usable(i)]
+    known = {i["id"] for i in items}
     answers = {}
-    for f in Path(args.out).glob("*.json"):
-        a = json.loads(f.read_text())
-        answers[a["id"]] = a
-    models = sorted({a.get("model", "?") for a in answers.values()}) or ["?"]
-    for model in models:
+    for f in folder.glob("*.json"):
+        try:
+            a = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if isinstance(a, dict) and a.get("id") in known:  # skips fit.json, league.json
+            answers[a["id"]] = a
+
+    def judge_key(a: dict) -> str:
+        rub = (a.get("stamp") or {}).get("rubric_sha256", "?")
+        return f"{a.get('model', '?')} rubric {rub[:12]}"
+
+    keys = sorted({judge_key(a) for a in answers.values()}) or ["?"]
+    for key_name in keys:
         rows = {}
         for item in items:
             key = (item["split"], item["round"])
@@ -152,7 +235,7 @@ def score(args):
             if item["owner"] == "tie":
                 r["ties"] += 1
                 continue
-            if a is None or a.get("model", "?") != model:
+            if a is None or judge_key(a) != key_name:
                 r["missing"] += 1
                 continue
             r["decided"] += 1
@@ -160,12 +243,12 @@ def score(args):
         for (split, rnd), r in sorted(rows.items()):
             if args.split != "all" and split != args.split:
                 continue
-            print(f"{model} {split} {rnd}: agreed on {r['agree']} of {r['decided']} decided "
-                  f"({r['missing']} decided cases not answered by this model; "
+            print(f"{key_name} {split} {rnd}: agreed on {r['agree']} of {r['decided']} decided "
+                  f"({r['missing']} decided cases not answered by this judge; "
                   f"{r['ties']} owner ties skipped)")
 
 
-RULES_START, RULES_END = "## What wins", "## Scores"
+RULES_START, RULES_END, TIES = "## What wins", "## Scores", "## Ties"
 MAX_RULE_WORDS = 700
 
 
@@ -183,14 +266,21 @@ def banned_words() -> set[str]:
 
 
 def rules_ok(rules: str) -> str | None:
+    """Check the rule-writer's raw reply before anything is spliced into a rubric."""
+    if not rules.startswith(RULES_START):
+        return "does not start with the What wins section"
+    headings = re.findall(r"(?m)^#{1,6}\s.*$", rules)
+    bad = [h for h in headings if not (h.startswith(RULES_START) or h.strip() == TIES)]
+    if bad:
+        return f"has a heading other than What wins and Ties: {bad[0][:60]}"
+    if not any(h.strip() == TIES for h in headings):
+        return "has no Ties section"
     words = re.findall(r"[a-z]+", rules.lower())
     hit = sorted(set(words) & banned_words())
     if hit:
-        return f"names a city or painter: {', '.join(hit)}"
+        return f"uses a banned word (a city or painter name): {', '.join(hit)}"
     if len(words) > MAX_RULE_WORDS:
         return f"{len(words)} words, over {MAX_RULE_WORDS}"
-    if not rules.startswith(RULES_START):
-        return "does not start with the What wins section"
     return None
 
 
@@ -200,8 +290,11 @@ def tune_result(version_dir: Path, items: list[dict]) -> tuple[int, int, list[di
     misses = []
     for item in items:
         f = version_dir / f"{item['id']}.json"
-        if item["owner"] == "tie" or not f.exists():
+        if item["owner"] == "tie":
             continue
+        if not f.exists():
+            raise CliFailed(f"{version_dir.name}: {item['id']} has no valid answer yet; rerun fit "
+                            "to ask the missing decisions before comparing rubrics")
         a = json.loads(f.read_text())
         decided += 1
         if a["pick"] == item["owner"]:
@@ -219,14 +312,14 @@ def public_notes() -> dict[str, str]:
 
 
 def write_rules(rubric_path: Path, misses: list[dict], agree: int, decided: int,
-                model: str) -> str:
+                model: str, problem: str | None = None) -> str:
     """Ask the rule-writer for revised rules, shown only tune misses (pictures, his pick, notes)."""
     head, rules, tail = split_rubric(rubric_path.read_text(encoding="utf-8").split("## Calibration")[0])
     notes = public_notes()
     with tempfile.TemporaryDirectory(prefix="calvino-rules-") as tmp:
         lines = []
         for n, m in enumerate(misses, 1):
-            feel, medium = brief(m["city"])
+            feel, medium = item_brief(m)
             pics = []
             for L, p in sorted(m["pictures"].items()):
                 src = ROOT / p["path"]
@@ -245,22 +338,26 @@ def write_rules(rubric_path: Path, misses: list[dict], agree: int, decided: int,
             "tool and look at it, then work out what the owner saw that the rules missed.\n\n"
             "Rewrite the rules. They must state general taste, never a case: name no city, no "
             "painter, no model, and no single picture. Keep them short (under "
-            f"{MAX_RULE_WORDS} words), ordered by weight, and keep a Ties section. Change only "
+            f"{MAX_RULE_WORDS} words), ordered by weight, and keep a Ties section. Use only the "
+            "headings \"## What wins, in order of weight\" and \"## Ties\". Do not use these words "
+            f"anywhere, even in another sense: {', '.join(sorted(banned_words()))}. Change only "
             "what the misses argue for; a rule that fixes one case and breaks three is worse.\n\n"
-            f"## Current rules\n\n{rules}\n\n## Cases the judge got wrong\n\n"
+            + (f"Your last answer was refused: {problem}. Fix that.\n\n" if problem else "")
+            + f"## Current rules\n\n{rules}\n\n## Cases the judge got wrong\n\n"
             + "\n\n".join(lines)
             + "\n\nAnswer with the new rules only, as Markdown starting with \"## What wins\".")
-        cmd = ["claude", "-p", text, "--model", model, "--allowedTools", "Read(./**)",
-               "--output-format", "json"]
-        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                             timeout=1800, cwd=tmp)
-    out_json = json.loads(res.stdout or "{}")
-    if res.returncode != 0 or out_json.get("is_error"):
-        sys.exit(f"rule-writer failed, stopping ({(out_json.get('result') or res.stderr).strip()[:200]})")
-    reply = out_json["result"].strip()
-    reply = reply[reply.find(RULES_START):] if RULES_START in reply else reply
-    reply = re.sub(r"\n```\s*$", "", reply).strip() + "\n\n"
-    return head + reply + tail
+        reply = call_cli(text, model, tmp, 1800).strip()
+    reply = re.sub(r"^```\w*\n", "", reply)
+    reply = re.sub(r"\n```\s*$", "", reply).strip()
+    return reply
+
+
+def splice_rules(rubric_path: Path, rules: str) -> str:
+    """The rubric with its rules replaced; call only after rules_ok(rules) is None."""
+    text = rubric_path.read_text(encoding="utf-8")
+    body, calib = (text.split("## Calibration", 1) + [None])[:2]
+    head, _, tail = split_rubric(body)
+    return head + rules + "\n\n" + tail + ("## Calibration" + calib if calib is not None else "")
 
 
 def fit(args):
@@ -272,8 +369,7 @@ def fit(args):
     """
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    items = [i for i in json.loads((JUDGE / "owner-judgments.json").read_text())["items"]
-             if i["split"] == "tune" and usable(i)]
+    items = [i for i in load_items() if i["split"] == "tune" and usable(i)]
     v0 = out / "rubric-v0.md"
     if not v0.exists():
         shutil.copyfile(JUDGE / "RUBRIC.md", v0)
@@ -289,15 +385,17 @@ def fit(args):
             break
         nxt = out / f"rubric-v{k + 1}.md"
         if not nxt.exists():
+            problem = None
             for attempt in range(2):
-                text = write_rules(rubric, misses, agree, decided, args.writer_model or args.model)
-                problem = rules_ok(split_rubric(text.split("## Calibration")[0])[1])
+                rules = write_rules(rubric, misses, agree, decided,
+                                    args.writer_model or args.model, problem)
+                problem = rules_ok(rules)
                 if problem is None:
                     break
                 print(f"v{k + 1} rejected: {problem}", file=sys.stderr)
             else:
                 sys.exit(f"rule-writer gave unusable rules twice ({problem}); stopping")
-            nxt.write_text(text, encoding="utf-8")
+            nxt.write_text(splice_rules(rubric, rules), encoding="utf-8")
     best = max(results, key=lambda r: (r[1] / max(r[2], 1), -r[0]))
     shutil.copyfile(out / f"rubric-v{best[0]}.md", out / "frozen.md")
     (out / "fit.json").write_text(json.dumps(
@@ -309,37 +407,53 @@ def fit(args):
           f"--out {out / 'holdout'}")
 
 
-DEFAULT_PAINTERS = ["fable=docs/calvinobench/round-1/entries/fable",
-                    "sol=docs/calvinobench/round-1/entries/sol",
-                    "neon=docs/calvinobench/round-1/entries/neon-high",
-                    "opus=docs/calvinobench/round-1/entries/opus"]
+# NAME=FOLDER@BRIEF_REV: the brief revision each painter painted from.
+DEFAULT_PAINTERS = [f"fable=docs/calvinobench/round-1/entries/fable@{ROUND_ONE_BRIEFS}",
+                    f"sol=docs/calvinobench/round-1/entries/sol@{ROUND_ONE_BRIEFS}",
+                    f"neon=docs/calvinobench/round-1/entries/neon-high@{NEON_ROUND_BRIEFS}",
+                    f"opus=docs/calvinobench/round-1/entries/opus@{ROUND_ONE_BRIEFS}"]
 
 
 def latest_picture(folder: Path, city: str) -> Path | None:
     """The painter's latest picture of the city: <city>-v2.jpg over <city>.jpg, and so on."""
-    found = sorted(folder.glob(f"{city}-v[0-9]*.jpg"), key=lambda p: int(p.stem.rsplit("-v", 1)[1]))
+    found = sorted((p for p in folder.glob(f"{city}-v*.jpg")
+                    if re.fullmatch(rf"{re.escape(city)}-v\d+", p.stem)),
+                   key=lambda p: int(p.stem.rsplit("-v", 1)[1]))
     if found:
         return found[-1]
     plain = folder / f"{city}.jpg"
     return plain if plain.exists() else None
 
 
-def league_items(painters: dict[str, Path], only: set[str] | None = None):
-    """One blind pair per city per two painters who both painted it, letters fixed by a hash."""
+def league_items(painters: dict[str, tuple[Path, str]], only: set[str] | None = None):
+    """One blind pair per city per two painters who both painted it, letters fixed by a hash.
+
+    The pair is judged against the brief both painters painted from. When their brief revisions
+    give different feeling or medium lines, the pair is marked mixed_brief and judged against the
+    later painter's brief; mixed pairs are kept out of the headline Elo."""
     for f in sorted(BRIEFS.glob("[0-9][0-9]-*.md")):
         city = f.stem.split("-", 1)[1]
         if only and city not in only:
             continue
-        have = {n: p for n, d in painters.items() if (p := latest_picture(d, city))}
+        have = {n: p for n, (d, _) in painters.items() if (p := latest_picture(d, city))}
         names = sorted(have)
         for i, a in enumerate(names):
             for b in names[i + 1:]:
                 pair = [a, b]
                 if int(hashlib.sha1(f"{city}:{a}:{b}".encode()).hexdigest(), 16) % 2:
                     pair.reverse()
-                yield {"id": f"{city}--{a}--{b}", "city": city, "brief_rev": "HEAD",
+                ra, rb = painters[a][1], painters[b][1]
+                mixed = ra != rb and brief(city, ra) != brief(city, rb)
+                rev = rb if mixed and _later(rb, ra) else ra
+                yield {"id": f"{city}--{a}--{b}", "city": city, "brief_rev": rev,
+                       "mixed_brief": mixed,
                        "pictures": {L: {"painter": n, "path": str(have[n])}
                                     for L, n in zip("AB", pair)}}
+
+
+def _later(a: str, b: str) -> bool:
+    """True when revision a descends from b (a is the later brief)."""
+    return subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", b, a]).returncode == 0
 
 
 def league(args):
@@ -353,26 +467,33 @@ def league(args):
     from atelier.bench.calvino import elo
     painters = {}
     for spec in args.painter or DEFAULT_PAINTERS:
-        name, folder = spec.split("=", 1)
-        painters[name] = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
+        name, rest = spec.split("=", 1)
+        folder, _, rev = rest.partition("@")
+        path = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
+        painters[name] = (path, rev or "HEAD")
     out = Path(args.out)
     (out / "pairs").mkdir(parents=True, exist_ok=True)
+    all_cities = {f.stem.split("-", 1)[1] for f in BRIEFS.glob("[0-9][0-9]-*.md")}
     only = set(args.cities.split(",")) if args.cities else None
+    if only and only - all_cities:
+        sys.exit(f"unknown --cities: {', '.join(sorted(only - all_cities))}")
     items = list(league_items(painters, only))
+    rubric = Path(args.rubric)
     for item in items:
         dest = out / "pairs" / f"{item['id']}.json"
-        if dest.exists():
+        want = stamp(item, rubric, args.model)
+        if reusable(dest, want):
             continue
-        answer = ask(item, Path(args.rubric), args.model)
+        answer = ask(item, rubric, args.model)
         if answer is None:
             continue
         who = {L: p["painter"] for L, p in item["pictures"].items()}
         dest.write_text(json.dumps({"id": item["id"], "city": item["city"], "model": args.model,
-                                    "painters": who, **answer}, indent=1))
+                                    "painters": who, "mixed_brief": item["mixed_brief"],
+                                    **answer, "stamp": want}, indent=1))
         print(item["id"], who.get(answer["pick"], "tie"))
-    changed = sorted(f.stem.split("-", 1)[1] for f in BRIEFS.glob("[0-9][0-9]-*.md")
-                     if brief(f.stem.split("-", 1)[1]) != brief(f.stem.split("-", 1)[1], "HEAD"))
-    pairs, scores, ties, missing = [], {}, 0, 0
+    mixed_ids = {i["id"] for i in items if i["mixed_brief"]}
+    pairs, mixed_pairs, scores, ties, missing = [], [], {}, 0, 0
     for item in items:
         f = out / "pairs" / f"{item['id']}.json"
         if not f.exists():
@@ -385,7 +506,8 @@ def league(args):
             ties += 1
             continue
         winner = a["painters"][a["pick"]]
-        pairs += [(winner, n) for n in a["painters"].values() if n != winner]
+        won = [(winner, n) for n in a["painters"].values() if n != winner]
+        (mixed_pairs if item["id"] in mixed_ids else pairs).extend(won)
     wins = {}
     played = {}
     for w, l in pairs:
@@ -395,26 +517,24 @@ def league(args):
     pictures = sorted(({"city": c, "painter": n, "score": round(sum(v) / len(v), 2)}
                        for (c, n), v in scores.items()), key=lambda r: -r["score"])
     board = {
-        "model": args.model, "rubric": str(args.rubric), "painters": sorted(painters),
+        "model": args.model, "rubric": {"file": rubric.name, "sha256": sha256_file(rubric)},
+        "painters": {n: rev for n, (_, rev) in sorted(painters.items())},
         "pairs_judged": len(items) - missing, "pairs_missing": missing, "ties": ties,
         "elo": elo(pairs),
         "won": {n: [wins.get(n, 0), played.get(n, 0)] for n in sorted(played)},
         "cities_painted": {n: sum(1 for c in {c for c, _ in scores} if (c, n) in scores)
                            for n in sorted(painters)},
-        "changed_brief_cities": changed,
         "great": [p for p in pictures if p["score"] >= args.great],
         "terrible": [p for p in pictures if p["score"] <= args.terrible],
         "pictures": pictures,
     }
-    keep = [json.loads((out / "pairs" / f"{i['id']}.json").read_text()) for i in items
-            if (out / "pairs" / f"{i['id']}.json").exists() and i["city"] not in changed]
-    board["elo_without_changed_briefs"] = elo(
-        [(a["painters"][a["pick"]], n) for a in keep if a["pick"] != "tie"
-         for n in a["painters"].values() if n != a["painters"][a["pick"]]])
+    if mixed_ids:  # only when some painters painted a city from different briefs
+        board["mixed_brief_pairs"] = sorted(mixed_ids)
+        board["elo_with_mixed_brief_pairs"] = elo(pairs + mixed_pairs)
     (out / "league.json").write_text(json.dumps(board, indent=1))
     print(json.dumps({k: board[k] for k in ("pairs_judged", "pairs_missing", "ties", "elo",
-                                            "elo_without_changed_briefs", "won",
-                                            "cities_painted")}, indent=1))
+                                            "elo_with_mixed_brief_pairs", "won",
+                                            "cities_painted") if k in board}, indent=1))
     print(f"great: {len(board['great'])}, terrible: {len(board['terrible'])}")
 
 
@@ -436,7 +556,8 @@ def main(argv=None):
     g.add_argument("--out", required=True)
     g.add_argument("--model", default="claude-sonnet-5-5")
     g.add_argument("--painter", action="append",
-                   help="NAME=FOLDER of <city>.jpg pictures; repeat. Default: the round-one four")
+                   help="NAME=FOLDER[@BRIEF_REV] of <city>.jpg pictures, with the brief revision "
+                        "they were painted from (default HEAD); repeat. Default: the round-one four")
     g.add_argument("--cities", default=None, help="comma-separated subset")
     g.add_argument("--great", type=float, default=8.5)
     g.add_argument("--terrible", type=float, default=3.5)
@@ -444,7 +565,10 @@ def main(argv=None):
     s.add_argument("out")
     s.add_argument("--split", default="all", choices=["tune", "holdout", "all"])
     a = ap.parse_args(argv)
-    {"run": run, "fit": fit, "league": league, "score": score}[a.cmd](a)
+    try:
+        {"run": run, "fit": fit, "league": league, "score": score}[a.cmd](a)
+    except CliFailed as exc:
+        sys.exit(str(exc))
 
 
 if __name__ == "__main__":
