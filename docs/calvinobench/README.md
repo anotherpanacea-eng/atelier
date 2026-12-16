@@ -83,9 +83,11 @@ Results are reported per division. A painter can enter both.
 An entry folder has one subfolder per city, named by its slug (`ENTRY/zoe/draw.py`,
 `picture.png`, `picture.passes.json`). The checker also accepts `picture.png.passes.json` from
 earlier packets. A partial entry is fine: check it with `--city`, and
-its win rate covers only the cities it painted. To enter, open a pull request adding your
-`check` output, `ENV.txt` and JPEGs under `docs/calvinobench/entries/<painter>/`. The owner
-judges, and the board updates after each blind vote.
+its win rate covers only the cities it painted. To enter, follow
+[SUBMITTING.md](SUBMITTING.md): pack the entry with `tools/calvino_submission.py` and open a pull
+request adding one folder under `docs/calvinobench/submissions/`. A maintainer reviews the
+pictures and the code, reruns the entry in a sandbox and accepts it by merging. Then the owner
+judges, and the board updates.
 
 ### Scoring: human and automated Elo
 

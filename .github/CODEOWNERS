@@ -1,0 +1,5 @@
+# The owner reviews the bench, its submission tool and CI. Turn on "Require review from Code
+# Owners" in the main branch's protection rule for this to gate merges.
+/docs/calvinobench/ @anotherpanacea-eng
+/tools/calvino_submission.py @anotherpanacea-eng
+/.github/ @anotherpanacea-eng

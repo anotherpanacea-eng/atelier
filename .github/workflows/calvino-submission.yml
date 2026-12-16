@@ -1,0 +1,165 @@
+# CalvinoBench submissions (docs/calvinobench/SUBMITTING.md). Nothing here accepts an entry: a
+# maintainer accepts one by merging the pull request, by hand.
+#
+# validate: every push. Reads the files only (no submitted code runs), checks that the PR touches
+#   one folder under docs/calvinobench/submissions/ and nothing else, and uploads a report and a
+#   contact sheet of every picture for the maintainer to look at.
+# rerun: only when a maintainer adds the `calvino-rerun` label, at the commit labelled. Reruns
+#   every city inside a container built with the entrant's versions, with no network, no secrets,
+#   a read-only root, no writable host folder, and memory, CPU, process and time limits. Only its
+#   standard output leaves the box, size-capped and checked against the report shape on the host.
+#   A push after the label does not rerun; remove and add the label again after looking at the
+#   new commit.
+#
+# pull_request only (never pull_request_target): a fork's run gets a read-only token and no
+# secrets. A pull request can edit this file, and its run then uses the edited copy, so this
+# workflow is evidence for the maintainer, never the gate: acceptance is the owner's merge after
+# reading the workflow diff (empty for a real submission), the pictures, the code, and a green
+# rerun on the current head. Set "Require approval for all outside collaborators" for fork runs.
+name: calvino-submission
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - "docs/calvinobench/submissions/*/**"   # an entry folder; the folder's README alone is not
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calvino-submission-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.name || 'validate' }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.event.action != 'labeled' || github.event.label.name == 'calvino-rerun'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      label: ${{ steps.scope.outputs.label }}
+      python: ${{ steps.check.outputs.python }}
+      numpy: ${{ steps.check.outputs.numpy }}
+      pillow: ${{ steps.check.outputs.pillow }}
+      scipy: ${{ steps.check.outputs.scipy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2  # the merge commit and its base parent
+          persist-credentials: false
+      - name: The PR adds one new submission folder and changes nothing else
+        id: scope
+        run: |
+          git diff --no-renames --name-status HEAD^1 HEAD > changed.txt
+          git ls-tree -d --name-only HEAD^1 docs/calvinobench/submissions/ > existing.txt
+          python3 - <<'PY'
+          import os, re, sys
+          rows = [r.split("\t", 1) for r in open("changed.txt").read().splitlines() if r]
+          existing = {p.rsplit("/", 1)[-1] for p in open("existing.txt").read().splitlines()}
+          labels, bad = set(), []
+          for status, path in rows:
+              m = re.fullmatch(r"docs/calvinobench/submissions/([a-z0-9][a-z0-9._-]{1,47})/.+", path)
+              if m and status == "A":
+                  labels.add(m.group(1))
+              else:
+                  bad.append(f"{status} {path}")
+          if bad:
+              sys.exit("a submission PR only adds files under docs/calvinobench/submissions/<label>/; also:\n  "
+                       + "\n  ".join(bad[:50]))
+          if len(labels) != 1:
+              sys.exit(f"a submission PR adds exactly one entry folder; found {sorted(labels)}")
+          label = labels.pop()
+          if label in existing:
+              sys.exit(f"{label} is an accepted entry already; a new version needs a new label")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"label={label}\n")
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy scipy Pillow
+      - name: Validate (reads files, runs nothing submitted)
+        id: check
+        env:
+          LABEL: ${{ steps.scope.outputs.label }}
+        run: |
+          mkdir -p report
+          status=0
+          python tools/calvino_submission.py validate "docs/calvinobench/submissions/$LABEL" --json report/validate.json || status=$?
+          if [ "$status" = 0 ]; then
+            python tools/calvino_submission.py sheet "docs/calvinobench/submissions/$LABEL" --out report/sheet.jpg
+          fi
+          python - <<'PY'
+          import json, os
+          env = json.load(open("report/validate.json")).get("env", {})
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              for key in ("python", "numpy", "pillow", "scipy"):
+                  out.write(f"{key}={env.get(key, '')}\n")
+          PY
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calvino-validate-${{ github.event.pull_request.number }}
+          if-no-files-found: ignore
+          path: |
+            report/validate.json
+            report/sheet.jpg
+          retention-days: 30
+
+  rerun:
+    needs: validate
+    if: github.event.action == 'labeled' && github.event.label.name == 'calvino-rerun'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the sandbox with the entrant's versions
+        env:
+          PY: ${{ needs.validate.outputs.python }}
+          NUMPY: ${{ needs.validate.outputs.numpy }}
+          PILLOW: ${{ needs.validate.outputs.pillow }}
+          SCIPY: ${{ needs.validate.outputs.scipy }}
+        run: |
+          # validate already checked each of these against a version pattern. The entrant's exact
+          # Python if that image exists, else the same minor version (pixels depend on numpy,
+          # Pillow and scipy far more than on a Python patch release); the report says which.
+          mkdir -p report
+          base="$PY"
+          docker manifest inspect "python:$PY-slim" > /dev/null 2>&1 || base="$(echo "$PY" | cut -d. -f1,2)"
+          echo "python image: $base (entrant: $PY)" | tee report/python.txt
+          docker build -f .github/calvino-sandbox/Dockerfile \
+            --build-arg PYTHON="$base" \
+            --build-arg NUMPY="$NUMPY" --build-arg PILLOW="$PILLOW" --build-arg SCIPY="$SCIPY" \
+            -t calvino-sandbox .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy scipy Pillow
+      - name: Rerun every city (no network, read-only, limited)
+        env:
+          LABEL: ${{ needs.validate.outputs.label }}
+        run: |
+          # The box writes nothing to the host: its report comes out on standard output, capped
+          # at 2 MB, and the host keeps only what clean-report accepts.
+          set +e
+          timeout 8400 docker run --rm \
+            --network none --read-only --tmpfs /tmp:rw,size=2g \
+            --memory 4g --memory-swap 4g --cpus 2 --pids-limit 256 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            -v "$PWD/docs/calvinobench/submissions/$LABEL:/entry/$LABEL:ro" \
+            calvino-sandbox rerun "/entry/$LABEL" --json - --timeout 600 \
+            | head -c 2000000 > "$RUNNER_TEMP/raw-report.json"
+          set -e
+          python3 tools/calvino_submission.py clean-report "$RUNNER_TEMP/raw-report.json" --out report/rerun.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calvino-rerun-${{ github.event.pull_request.number }}
+          if-no-files-found: ignore
+          path: |
+            report/rerun.json
+            report/python.txt
+          retention-days: 30
