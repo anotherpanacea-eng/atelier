@@ -17,7 +17,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
     paths:
-      - "docs/calvinobench/submissions/**"
+      - "docs/calvinobench/submissions/*/**"   # an entry folder; the folder's README alone is not
 
 permissions:
   contents: read
