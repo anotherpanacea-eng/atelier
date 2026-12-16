@@ -57,11 +57,12 @@ or "sticker" is in the prompt; step 2 removes it by hand, the tool does not.
      The tool warns when an ink loses a large share; use `--smooth 0` for fine hatching or small
      anti-aliased lettering.
    - `--ground none` when the largest area is a printed ink (a tight badge crop); otherwise the
-     ground gets its own film too, for a printer who prints it.
+     ground gets its own film too (trapped like the others), for a printer who prints it.
    - `--trap N` (default 1 px) spreads each ink under the inks above it, so neighbours overlap
      and no hairline of ground shows between them.
    Each `ink-N.svg` has the same size and viewBox as `art.svg`, so the films stack 1:1. A rerun
-   into the same OUT removes the old `ink-*` files first; `inks.json` lists what it wrote.
+   into the same OUT removes the old numbered `ink-N` films first (other files stay);
+   `inks.json` lists what it wrote.
 4. **Decide the type.** Two ways, and the pilot needed both:
    - *Reset in code* when the lettering is a plain face you can match (condensed sans,
      slab capitals): knock the lettering out with `--knock x0,y0,x1,y1` (corners in input
@@ -79,10 +80,9 @@ or "sticker" is in the prompt; step 2 removes it by hand, the tool does not.
 
 Three designs by Nano Banana 3 at 2K through the ElevenLabs connector (one take each, 153
 credits each), rebuilt here; four code designs finished by Nano Banana 3 through the Gemini API
-in the other direction (design-handoff, draft PR 72). The pilot designs were personal and are
-not committed, and the edge-agreement check lives on PR 72, so the numbers below cannot be
-reproduced from main; read them as one owner's pilot. The pilot ran an earlier version of the
-tool (5 px smoothing, no trap).
+in the other direction (their results are on the design-handoff route, PR 72). The pilot
+designs were personal and are not committed, so read the notes below as one owner's pilot. The
+pilot ran an earlier version of the tool (5 px smoothing, no trap).
 
 - **Separation holds the drawing.** A linocut illustration separated into 5 inks reads the same
   at full size; a badge flattened off a shirt mockup became 5 inks, and the drawn jeans dropped
@@ -90,10 +90,3 @@ tool (5 px smoothing, no trap).
 - **Reset type is not always better.** A condensed-sans block reset cleanly. A two-line sticker
   whose second line was a generated brush script lost its life when reset in an open script
   font; the traced version kept the generated hand and was the better print file.
-- **The other direction kept the type.** Code-made lettering passed through Nano Banana 3 with
-  98.7 to 100% of type edges within 2 px for an embroidered patch, a sticker where the model drew
-  the character around fixed type, and a marked-up typed page (the 6 px shifted comparison was 16
-  to 76%; read high values with the crops, since thread and cloth have edges everywhere). A tote
-  bag scene scored 58% against 33% because the scene changed the scale; the crops read clean.
-- **Asked-for material does not always arrive.** Asked to make a page look typed and pencilled,
-  the model kept the digital fonts and only added paper and a desk.

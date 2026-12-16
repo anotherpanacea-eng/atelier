@@ -31,7 +31,7 @@ def fake_potrace(monkeypatch):
     def run(cmd, check):
         pbm, svg = cmd[-1], cmd[cmd.index("-o") + 1]
         a = np.asarray(Image.open(pbm).convert("L")) < 128
-        seen[svg.rsplit("/", 1)[-1]] = a
+        seen[Path(svg).name] = a
         colour = cmd[cmd.index("-C") + 1]
         h, w = a.shape
         Path(svg).write_text(
@@ -108,6 +108,54 @@ def test_trace_writes_every_ink_with_right_polarity_and_size(tmp_path, fake_potr
     assert art.index('id="ink-1"') < art.index('id="ink-2"')  # largest first
 
 
+def test_exported_films_overlap_by_the_trap(tmp_path, fake_potrace):
+    lab = np.zeros((10, 10), int)
+    lab[:, 6:] = 1
+    trace(lab, ["#000000", "#ffffff"], tmp_path, scale=1, ground=0, trap=1)
+    g, top = fake_potrace["ink-0.svg"], fake_potrace["ink-1.svg"]
+    assert top.sum() == 40 and g.sum() == 70 and (g & top).sum() == 10  # ground runs 1 px under
+
+
+def test_rerun_keeps_files_the_tool_did_not_write(tmp_path, fake_potrace):
+    lab = np.zeros((10, 10), int)
+    lab[:, 6:] = 1
+    for name in ("ink-lettering.svg", "ink-master.pbm", "ink-9.svg"):
+        (tmp_path / name).write_text("x")
+    trace(lab, ["#000000", "#ffffff"], tmp_path, scale=1)
+    assert (tmp_path / "ink-lettering.svg").exists() and (tmp_path / "ink-master.pbm").exists()
+    assert not (tmp_path / "ink-9.svg").exists()
+
+
+def test_tiny_ink_missed_by_the_sample_is_found():
+    a = np.zeros((1024, 1024, 3), np.uint8)
+    a[30:35, 30:35] = 255
+    lab, hexes, _ = label_inks(Image.fromarray(a), 2)  # default settings
+    assert hexes == ["#000000", "#ffffff"] and (lab == 1).sum() >= 20  # smoothing rounds corners
+    lab0, _, _ = label_inks(Image.fromarray(a), 2, smooth=0)
+    assert (lab0 == 1).sum() == 25
+
+
+def test_smooth_zero_keeps_a_one_pixel_stroke():
+    a = np.zeros((80, 80, 3), np.uint8)
+    a[40, :] = (201, 36, 53)
+    lab, _, report = label_inks(Image.fromarray(a), 2, smooth=0)
+    assert (lab == 1).sum() == 80 and report["warnings"] == []
+
+
+@pytest.mark.parametrize("mode", ["RGB", "L"])
+def test_trns_transparency_needs_a_matte(mode):
+    a = np.zeros((20, 20, 3), np.uint8)
+    a[:] = (120, 180, 90)
+    a[5:15, 5:15] = (200, 30, 50)
+    img = Image.fromarray(a).convert(mode)
+    hidden = img.getpixel((0, 0))
+    img.info["transparency"] = hidden
+    with pytest.raises(SeparateError):
+        label_inks(img, 2)
+    _, hexes, _ = label_inks(img, 2, matte="#000000")
+    assert hexes[0] == "#000000"
+
+
 def test_trap_spreads_under_inks_above_only():
     lab = np.zeros((9, 9), int)
     lab[2:7, 2:7] = 1
@@ -142,6 +190,7 @@ def test_cli_refuses_bad_input_without_writing(tmp_path, fake_potrace, capsys):
     assert separate.main([str(src), "3", str(out), "--knock", "240,160,180,25"]) == 2
     assert separate.main([str(src), "3", str(out), "--keep", "9"]) == 2
     assert separate.main([str(src), "0", str(out)]) == 2
+    assert separate.main([str(src), "3", str(out), "--ground", "1,0"]) == 2
     assert not out.exists()
     assert "corners" in capsys.readouterr().err
 

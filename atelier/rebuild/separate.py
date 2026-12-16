@@ -8,9 +8,10 @@ made the design; a coding model turns it into a print file. The output is not a 
 
 What it does:
 
-1. Finds K inks with k-means on a median-filtered copy (seeded, so a rerun gives the same inks).
-   Inks are numbered by area, largest first.
-2. Labels every pixel with its nearest ink and, with ``--smooth N`` (default 3, 0 = off), runs an
+1. Finds K inks with k-means on a median-filtered copy (seeded, so a rerun gives the same inks);
+   an ink the sample missed is reseeded from the full image. Inks are numbered by area, largest
+   first.
+2. Labels every original pixel with its nearest ink and, with ``--smooth N`` (default 3, 0 = off), runs an
    N px mode filter over the label map. That removes JPEG speckle, and it also removes any stroke
    or gap narrower than about N/2 px: each ink's area before and after is recorded, and the tool
    warns when smoothing takes away a large share of an ink.
@@ -25,14 +26,15 @@ What it does:
 Writes ``OUT/ink-N.svg`` for every ink (the ground too, unless ``--ground none``), ``OUT/art.svg``
 (all inks stacked largest first; with a ground ink, a ground rectangle under them) and
 ``OUT/inks.json`` (inks, areas, residuals, boxes, scale, seed, trap, files). Every SVG has the
-input's size in px and one shared viewBox, so the layers stack 1:1. Earlier ``ink-*`` files in
-OUT are removed first. OUT may not lie inside an atelier checkout. An image with transparency
+input's size in px and one shared viewBox, so the layers stack 1:1. Earlier numbered films
+(``ink-<number>.svg`` / ``.pbm``) in OUT are removed first; other files are left alone. OUT may not lie inside an atelier checkout. An image with transparency
 needs ``--matte`` (the colour that shows through). Needs the ``potrace`` command.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -69,7 +71,7 @@ def kmeans_inks(pixels: np.ndarray, k: int, seed: int = 0, iters: int = 30, samp
 def flatten(img: Image.Image, matte: str | None = None) -> Image.Image:
     """RGB copy of ``img``. Transparency is composited onto ``matte``; without one it is an error,
     since converting would bring back whatever colour sits under alpha 0."""
-    if img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info):
+    if img.mode in ("RGBA", "LA", "PA") or "transparency" in img.info:  # tRNS in any mode
         rgba = img.convert("RGBA")
         if np.asarray(rgba)[..., 3].min() < 255:
             if matte is None:
@@ -77,6 +79,13 @@ def flatten(img: Image.Image, matte: str | None = None) -> Image.Image:
             ground = Image.new("RGBA", rgba.size, matte)
             return Image.alpha_composite(ground, rgba).convert("RGB")
     return img.convert("RGB")
+
+
+def _assign(px: np.ndarray, cent: np.ndarray) -> np.ndarray:
+    lab = np.empty(len(px), dtype=np.int64)
+    for s in range(0, len(px), 200000):  # chunked nearest-ink assignment
+        lab[s:s + 200000] = np.argmin(((px[s:s + 200000, None, :] - cent[None]) ** 2).sum(2), axis=1)
+    return lab
 
 
 def label_inks(img: Image.Image, k: int, seed: int = 0, smooth: int = 3, matte: str | None = None):
@@ -92,12 +101,19 @@ def label_inks(img: Image.Image, k: int, seed: int = 0, smooth: int = 3, matte: 
     w, h = rgb.size
     raw = np.asarray(rgb).reshape(-1, 3).astype(float)
     arr = np.asarray(rgb.filter(ImageFilter.MedianFilter(3))).reshape(-1, 3).astype(float)
-    if len(np.unique(arr, axis=0)) < k:
+    if len(np.unique(raw, axis=0)) < k:
         raise SeparateError(f"the image has fewer than {k} colours; lower K")
     cent = kmeans_inks(arr, k, seed=seed)
-    lab = np.empty(len(arr), dtype=np.int64)
-    for s in range(0, len(arr), 200000):  # chunked nearest-ink assignment
-        lab[s:s + 200000] = np.argmin(((arr[s:s + 200000, None, :] - cent[None]) ** 2).sum(2), axis=1)
+    lab = _assign(raw, cent)  # labels from the original pixels, so --smooth 0 keeps 1 px strokes
+    for _ in range(k):  # an ink the sample missed: reseed it on the worst-fitting pixel
+        empty = np.flatnonzero(np.bincount(lab, minlength=k) == 0)
+        if not len(empty):
+            break
+        err = ((raw - cent[lab]) ** 2).sum(1)
+        cent[empty[0]] = raw[int(np.argmax(err))]
+        lab = _assign(raw, cent)
+    if len(np.unique(cent.round(), axis=0)) < k or np.any(np.bincount(lab, minlength=k) == 0):
+        raise SeparateError(f"could not find {k} distinct inks; lower K")
     order = np.argsort(-np.bincount(lab, minlength=k), kind="stable")
     remap = np.empty(k, dtype=np.int64)
     remap[order] = np.arange(k)
@@ -166,7 +182,7 @@ def ink_masks(lab: np.ndarray, k: int, trap: int = 1) -> list[np.ndarray]:
 def _inside_checkout(path: Path) -> bool:
     p = path.resolve()
     for anc in [p, *p.parents]:
-        if (anc / ".git").exists() and (anc / "atelier" / "rebuild" / "separate.py").exists():
+        if (anc / ".git").exists() and (anc / "atelier" / "__init__.py").exists():
             return True
     return False
 
@@ -183,8 +199,9 @@ def trace(lab: np.ndarray, hexes: list[str], out: Path, scale: int = 2, ground: 
     if scale < 1:
         raise SeparateError("--scale must be 1 or more")
     out.mkdir(parents=True, exist_ok=True)
-    for old in list(out.glob("ink-*.svg")) + list(out.glob("ink-*.pbm")):
-        old.unlink()
+    for old in out.iterdir():  # only the numbered films this tool writes
+        if re.fullmatch(r"ink-\d+\.(svg|pbm)", old.name):
+            old.unlink()
     h, w = lab.shape
     vw, vh = w * scale, h * scale
     head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}px" height="{h}px" viewBox="0 0 {vw} {vh}">'
@@ -203,11 +220,11 @@ def trace(lab: np.ndarray, hexes: list[str], out: Path, scale: int = 2, ground: 
         files.append(svg.name)
         return body
 
-    if ground is not None:  # the ground gets its own film too
-        one(ground, hexes[ground], lab == ground)
     for i, (colour, mask) in enumerate(zip(hexes, ink_masks(lab, len(hexes), trap))):
-        if i != ground and mask.any():
-            layers.append(one(i, colour, mask))
+        if mask.any():  # the ground gets its own (trapped) film too, but is a rectangle in art.svg
+            body = one(i, colour, mask)
+            if i != ground:
+                layers.append(body)
     rect = "" if ground is None else f'<rect width="{vw}" height="{vh}" fill="{hexes[ground]}"/>'
     (out / "art.svg").write_text(head + rect + "".join(layers) + "</svg>\n")
     return files + ["art.svg"]
@@ -224,6 +241,16 @@ def _index_list(text: str, k: int, what: str) -> list[int]:
         if not 0 <= v < k:
             raise SeparateError(f"{what}: ink {v} is not between 0 and {k - 1}")
     return vals
+
+
+def _one_index(text: str, k: int, what: str) -> int:
+    try:
+        v = int(text)
+    except ValueError:
+        raise SeparateError(f"{what}: need one ink number") from None
+    if not 0 <= v < k:
+        raise SeparateError(f"{what}: ink {v} is not between 0 and {k - 1}")
+    return v
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -250,9 +277,9 @@ def main(argv: list[str] | None = None) -> int:
             raise SeparateError("--trap must be 0 or more")
         img = Image.open(a.image)
         lab, hexes, report = label_inks(img, a.k, seed=a.seed, smooth=a.smooth, matte=a.matte)
-        ground = None if a.ground == "none" else _index_list(a.ground, a.k, "--ground")[0]
-        knock_ink = _index_list(a.knock_ink, a.k, "--knock-ink")
-        knock_ink = knock_ink[0] if knock_ink else (0 if ground is None else ground)
+        ground = None if a.ground == "none" else _one_index(a.ground, a.k, "--ground")
+        knock_ink = (_one_index(a.knock_ink, a.k, "--knock-ink") if a.knock_ink
+                     else (0 if ground is None else ground))
         keep = _index_list(a.keep, a.k, "--keep")
         boxes = [parse_box(b) for b in a.knock]
         lab = knock_out(lab, boxes, knock_ink, keep)
