@@ -7,7 +7,9 @@ FROM python:${PYTHON}-slim
 ARG NUMPY
 ARG PILLOW
 ARG SCIPY
-RUN python -m pip install --no-cache-dir "numpy==${NUMPY}" "Pillow==${PILLOW}" "scipy==${SCIPY}" \
+# Wheels only: a version string can name only these three PyPI projects, and no package's build
+# script runs. (A bad version simply fails the build.)
+RUN python -m pip install --no-cache-dir --only-binary=:all: "numpy==${NUMPY}" "Pillow==${PILLOW}" "scipy==${SCIPY}" \
     && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin painter
 COPY atelier /bench/atelier
 COPY tools/calvino_submission.py /bench/tools/calvino_submission.py

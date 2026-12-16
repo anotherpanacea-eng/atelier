@@ -89,7 +89,7 @@ def test_pack_leaves_out_cities_that_did_not_pass(tmp_path):
 def test_filled_entry_validates(packed):
     report = sub.validate_dir(packed)
     assert report["problems"] == []
-    assert report["cities"] == ["trude", "zoe"]
+    assert report["cities"] == ["zoe", "trude"]  # the book's order
 
 
 def test_unfilled_template_does_not_validate(tmp_path):
@@ -102,8 +102,8 @@ def test_unfilled_template_does_not_validate(tmp_path):
 
 
 @pytest.mark.parametrize("changes, words", [
-    ({"division": "text-only", "image_generator": {"used": True, "tools": ["x"], "how": "y"}}, "enhanced"),
-    ({"division": "enhanced"}, "enhanced"),
+    ({"image_generator": {"used": True, "tools": ["x"], "how": "y"}}, "image_generator"),
+    ({"cost": {"amount": "lots", "currency": "USD", "basis": ""}}, "cost.amount"),
     ({"label": "someone-else"}, "folder name"),
     ({"licence": {"pictures_cc_by_4_0": True, "code_mit": False}}, "licence"),
     ({"painted": "yesterday"}, "date"),
@@ -115,53 +115,19 @@ def test_entry_sheet_problems(packed, changes, words):
     assert any(words in p for p in problems), problems
 
 
-def _log_generation(city_dir: Path, data=b"generated", sha=None):
-    import hashlib
-    (city_dir / "gen").mkdir(exist_ok=True)
-    (city_dir / "gen" / "base.png").write_bytes(data)
-    (city_dir / "generations.json").write_text(json.dumps({"class": "E2", "generations": [
-        {"model": "some-image-model", "prompt": "a base", "used": True,
-         "output": {"file": "gen/base.png", "sha256": sha or hashlib.sha256(data).hexdigest()}}]}))
-
-
-def _enhanced(packed):
+def test_enhanced_division_is_closed_for_now(packed):
     _filled(packed, division="enhanced", image_generator={"used": True, "tools": ["gen"], "how": "base"})
-    for city in ("zoe", "trude"):
-        _log_generation(packed / city)
-
-
-def test_generator_entry_goes_in_enhanced_division(packed):
-    _enhanced(packed)
-    report = sub.validate_dir(packed)
-    assert report["ok"], report["problems"]
-    assert report["enhanced_cities"] == ["trude", "zoe"]
-
-
-def test_generator_files_in_a_pure_entry_are_refused(packed):
-    _log_generation(packed / "zoe")
-    assert any("enhanced division" in p for p in sub.validate_dir(packed)["problems"])
-
-
-def test_generator_files_must_match_the_log(packed):
-    _enhanced(packed)
-    _log_generation(packed / "zoe", sha="0" * 64)
-    (packed / "trude" / "gen" / "extra.png").write_bytes(b"x")
     problems = sub.validate_dir(packed)["problems"]
-    assert any("hash differs" in p for p in problems)
-    assert any("extra.png: not in generations.json" in p for p in problems)
+    assert any("does not take submissions yet" in p for p in problems)
 
 
-def test_enhanced_cities_may_read_images_but_not_the_network(packed):
-    _enhanced(packed)
-    (packed / "zoe" / "underpaint.py").write_text("from PIL import Image\nImage.open('gen/base.png')\n")
-    assert sub.validate_dir(packed)["ok"]
-    (packed / "zoe" / "fetch.py").write_text("import urllib.request\n")
-    assert not sub.validate_dir(packed)["ok"]
-
-
-def test_rerun_hands_enhanced_entries_to_the_enhanced_check(packed):
-    _enhanced(packed)
-    assert sub.main(["rerun", str(packed)]) == 2
+def test_generator_files_are_refused(packed):
+    (packed / "zoe" / "gen").mkdir()
+    (packed / "zoe" / "gen" / "base.png").write_bytes(b"x")
+    (packed / "trude" / "generations.json").write_text("{}")
+    problems = sub.validate_dir(packed)["problems"]
+    assert any("zoe/gen/" in p for p in problems)
+    assert any("does not take submissions yet" in p for p in problems)
 
 
 @pytest.mark.parametrize("rel, data", [
@@ -276,3 +242,121 @@ def test_ordinary_painting_code_is_not_dynamic():
            b"        print(type(self).__name__, self.__class__.__name__)\n"
            b"import re\nr = re.compile('x')\na = argparse.Namespace(k=1)\nv = getattr(a, 'k')\nif __name__ == '__main__':\n    np.zeros(3)\n")
     assert sub.dynamic_names(src) == []
+
+
+
+def test_pack_refuses_overlapping_folders(tmp_path):
+    run = _painted_run(tmp_path)
+    with pytest.raises(SystemExit):
+        sub.main(["pack", "--run", str(run), "--out", str(run / "example-2")])
+    assert (run / "zoe" / "draw.py").is_file()
+
+
+def test_repack_drops_stale_cities_and_keeps_the_sheet(packed):
+    run = packed.parents[1] / "run"
+    (run / "check.json").write_text(json.dumps({"zoe": "pass", "trude": "mismatch"}))
+    (packed / "STUDY.md").write_text("sources\n")
+    sub.main(["pack", "--run", str(run), "--out", str(packed)])
+    assert not (packed / "trude").exists()
+    assert json.loads((packed / "ENTRY.json").read_text())["model"] == "Example 2"
+    assert (packed / "STUDY.md").read_text() == "sources\n"
+    assert not list(packed.parent.glob(".example-2*"))
+
+
+@pytest.mark.parametrize("ledger", [
+    {"passes": []},
+    {"passes": [{"name": "ink", "seed": "17; rm", "digest": "d"}]},
+    {"passes": [{"name": "--out", "digest": "d"}]},
+    {"passes": [{"name": "ink", "digest": "d", "params": {"a": [1, 2]}}]},
+    {"passes": [{"name": "ink", "digest": "d"}, {"name": "ink", "digest": "e"}]},
+    {"picture_seed": "1", "passes": [{"name": "ink", "digest": "d"}]},
+    [1, 2],
+])
+def test_malformed_ledgers_are_refused_not_crashed_on(packed, ledger):
+    (packed / "zoe" / "picture.passes.json").write_text(json.dumps(ledger))
+    assert any("picture.passes.json" in p for p in sub.validate_dir(packed)["problems"])
+
+
+def test_check_json_must_match_the_entry(packed):
+    (packed / "check.json").write_text(json.dumps({"zoe": "pass"}))
+    assert any("check.json" in p for p in sub.validate_dir(packed)["problems"])
+    (packed / "check.json").unlink()
+    assert any("check.json" in p for p in sub.validate_dir(packed)["problems"])
+
+
+def test_studio_entry_needs_study_list(packed):
+    _filled(packed, division="studio")
+    assert any("STUDY.md" in p for p in sub.validate_dir(packed)["problems"])
+    (packed / "STUDY.md").write_text("public-domain sources\n")
+    assert sub.validate_dir(packed)["ok"]
+
+
+def test_structural_problems_stop_before_any_file_is_opened(packed, monkeypatch):
+    (packed / "zoe" / "evil.sh").write_text("x")
+    opened = []
+    monkeypatch.setattr(sub, "_read_json", lambda p: opened.append(p))
+    monkeypatch.setattr(sub, "_check_jpeg", lambda p, r: opened.append(p) or [])
+    assert not sub.validate_dir(packed)["ok"]
+    assert opened == []
+
+
+def test_sheet_refuses_an_invalid_entry(packed, tmp_path):
+    (packed / "zoe" / "evil.sh").write_text("x")
+    assert sub.main(["sheet", str(packed), "--out", str(tmp_path / "s.jpg")]) == 1
+    assert not (tmp_path / "s.jpg").exists()
+
+
+def test_rerun_refuses_unknown_cities(packed):
+    assert sub.main(["rerun", str(packed), "--cities", "atlantis"]) == 1
+    assert sub.main(["rerun", str(packed), "--cities", ","]) == 1
+
+
+def test_rerun_catches_a_preview_of_another_picture(packed, tmp_path):
+    Image.new("RGB", (400, 300), (250, 10, 10)).save(packed / "zoe" / "picture.jpg", quality=90)
+    report_path = tmp_path / "rerun.json"
+    assert sub.main(["rerun", str(packed), "--json", str(report_path)]) == 1
+    city = json.loads(report_path.read_text())["cities"]["zoe"]
+    assert city["verdict"] == "preview differs" and city["preview_difference"] > 50
+
+
+def test_clean_report_passes_a_real_report_and_drops_extras(packed, tmp_path):
+    raw = tmp_path / "raw.json"
+    sub.main(["rerun", str(packed), "--json", str(raw)])
+    data = json.loads(raw.read_text())
+    data["cities"]["zoe"]["smuggled"] = "x" * 50
+    data["extra"] = "/etc/passwd"
+    raw.write_text(json.dumps(data))
+    out = tmp_path / "clean.json"
+    assert sub.main(["clean-report", str(raw), "--out", str(out)]) == 0
+    clean = json.loads(out.read_text())
+    assert "extra" not in clean and "smuggled" not in clean["cities"]["zoe"]
+
+
+@pytest.mark.parametrize("raw", [b"not json", b'{"label": "x y", "ok": true}',
+                                 b'{"label": "ab", "ok": true, "cities": {}}',
+                                 b'{"label": "ab", "ok": true, "cities": {"zoe": {"verdict": "mismatch"}}}'])
+def test_clean_report_refuses_anything_else(tmp_path, raw):
+    (tmp_path / "raw").write_bytes(raw)
+    assert sub.main(["clean-report", str(tmp_path / "raw"), "--out", str(tmp_path / "c.json")]) == 1
+    assert json.loads((tmp_path / "c.json").read_text())["ok"] is False
+
+
+def test_export_writes_the_flat_judging_layout(packed, tmp_path):
+    assert sub.main(["export", str(packed), "--out", str(tmp_path / "entries")]) == 0
+    assert sorted(p.name for p in (tmp_path / "entries" / "example-2").iterdir()) == ["trude.jpg", "zoe.jpg"]
+
+
+def test_pytest_never_collects_from_submissions(tmp_path):
+    import shutil
+    import subprocess
+    import sys
+    conftest = SCRIPT.parents[1] / "docs" / "calvinobench" / "submissions" / "conftest.py"
+    entry = tmp_path / "submissions" / "evil" / "zoe"
+    entry.mkdir(parents=True)
+    shutil.copyfile(conftest, tmp_path / "submissions" / "conftest.py")
+    marker = tmp_path / "ran"
+    (entry / "test_evil.py").write_text(f"open({str(marker)!r}, 'w')\ndef test_x():\n    pass\n")
+    (entry / "conftest.py").write_text(f"open({str(marker)!r}, 'w')\n")
+    subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(tmp_path)],
+                   cwd=tmp_path, capture_output=True, text=True)
+    assert not marker.exists()

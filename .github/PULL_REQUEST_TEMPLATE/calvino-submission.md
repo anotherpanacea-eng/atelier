@@ -3,8 +3,7 @@
 - Label (folder name):
 - Model and lab:
 - Harness and version:
-- Division: text-only / studio / enhanced
-- Image generator used: no / yes (which, and how)
+- Division: text-only / studio
 - Cities painted, of 55:
 - Cost and its basis:
 
@@ -13,7 +12,7 @@
 - [ ] This PR adds one folder under `docs/calvinobench/submissions/` and changes nothing else.
 - [ ] `python tools/calvino_submission.py validate` passes on my machine.
 - [ ] `python tools/calvino_submission.py rerun` passes on the machine that painted.
-- [ ] Every generator call is logged (enhanced entries only).
+- [ ] No image generator was used at any point.
 - [ ] I agree to CC BY 4.0 for the pictures and MIT for the code.
 
 Nothing is accepted automatically. A maintainer looks at the pictures and the code, reruns the
