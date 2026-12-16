@@ -45,8 +45,8 @@ or "sticker" is in the prompt; step 2 removes it by hand, the tool does not.
    skill's reference-only rule is for plates, see above).
 2. **Crop to the design.** If the model put it on a garment or a card, mask the mockup out to a
    flat ground first (an ellipse or box mask is enough for a badge). Paint the mask in the ground
-   colour, or save it as transparency and pass `--matte` with the ground colour; the tool refuses
-   transparency without one.
+   colour, or save it with an alpha channel and pass `--matte` with the ground colour; the tool refuses
+   transparency without one, and refuses key-colour (tRNS) transparency outside palette images.
 3. **Separate.** `python -m atelier.rebuild.separate design.png K OUT` finds K inks (ground
    included, largest area first), smooths the label map and traces each ink with potrace. OUT
    must be outside the checkout. Pick K as the inks you asked for plus the ground; one extra ink
