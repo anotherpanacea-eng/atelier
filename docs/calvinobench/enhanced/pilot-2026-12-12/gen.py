@@ -39,8 +39,9 @@ a = ap.parse_args()
 
 
 def under_gen(name):
-    parts = name.replace("\\", "/").split("/")
-    return len(parts) >= 2 and parts[0] == "gen" and ".." not in parts and not os.path.isabs(name)
+    parts = name.split("/")
+    return ("\\" not in name and len(parts) >= 2 and parts[0] == "gen" and ".." not in parts
+            and "" not in parts and not os.path.isabs(name))
 
 
 if a.city and not (a.cls and a.as_name and under_gen(a.as_name)):
@@ -60,6 +61,8 @@ for spec in a.image:
         dest = os.path.join(a.city, kept)
         if os.path.exists(dest) and sha(open(dest, "rb").read()) != rec["sha256"]:
             ap.error(f"{dest} already holds a different file")
+        if any(r.get("kept_as") == kept and r["sha256"] != rec["sha256"] for _, r in inputs):
+            ap.error(f"two different inputs are kept as {kept}")
         rec["kept_as"] = kept
     inputs.append((path, rec))
     mime = mimetypes.guess_type(path)[0] or "application/octet-stream"
@@ -70,6 +73,13 @@ for base in [os.path.splitext(a.out)[0]] + ([os.path.join(a.city, os.path.splite
     for ext in EXTS:
         if os.path.exists(base + ext):
             ap.error(f"{base + ext} exists: outputs are never overwritten")
+
+for log_file in [a.log] + ([os.path.join(a.city, "generations.json")] if a.city else []):
+    folder = os.path.dirname(os.path.abspath(log_file))
+    if a.city and log_file != a.log:
+        os.makedirs(folder, exist_ok=True)
+    if not os.path.isdir(folder) or not os.access(folder, os.W_OK):
+        ap.error(f"cannot write the log {log_file}")
 
 for path, rec in inputs:     # kept inputs go in before the call, so every record's files exist
     dest = os.path.join(a.city, rec["kept_as"]) if "kept_as" in rec else None
@@ -111,24 +121,30 @@ req = urllib.request.Request(URL, data=json.dumps(body).encode(), method="POST",
 t0 = time.time()
 try:
     with urllib.request.urlopen(req, timeout=170) as r:
-        resp = json.load(r)
-except (urllib.error.URLError, TimeoutError) as e:
+        raw = r.read()
+    resp = json.loads(raw)
+    if not isinstance(resp, dict):
+        raise ValueError("the reply is not a JSON object")
+except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
     record.update(used=False, seconds=round(time.time() - t0, 1),
                   error=f"{getattr(e, 'code', '')} {str(e)[:300]}".strip())
     print("FAILED", record["error"])
     finish(record, 1)
 record["seconds"] = round(time.time() - t0, 1)
-img, text = None, []
-for c in resp.get("candidates", []):
-    for p in c.get("content", {}).get("parts", []):
-        d = p.get("inlineData") or p.get("inline_data")
-        if d:
-            img = (d.get("mimeType") or d.get("mime_type"), base64.b64decode(d["data"]))
-        elif "text" in p:
-            text.append(p["text"])
+img, text, problem = None, [], "no image in the reply"
+try:
+    for c in resp.get("candidates", []):
+        for p in c.get("content", {}).get("parts", []):
+            d = p.get("inlineData") or p.get("inline_data")
+            if d:
+                img = (d.get("mimeType") or d.get("mime_type"), base64.b64decode(d["data"]))
+            elif "text" in p:
+                text.append(p["text"])
+except (AttributeError, KeyError, TypeError, ValueError) as e:
+    img, problem = None, f"the reply could not be read: {e}"
 record["usage"], record["model_text"] = resp.get("usageMetadata", {}), text
 if not img:
-    record.update(used=False, error="no image in the reply")
+    record.update(used=False, error=problem)
     print("NO IMAGE", json.dumps(resp)[:1500])
     finish(record, 1)
 ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(img[0], ".bin")

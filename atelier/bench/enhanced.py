@@ -18,9 +18,10 @@ names under ``gen/``. The classes:
 under ``gen/`` and appear once. Every ``.py`` file in the folder is scanned: E1 may flag nothing,
 E2 and E3 only image reads. The script reruns in a clean temporary folder holding its ``.py`` files
 and the files of calls marked used (E1: none), and must match pixel for pixel and pass for pass.
-E2 must need its generated files: without them the picture must not come back. For E3 the layer
-reruns without the layer or the generator's output in the folder and must equal the file that was
-sent, and the picture must be that output resized to the plate (Lanczos). It cannot prove a
+E2 must need its generated pixels: with each generated output inverted, the picture must change.
+For E3 the layer reruns without the layer or the generator's output in the folder and must equal
+the file that was sent, and the picture must be opaque, differ from the layer, and be that output
+resized to the plate (Lanczos). It cannot prove a
 generator made a logged file, or that the log is complete; calls it skipped are listed.
 
 The pure ``calvino check`` refuses a city folder holding ``generations.json`` or ``gen/``, so no
@@ -143,9 +144,10 @@ def _scan(city: Path, allowed: set) -> tuple[dict[str, bytes], list[str]]:
     return inv["files"], problems
 
 
-def _rerun(city: Path, code: dict[str, bytes], files, args, out_name: str, timeout: int):
-    """Run draw.py in a clean folder holding ``code`` and ``files``; return (pixel hash, ledger,
-    error). The folder is removed afterwards."""
+def _rerun(city: Path, code: dict[str, bytes], files, args, out_name: str, timeout: int,
+           override: dict[str, bytes] | None = None):
+    """Run draw.py in a clean folder holding ``code`` and ``files`` (``override`` replaces some
+    files' bytes); return (pixel hash, ledger, error). The folder is removed afterwards."""
     with tempfile.TemporaryDirectory(prefix="enhanced-") as tmp:
         tmp = Path(tmp)
         for rel, data in code.items():
@@ -153,7 +155,10 @@ def _rerun(city: Path, code: dict[str, bytes], files, args, out_name: str, timeo
             (tmp / rel).write_bytes(data)
         for name in files:
             (tmp / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(city / name, tmp / name)
+            if override and name in override:
+                (tmp / name).write_bytes(override[name])
+            else:
+                shutil.copy2(city / name, tmp / name)
         try:
             proc = subprocess.run([sys.executable, "-E", "-s", "draw.py", "--out", out_name, *args],
                                   cwd=tmp, capture_output=True, text=True, timeout=timeout)
@@ -231,15 +236,31 @@ def check_city(city: Path, timeout: int = 900) -> dict:
     if diff is not None:
         return fail("mismatch", f"ledger differs from {diff}")
     if cls == "E2":
-        # the generated pixels must matter: without them the picture must not come back
-        without, _, err = _rerun(city, code, {}, args, "picture.png", timeout)
-        if err is None and without == original:
-            return fail("generated files unused", "the picture reruns the same without them")
+        # the generated pixels must matter: with every generated output inverted (same name,
+        # size and format), the script must still run and the picture must change
+        outputs = {g["output"]["file"] for g in log["generations"] if g.get("used", True) is not False}
+        swapped = {n: _inverted(city / n) for n in outputs}
+        changed, _, err = _rerun(city, code, used, args, "picture.png", timeout, override=swapped)
+        if err is not None or changed == original:
+            return fail("generated files unused",
+                        err or "the picture comes back the same when the generated pixels change")
     if cls == "E3":
         bad = _check_e3(city, log, code, used, args, timeout)
         if bad:
             return fail(*bad)
     return report
+
+
+def _inverted(path: Path) -> bytes:
+    """The image at ``path`` with its colours inverted, in the same size and format."""
+    import io
+    from PIL import ImageOps
+    with Image.open(path) as im:
+        fmt = im.format or "PNG"
+        rgb = im.convert("RGB")
+    buf = io.BytesIO()
+    ImageOps.invert(rgb).save(buf, format=fmt)
+    return buf.getvalue()
 
 
 def _rgb_hash(img) -> str:
@@ -267,6 +288,11 @@ def _check_e3(city, log, code, used, args, timeout):
     # the picture is the generator's output resized to the plate (Lanczos), and nothing else
     with Image.open(city / "picture.png") as pic:
         size, target = pic.size, _rgb_hash(pic)
+        alpha = pic.getchannel("A").getextrema()[0] if "A" in pic.getbands() else 255
+    if alpha < 255:
+        return "E3 finish not placed", "the picture is not fully opaque"
+    if want == provenance.pixel_hash(city / "picture.png"):
+        return "E3 finish not placed", "the picture equals the layer"
     for name in sorted(fed):
         with Image.open(city / name) as im:
             if _rgb_hash(im.convert("RGB").resize(size, Image.LANCZOS)) == target:

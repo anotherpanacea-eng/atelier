@@ -51,12 +51,12 @@ python -m atelier.bench.enhanced check ENTRY [--city zoe ...] [--json OUT]
 - The script reruns in a clean temporary folder holding its `.py` files (packages too) and the
   files of calls marked used; an E1 rerun gets no generated files at all. The picture must match
   pixel for pixel and the ledger pass for pass. The code that runs is the code that was scanned.
-- E2: rerun without the generated files, the picture must not come back. The generated pixels
-  have to matter.
+- E2: rerun with every generated output inverted (same name, size and format), the script must
+  still run and the picture must change. The generated pixels have to matter.
 - E3: the layer reruns up to `layer_through` with neither the layer nor any output it was sent
   to in the folder, and must equal the file that was sent. The finished picture must differ
-  The finished picture must be the generator's output converted to RGB and resized to the plate
-  (Lanczos), with nothing painted after it, and the finish pass stops with an error if the
+  The finished picture must be fully opaque, differ from the layer, and be the generator's output
+  converted to RGB and resized to the plate (Lanczos), with nothing painted after it, and the finish pass stops with an error if the
   generator's file is missing. A retried call may send the same kept layer again.
 
 It cannot prove a generator made a file, or that every call was logged: that part is an honour

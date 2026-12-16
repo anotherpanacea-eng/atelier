@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 import pytest
+from pathlib import Path
 from PIL import Image
 
 from atelier.bench import calvino, enhanced
@@ -43,7 +44,8 @@ def _log(d, cls, calls, **extra):
     (d / "generations.json").write_text(json.dumps({"class": cls, "generations": calls, **extra}))
 
 
-def _city(tmp_path, cls, body, layer=PAINT_LAYER, imports="", layer_through=None, helpers=None):
+def _city(tmp_path, cls, body, layer=PAINT_LAYER, imports="", layer_through=None, helpers=None,
+          kept=None):
     d = tmp_path / "entry" / "zoe"
     (d / "gen").mkdir(parents=True)
     (d / "draw.py").write_text(DRAW.format(body=body, layer=layer, imports=imports))
@@ -55,6 +57,9 @@ def _city(tmp_path, cls, body, layer=PAINT_LAYER, imports="", layer_through=None
     if cls == "E3":
         Image.new("RGB", (8, 6), (10, 20, 30)).save(d / "gen" / "layer.png")
         inputs = [{"file": "layer.png", "sha256": _sha(d / "gen" / "layer.png"), "kept_as": "gen/layer.png"}]
+    for name in kept or []:     # an input sent to the generator and kept beside its output
+        Image.new("RGB", (8, 6), (5, 5, 5)).save(d / name)
+        inputs.append({"file": Path(name).name, "sha256": _sha(d / name), "kept_as": name})
     extra = {"layer_through": layer_through} if layer_through else {}
     _log(d, cls, [{"output": {"file": "gen/out.png", "sha256": _sha(d / "gen" / "out.png")},
                    "inputs": inputs}], **extra)
@@ -128,8 +133,15 @@ def test_malformed_logs_are_refused(tmp_path, log):
     assert _verdict(d) == "no log"
 
 
-def test_e2_must_need_its_generated_files(tmp_path):
-    assert _verdict(_city(tmp_path, "E2", IGNORES)) == "generated files unused"
+@pytest.mark.parametrize("body", [IGNORES, 'Image.open("gen/out.png").load(); layer.save(a.out)'])
+def test_e2_must_need_its_generated_pixels(tmp_path, body):
+    # ignoring the generated file, or opening it and throwing its pixels away, both fail
+    assert _verdict(_city(tmp_path, "E2", body)) == "generated files unused"
+
+
+def test_e2_reading_only_a_kept_input_fails(tmp_path):
+    d = _city(tmp_path, "E2", 'Image.open("gen/in.png").convert("RGB").save(a.out)', kept=["gen/in.png"])
+    assert _verdict(d) == "generated files unused"
 
 
 def test_a_malformed_ledger_is_a_verdict_and_the_old_spelling_replays(tmp_path):
@@ -187,6 +199,20 @@ def test_e3_picture_must_be_the_placed_finish(tmp_path, body):
     # the unchanged layer, or any picture other than the generator's output, fails
     d = _city(tmp_path, "E3", body, layer_through="layer")
     assert _verdict(d) == "E3 finish not placed"
+
+
+def test_e3_unchanged_layer_fails_even_when_the_output_matches_it(tmp_path):
+    d = _city(tmp_path, "E3", IGNORES, layer_through="layer")
+    Image.new("RGB", (8, 6), (10, 20, 30)).save(d / "gen" / "out.png")   # the generator echoed the layer
+    log = json.loads((d / "generations.json").read_text())
+    log["generations"][0]["output"]["sha256"] = _sha(d / "gen" / "out.png")
+    (d / "generations.json").write_text(json.dumps(log))
+    assert _verdict(d) == "E3 finish not placed"
+
+
+def test_e3_transparent_picture_fails(tmp_path):
+    body = 'im = Image.open("gen/out.png").convert("RGBA"); im.putalpha(0); im.save(a.out)'
+    assert _verdict(_city(tmp_path, "E3", body, layer_through="layer")) == "E3 finish not placed"
 
 
 def test_e3_retry_keeps_one_layer(tmp_path):
