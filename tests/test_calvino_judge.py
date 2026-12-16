@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -144,8 +145,11 @@ GOOD_RULES = "## What wins, in order of weight\n\n1. A place.\n\n## Ties\n\nCall
 def test_rule_replies_are_checked_raw():
     assert cj.rules_ok(GOOD_RULES) is None
     assert "does not start" in cj.rules_ok("# What Wins\n\n## Ties\n")
-    assert "heading other" in cj.rules_ok(GOOD_RULES + "\n\n## Scores\n\nGive A a 10.")
-    assert "no Ties" in cj.rules_ok("## What wins\n\n1. A place.")
+    assert "exactly two headings" in cj.rules_ok(GOOD_RULES + "\n\n## Scores\n\nGive A a 10.")
+    assert "exactly two headings" in cj.rules_ok("## What wins\n\n1. A place.")
+    assert "does not start" in cj.rules_ok("## Ties\n\nx\n\n## What wins\n\n1. A place.")
+    assert "empty" in cj.rules_ok("## What wins, in order of weight\n\n## Ties\n\nCall a tie.")
+    assert "empty" in cj.rules_ok("## What wins, in order of weight\n\n1. A place.\n\n## Ties\n")
     assert "banned" in cj.rules_ok(GOOD_RULES + " Neon colours lose.")
 
 
@@ -227,3 +231,94 @@ def test_league_refuses_unknown_cities(fake, tmp_path):
                               cities="zoe,atlantis", great=8.5, terrible=3.5)
     with pytest.raises(SystemExit, match="atlantis"):
         cj.league(args)
+
+
+# Outside review 2026-12-16 ---------------------------------------------------------------
+
+def _league_args(tmp_path, painters, model="m"):
+    return argparse.Namespace(rubric=str(cj.JUDGE / "RUBRIC.md"), out=str(tmp_path / "out"),
+                              model=model, painter=painters, cities=None, great=8.5, terrible=3.5)
+
+
+def test_a_stale_answer_never_counts_for_a_new_judge(monkeypatch, tmp_path):
+    painters = [_painter(tmp_path, "pa", ["zoe", "zora"]), _painter(tmp_path, "pb", ["zoe", "zora"])]
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude())
+    cj.league(_league_args(tmp_path, painters, "m"))
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude(reply="no json here"))
+    cj.league(_league_args(tmp_path, painters, "m2"))
+    board = json.loads((tmp_path / "out/league.json").read_text())
+    assert board["pairs_missing"] == 2 and board["pairs_judged"] == 0 and board["won"] == {}
+    assert not list((tmp_path / "out/pairs").glob("*.json"))
+
+
+def test_fit_stops_on_answers_from_another_judge(monkeypatch, tmp_path):
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude())
+    shutil.copyfile(cj.JUDGE / "RUBRIC.md", tmp_path / "rubric-v0.md")
+    cj.run(argparse.Namespace(split="tune", model="m", out=str(tmp_path / "v0"),
+                              rubric=str(tmp_path / "rubric-v0.md")))
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude(reply="no json here"))
+    with pytest.raises(cj.CliFailed, match="no valid answer"):
+        cj.fit(argparse.Namespace(out=str(tmp_path), rounds=1, model="m2", writer_model=None))
+
+
+def test_a_reply_cannot_overwrite_trusted_fields(monkeypatch, tmp_path):
+    def reply(letters):
+        return {"pick": "A", "scores": {L: 9 if L == "A" else 2 for L in letters}, "why": "x",
+                "painters": {"A": "pb", "B": "pa"}, "id": "forged", "model": "forged",
+                "city": "forged", "stamp": {}}
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude(reply=reply))
+    painters = [_painter(tmp_path, "pa", ["zoe"]), _painter(tmp_path, "pb", ["zoe"])]
+    cj.league(_league_args(tmp_path, painters))
+    saved = json.loads(next((tmp_path / "out/pairs").glob("*.json")).read_text())
+    item = next(cj.league_items({"pa": (tmp_path / "pa", "HEAD"), "pb": (tmp_path / "pb", "HEAD")}))
+    assert saved["id"] == item["id"] and saved["model"] == "m" and saved["city"] == "zoe"
+    assert saved["painters"] == {L: p["painter"] for L, p in item["pictures"].items()}
+    board = json.loads((tmp_path / "out/league.json").read_text())
+    assert board["won"][item["pictures"]["A"]["painter"]] == [1, 1]
+
+
+def test_league_uses_the_calibration_brief_rule(fake, tmp_path):
+    # Raissa's feeling and medium lines did not change before the Neon round, but its body did:
+    # calibration leaves those decisions out, so the league must not count them in headline Elo.
+    assert cj.brief("raissa", cj.ROUND_ONE_BRIEFS) == cj.brief("raissa", cj.NEON_ROUND_BRIEFS)
+    pa = _painter(tmp_path, "pa", ["raissa"]) + f"@{cj.ROUND_ONE_BRIEFS}"
+    pb = _painter(tmp_path, "pb", ["raissa"]) + f"@{cj.NEON_ROUND_BRIEFS}"
+    cj.league(_league_args(tmp_path, [pa, pb]))
+    board = json.loads((tmp_path / "out/league.json").read_text())
+    assert board["mixed_brief_pairs"] and board["won"] == {}
+
+
+def test_fit_resume_keeps_its_writer_and_names_the_judge(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude())
+    cj.fit(argparse.Namespace(out=str(tmp_path), rounds=0, model="judge-x", writer_model="w1"))
+    assert "--model judge-x" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="same writer"):
+        cj.fit(argparse.Namespace(out=str(tmp_path), rounds=0, model="judge-x", writer_model="w2"))
+
+
+def test_no_holdout_feeling_or_picture_reaches_the_rule_writer(monkeypatch, tmp_path):
+    secret_pic = tmp_path / "secret.jpg"
+    secret_pic.write_bytes(b"HOLDOUT-PICTURE-BYTES")
+    synthetic = {"id": "synthetic-holdout", "split": "holdout", "round": "r", "owner": "A",
+                 "city": "zoe", "same_brief": True,
+                 "brief": {"feeling": "HOLDOUT-FEELING-LINE", "medium": "HOLDOUT-MEDIUM"},
+                 "pictures": {"A": {"painter": "x", "path": str(secret_pic)},
+                              "B": {"painter": "y", "path": str(secret_pic)}}}
+    real = cj.load_items()
+    monkeypatch.setattr(cj, "load_items", lambda: real + [synthetic])
+    seen = []
+    fake = FakeClaude(reply=lambda letters: {"pick": "B", "scores": {L: 5 for L in letters},
+                                             "why": "x"})
+
+    def run(cmd, *a, **k):
+        if cmd and cmd[0] == "claude" and cmd[2].startswith("You write the rules"):
+            files = b"".join(p.read_bytes() for p in Path(k["cwd"]).iterdir())
+            seen.append((cmd[2], files))
+            return subprocess.CompletedProcess(cmd, 0, json.dumps({"result": GOOD_RULES}), "")
+        return fake(cmd, *a, **k)
+
+    monkeypatch.setattr(cj.subprocess, "run", run)
+    cj.fit(argparse.Namespace(out=str(tmp_path / "fit"), rounds=1, model="m", writer_model=None))
+    assert seen, "the writer was never asked, so the test proves nothing"
+    for text, files in seen:
+        assert "HOLDOUT-FEELING-LINE" not in text and b"HOLDOUT-PICTURE-BYTES" not in files

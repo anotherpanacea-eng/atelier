@@ -22,6 +22,7 @@ Set CLAUDE_CONFIG_DIR to choose the seat, and --model to choose the judge.
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -53,8 +54,9 @@ class CliFailed(SystemExit):
     """The Claude CLI failed; every later call would fail the same way, so the run stops."""
 
 
-def brief(city: str, rev: str = ROUND_ONE_BRIEFS) -> tuple[str, str]:
-    """A city's feeling line and medium at a git revision (needs that commit in the clone)."""
+@functools.lru_cache(maxsize=None)
+def brief_file(city: str, rev: str = ROUND_ONE_BRIEFS) -> str:
+    """A city's whole brief at a git revision (needs that commit in the clone); read once."""
     try:
         listing = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", rev,
                                   "docs/briefs/invisible-cities/"],
@@ -65,6 +67,12 @@ def brief(city: str, rev: str = ROUND_ONE_BRIEFS) -> tuple[str, str]:
     except (subprocess.CalledProcessError, StopIteration) as exc:
         sys.exit(f"brief for {city} at {rev[:12]} is not in this clone; fetch full history "
                  f"(git fetch --unshallow) ({exc})")
+    return text
+
+
+def brief(city: str, rev: str = ROUND_ONE_BRIEFS) -> tuple[str, str]:
+    """A city's feeling line and medium at a git revision."""
+    text = brief_file(city, rev)
     feel = re.search(r"\*\*Feeling in one line:\*\* (.*)", text).group(1)
     medium = re.search(r"\*\*Medium:\*\* (.*)", text).group(1)
     return feel, medium
@@ -98,14 +106,20 @@ def stamp(item: dict, rubric: Path, model: str) -> dict:
                                 for L, p in sorted(item["pictures"].items())}}
 
 
-def reusable(dest: Path, want: dict) -> bool:
-    if not dest.exists():
-        return False
+ANSWER_FIELDS = ("pick", "scores", "why")
+
+
+def read_answer(dest: Path, want: dict, letters: list[str]) -> dict | None:
+    """The saved answer, only when it parses, carries exactly the expected stamp and is valid.
+    Every reader (reuse, fit, score of a league) goes through here, so a stale or broken file
+    counts as missing rather than as a vote."""
     try:
         have = json.loads(dest.read_text(encoding="utf-8"))
-    except ValueError:
-        return False
-    return have.get("stamp") == want
+    except (OSError, ValueError):
+        return None
+    if not isinstance(have, dict) or have.get("stamp") != want or not valid(have, letters):
+        return None
+    return have
 
 
 def stage(item: dict, folder: Path) -> list[str]:
@@ -179,8 +193,25 @@ def ask(item: dict, rubric: Path, model: str) -> dict | None:
     except Exception as exc:  # keep going; a missing answer is rerun next time
         print(f"{item['id']}: no answer ({exc})", file=sys.stderr)
         return None
-    if not valid(answer, letters):
+    if not isinstance(answer, dict) or not valid(answer, letters):
         print(f"{item['id']}: invalid answer, not saved ({json.dumps(answer)[:200]})", file=sys.stderr)
+        return None
+    # Keep only the answer fields: a reply can't overwrite the id, model, painters or stamp.
+    return {k: answer[k] for k in ANSWER_FIELDS if k in answer}
+
+
+def judge_item(item: dict, dest: Path, rubric: Path, model: str) -> dict | None:
+    """A fresh answer to save, or None when there is nothing to save: a valid answer under this
+    stamp is already there, or the ask failed. A stale file whose replacement fails is removed, so
+    it can never stand in for the new judge."""
+    want = stamp(item, rubric, model)
+    letters = sorted(item["pictures"])
+    have = read_answer(dest, want, letters)
+    if have is not None:
+        return None
+    answer = ask(item, rubric, model)
+    if answer is None:
+        dest.unlink(missing_ok=True)
         return None
     return answer
 
@@ -195,14 +226,11 @@ def run(args):
         if not usable(item):
             continue
         dest = out / f"{item['id']}.json"
-        want = stamp(item, rubric, args.model)
-        if reusable(dest, want):
-            continue
-        answer = ask(item, rubric, args.model)
+        answer = judge_item(item, dest, rubric, args.model)
         if answer is None:
             continue
-        dest.write_text(json.dumps({"id": item["id"], "model": args.model, **answer,
-                                    "stamp": want}, indent=1))
+        dest.write_text(json.dumps({**answer, "id": item["id"], "model": args.model,
+                                    "stamp": stamp(item, rubric, args.model)}, indent=1))
         print(item["id"], answer.get("pick"))
 
 
@@ -219,7 +247,9 @@ def score(args):
         except ValueError:
             continue
         if isinstance(a, dict) and a.get("id") in known:  # skips fit.json, league.json
-            answers[a["id"]] = a
+            letters = sorted(next(i for i in items if i["id"] == a["id"])["pictures"])
+            if isinstance(a.get("stamp"), dict) and valid(a, letters):
+                answers[a["id"]] = a
 
     def judge_key(a: dict) -> str:
         rub = (a.get("stamp") or {}).get("rubric_sha256", "?")
@@ -266,15 +296,16 @@ def banned_words() -> set[str]:
 
 
 def rules_ok(rules: str) -> str | None:
-    """Check the rule-writer's raw reply before anything is spliced into a rubric."""
+    """Check the rule-writer's raw reply before anything is spliced into a rubric: exactly the
+    What wins section then the Ties section, both with content, no other heading, no banned word."""
+    headings = re.findall(r"(?m)^#{1,6}\s.*$", rules)
     if not rules.startswith(RULES_START):
         return "does not start with the What wins section"
-    headings = re.findall(r"(?m)^#{1,6}\s.*$", rules)
-    bad = [h for h in headings if not (h.startswith(RULES_START) or h.strip() == TIES)]
-    if bad:
-        return f"has a heading other than What wins and Ties: {bad[0][:60]}"
-    if not any(h.strip() == TIES for h in headings):
-        return "has no Ties section"
+    if len(headings) != 2 or not headings[0].startswith(RULES_START) or headings[1].strip() != TIES:
+        return "needs exactly two headings, What wins then Ties"
+    wins, ties = rules.split(headings[1], 1)
+    if not wins[len(headings[0]):].strip() or not ties.strip():
+        return "has an empty What wins or Ties section"
     words = re.findall(r"[a-z]+", rules.lower())
     hit = sorted(set(words) & banned_words())
     if hit:
@@ -284,7 +315,8 @@ def rules_ok(rules: str) -> str | None:
     return None
 
 
-def tune_result(version_dir: Path, items: list[dict]) -> tuple[int, int, list[dict]]:
+def tune_result(version_dir: Path, items: list[dict], rubric: Path,
+                model: str) -> tuple[int, int, list[dict]]:
     """(agree, decided, misses) for the rubric whose answers are in version_dir."""
     agree = decided = 0
     misses = []
@@ -292,10 +324,10 @@ def tune_result(version_dir: Path, items: list[dict]) -> tuple[int, int, list[di
         f = version_dir / f"{item['id']}.json"
         if item["owner"] == "tie":
             continue
-        if not f.exists():
+        a = read_answer(f, stamp(item, rubric, model), sorted(item["pictures"]))
+        if a is None:
             raise CliFailed(f"{version_dir.name}: {item['id']} has no valid answer yet; rerun fit "
                             "to ask the missing decisions before comparing rubrics")
-        a = json.loads(f.read_text())
         decided += 1
         if a["pick"] == item["owner"]:
             agree += 1
@@ -370,6 +402,15 @@ def fit(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     items = [i for i in load_items() if i["split"] == "tune" and usable(i)]
+    writer = args.writer_model or args.model
+    state = out / "fit-writer.json"
+    if state.exists():
+        had = json.loads(state.read_text())["writer"]
+        if had != writer:
+            sys.exit(f"{out} holds rubrics written by {had}; a resume must use the same writer "
+                     f"(--writer-model {had}) or a new --out")
+    else:
+        state.write_text(json.dumps({"writer": writer}))
     v0 = out / "rubric-v0.md"
     if not v0.exists():
         shutil.copyfile(JUDGE / "RUBRIC.md", v0)
@@ -378,7 +419,7 @@ def fit(args):
         rubric = out / f"rubric-v{k}.md"
         vdir = out / f"v{k}"
         run(argparse.Namespace(split="tune", model=args.model, out=str(vdir), rubric=str(rubric)))
-        agree, decided, misses = tune_result(vdir, items)
+        agree, decided, misses = tune_result(vdir, items, rubric, args.model)
         results.append((k, agree, decided))
         print(f"v{k}: tune agreed on {agree} of {decided}")
         if k == args.rounds or not misses:
@@ -387,8 +428,7 @@ def fit(args):
         if not nxt.exists():
             problem = None
             for attempt in range(2):
-                rules = write_rules(rubric, misses, agree, decided,
-                                    args.writer_model or args.model, problem)
+                rules = write_rules(rubric, misses, agree, decided, writer, problem)
                 problem = rules_ok(rules)
                 if problem is None:
                     break
@@ -399,12 +439,12 @@ def fit(args):
     best = max(results, key=lambda r: (r[1] / max(r[2], 1), -r[0]))
     shutil.copyfile(out / f"rubric-v{best[0]}.md", out / "frozen.md")
     (out / "fit.json").write_text(json.dumps(
-        {"model": args.model, "writer": args.writer_model or args.model,
+        {"model": args.model, "writer": writer,
          "rounds": [{"version": k, "agree": a, "decided": d} for k, a, d in results],
          "frozen": f"v{best[0]}"}, indent=1))
     print(f"frozen: v{best[0]} ({best[1]} of {best[2]} on tune). Now run the holdout once:\n"
-          f"  python tools/calvino_judge.py run --split holdout --rubric {out / 'frozen.md'} "
-          f"--out {out / 'holdout'}")
+          f"  python tools/calvino_judge.py run --split holdout --model {args.model} "
+          f"--rubric {out / 'frozen.md'} --out {out / 'holdout'}")
 
 
 # NAME=FOLDER@BRIEF_REV: the brief revision each painter painted from.
@@ -429,8 +469,9 @@ def league_items(painters: dict[str, tuple[Path, str]], only: set[str] | None = 
     """One blind pair per city per two painters who both painted it, letters fixed by a hash.
 
     The pair is judged against the brief both painters painted from. When their brief revisions
-    give different feeling or medium lines, the pair is marked mixed_brief and judged against the
-    later painter's brief; mixed pairs are kept out of the headline Elo."""
+    differ anywhere in the city's brief (the rule calibration uses for same_brief), the pair is
+    marked mixed_brief and judged against the later painter's brief; mixed pairs are kept out of
+    the headline Elo."""
     for f in sorted(BRIEFS.glob("[0-9][0-9]-*.md")):
         city = f.stem.split("-", 1)[1]
         if only and city not in only:
@@ -443,7 +484,7 @@ def league_items(painters: dict[str, tuple[Path, str]], only: set[str] | None = 
                 if int(hashlib.sha1(f"{city}:{a}:{b}".encode()).hexdigest(), 16) % 2:
                     pair.reverse()
                 ra, rb = painters[a][1], painters[b][1]
-                mixed = ra != rb and brief(city, ra) != brief(city, rb)
+                mixed = ra != rb and brief_file(city, ra) != brief_file(city, rb)
                 rev = rb if mixed and _later(rb, ra) else ra
                 yield {"id": f"{city}--{a}--{b}", "city": city, "brief_rev": rev,
                        "mixed_brief": mixed,
@@ -481,27 +522,26 @@ def league(args):
     rubric = Path(args.rubric)
     for item in items:
         dest = out / "pairs" / f"{item['id']}.json"
-        want = stamp(item, rubric, args.model)
-        if reusable(dest, want):
-            continue
-        answer = ask(item, rubric, args.model)
+        answer = judge_item(item, dest, rubric, args.model)
         if answer is None:
             continue
         who = {L: p["painter"] for L, p in item["pictures"].items()}
-        dest.write_text(json.dumps({"id": item["id"], "city": item["city"], "model": args.model,
-                                    "painters": who, "mixed_brief": item["mixed_brief"],
-                                    **answer, "stamp": want}, indent=1))
+        dest.write_text(json.dumps({**answer, "id": item["id"], "city": item["city"],
+                                    "model": args.model, "painters": who,
+                                    "mixed_brief": item["mixed_brief"],
+                                    "stamp": stamp(item, rubric, args.model)}, indent=1))
         print(item["id"], who.get(answer["pick"], "tie"))
     mixed_ids = {i["id"] for i in items if i["mixed_brief"]}
     pairs, mixed_pairs, scores, ties, missing = [], [], {}, 0, 0
     for item in items:
         f = out / "pairs" / f"{item['id']}.json"
-        if not f.exists():
+        a = read_answer(f, stamp(item, rubric, args.model), sorted(item["pictures"]))
+        if a is None:
             missing += 1
             continue
-        a = json.loads(f.read_text())
+        a["painters"] = {L: p["painter"] for L, p in item["pictures"].items()}
         for L, n in a["painters"].items():
-            scores.setdefault((a["city"], n), []).append(a["scores"][L])
+            scores.setdefault((item["city"], n), []).append(a["scores"][L])
         if a["pick"] == "tie":
             ties += 1
             continue
