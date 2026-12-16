@@ -9,8 +9,9 @@ Explore at reduced resolution, review results, and generate selected finals at m
 
 ## In Atelier: reference only, with logged exceptions
 
-Atelier makes pictures with code, mark by mark. Generated images are references only and never enter a plate, except in a route that logs every generator call and is checked by its own tool (the design handoff, CalvinoBench's enhanced division). The design-rebuild route traces a generated design into a print file, which is never a plate. All such pictures are labelled with the image model and never compete with pure code.
-Routes: [design handoff](../../docs/routes/design-handoff.md), [CalvinoBench's enhanced division](../../docs/calvinobench/enhanced/README.md), [design rebuild](../../docs/routes/design-rebuild.md).
+Atelier makes pictures with code, mark by mark. Generated images never enter a plate; the few
+routes that use image-model pixels, and their rules, are listed in
+[the reference-image route](../../docs/routes/reference-image.md).
 
 Outside those routes, don't load a generated image into a painter's script, trace it, sample its
 colors into a picture, or hand it to a painter as the picture. Use it only as a reference the owner

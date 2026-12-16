@@ -38,11 +38,12 @@ at before a code painter starts.
    edges (usually the type) that land within 2 px of an edge in the result (edge agreement after
    registration), beside the same edges shifted 6 px for comparison. It registers on what lies
    behind the type when that holds; otherwise on the whole design, with a warning. Either way it
-   scores the design's back edges under the same transform, so a type layer moved as a whole
-   fails on one side. It refuses a transform resting on too few matches (another design, an
+   scores each back layer's visible outline under the same transform, so a type layer moved as a
+   whole fails on one side, and it lists any back layer the result barely shows (a blind deboss
+   in flat light, a dropped layer) as unverified. It refuses a transform resting on too few matches (another design, an
    unrelated picture), and records the measured file's size and sha256: measure the file the model
    returned, since a reduced copy scores lower. It also writes an overlay with the design's type
-   outline in red and back edges in cyan. Needs `pip install .[handoff]`. Then look at detail crops at 2x: the number says where the type is, the crops say whether
+   outline in red and back-layer outlines in cyan. Needs `pip install .[handoff]`. Then look at detail crops at 2x: the number says where the type is, the crops say whether
    it is still the same type.
 
 ## Labelling
@@ -59,7 +60,7 @@ measurements: [docs/handoff/pilot-2026-12-11](../handoff/pilot-2026-12-11/README
 
 - **Layout and type survived.** After one perspective transform, 91.5 to 100% of the type's edges
   sit within 2 px of an edge in the 2K results (the 6 px shifted comparison gives 39 to 42%), and
-  the back edges confirm the type did not move as a whole; including the three-quarter view of
+  the back layers' outlines (84 to 97% within 6 px) show the type did not move against them; including the three-quarter view of
   the book, where the model had to put the whole cover in perspective. At 2x the glyphs are the
   same faces with the same tracking; small type (24 px letterspaced capitals) held.
 - **Material and light are the model's real contribution**: paper fibre, cut edges, shadows

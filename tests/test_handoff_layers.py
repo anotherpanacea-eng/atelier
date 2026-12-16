@@ -40,12 +40,12 @@ def _ground(d, w, h, textured=True, seed=3):
             d.ellipse([x - r, y - r, x + r, y + r], fill=tuple(int(c) for c in rng.integers(60, 200, 3)) + (255,))
 
 
-def _type(d, dx=0, dy=0, opaque=False):
+def _type(d, dx=0, dy=0, opaque=False, colour=(30, 40, 70, 255)):
     if opaque:
         d.rectangle([0, 0, 900, 600], fill=(236, 226, 200, 255))
     font = _font(110)
-    d.text((60 + dx, 80 + dy), "Hold the", font=font, fill=(30, 40, 70, 255))
-    d.text((60 + dx, 260 + dy), "Line Fast", font=font, fill=(30, 40, 70, 255))
+    d.text((60 + dx, 80 + dy), "Hold the", font=font, fill=colour)
+    d.text((60 + dx, 260 + dy), "Line Fast", font=font, fill=colour)
 
 
 def _design(tmp_path, textured=True, opaque=False):
@@ -131,38 +131,74 @@ def test_check_refuses_a_picture_of_another_design(tmp_path):
                         "--out", str(tmp_path / "out" / "cli")]) == 1
 
 
-def _shapes_ground(d, w, h):
-    """A ground with strong edges but almost no features to register on: a border and a disc."""
-    d.rectangle([0, 0, w, h], fill=(236, 226, 200, 255))
-    d.rectangle([20, 20, w - 21, h - 21], outline=(30, 40, 70, 255), width=6)
-    d.ellipse([560, 380, 760, 580], fill=(230, 150, 60, 255))
+def _shapes_design(tmp_path, w=900, h=600):
+    """Cloth, a low-contrast pressed pattern (a border and a disc, few features to register on)
+    and a front layer of type: the book cover's stack in small."""
+    _write_layer(tmp_path / "layer-0.png", (w, h), lambda d: d.rectangle([0, 0, w, h], fill=(50, 100, 70, 255)))
 
-
-def test_check_on_the_type_alone_still_shows_a_whole_type_move(tmp_path):
-    # Too little behind the type to register on, so the transform is fitted on the type itself
-    # and a type layer moved as a whole scores as kept; the back edges must show the move.
-    pytest.importorskip("cv2")
-    w, h = 900, 600
-    _write_layer(tmp_path / "layer-0.png", (w, h), lambda d: _shapes_ground(d, w, h))
-    _write_layer(tmp_path / "layer-1.png", (w, h), lambda d: _type(d))
+    def pressed(d):
+        d.rectangle([20, 20, w - 21, h - 21], outline=(0, 15, 5, 255), width=6)
+        d.ellipse([560, 380, 760, 580], fill=(0, 15, 5, 255))
+    _write_layer(tmp_path / "layer-1.png", (w, h), pressed)
+    _write_layer(tmp_path / "layer-2.png", (w, h), lambda d: _type(d, colour=(225, 190, 90, 255)))
     design = Image.open(tmp_path / "layer-0.png")
-    design.alpha_composite(Image.open(tmp_path / "layer-1.png"))
+    for f in ("layer-1.png", "layer-2.png"):
+        design.alpha_composite(Image.open(tmp_path / f))
     design.convert("RGB").save(tmp_path / "design.png")
     (tmp_path / "layers.json").write_text(json.dumps({"width": w, "height": h, "layers": [
-        {"name": "ground", "depth": 0, "file": "layer-0.png"},
-        {"name": "type", "depth": 1, "file": "layer-1.png"}]}))
+        {"name": "cloth", "depth": 0, "file": "layer-0.png"},
+        {"name": "pressed", "depth": 1, "file": "layer-1.png"},
+        {"name": "type", "depth": 2, "file": "layer-2.png"}]}))
+
+
+def _compose(tmp_path, name, layers_and_offsets):
+    out = Image.new("RGBA", (900, 600), (0, 0, 0, 0))
+    for f, (dx, dy) in layers_and_offsets:
+        out.alpha_composite(Image.open(tmp_path / f), dest=(dx, dy))
+    out.convert("RGB").save(tmp_path / name)
+    return tmp_path / name
+
+
+def test_check_shows_a_front_layer_moved_off_a_layer_behind_it(tmp_path):
+    # Too little behind the type to register on, so the transform is fitted on the type itself
+    # and type moved as a whole scores as kept; the pressed layer's outline must show the move.
+    pytest.importorskip("cv2")
+    _shapes_design(tmp_path)
     kept = layers.check(tmp_path, tmp_path / "design.png", tmp_path / "out" / "kept")
     assert kept["ok"] and kept["registration"] == "whole_design", kept
-    assert kept["back_edges_within_6px"] > 0.9
+    assert kept["back_layers"]["pressed"]["within_6px"] > 0.9
 
-    moved = Image.open(tmp_path / "layer-0.png").copy()
-    _write_layer(tmp_path / "moved-type.png", (w, h), lambda d: _type(d, dx=30, dy=25))
-    moved.alpha_composite(Image.open(tmp_path / "moved-type.png"))
-    moved.convert("RGB").save(tmp_path / "moved.png")
-    res = layers.check(tmp_path, tmp_path / "moved.png", tmp_path / "out" / "moved")
-    assert res["ok"] and res["registration"] == "whole_design", res
-    assert res["front_edges_within_2px"] > 0.9            # the type alone looks kept
-    assert res["back_edges_within_6px"] < 0.5             # the back says it moved
+    moved = _compose(tmp_path, "moved.png", [("layer-0.png", (0, 0)), ("layer-1.png", (0, 0)),
+                                             ("layer-2.png", (30, 25))])
+    res = layers.check(tmp_path, moved, tmp_path / "out" / "moved")
+    assert res["ok"] and res["front_edges_within_2px"] > 0.9, res   # the type alone looks kept
+    assert res["back_layers"]["pressed"]["within_6px"] < 0.5          # the back says it moved
+
+
+def test_check_shows_a_back_layer_the_result_dropped(tmp_path):
+    pytest.importorskip("cv2")
+    _shapes_design(tmp_path)
+    dropped = _compose(tmp_path, "dropped.png", [("layer-0.png", (0, 0)), ("layer-2.png", (0, 0))])
+    res = layers.check(tmp_path, dropped, tmp_path / "out" / "dropped")
+    assert res["ok"] and res["front_edges_within_2px"] > 0.9, res
+    assert res["back_layers"]["pressed"]["within_6px"] < 0.2
+    assert res["unverified_layers"] == ["pressed"]
+
+
+def test_check_does_not_vouch_for_a_layer_it_cannot_see(tmp_path):
+    # A blind deboss: the pressed layer is the cloth's own colour, so a flat result shows none of
+    # it. Moving the type off it must not read as verified against it.
+    pytest.importorskip("cv2")
+    _shapes_design(tmp_path)
+    blind = Image.open(tmp_path / "layer-1.png")
+    a = blind.getchannel("A")
+    blind = Image.new("RGBA", blind.size, (50, 100, 70, 255))
+    blind.putalpha(a)
+    blind.save(tmp_path / "layer-1.png")
+    moved = _compose(tmp_path, "moved.png", [("layer-0.png", (0, 0)), ("layer-1.png", (0, 0)),
+                                             ("layer-2.png", (30, 25))])
+    res = layers.check(tmp_path, moved, tmp_path / "out" / "moved")
+    assert res["ok"] and "pressed" in res["unverified_layers"], res
 
 
 def test_degenerate_transforms_are_not_plausible():
@@ -255,9 +291,24 @@ def test_render_refuses_layers_out_of_order_and_a_painted_page(tmp_path):
                                                 'data-depth="0" style': 'data-depth="1" style'})
     res = layers.render(page, tmp_path / "out")
     assert not res["ok"] and any("back to front" in p for p in res["problems"]), res
-    page = _page(tmp_path / "b", font=fonts, **{"body{margin:0}": "body{margin:0;background:#fff}"})
+    for i, paint in enumerate(["body{margin:0;background:#fff}",
+                               "body{margin:0} #page{background:linear-gradient(#fff,#eee)}"]):
+        page = _page(tmp_path / f"b{i}", font=fonts, **{"body{margin:0}": paint})
+        res = layers.render(page, tmp_path / "out")
+        assert not res["ok"] and any("background" in p for p in res["problems"]), res
+
+
+@pytest.mark.slow
+@render_test
+def test_render_catches_a_font_that_only_the_design_size_asks_for(tmp_path):
+    # At the browser's first size the page uses a good font; at the design's own width a media
+    # query switches to a missing one. The render must see what the screenshots see.
+    fonts = (layers.SHARED_FONTS / "grotesk.woff2").as_uri()
+    page = _page(tmp_path / "design", font=fonts, **{
+        "body{margin:0}": "body{margin:0} @font-face{font-family:M;src:url(missing.woff2)}"
+                          " @media (max-width:400px){span{font-family:M !important}}"})
     res = layers.render(page, tmp_path / "out")
-    assert not res["ok"] and any("background" in p for p in res["problems"]), res
+    assert not res["ok"] and (res["failed"] or res["fonts_failed"]), res
 
 
 @pytest.mark.slow

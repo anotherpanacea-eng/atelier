@@ -14,8 +14,26 @@
    "inliers": 181,
    "front_edges_within_2px": 0.999,
    "shifted_6px": 0.415,
-   "back_edges_within_2px": 0.361,
-   "back_edges_within_6px": 0.936,
+   "back_edges_within_2px": 0.611,
+   "back_edges_within_6px": 0.874,
+   "back_layers": {
+    "moon": {
+     "edge_px": 1254,
+     "within_2px": 0.957,
+     "within_6px": 0.965
+    },
+    "far-hills": {
+     "edge_px": 1394,
+     "within_2px": 0.728,
+     "within_6px": 0.951
+    },
+    "near-roofs": {
+     "edge_px": 3753,
+     "within_2px": 0.452,
+     "within_6px": 0.815
+    }
+   },
+   "unverified_layers": [],
    "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
   },
   "small-hours-nb3-design-depth": {
@@ -31,8 +49,26 @@
    "inliers": 199,
    "front_edges_within_2px": 1.0,
    "shifted_6px": 0.422,
-   "back_edges_within_2px": 0.494,
-   "back_edges_within_6px": 0.608,
+   "back_edges_within_2px": 0.661,
+   "back_edges_within_6px": 0.92,
+   "back_layers": {
+    "moon": {
+     "edge_px": 1254,
+     "within_2px": 0.958,
+     "within_6px": 0.964
+    },
+    "far-hills": {
+     "edge_px": 1394,
+     "within_2px": 0.838,
+     "within_6px": 0.872
+    },
+    "near-roofs": {
+     "edge_px": 3753,
+     "within_2px": 0.496,
+     "within_6px": 0.924
+    }
+   },
+   "unverified_layers": [],
    "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
   },
   "field-guide-nb3-design": {
@@ -48,8 +84,21 @@
    "inliers": 67,
    "front_edges_within_2px": 0.984,
    "shifted_6px": 0.417,
-   "back_edges_within_2px": 0.978,
-   "back_edges_within_6px": 1.0,
+   "back_edges_within_2px": 0.618,
+   "back_edges_within_6px": 0.909,
+   "back_layers": {
+    "deboss-pattern": {
+     "edge_px": 25406,
+     "within_2px": 0.56,
+     "within_6px": 0.894
+    },
+    "foil-ornament": {
+     "edge_px": 4008,
+     "within_2px": 0.986,
+     "within_6px": 1.0
+    }
+   },
+   "unverified_layers": [],
    "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
   },
   "field-guide-nb3-design-map": {
@@ -65,8 +114,21 @@
    "inliers": 76,
    "front_edges_within_2px": 0.915,
    "shifted_6px": 0.395,
-   "back_edges_within_2px": 0.942,
-   "back_edges_within_6px": 1.0,
+   "back_edges_within_2px": 0.648,
+   "back_edges_within_6px": 0.864,
+   "back_layers": {
+    "deboss-pattern": {
+     "edge_px": 25406,
+     "within_2px": 0.6,
+     "within_6px": 0.843
+    },
+    "foil-ornament": {
+     "edge_px": 4008,
+     "within_2px": 0.956,
+     "within_6px": 1.0
+    }
+   },
+   "unverified_layers": [],
    "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
   }
  },
@@ -84,8 +146,26 @@
    "inliers": 175,
    "front_edges_within_2px": 0.999,
    "shifted_6px": 0.409,
-   "back_edges_within_2px": 0.369,
-   "back_edges_within_6px": 0.891,
+   "back_edges_within_2px": 0.605,
+   "back_edges_within_6px": 0.861,
+   "back_layers": {
+    "moon": {
+     "edge_px": 1254,
+     "within_2px": 0.953,
+     "within_6px": 0.961
+    },
+    "far-hills": {
+     "edge_px": 1394,
+     "within_2px": 0.72,
+     "within_6px": 0.94
+    },
+    "near-roofs": {
+     "edge_px": 3753,
+     "within_2px": 0.445,
+     "within_6px": 0.797
+    }
+   },
+   "unverified_layers": [],
    "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
   },
   "small-hours-nb3-design-depth": {
@@ -101,8 +181,26 @@
    "inliers": 184,
    "front_edges_within_2px": 1.0,
    "shifted_6px": 0.421,
-   "back_edges_within_2px": 0.471,
-   "back_edges_within_6px": 0.561,
+   "back_edges_within_2px": 0.66,
+   "back_edges_within_6px": 0.918,
+   "back_layers": {
+    "moon": {
+     "edge_px": 1254,
+     "within_2px": 0.957,
+     "within_6px": 0.963
+    },
+    "far-hills": {
+     "edge_px": 1394,
+     "within_2px": 0.861,
+     "within_6px": 0.881
+    },
+    "near-roofs": {
+     "edge_px": 3753,
+     "within_2px": 0.486,
+     "within_6px": 0.917
+    }
+   },
+   "unverified_layers": [],
    "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
   },
   "field-guide-nb3-design": {
@@ -118,8 +216,21 @@
    "inliers": 61,
    "front_edges_within_2px": 0.845,
    "shifted_6px": 0.349,
-   "back_edges_within_2px": 0.746,
-   "back_edges_within_6px": 1.0,
+   "back_edges_within_2px": 0.586,
+   "back_edges_within_6px": 0.867,
+   "back_layers": {
+    "deboss-pattern": {
+     "edge_px": 25406,
+     "within_2px": 0.559,
+     "within_6px": 0.846
+    },
+    "foil-ornament": {
+     "edge_px": 4008,
+     "within_2px": 0.762,
+     "within_6px": 1.0
+    }
+   },
+   "unverified_layers": [],
    "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
   },
   "field-guide-nb3-design-map": {
@@ -135,8 +246,21 @@
    "inliers": 64,
    "front_edges_within_2px": 0.887,
    "shifted_6px": 0.345,
-   "back_edges_within_2px": 0.855,
-   "back_edges_within_6px": 1.0,
+   "back_edges_within_2px": 0.535,
+   "back_edges_within_6px": 0.762,
+   "back_layers": {
+    "deboss-pattern": {
+     "edge_px": 25406,
+     "within_2px": 0.481,
+     "within_6px": 0.724
+    },
+    "foil-ornament": {
+     "edge_px": 4008,
+     "within_2px": 0.877,
+     "within_6px": 1.0
+    }
+   },
+   "unverified_layers": [],
    "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
   }
  }

@@ -36,14 +36,17 @@ refused on either attempt (``ok: false``), since another design or an unrelated 
 well by chance. It warps the result into the design's frame and asks how many of the front
 layer's edges (the type, usually) have an edge in the warped result within 2 px. The same edges
 shifted 6 px diagonally give a comparison on the same picture, because a textured result (cloth,
-paper) has edges everywhere; it is one deterministic offset, not a statistical chance level. The
-design's back edges (away from the front layer) are scored the same way, so a front layer that
-moved as a whole fails on one side or the other whichever way the transform was fitted. When the
+paper) has edges everywhere; it is one deterministic offset, not a statistical chance level. Each
+back layer's visible outline, taken from its own coverage (so a blind deboss counts as fully as a
+bold shape), is scored the same way (``back_layers``), so a front layer that moved as a whole
+fails on one side or the other whichever way the transform was fitted. A back layer the result
+barely shows is listed in ``unverified_layers``: the check cannot vouch for the front layer's
+position relative to it. When the
 front layer has no edges to measure (an opaque front layer), ``check`` reports it as unmeasurable
 instead of a score. The report records the result's file name, size and sha256, because the
 score depends on the resolution of the file measured. Writes ``PREFIX-aligned.png`` and
 ``PREFIX-overlay.png`` (the design's front-layer outline in red and back edges in cyan over the
-warped result). ``check`` needs only ``design.png``, ``layers.json`` and the front layer's PNG.
+warped result). ``check`` needs ``design.png``, ``layers.json`` and every ``layer-K.png``.
 It needs ``opencv-python-headless`` (``pip install .[handoff]``); ``render`` needs Node with
 Playwright.
 """
@@ -90,18 +93,23 @@ const say = o => console.log(JSON.stringify(o));
     const pagePath = real(page_);
     if (!pagePath) { say({ok: false, error: `no such page: ${page_}`}); return; }
     await p.goto(url.pathToFileURL(pagePath).href, {waitUntil: 'load'});
-    await p.evaluate(() => document.fonts.ready);
-    const badFonts = await p.evaluate(() => [...document.fonts].filter(f => f.status === 'error')
-      .map(f => `${f.family} ${f.style} ${f.weight}`));
-    if (refused.length || failed.length || badFonts.length) {
-      say({ok: false, error: 'the page asked for files it may not load or could not load; a font or picture would be substituted',
-           refused, failed, fonts_failed: badFonts});
-      return;
-    }
     const box = await p.$('#page');
     if (!box) { say({ok: false, error: 'no <div id="page">'}); return; }
+    // Set the final viewport first: a media query at the design's size can ask for other fonts
+    // and pictures, and those are the ones the screenshots will use.
     const bb = await box.boundingBox();
     await p.setViewportSize({width: Math.ceil(bb.width), height: Math.ceil(bb.height)});
+    const loadProblems = async () => {
+      await p.evaluate(() => document.fonts.ready);
+      await p.waitForTimeout(50);   // let a request started by the last change report back
+      const fonts_failed = await p.evaluate(() => [...document.fonts].filter(f => f.status === 'error')
+        .map(f => `${f.family} ${f.style} ${f.weight}`));
+      return (refused.length || failed.length || fonts_failed.length) ? {ok: false,
+        error: 'the page asked for files it may not load or could not load; a font or picture would be substituted',
+        refused, failed, fonts_failed} : null;
+    };
+    let bad = await loadProblems();
+    if (bad) { say(bad); return; }
     const layers = await p.$$eval('#page > .layer', ls => ls.map(l => ({
       name: l.dataset.layer, depth: l.dataset.depth})));
     if (!layers.length) { say({ok: false, error: 'no .layer sections'}); return; }
@@ -116,8 +124,9 @@ const say = o => console.log(JSON.stringify(o));
     });
     if (!problems.length && Math.min(...layers.map(l => l.depth)) !== 0) problems.push('the back layer must have data-depth="0"');
     const grounds = await p.evaluate(() => ['html', 'body', '#page'].filter(s => {
-      const c = getComputedStyle(document.querySelector(s)).backgroundColor;
-      return !/rgba\(.*,\s*0\)$/.test(c) && c !== 'transparent'; }));
+      const st = getComputedStyle(document.querySelector(s));
+      const c = st.backgroundColor;
+      return (!/rgba\(.*,\s*0\)$/.test(c) && c !== 'transparent') || st.backgroundImage !== 'none'; }));
     if (grounds.length) problems.push(`${grounds.join(', ')} has a background; put the ground in the back layer so the others stay transparent`);
     if (problems.length) { say({ok: false, error: 'the page breaks the layer contract', problems}); return; }
     await box.screenshot({path: path.join(out, 'design.png')});
@@ -129,6 +138,9 @@ const say = o => console.log(JSON.stringify(o));
       await box.screenshot({path: path.join(out, f), omitBackground: true});
       files.push(f);
     }
+    // Anything asked for while the layers were shown one at a time counts too.
+    bad = await loadProblems();
+    if (bad) { say(bad); return; }
     say({ok: true, layers: layers.map((l, i) => ({...l, file: files[i]}))});
   } finally { await browser.close(); }
 })().catch(e => say({ok: false, error: String(e)}));
@@ -205,13 +217,43 @@ def _front_mask(meta: dict, layer_dir: Path) -> np.ndarray:
     return mask
 
 
-def edge_hits(warped_bgr: np.ndarray, edges: np.ndarray, tol: float = 2.0) -> float:
-    """Share of the given edge pixels that have an edge in the picture within ``tol`` px."""
+def edge_distance(picture_bgr: np.ndarray) -> np.ndarray:
+    """Distance from every pixel to the nearest edge the picture shows."""
     import cv2
-    grey = cv2.cvtColor(warped_bgr, cv2.COLOR_BGR2GRAY)
+    grey = cv2.cvtColor(picture_bgr, cv2.COLOR_BGR2GRAY)
     found = cv2.Canny(cv2.GaussianBlur(grey, (5, 5), 0), 60, 160)
-    dist = cv2.distanceTransform(255 - found, cv2.DIST_L2, 3)
+    return cv2.distanceTransform(255 - found, cv2.DIST_L2, 3)
+
+
+def hits(dist: np.ndarray, edges: np.ndarray, tol: float = 2.0) -> float:
+    """Share of the given edge pixels that have an edge in the picture within ``tol`` px."""
     return float((dist[edges] <= tol).mean()) if edges.any() else 0.0
+
+
+def _layer_outlines(meta: dict, layer_dir: Path, top: int, near_front: np.ndarray) -> dict:
+    """Each back layer's own visible outline (the edge of what it covers), away from the front
+    layer and the page's edge. Taken from the layer's coverage, not the design's colours, so a low-contrast
+    layer (a blind deboss, cloth on cloth) is measured as fully as a bold one."""
+    import cv2
+    out = {}
+    alpha = {l["file"]: np.asarray(Image.open(layer_dir / l["file"]).convert("RGBA"))[..., 3] > 128
+             for l in meta["layers"]}
+    for l in meta["layers"]:
+        if l["depth"] == top:
+            continue
+        a = alpha[l["file"]]
+        # Only the visible part of the outline: a nearer layer hides the rest (its own edge is
+        # measured under its own name).
+        nearer = np.zeros_like(a)
+        for m in meta["layers"]:
+            if m["depth"] > l["depth"]:
+                nearer |= alpha[m["file"]]
+        hidden = cv2.dilate(nearer.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        e = (cv2.Canny((a * 255).astype(np.uint8), 50, 150) > 0) & ~near_front & ~hidden
+        e[:3], e[-3:], e[:, :3], e[:, -3:] = False, False, False, False
+        if e.any():
+            out[l["name"]] = e
+    return out
 
 
 MIN_INLIERS = 40       # a transform resting on fewer matched features is not trusted
@@ -266,12 +308,19 @@ def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
     if not edges.any():
         return {"ok": False, "unmeasurable": True, **measured,
                 "error": "the front layer has no edges to measure (is it opaque?)"}
-    # The back: the design's own edges well away from the front layer. Scored under the same
+    # The back: each back layer's outline, away from the front layer. Scored under the same
     # transform, they show a front layer that moved as a whole even when the transform had to
-    # be fitted on the front layer itself (one side or the other then fails).
+    # be fitted on the front layer itself (one side or the other then fails), and a back layer
+    # the result dropped.
     near_front = cv2.dilate(front, np.ones((9, 9), np.uint8)) > 0
+    try:
+        outlines = _layer_outlines(meta, layer_dir, max(l["depth"] for l in meta["layers"]), near_front)
+    except OSError as e:
+        return {"ok": False, **measured, "error": f"could not read the layer folder: {e}"}
+    back_edges = np.zeros_like(near_front)
+    for e in outlines.values():
+        back_edges |= e
     grey_design = cv2.cvtColor(design, cv2.COLOR_BGR2GRAY)
-    back_edges = (cv2.Canny(cv2.GaussianBlur(grey_design, (5, 5), 0), 60, 160) > 0) & ~near_front
     # Register on everything except the front layer, so a front layer that moved as a whole
     # shows up as moved instead of being registered back into place.
     # (eroded well clear of it, so no feature descriptor reaches into the front layer)
@@ -309,14 +358,24 @@ def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
     registration, good, hom, inliers = fit
     warped = cv2.warpPerspective(got, hom, (w, h))
     shifted = np.roll(np.roll(edges, 6, 0), 6, 1)
+    dist = edge_distance(warped)
     report = {"ok": True, **measured, "registration": registration,
               "matches": len(good), "inliers": int(inliers.sum()),
-              "front_edges_within_2px": round(edge_hits(warped, edges), 3),
-              "shifted_6px": round(edge_hits(warped, shifted), 3),
-              "back_edges_within_2px": round(edge_hits(warped, back_edges), 3) if back_edges.any() else None,
+              "front_edges_within_2px": round(hits(dist, edges), 3),
+              "shifted_6px": round(hits(dist, shifted), 3),
+              "back_edges_within_2px": round(hits(dist, back_edges), 3) if back_edges.any() else None,
               # Stacked material (paper on spacers, deboss) moves back edges a few px into
               # their shadows; a layer moved as a whole misses by far more than 6 px.
-              "back_edges_within_6px": round(edge_hits(warped, back_edges, 6.0), 3) if back_edges.any() else None}
+              "back_edges_within_6px": round(hits(dist, back_edges, 6.0), 3) if back_edges.any() else None,
+              "back_layers": {n: {"edge_px": int(e.sum()), "within_2px": round(hits(dist, e), 3),
+                                  "within_6px": round(hits(dist, e, 6.0), 3)}
+                              for n, e in outlines.items()}}
+    # A back layer whose outline the result barely shows (a blind deboss in flat light, a layer
+    # the model dropped) cannot vouch for where the front layer sits relative to it.
+    report["unverified_layers"] = [n for n, v in report["back_layers"].items() if v["within_6px"] < 0.5]
+    if report["unverified_layers"]:
+        report["warning_layers"] = ("these back layers show too few of their edges in the result "
+                                    "to confirm the front layer did not move relative to them")
     if registration == "whole_design":
         report["warning"] = ("too little behind the front layer registered; registered on the "
                              "whole design. Compare back_edges_within_2px: a front layer moved "

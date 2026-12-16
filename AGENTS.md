@@ -4,8 +4,8 @@
 
 The README's "What are you making?" table sends each job to one workflow (`docs/routes/`). Plates
 follow the method below; teaching diagrams use the Pele skill; drawings from 3D use the opt-in NPR
-kit. Generated images are references only and never enter a plate, except in a route that logs every generator call and is checked by its own tool (the design handoff, CalvinoBench's enhanced division). The design-rebuild route traces a generated design into a print file, which is never a plate. All such pictures are labelled with the image model and never compete with pure code. (Routes: `docs/routes/design-handoff.md`, `docs/calvinobench/enhanced/README.md`,
-`docs/routes/design-rebuild.md`.) Skills live in `skills/`, one
+kit; generated images never enter a plate, and the few logged routes that use image-model pixels
+(never as plates) are listed in `docs/routes/reference-image.md`. Skills live in `skills/`, one
 folder each, and ship as the `atelier-skills` plugin (`.claude-plugin/`).
 
 ## Making a picture
