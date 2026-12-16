@@ -24,9 +24,10 @@ note why it was skipped.
 - [ ] **CalvinoBench state.** The round-one table matches the entries in
       `docs/calvinobench/round-1/entries/`, and any round still running is marked as running.
 - [ ] **No source images.** Only pictures made in code, contact sheets of them, and comparison
-      plates live here. No reference photos, study-folder pictures or owner uploads. The one
-      exception is the design-handoff route: results finished by an image model live under
-      `docs/handoff/*/results/`, labelled with both models and keeping the model's watermark.
+      plates live here. No reference photos, study-folder pictures or owner uploads. The
+      exceptions are the routes that log every generator call (the design handoff, results under
+      `docs/handoff/*/results/`; CalvinoBench's enhanced division), labelled with the image model
+      and keeping its watermark.
 - [x] **No embedded provenance metadata.** An audit on 2026-12-11 found one image with an
       Anthropic C2PA manifest (`docs/water_day_night.jpg`, copied in from project files). Its
       APP11 segment was removed; a fresh render from the study script reproduces the result byte

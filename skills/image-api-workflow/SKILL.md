@@ -7,18 +7,15 @@ description: Plan image API projects with downscaled ideation, selection, and ma
 
 Explore at reduced resolution, review results, and generate selected finals at maximum quality through the provider's batch service where supported. Preserve the user's provider, model, and artistic direction.
 
-## In Atelier: references, and the design-handoff route
+## In Atelier: reference only, with logged exceptions
 
-Atelier makes pictures with code, mark by mark. A generated image never enters a plate: don't load it
-into a painter's script, trace it, sample its colors into a picture, or hand it to a painter as the
-picture. Use generated images only as references the owner looks at, such as a composition idea or a
-paint-quality target, and keep them outside the painter's empty folder.
+Atelier makes pictures with code, mark by mark. Generated images are references only and never enter a plate, except in a route that logs every generator call and is checked by its own tool (the design handoff, CalvinoBench's enhanced division). The design-rebuild route traces a generated design into a print file, which is never a plate. All such pictures are labelled with the image model and never compete with pure code.
+Routes: [design handoff](../../docs/routes/design-handoff.md), [CalvinoBench's enhanced division](../../docs/calvinobench/enhanced/README.md), [design rebuild](../../docs/routes/design-rebuild.md).
 
-The one route where an image model makes the final pixels is the
-[design-handoff route](../../docs/routes/design-handoff.md): a coding model's layered design goes to
-the image model for material and light, and the result is labelled as made by both. That is not a
-plate, and its rules (labelling, keep the watermark, measure the type) are on the route page. This
-skill's spending rules apply to it unchanged.
+Outside those routes, don't load a generated image into a painter's script, trace it, sample its
+colors into a picture, or hand it to a painter as the picture. Use it only as a reference the owner
+looks at, such as a composition idea or a paint-quality target, and keep it outside the painter's
+empty folder. This skill's spending rules apply to every route.
 
 ## Establish the project
 

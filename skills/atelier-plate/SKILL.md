@@ -37,7 +37,6 @@ after `pip install -e <atelier checkout>`). The painter's own folder never needs
 
 - The painter's script imports nothing from atelier. Hands are read, checks are looked at, the kit
   is used only when the owner asks for its look by name.
-- No generated image enters a plate. For plates, the image API skill makes references only; the
-  separate [design-handoff route](../../docs/routes/design-handoff.md) is where an image model
-  finishes a coded design, and its results are labelled as such.
+- Generated images are references only and never enter a plate, except in a route that logs every generator call and is checked by its own tool (the design handoff, CalvinoBench's enhanced division). The design-rebuild route traces a generated design into a print file, which is never a plate. All such pictures are labelled with the image model and never compete with pure code.
+  Routes: [design handoff](../../docs/routes/design-handoff.md), [CalvinoBench's enhanced division](../../docs/calvinobench/enhanced/README.md), [design rebuild](../../docs/routes/design-rebuild.md).
 - Personas, titles, briefs and manuscript text stay off GitHub.
