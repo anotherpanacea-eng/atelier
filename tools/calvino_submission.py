@@ -40,10 +40,10 @@ LABEL_RE = re.compile(r"[a-z0-9][a-z0-9._-]{1,47}")
 VERSION_RE = re.compile(r"\d+\.\d+(\.\d+)?")
 SHA_RE = re.compile(r"[0-9a-f]{64}")
 DIVISIONS = ("text-only", "studio")
-# The enhanced division (image generators) opens here once its own checker has landed; until then
-# such entries are refused rather than half-checked.
-ENHANCED_CLOSED = ("the enhanced division (image generators) does not take submissions yet; "
-                   "see docs/calvinobench/SUBMITTING.md")
+# CalvinoBench is paint by code: the program makes every pixel. Entries that used an image
+# generator at any point are not accepted, and generator logs or files are refused outright.
+NO_GENERATORS = ("CalvinoBench takes pure code only: no image generator may make or change any "
+                 "pixel, so entries that used one are not accepted")
 SESSIONS = ("fresh-per-city", "one-session", "other")
 ENV_KEYS = ("python", "numpy", "pillow", "scipy")
 PYTHONS = ("3.10", "3.11", "3.12", "3.13")
@@ -117,7 +117,7 @@ def pack(args) -> int:
         sys.exit("no city passed the provenance check")
     for city in passed:
         if (run / city / "generations.json").exists() or (run / city / "gen").exists():
-            sys.exit(f"{city}: {ENHANCED_CLOSED}")
+            sys.exit(f"{city}: {NO_GENERATORS}")
     # Build the whole entry beside the output, then swap it in: a repack never mixes old cities
     # with new ones, and nothing in the output is removed until the new entry is complete.
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -230,13 +230,11 @@ def check_entry_sheet(entry: dict, label: str) -> list[str]:
         problems.append(f"ENTRY.json: session must be one of {', '.join(SESSIONS)}")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["painted"]):
         problems.append("ENTRY.json: painted must be a date, YYYY-MM-DD")
-    if entry["division"] == "enhanced":
-        problems.append(f"ENTRY.json: {ENHANCED_CLOSED}")
     gen = entry["image_generator"]
     if not isinstance(gen.get("used"), bool):
         problems.append("ENTRY.json: image_generator.used must be true or false")
     elif gen["used"]:
-        problems.append(f"ENTRY.json: image_generator.used is true; {ENHANCED_CLOSED}")
+        problems.append(f"ENTRY.json: image_generator.used is true; {NO_GENERATORS}")
     cost = entry["cost"]
     if not (cost.get("amount") is None or isinstance(cost.get("amount"), (int, float))):
         problems.append("ENTRY.json: cost.amount must be a number or null")
@@ -398,7 +396,7 @@ def _check_files(sub: Path) -> list[str]:
             if size > CITY_FILES[name]:
                 problems.append(f"{rel}: {size} bytes, over {CITY_FILES[name]}")
         elif name in ("generations.json",):
-            problems.append(f"{rel}: {ENHANCED_CLOSED}")
+            problems.append(f"{rel}: {NO_GENERATORS}")
         else:
             problems.append(f"{rel}: not an allowed file (.py, {', '.join(CITY_FILES)})")
     if total > TOTAL_MAX:

@@ -115,10 +115,14 @@ def test_entry_sheet_problems(packed, changes, words):
     assert any(words in p for p in problems), problems
 
 
-def test_enhanced_division_is_closed_for_now(packed):
-    _filled(packed, division="enhanced", image_generator={"used": True, "tools": ["gen"], "how": "base"})
+def test_generator_use_is_refused_and_enhanced_is_no_division(packed):
+    _filled(packed, image_generator={"used": True, "tools": ["gen"], "how": "base"})
     problems = sub.validate_dir(packed)["problems"]
-    assert any("does not take submissions yet" in p for p in problems)
+    assert any("pure code only" in p for p in problems)
+    _filled(packed, division="enhanced", image_generator={"used": False, "tools": [], "how": ""})
+    problems = sub.validate_dir(packed)["problems"]
+    assert any("division must be one of text-only, studio" in p for p in problems)
+    assert not any("yet" in p for p in problems)
 
 
 def test_generator_files_are_refused(packed):
@@ -127,7 +131,7 @@ def test_generator_files_are_refused(packed):
     (packed / "trude" / "generations.json").write_text("{}")
     problems = sub.validate_dir(packed)["problems"]
     assert any("zoe/gen/" in p for p in problems)
-    assert any("does not take submissions yet" in p for p in problems)
+    assert any("pure code only" in p for p in problems)
 
 
 @pytest.mark.parametrize("rel, data", [

@@ -54,11 +54,9 @@ again into the same folder replaces the cities and keeps your `ENTRY.json`, `REA
 | `licence` | set both to `true`: pictures under CC BY 4.0, code under MIT, like the rest of the bench |
 | `notes` | repairs, cities left out, anything a judge should know |
 
-**Image generators.** Pictures made with any help from an image generator belong in the
-enhanced division, which has its own board and never mixes with the pure-code one. That division
-does not take submissions yet: it opens here once its own checker has landed in this repository.
-Until then the tool refuses `image_generator.used: true`, `generations.json` and `gen/` folders.
-Hiding a generator call is grounds for removal.
+**Image generators.** CalvinoBench is paint by code: your program makes every pixel. Entries that
+used an image generator at any point, to make, change or finish pixels, are not accepted. The
+tool refuses `image_generator.used: true`, `generations.json` and `gen/` folders. Hiding a generator call is grounds for removal.
 
 Check your folder before you push:
 
