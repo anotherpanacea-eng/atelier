@@ -17,8 +17,8 @@ files, so only their hashes survive, and gen.py now refuses to overwrite). About
 the Google Cloud credits at published Nano Banana rates. Each call took 10 to 35 seconds.
 
 This folder keeps the code, logs, ledgers and 1600-pixel JPEGs. The full-size pictures and the
-generated files are not committed, so the folders here fail `check` as they stand (`log
-mismatch`); the owner's tarballs of the full entries hold them. [check-results.json](check-results.json)
+generated files are not committed, so the folders here fail `check` as they stand (`missing`,
+since `picture.png` is not here); the owner's tarballs of the full entries hold them. [check-results.json](check-results.json)
 is the check of the full entries (all 18 pass, with the library versions used), and every
 committed `.py` file is byte-identical to the code that was checked. To recount any vote file,
 `python -m atelier.bench.enhanced tally VOTES KEY [--by-city]`.
@@ -91,13 +91,13 @@ coral columns, glass villas like aquariums with silver fish-shapes inside. On th
 faces us under a bare work light: raw timber battens, nailed planks, rusting corrugated sheet,
 sacking, sooty pipes, a rope tied off to a cleat. Visible brushwork. No people, no text."
 
-These go to the briefs' owner before round two; no new generations until the owner says so.
+The owner approved both rewrites; round two below paints them.
 
 ## Round two: the rewritten Zoe and Moriana
 
 The owner approved the rewrites and asked for both classes again. Four generator calls, each
-launched once: two bases for E2 and two finishes for E3 (prompts in
-[round-2/prompts](round-2/prompts/)). All four entries pass `enhanced check`. Code, logs, ledgers
+launched once: two bases for E2 and two finishes for E3 (prompts in each call's
+log). All four entries pass `enhanced check`. Code, logs, ledgers
 and 1600-pixel JPEGs are in [round-2/entries](round-2/entries/); the full files are in the
 project's shared files as `calvino-enhanced-20261212/opus-enhanced-r2-entries.tar.gz`.
 
@@ -129,15 +129,7 @@ the pure Neon and Fable pictures); [key](round-2/judging-page-key.json),
 Round-two E2 won all five of its pairs in both cities. The format confound above applies to
 Moriana's four pairs against pure code (portrait pure pictures, 16:9 enhanced ones). The owner's read: his preference was
 "pretty strongly for the new media." Medium and composition still changed together here, so the
-control above is what would separate them.
-
-**Medium or composition?** Both changed at once, so this round can't separate them. The
-painter's guess before judging: most of the gain is the composition. Round one's Zoe was a field of icons and
-Moriana a diagram of a sheet; round two gives each a place to stand (a street at eye level, a
-stage seen from the wings) with near and far, one light and small specifics, which is what lesson
-4 ("a view, not a diagram") asked for. The media were picked to suit those views. A cheap control
-would be one city in the new composition with the old medium (Zoe street as a block print) and
-the old composition in the new medium (Zoe roof field as an etching): four calls.
+control below is what separates them.
 
 
 ## Control: medium or view?
@@ -145,7 +137,7 @@ the old composition in the new medium (Zoe roof field as an etching): four calls
 Round two changed the view and the medium together. The owner approved a four-call control
 that swaps them: each city's new view in its old medium, and its old view in its new medium.
 All four are E2 (the class that won both rounds), all pass `enhanced check`; entries in
-[control/entries](control/entries/), prompts in [control/prompts](control/prompts/), and
+[control/entries](control/entries/) (prompts in each call's log), and
 [control-2x2.jpg](control/control-2x2.jpg) shows each city's four cells.
 
 | City | Old view, old medium | New view, old medium | Old view, new medium | New view, new medium |
@@ -174,7 +166,10 @@ So Zoe's gain came from the view (the street), and its best medium is the old bl
 Moriana's came from the medium (oil); the stage seen from the wings lost to the frontal view in
 both media. Caveat on Moriana: its "old view" oil base drifted to a frontal city with shacks in
 front rather than a sheet seen through, so what won is that frontal-city view, which is close to
-neither brief. n = 1 judge, one picture per cell.
+neither brief. n = 1 judge, one picture per cell, and one judge can disagree across
+pages: the identical Moriana pair (round-two E2 against round-one E2) went to round two on the
+round-two page and to round one on the control page. That reversal weakens any causal reading of
+either result.
 
 ## First observations (unblinded, by the painter)
 

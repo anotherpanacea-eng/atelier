@@ -410,6 +410,11 @@ def main(argv=None):
         entries = dict(pairs)
         if len(entries) != len(pairs):
             raise SystemExit("two --entry options share a name")
+        for name, d in entries.items():
+            for _, slug in cities():
+                c = Path(d) / slug
+                if (c / "generations.json").exists() or (c / "gen").exists():
+                    raise SystemExit(f"{name}/{slug} is an enhanced picture: use atelier.bench.enhanced")
         rows = blind_rows(entries, a.city, a.seed)
         if not rows:
             raise SystemExit("no city has pictures from two or more entrants")

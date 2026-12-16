@@ -128,6 +128,18 @@ def test_malformed_logs_are_refused(tmp_path, log):
     assert _verdict(d) == "no log"
 
 
+def test_e2_must_need_its_generated_files(tmp_path):
+    assert _verdict(_city(tmp_path, "E2", IGNORES)) == "generated files unused"
+
+
+def test_a_malformed_ledger_is_a_verdict_and_the_old_spelling_replays(tmp_path):
+    d = _city(tmp_path, "E2", READS)
+    (d / "picture.passes.json").rename(d / "picture.png.passes.json")
+    assert _verdict(d) == "pass"
+    (d / "picture.png.passes.json").write_text(json.dumps({"picture_seed": 1, "passes": [{"name": "p", "params": [1]}]}))
+    assert _verdict(d) == "no ledger"
+
+
 def test_a_missing_ledger_is_reported(tmp_path):
     d = _city(tmp_path, "E2", READS)
     (d / "picture.passes.json").unlink()
@@ -170,9 +182,20 @@ def test_e3_layer_may_not_read_itself_back(tmp_path):
     assert _verdict(d) == "E3 layer mismatch"
 
 
-def test_e3_picture_must_hold_the_finish(tmp_path):
-    d = _city(tmp_path, "E3", IGNORES, layer_through="layer")
+@pytest.mark.parametrize("body", [IGNORES, 'Image.new("RGB", (8, 6), (1, 2, 3)).save(a.out)'])
+def test_e3_picture_must_be_the_placed_finish(tmp_path, body):
+    # the unchanged layer, or any picture other than the generator's output, fails
+    d = _city(tmp_path, "E3", body, layer_through="layer")
     assert _verdict(d) == "E3 finish not placed"
+
+
+def test_e3_retry_keeps_one_layer(tmp_path):
+    d = _city(tmp_path, "E3", READS, layer_through="layer")
+    log = json.loads((d / "generations.json").read_text())
+    failed = {"used": False, "inputs": log["generations"][0]["inputs"], "error": "timeout"}
+    log["generations"].insert(0, failed)
+    (d / "generations.json").write_text(json.dumps(log))
+    assert _verdict(d) == "pass"
 
 
 # ---------------------------------------------------------------- entries and boards
@@ -220,6 +243,20 @@ def test_exhibition_writes_a_sidecar_that_elo_refuses(tmp_path):
     assert json.loads(out.with_suffix(".division.json").read_text())["division"] == "exhibition"
     with pytest.raises(SystemExit, match="exhibition"):
         calvino.read_key(out.with_suffix(".key.json"))
+
+
+def test_pure_sheet_and_both_tallies_refuse_enhanced_work(tmp_path):
+    enh, pure = _pic(tmp_path / "a", "zoe", GOOD), _pic(tmp_path / "b", "zoe")
+    with pytest.raises(SystemExit, match="enhanced"):
+        calvino.main(["sheet", str(tmp_path / "s.jpg"), "--entry", f"x={enh}", "--entry", f"y={pure}"])
+    out = tmp_path / "ex.jpg"
+    enhanced.main(["exhibition", str(out), "--enhanced", f"x={enh}", "--pure", f"y={pure}", "--city", "zoe"])
+    votes = tmp_path / "v.json"
+    votes.write_text(json.dumps({"judge": "owner", "kind": "human", "votes": {"zoe": "A"}}))
+    key = str(out.with_suffix(".key.json"))
+    for main, cmd in ((calvino.main, "tally"), (calvino.main, "elo"), (enhanced.main, "tally")):
+        with pytest.raises(SystemExit, match="exhibition"):
+            main([cmd, str(votes), key] if cmd == "tally" else [cmd, key, str(votes)])
 
 
 def test_tally_reads_a_judging_page_key():

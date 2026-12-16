@@ -1,12 +1,15 @@
 """Call Nano Banana 3 (Gemini API) once and log the call, failed or not. Stdlib only.
 
     GEMINI_API_KEY=... python3 gen.py --prompt prompt.txt --out out.png --log calls.jsonl \
-        [--image in.png[=gen/layer.png] ...] [--city CITY_DIR --class E2 --as gen/base.png] [--route NAME]
+        [--image in.png[=gen/layer.png] ...] [--city CITY_DIR --class E2 --as gen/base.png]
+        [--layer-through PASS] [--route NAME]
 
 Every call appends one record to ``--log``. With ``--city`` the output is also copied into the
 city folder as ``--as`` and the record is appended to its ``generations.json`` in the format
 ``python -m atelier.bench.enhanced check`` reads, with each ``--image IN=gen/NAME`` copied into
-the folder and logged as kept there. An existing output file is never overwritten.
+the folder and logged as kept there (a retry may keep the same file again; a different file
+under the same name is refused). Every destination is checked before the request is sent, and
+every request that was sent is logged, even if saving its output then fails.
 """
 import argparse, base64, hashlib, json, mimetypes, os, shutil, sys, time, urllib.error, urllib.request
 
@@ -30,10 +33,20 @@ ap.add_argument("--route", default="gemini-api")
 ap.add_argument("--city", help="a city folder whose generations.json gets the record")
 ap.add_argument("--class", dest="cls", choices=("E1", "E2", "E3"))
 ap.add_argument("--as", dest="as_name", help="where the output goes in the city folder, under gen/")
+ap.add_argument("--layer-through", help="E3: the last pass of the code layer that was sent")
 ap.add_argument("--unused", action="store_true", help="log the call as not used by the picture")
 a = ap.parse_args()
-if a.city and not (a.cls and a.as_name and a.as_name.startswith("gen/")):
+
+
+def under_gen(name):
+    parts = name.replace("\\", "/").split("/")
+    return len(parts) >= 2 and parts[0] == "gen" and ".." not in parts and not os.path.isabs(name)
+
+
+if a.city and not (a.cls and a.as_name and under_gen(a.as_name)):
     ap.error("--city needs --class and --as gen/NAME")
+if a.cls == "E3" and a.city and not a.layer_through:
+    ap.error("an E3 call needs --layer-through")
 
 prompt = open(a.prompt, encoding="utf-8").read()
 parts, inputs = [{"text": prompt}], []
@@ -42,10 +55,27 @@ for spec in a.image:
     b = open(path, "rb").read()
     rec = {"file": os.path.basename(path), "sha256": sha(b)}
     if kept:
+        if not (a.city and under_gen(kept)):
+            ap.error(f"{spec}: a kept input needs --city and a name under gen/")
+        dest = os.path.join(a.city, kept)
+        if os.path.exists(dest) and sha(open(dest, "rb").read()) != rec["sha256"]:
+            ap.error(f"{dest} already holds a different file")
         rec["kept_as"] = kept
     inputs.append((path, rec))
     mime = mimetypes.guess_type(path)[0] or "application/octet-stream"
     parts.append({"inline_data": {"mime_type": mime, "data": base64.b64encode(b).decode()}})
+
+EXTS = (".png", ".jpg", ".webp", ".bin")
+for base in [os.path.splitext(a.out)[0]] + ([os.path.join(a.city, os.path.splitext(a.as_name)[0])] if a.city else []):
+    for ext in EXTS:
+        if os.path.exists(base + ext):
+            ap.error(f"{base + ext} exists: outputs are never overwritten")
+
+for path, rec in inputs:     # kept inputs go in before the call, so every record's files exist
+    dest = os.path.join(a.city, rec["kept_as"]) if "kept_as" in rec else None
+    if dest and not os.path.exists(dest):
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copyfile(path, dest)
 
 record = {"tag": a.tag, "model": MODEL, "route": a.route,
           "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -57,10 +87,16 @@ def finish(rec, code):
     with open(a.log, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec) + "\n")
     if a.city:
+        if a.cls == "E3" and a.layer_through:
+            rec_log_extra = {"layer_through": a.layer_through}
+        else:
+            rec_log_extra = {}
+        os.makedirs(a.city, exist_ok=True)
         log_path = os.path.join(a.city, "generations.json")
         log = (json.load(open(log_path, encoding="utf-8")) if os.path.exists(log_path)
                else {"class": a.cls, "generations": []})
         log["generations"].append(rec)
+        log.update(rec_log_extra)
         with open(log_path, "w", encoding="utf-8") as f:
             json.dump(log, f, indent=1)
     sys.exit(code)
@@ -97,18 +133,20 @@ if not img:
     finish(record, 1)
 ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(img[0], ".bin")
 out = os.path.splitext(a.out)[0] + ext
-with open(out, "xb") as f:      # never overwrite an earlier output
-    f.write(img[1])
 record["output"] = {"file": os.path.basename(out), "mime": img[0], "sha256": sha(img[1])}
-if a.city:
-    target = os.path.splitext(a.as_name)[0] + ext
-    os.makedirs(os.path.join(a.city, os.path.dirname(target)), exist_ok=True)
-    with open(os.path.join(a.city, target), "xb") as f:
+try:
+    with open(out, "xb") as f:      # never overwrite an earlier output
         f.write(img[1])
-    record["output"]["file"] = target
-    for path, rec in inputs:
-        if "kept_as" in rec:
-            os.makedirs(os.path.join(a.city, os.path.dirname(rec["kept_as"])), exist_ok=True)
-            shutil.copyfile(path, os.path.join(a.city, rec["kept_as"]))
+    if a.city:
+        target = os.path.splitext(a.as_name)[0] + ext
+        os.makedirs(os.path.join(a.city, os.path.dirname(target)), exist_ok=True)
+        with open(os.path.join(a.city, target), "xb") as f:
+            f.write(img[1])
+        record["output"]["file"] = target
+except OSError as e:     # the call was paid for: log it, with the hash of what came back
+    record.update(used=False, error=f"saving the output failed: {e}")
+    record["output"]["missing"] = True
+    print("SAVE FAILED", e)
+    finish(record, 1)
 print(json.dumps({"out": out, "sec": record["seconds"], "usage": record["usage"]}))
 finish(record, 0)

@@ -18,14 +18,16 @@ names under ``gen/``. The classes:
 under ``gen/`` and appear once. Every ``.py`` file in the folder is scanned: E1 may flag nothing,
 E2 and E3 only image reads. The script reruns in a clean temporary folder holding its ``.py`` files
 and the files of calls marked used (E1: none), and must match pixel for pixel and pass for pass.
-For E3 the layer reruns without the layer or the generator's output in the folder, must equal the
-file that was sent, and must differ from the finished picture. It cannot prove a generator made a
-logged file, or that the log is complete; calls it skipped are listed in the report.
+E2 must need its generated files: without them the picture must not come back. For E3 the layer
+reruns without the layer or the generator's output in the folder and must equal the file that was
+sent, and the picture must be that output resized to the plate (Lanczos). It cannot prove a
+generator made a logged file, or that the log is complete; calls it skipped are listed.
 
 The pure ``calvino check`` refuses a city folder holding ``generations.json`` or ``gen/``, so no
 enhanced picture reaches the pure board. ``sheet`` takes enhanced entries only; ``exhibition``
 writes, beside its key, a ``.division.json`` naming it an exhibition, and ``calvino elo`` and
-``tally`` refuse a key whose sidecar says so. Rules in docs/calvinobench/enhanced/README.md.
+``tally`` refuse a key whose sidecar says so; the pure ``calvino sheet`` refuses enhanced entries.
+Rules in docs/calvinobench/enhanced/README.md.
 """
 from __future__ import annotations
 
@@ -38,6 +40,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath
+
+from PIL import Image
 
 from atelier.bench import calvino
 from atelier.method import passes, provenance
@@ -82,15 +86,21 @@ def logged_files(log: dict) -> tuple[dict[str, str], dict[str, str], list[str]]:
     """(used, unused, skipped): files of calls marked used, files of unused calls that are still
     kept, and a line for each call or file the check cannot look at. Raises ValueError on a used
     call without an output, a bad hash or name, or a name logged twice."""
-    used, unused, skipped, seen = {}, {}, [], set()
+    used, unused, skipped, seen = {}, {}, [], {}
 
-    def add(target, name, sha, where):
+    def add(target, name, sha, where, shared=False):
         name = _gen_name(name)
         if not isinstance(sha, str) or not _HEX.fullmatch(sha):
             raise ValueError(f"{where}: {name} has no sha256")
         if name in seen:
+            # a retried call sends the same kept input again: one file, one hash
+            if shared and seen[name] == sha:
+                if target is used:
+                    used[name] = sha
+                    unused.pop(name, None)
+                return
             raise ValueError(f"{name} is logged twice")
-        seen.add(name)
+        seen[name] = sha
         target[name] = sha
 
     for n, g in enumerate(log["generations"], 1):
@@ -110,12 +120,13 @@ def logged_files(log: dict) -> tuple[dict[str, str], dict[str, str], list[str]]:
             add(target, out["file"], out.get("sha256"), where)
         for i in g.get("inputs") or []:
             if isinstance(i, dict) and i.get("kept_as"):
-                add(target, i["kept_as"], i.get("sha256"), where)
+                add(target, i["kept_as"], i.get("sha256"), where, shared=True)
     return used, unused, skipped
 
 
-def _scan(city: Path, allowed: set) -> list[str]:
-    """Flags from every .py file in the folder that the class does not allow."""
+def _scan(city: Path, allowed: set) -> tuple[dict[str, bytes], list[str]]:
+    """Read every .py file in the folder once: (their bytes, the flags the class does not allow).
+    The reruns write exactly these bytes, so the code that was scanned is the code that runs."""
     inv = provenance.inventory(city / "draw.py")
     problems = list(inv["unreadable"]) + list(inv["skipped"])
     for rel in inv["order"]:
@@ -129,16 +140,15 @@ def _scan(city: Path, allowed: set) -> list[str]:
         for kind, items in hits.items():
             if kind not in allowed:
                 problems += [f"{rel}:{h} ({kind})" for h in items]
-    return problems
+    return inv["files"], problems
 
 
-def _rerun(city: Path, files, args, out_name: str, timeout: int):
-    """Run draw.py in a clean folder with the .py files and ``files``; return (pixel hash,
-    ledger, error). The folder is removed afterwards."""
-    inv = provenance.inventory(city / "draw.py")
+def _rerun(city: Path, code: dict[str, bytes], files, args, out_name: str, timeout: int):
+    """Run draw.py in a clean folder holding ``code`` and ``files``; return (pixel hash, ledger,
+    error). The folder is removed afterwards."""
     with tempfile.TemporaryDirectory(prefix="enhanced-") as tmp:
         tmp = Path(tmp)
-        for rel, data in inv["files"].items():
+        for rel, data in code.items():
             (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
             (tmp / rel).write_bytes(data)
         for name in files:
@@ -152,13 +162,17 @@ def _rerun(city: Path, files, args, out_name: str, timeout: int):
         out = tmp / out_name
         if proc.returncode or not out.is_file():
             return None, None, (proc.stderr.strip().splitlines() or ["no picture written"])[-1]
-        led = passes.ledger_path(out)
-        ledger = json.loads(led.read_text(encoding="utf-8")) if led.is_file() else None
+        led = _ledger_beside(out)
+        try:
+            ledger = json.loads(led.read_text(encoding="utf-8")) if led else None
+        except (OSError, ValueError) as e:
+            return provenance.pixel_hash(out), None, f"the rerun's ledger does not read: {e}"
         return provenance.pixel_hash(out), ledger, None
 
 
-def _ledger(city: Path) -> Path | None:
-    for p in (passes.ledger_path(city / "picture.png"), city / "picture.png.passes.json"):
+def _ledger_beside(picture: Path) -> Path | None:
+    """The pass ledger beside a picture, in either spelling the packets have used."""
+    for p in (passes.ledger_path(picture), picture.with_name(picture.name + ".passes.json")):
         if p.is_file():
             return p
     return None
@@ -190,53 +204,74 @@ def check_city(city: Path, timeout: int = 900) -> dict:
             report["problems"].append(f"{name} does not match its logged sha256")
     if report["problems"]:
         return fail("log mismatch")
-    flags = _scan(city, ALLOWED[cls])
+    code, flags = _scan(city, ALLOWED[cls])
     if flags:
         return fail("E1 script reads an image" if cls == "E1" else "flagged", *flags)
-    led_path = _ledger(city)
+    led_path = _ledger_beside(city / "picture.png")
     if led_path is None:
         return fail("no ledger")
     try:
         recorded = json.loads(led_path.read_text(encoding="utf-8"))
         args = passes.args_from_ledger(recorded)
-    except (OSError, ValueError, KeyError, TypeError) as e:
-        return fail("no ledger", e)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return fail("no ledger", f"the ledger does not read: {e}")
     original = provenance.pixel_hash(city / "picture.png")
     if original is None:
         return fail("mismatch", "picture.png does not decode")
     given = {} if cls == "E1" else used        # E1: the guides stay out of the rerun
-    pixels, fresh, err = _rerun(city, given, args, "picture.png", timeout)
+    pixels, fresh, err = _rerun(city, code, given, args, "picture.png", timeout)
     if err:
         return fail("rerun failed", err)
     if pixels != original:
         return fail("mismatch")
-    diff = passes.first_difference(recorded, fresh) if fresh else "(no ledger written on rerun)"
+    try:
+        diff = passes.first_difference(recorded, fresh) if fresh else "(no ledger written on rerun)"
+    except (KeyError, TypeError, AttributeError) as e:
+        diff = f"(a ledger is malformed: {e})"
     if diff is not None:
         return fail("mismatch", f"ledger differs from {diff}")
+    if cls == "E2":
+        # the generated pixels must matter: without them the picture must not come back
+        without, _, err = _rerun(city, code, {}, args, "picture.png", timeout)
+        if err is None and without == original:
+            return fail("generated files unused", "the picture reruns the same without them")
     if cls == "E3":
-        through = log.get("layer_through")
-        layer = city / LAYER
-        if not through or not layer.is_file():
-            return fail("E3 layer not kept")
-        sent = {i.get("sha256") for g in log["generations"] if g.get("used", True) is not False
-                for i in g.get("inputs") or [] if isinstance(i, dict)}
-        layer_sha = _sha(layer)
-        if layer_sha not in sent:
-            return fail("E3 layer was not sent to the generator")
-        # the layer must come from code alone: no layer, and nothing the layer was sent to
-        fed = {g["output"]["file"] for g in log["generations"]
-               if any(isinstance(i, dict) and i.get("sha256") == layer_sha for i in g.get("inputs") or [])
-               and isinstance(g.get("output"), dict) and g["output"].get("file")}
-        clean = {n: s for n, s in used.items() if n != LAYER and n not in fed}
-        lay, _, err = _rerun(city, clean, args + ["--through", through], "layer.png", timeout)
-        if err:
-            return fail("E3 layer mismatch", err)
-        want = provenance.pixel_hash(layer)
-        if lay is None or want is None or lay != want:
-            return fail("E3 layer mismatch")
-        if want == original:
-            return fail("E3 finish not placed", "the picture equals the layer")
+        bad = _check_e3(city, log, code, used, args, timeout)
+        if bad:
+            return fail(*bad)
     return report
+
+
+def _rgb_hash(img) -> str:
+    return hashlib.sha256(img.convert("RGB").tobytes()).hexdigest()
+
+
+def _check_e3(city, log, code, used, args, timeout):
+    """None if the E3 boundaries hold, else (verdict, problem)."""
+    through = log.get("layer_through")
+    layer = city / LAYER
+    if not through or not layer.is_file():
+        return "E3 layer not kept", "no layer_through or no gen/layer.png"
+    layer_sha = _sha(layer)
+    calls = [g for g in log["generations"] if g.get("used", True) is not False
+             and any(isinstance(i, dict) and i.get("sha256") == layer_sha for i in g.get("inputs") or [])]
+    if not calls:
+        return "E3 layer was not sent to the generator", "no used call took gen/layer.png"
+    fed = {g["output"]["file"] for g in calls}
+    # the layer must come from code alone: neither the layer nor what it was sent to is there
+    clean = {n: s for n, s in used.items() if n != LAYER and n not in fed}
+    lay, _, err = _rerun(city, code, clean, args + ["--through", through], "layer.png", timeout)
+    want = provenance.pixel_hash(layer)
+    if err or lay is None or want is None or lay != want:
+        return "E3 layer mismatch", err or "the code does not paint the layer that was sent"
+    # the picture is the generator's output resized to the plate (Lanczos), and nothing else
+    with Image.open(city / "picture.png") as pic:
+        size, target = pic.size, _rgb_hash(pic)
+    for name in sorted(fed):
+        with Image.open(city / name) as im:
+            if _rgb_hash(im.convert("RGB").resize(size, Image.LANCZOS)) == target:
+                return None
+    return "E3 finish not placed", "the picture is not the generator's output resized to the plate"
 
 
 def check_entry(entry: Path, only=None, timeout=900) -> dict:
@@ -246,7 +281,11 @@ def check_entry(entry: Path, only=None, timeout=900) -> dict:
             continue
         d = entry / slug
         if d.is_dir():
-            out[slug] = check_city(d, timeout)
+            try:
+                out[slug] = check_city(d, timeout)
+            except Exception as e:  # one malformed city never sinks the entry's report
+                out[slug] = {"verdict": "unverified", "problems": [f"{type(e).__name__}: {e}"],
+                             "skipped": []}
         elif only:
             out[slug] = {"verdict": "missing", "problems": [], "skipped": []}
     return out
@@ -296,31 +335,31 @@ def _write_sheet(rows, out: Path, width: int, extra: dict):
 
 
 def tally(votes: dict, key: dict, by_city: bool = False) -> dict:
-    """Wins, losses and ties per arm, from a judging page's votes and key (walls of two picture
-    ids, pictures naming their arm) or from a sheet's votes and key. Exhibition walls are counted
-    apart from enhanced ones; ``by_city`` splits each arm by city."""
+    """Wins, losses and ties per arm and board, from a judging page's votes and key (walls of two
+    picture ids with a board each, pictures naming their arm and city). Exhibition walls are
+    counted apart; ``by_city`` splits each arm by city. Sheet keys go to ``calvino tally``."""
+    if "walls" not in key or "pics" not in key:
+        raise SystemExit("not a judging-page key: use calvino tally for a sheet's key")
     votes = votes.get("votes", votes)
     out = {}
-    if "walls" in key:
-        for wall, pick in votes.items():
-            w = key["walls"][wall]
-            board = w.get("board", "enhanced")
-            pics = [key["pics"][w[s]] for s in ("A", "B")]
-            a, b = (f"{p['city']}/{p['arm']}" if by_city else p["arm"] for p in pics)
-            rows = out.setdefault(board, {})
-            for arm in (a, b):
-                rows.setdefault(arm, {"won": 0, "lost": 0, "tied": 0})
-            if pick == "tie":
-                rows[a]["tied"] += 1
-                rows[b]["tied"] += 1
-            elif pick in ("A", "B"):
-                win, lose = (a, b) if pick == "A" else (b, a)
-                rows[win]["won"] += 1
-                rows[lose]["lost"] += 1
-            else:
-                raise ValueError(f"{wall}: vote must be A, B or tie, not {pick!r}")
-        return out
-    return {"sheet": calvino.tally(votes, key)}
+    for wall, pick in votes.items():
+        w = key["walls"][wall]
+        board = w.get("board", "enhanced")
+        pics = [key["pics"][w[s]] for s in ("A", "B")]
+        a, b = (f"{p['city']}/{p['arm']}" if by_city else p["arm"] for p in pics)
+        rows = out.setdefault(board, {})
+        for arm in (a, b):
+            rows.setdefault(arm, {"won": 0, "lost": 0, "tied": 0})
+        if pick == "tie":
+            rows[a]["tied"] += 1
+            rows[b]["tied"] += 1
+        elif pick in ("A", "B"):
+            win, lose = (a, b) if pick == "A" else (b, a)
+            rows[win]["won"] += 1
+            rows[lose]["lost"] += 1
+        else:
+            raise ValueError(f"{wall}: vote must be A, B or tie, not {pick!r}")
+    return out
 
 
 def main(argv=None):
@@ -364,7 +403,7 @@ def main(argv=None):
         return 0 if res and passed == len(res) else 1
     if a.cmd == "tally":
         votes = json.loads(a.votes.read_text(encoding="utf-8"))
-        key = json.loads(a.key.read_text(encoding="utf-8"))
+        key = calvino.read_key(a.key)
         print(json.dumps(tally(votes, key, a.by_city), indent=1))
         return 0
     if a.cmd == "sheet":

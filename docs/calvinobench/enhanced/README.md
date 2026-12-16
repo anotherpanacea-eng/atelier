@@ -50,16 +50,21 @@ python -m atelier.bench.enhanced check ENTRY [--city zoe ...] [--json OUT]
   images and nothing else (no network, no kit, no import-path edits).
 - The script reruns in a clean temporary folder holding its `.py` files (packages too) and the
   files of calls marked used; an E1 rerun gets no generated files at all. The picture must match
-  pixel for pixel and the ledger pass for pass.
+  pixel for pixel and the ledger pass for pass. The code that runs is the code that was scanned.
+- E2: rerun without the generated files, the picture must not come back. The generated pixels
+  have to matter.
 - E3: the layer reruns up to `layer_through` with neither the layer nor any output it was sent
   to in the folder, and must equal the file that was sent. The finished picture must differ
-  from the layer, and the finish pass stops with an error if the generator's file is missing.
+  The finished picture must be the generator's output converted to RGB and resized to the plate
+  (Lanczos), with nothing painted after it, and the finish pass stops with an error if the
+  generator's file is missing. A retried call may send the same kept layer again.
 
 It cannot prove a generator made a file, or that every call was logged: that part is an honour
 system, like the pure bench's empty folder. A requested city that is absent is `missing`.
 
 The pure `calvino check` gives any city folder holding `generations.json` or `gen/` the verdict
-`enhanced`, and only pictures that pass are judged on the pure board.
+`enhanced`, the pure `calvino sheet` refuses such an entry, and only pictures that pass are
+judged on the pure board.
 
 ## Judging
 
@@ -71,7 +76,8 @@ The pure `calvino check` gives any city folder holding `generations.json` or `ge
   exhibition: its votes show how far the steroids go and enter neither board. Both sheets write
   `OUT.division.json` beside the key, and `calvino elo` and `tally` refuse an exhibition key.
 - `python -m atelier.bench.enhanced tally VOTES KEY [--by-city]` counts a judging page's votes
-  (its key maps walls to picture ids and picture ids to arms) per board.
+  (its key maps walls to picture ids and picture ids to arms) per board. It takes judging-page
+  keys only; a sheet's key goes to `calvino tally`.
 - Match each enhanced picture's format to its brief, or the format tells the judge which
   division it came from (the pilot's 16:9 pictures did not, and that confounds its exhibition).
 - The owner judges the picture only. Brief obedience, where wanted, is a separate question.
