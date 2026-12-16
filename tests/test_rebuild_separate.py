@@ -1,6 +1,8 @@
 import json
 import re
 import shutil
+import struct
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -119,11 +121,13 @@ def test_exported_films_overlap_by_the_trap(tmp_path, fake_potrace):
 def test_rerun_keeps_files_the_tool_did_not_write(tmp_path, fake_potrace):
     lab = np.zeros((10, 10), int)
     lab[:, 6:] = 1
-    for name in ("ink-lettering.svg", "ink-master.pbm", "ink-9.svg"):
+    mine = ("ink-9.svg", "ink-31.pbm")  # names an earlier run with a larger K could leave
+    others = ("ink-lettering.svg", "ink-master.pbm", "ink-2026.svg", "ink-01.svg", "ink-32.svg")
+    for name in mine + others:
         (tmp_path / name).write_text("x")
     trace(lab, ["#000000", "#ffffff"], tmp_path, scale=1)
-    assert (tmp_path / "ink-lettering.svg").exists() and (tmp_path / "ink-master.pbm").exists()
-    assert not (tmp_path / "ink-9.svg").exists()
+    assert all((tmp_path / n).exists() for n in others)
+    assert not any((tmp_path / n).exists() for n in mine)
 
 
 def test_tiny_ink_missed_by_the_sample_is_found():
@@ -142,18 +146,51 @@ def test_smooth_zero_keeps_a_one_pixel_stroke():
     assert (lab == 1).sum() == 80 and report["warnings"] == []
 
 
-@pytest.mark.parametrize("mode", ["RGB", "L"])
-def test_trns_transparency_needs_a_matte(mode):
-    a = np.zeros((20, 20, 3), np.uint8)
-    a[:] = (120, 180, 90)
-    a[5:15, 5:15] = (200, 30, 50)
-    img = Image.fromarray(a).convert(mode)
-    hidden = img.getpixel((0, 0))
-    img.info["transparency"] = hidden
+def _png(width, height, bit_depth, colour_type, rows, trns):
+    """Encode a PNG by hand, so the test controls bit depth and the tRNS chunk exactly."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    raw = b"".join(b"\0" + r for r in rows)
+    return (b"\x89PNG\r\n\x1a\n"
+            + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, bit_depth, colour_type, 0, 0, 0))
+            + chunk(b"tRNS", trns) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+@pytest.mark.parametrize("depth", [2, 4, 8, 16])
+def test_key_colour_transparency_in_grey_pngs_is_refused(tmp_path, depth):
+    # 8x8 grey: left half white (the transparent key), right half black
+    top = (1 << depth) - 1
+    px = [top] * 4 + [0] * 4
+    if depth < 8:
+        bits = "".join(format(v, f"0{depth}b") for v in px)
+        row = int(bits, 2).to_bytes(len(bits) // 8, "big")
+    else:
+        row = b"".join(v.to_bytes(depth // 8, "big") for v in px)
+    f = tmp_path / f"g{depth}.png"
+    f.write_bytes(_png(8, 8, depth, 0, [row] * 8, top.to_bytes(2, "big")))
+    img = Image.open(f)
+    for matte in (None, "#000000"):
+        with pytest.raises(SeparateError):
+            label_inks(img, 2, matte=matte)
+
+
+def test_rgb_key_colour_transparency_is_refused():
+    img = Image.fromarray(np.zeros((8, 8, 3), np.uint8))
+    img.info["transparency"] = (0, 0, 0)
+    with pytest.raises(SeparateError):
+        label_inks(img, 1, matte="#ffffff")
+
+
+def test_palette_transparency_uses_the_matte():
+    a = np.zeros((20, 20), np.uint8)
+    a[5:15, 5:15] = 1
+    img = Image.fromarray(a, "P")
+    img.putpalette([120, 180, 90, 200, 30, 50])
+    img.info["transparency"] = 0
     with pytest.raises(SeparateError):
         label_inks(img, 2)
     _, hexes, _ = label_inks(img, 2, matte="#000000")
-    assert hexes[0] == "#000000"
+    assert hexes == ["#000000", "#c81e32"]
 
 
 def test_trap_spreads_under_inks_above_only():

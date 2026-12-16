@@ -27,7 +27,8 @@ Writes ``OUT/ink-N.svg`` for every ink (the ground too, unless ``--ground none``
 (all inks stacked largest first; with a ground ink, a ground rectangle under them) and
 ``OUT/inks.json`` (inks, areas, residuals, boxes, scale, seed, trap, files). Every SVG has the
 input's size in px and one shared viewBox, so the layers stack 1:1. Earlier numbered films
-(``ink-<number>.svg`` / ``.pbm``) in OUT are removed first; other files are left alone. OUT may not lie inside an atelier checkout. An image with transparency
+(``ink-0`` to ``ink-31``, ``.svg`` / ``.pbm``, the names this tool writes) in OUT are removed
+first; other files are left alone. OUT may not lie inside an atelier checkout. An image with transparency
 needs ``--matte`` (the colour that shows through). Needs the ``potrace`` command.
 """
 from __future__ import annotations
@@ -71,7 +72,12 @@ def kmeans_inks(pixels: np.ndarray, k: int, seed: int = 0, iters: int = 30, samp
 def flatten(img: Image.Image, matte: str | None = None) -> Image.Image:
     """RGB copy of ``img``. Transparency is composited onto ``matte``; without one it is an error,
     since converting would bring back whatever colour sits under alpha 0."""
-    if img.mode in ("RGBA", "LA", "PA") or "transparency" in img.info:  # tRNS in any mode
+    if "transparency" in img.info and img.mode != "P":
+        # A tRNS key colour is stored at the file's sample depth (2, 4 or 16 bit), but Pillow
+        # rescales the pixels, so matching the key after loading is unreliable. Refuse it.
+        raise SeparateError(f"key-colour transparency in a {img.mode} image is not supported; "
+                            "save the design with an alpha channel (RGBA) or flatten it first")
+    if img.mode in ("RGBA", "LA", "PA") or "transparency" in img.info:  # alpha, or a palette tRNS
         rgba = img.convert("RGBA")
         if np.asarray(rgba)[..., 3].min() < 255:
             if matte is None:
@@ -200,7 +206,8 @@ def trace(lab: np.ndarray, hexes: list[str], out: Path, scale: int = 2, ground: 
         raise SeparateError("--scale must be 1 or more")
     out.mkdir(parents=True, exist_ok=True)
     for old in out.iterdir():  # only the numbered films this tool writes
-        if re.fullmatch(r"ink-\d+\.(svg|pbm)", old.name):
+        m = re.fullmatch(r"ink-(0|[1-9][0-9]?)\.(svg|pbm)", old.name)
+        if m and int(m.group(1)) < MAX_INKS:
             old.unlink()
     h, w = lab.shape
     vw, vh = w * scale, h * scale
