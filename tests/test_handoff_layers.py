@@ -165,6 +165,15 @@ def test_check_on_the_type_alone_still_shows_a_whole_type_move(tmp_path):
     assert res["back_edges_within_6px"] < 0.5             # the back says it moved
 
 
+def test_degenerate_transforms_are_not_plausible():
+    pytest.importorskip("cv2")
+    collapse = np.array([[0.0, 0.0, 450.0], [0.0, 0.0, 300.0], [0.0, 0.0, 1.0]])  # all to one point
+    squeeze = np.array([[1.0, 0.0, 0.0], [0.0, 1e-4, 0.0], [0.0, 0.0, 1.0]])       # to a line
+    assert not layers._plausible(collapse, (900, 600), (900, 600))
+    assert not layers._plausible(squeeze, (900, 600), (900, 600))
+    assert layers._plausible(np.eye(3), (900, 600), (900, 600))
+
+
 def test_check_reports_a_missing_layer_file_instead_of_crashing(tmp_path):
     pytest.importorskip("cv2")
     _design(tmp_path)

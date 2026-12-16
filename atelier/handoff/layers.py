@@ -225,6 +225,25 @@ def _describe(path: Path) -> dict:
     return {"file": path.name, "width": w, "height": h, "sha256": hashlib.sha256(data).hexdigest()}
 
 
+def _plausible(hom: np.ndarray, design_wh: tuple[int, int], result_wh: tuple[int, int]) -> bool:
+    """Whether a result-to-design transform places the design in the result as a real picture
+    of it: a convex quadrilateral neither tiny nor far larger than the result. RANSAC can return
+    a degenerate fit that squeezes the result to a line or a point; warping by it gives an empty
+    picture that scores 0."""
+    import cv2
+    try:
+        inv = np.linalg.inv(hom)
+    except np.linalg.LinAlgError:
+        return False
+    w, h = design_wh
+    quad = cv2.perspectiveTransform(np.float32([[[0, 0]], [[w, 0]], [[w, h]], [[0, h]]]), inv)
+    if not np.isfinite(quad).all() or not cv2.isContourConvex(quad.astype(np.float32)):
+        return False
+    # Squeezing the result to a line means stretching the design far past the result's frame.
+    area, frame = cv2.contourArea(quad), result_wh[0] * result_wh[1]
+    return 0.02 * frame <= area <= 4 * frame
+
+
 def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
     try:
         import cv2
@@ -273,7 +292,7 @@ def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
         src = np.float32([k2[m.queryIdx].pt for m in good])
         dst = np.float32([k1[m.trainIdx].pt for m in good])
         hom, inliers = cv2.findHomography(src, dst, cv2.RANSAC, 4.0)
-        if hom is None:
+        if hom is None or not _plausible(hom, (w, h), (got.shape[1], got.shape[0])):
             continue
         n = int(inliers.sum())
         best = max(best, (n, len(good)))
