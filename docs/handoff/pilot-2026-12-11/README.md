@@ -32,10 +32,10 @@ JPEGs that anyone can re-measure.
 
 | run | file | type within 2 px | type shifted 6 px | back layers within 6 px |
 |---|---|---|---|---|
-| small-hours, design | original 1752x2336 | 99.9% | 41.5% | moon 97%, hills 95%, roofs 82% |
-| | copy 1050x1400 | 99.9% | 40.9% | moon 96%, hills 94%, roofs 80% |
-| small-hours, design + depth | original | 100% | 42.2% | moon 96%, hills 87%, roofs 92% |
-| | copy | 100% | 42.1% | moon 96%, hills 88%, roofs 92% |
+| small-hours, design | original 1752x2336 | 99.9% | 41.5% | paper border 99%, moon 97%, hills 95%, roofs 75% |
+| | copy 1050x1400 | 99.9% | 40.9% | paper border 91%, moon 96%, hills 94%, roofs 74% |
+| small-hours, design + depth | original | 100% | 42.2% | paper border 27% (unverified), moon 96%, hills 87%, roofs 93% |
+| | copy | 100% | 42.1% | paper border 17% (unverified), moon 96%, hills 88%, roofs 92% |
 | field-guide, design | original 1817x2272 | 98.4% | 41.7% | deboss 89%, ornament 100% |
 | | copy 1120x1400 | 84.5% | 34.9% | deboss 85%, ornament 100% |
 | field-guide, design + map | original | 91.5% | 39.5% | deboss 84%, ornament 100% |
@@ -45,9 +45,9 @@ Small type loses edges when the file is shrunk, so measure the file the model re
 registered on the whole design (the generated paper and cloth matched the flat design too weakly to
 register on alone); the back-layer scores are what show the type stayed in place over the layers
 behind it. At 2 px the cut-paper layers score lower than at 6 px (roofs 45%, deboss 56%): each layer
-on its spacer, and each groove, sits a few px off the flat design's edge, into its shadow. What a
-back layer paints inside itself is not an outline: the shadow box's thin navy border is part of the
-paper layer, so its swap for a mat and frame shows in the overlays, not in the scores.
+on its spacer, and each groove, sits a few px off the flat design's edge, into its shadow. In the
+second shadow box the model swapped the thin navy border for a wooden frame, so the paper layer's
+border is gone and the check lists it as unverified; the moon, hills and roofs still place the type.
 
 Overlays of the originals (design type outline in red, back edges in cyan, over the warped
 result) are in `results/*-overlay.jpg`.

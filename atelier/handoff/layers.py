@@ -38,8 +38,11 @@ layer's edges (the type, usually) have an edge in the warped result within 2 px.
 shifted 6 px diagonally give a comparison on the same picture, because a textured result (cloth,
 paper) has edges everywhere; it is one deterministic offset, not a statistical chance level. Each
 back layer's visible outline, taken from its own coverage (so a blind deboss counts as fully as a
-bold shape), is scored the same way (``back_layers``), so a front layer that moved as a whole
-fails on one side or the other whichever way the transform was fitted. A back layer the result
+bold shape) together with the marks painted inside it (a border on an opaque ground), is scored
+the same way (``back_layers``; ``design_edges_within_6px`` scores the visible design's edges
+away from the front layer as a whole), so a front layer that moved as a whole fails on one side
+or the other whichever way the transform was fitted. Layer names must be unique, since the
+scores are kept by name. A back layer the result
 barely shows is listed in ``unverified_layers``: the check cannot vouch for the front layer's
 position relative to it. When the
 front layer has no edges to measure (an opaque front layer), ``check`` reports it as unmeasurable
@@ -117,6 +120,7 @@ const say = o => console.log(JSON.stringify(o));
     let last = -1;
     layers.forEach((l, i) => {
       if (!l.name) problems.push(`layer ${i} has no data-layer name`);
+      else if (layers.findIndex(m => m.name === l.name) !== i) problems.push(`layer ${i} repeats the name "${l.name}"; names must be unique`);
       if (!/^\d+$/.test(l.depth || '')) { problems.push(`layer ${i} (${l.name}) needs data-depth, a whole number 0 or more`); return; }
       l.depth = Number(l.depth);
       if (l.depth < last) problems.push(`layer ${i} (${l.name}) has depth ${l.depth} after depth ${last}; list layers back to front`);
@@ -231,13 +235,14 @@ def hits(dist: np.ndarray, edges: np.ndarray, tol: float = 2.0) -> float:
 
 
 def _layer_outlines(meta: dict, layer_dir: Path, top: int, near_front: np.ndarray) -> dict:
-    """Each back layer's own visible outline (the edge of what it covers), away from the front
-    layer and the page's edge. Taken from the layer's coverage, not the design's colours, so a low-contrast
-    layer (a blind deboss, cloth on cloth) is measured as fully as a bold one."""
+    """Each back layer's own visible edges, away from the front layer and the page's edge: the
+    outline of what it covers, taken from its coverage (so a blind deboss or cloth on cloth is
+    measured as fully as a bold shape), and the marks painted inside it (a border on an opaque
+    ground), taken from its colours."""
     import cv2
     out = {}
-    alpha = {l["file"]: np.asarray(Image.open(layer_dir / l["file"]).convert("RGBA"))[..., 3] > 128
-             for l in meta["layers"]}
+    rgba = {l["file"]: np.asarray(Image.open(layer_dir / l["file"]).convert("RGBA")) for l in meta["layers"]}
+    alpha = {f: im[..., 3] > 128 for f, im in rgba.items()}
     for l in meta["layers"]:
         if l["depth"] == top:
             continue
@@ -249,7 +254,10 @@ def _layer_outlines(meta: dict, layer_dir: Path, top: int, near_front: np.ndarra
             if m["depth"] > l["depth"]:
                 nearer |= alpha[m["file"]]
         hidden = cv2.dilate(nearer.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
-        e = (cv2.Canny((a * 255).astype(np.uint8), 50, 150) > 0) & ~near_front & ~hidden
+        grey = cv2.cvtColor(np.ascontiguousarray(rgba[l["file"]][..., :3]), cv2.COLOR_RGB2GRAY)
+        painted = (cv2.Canny(cv2.GaussianBlur(grey, (5, 5), 0), 60, 160) > 0) & \
+            (cv2.erode(a.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
+        e = ((cv2.Canny((a * 255).astype(np.uint8), 50, 150) > 0) | painted) & ~near_front & ~hidden
         e[:3], e[-3:], e[:, :3], e[:, -3:] = False, False, False, False
         if e.any():
             out[l["name"]] = e
@@ -293,6 +301,9 @@ def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
         return {"ok": False, "error": "check needs opencv: pip install opencv-python-headless"}
     try:
         meta = json.loads((layer_dir / "layers.json").read_text(encoding="utf-8"))
+        names = [l["name"] for l in meta["layers"]]
+        if len(set(names)) != len(names):
+            return {"ok": False, "error": "layer names must be unique; measurements are kept by name"}
         front = _front_mask(meta, layer_dir)
     except (OSError, ValueError, KeyError) as e:
         return {"ok": False, "error": f"could not read the layer folder: {e}"}
@@ -321,6 +332,9 @@ def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
     for e in outlines.values():
         back_edges |= e
     grey_design = cv2.cvtColor(design, cv2.COLOR_BGR2GRAY)
+    # The visible design's own edges away from the front layer, whatever layer they belong to.
+    design_edges = (cv2.Canny(cv2.GaussianBlur(grey_design, (5, 5), 0), 60, 160) > 0) & ~near_front
+    design_edges[:3], design_edges[-3:], design_edges[:, :3], design_edges[:, -3:] = False, False, False, False
     # Register on everything except the front layer, so a front layer that moved as a whole
     # shows up as moved instead of being registered back into place.
     # (eroded well clear of it, so no feature descriptor reaches into the front layer)
@@ -367,6 +381,7 @@ def check(layer_dir: Path, result: Path, prefix: Path) -> dict:
               # Stacked material (paper on spacers, deboss) moves back edges a few px into
               # their shadows; a layer moved as a whole misses by far more than 6 px.
               "back_edges_within_6px": round(hits(dist, back_edges, 6.0), 3) if back_edges.any() else None,
+              "design_edges_within_6px": round(hits(dist, design_edges, 6.0), 3) if design_edges.any() else None,
               "back_layers": {n: {"edge_px": int(e.sum()), "within_2px": round(hits(dist, e), 3),
                                   "within_6px": round(hits(dist, e, 6.0), 3)}
                               for n, e in outlines.items()}}

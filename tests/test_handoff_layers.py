@@ -175,6 +175,64 @@ def test_check_shows_a_front_layer_moved_off_a_layer_behind_it(tmp_path):
     assert res["back_layers"]["pressed"]["within_6px"] < 0.5          # the back says it moved
 
 
+def _painted_ground(d, w, h):
+    """An opaque ground with its marks painted on it: a border and a disc, few features."""
+    d.rectangle([0, 0, w, h], fill=(236, 226, 200, 255))
+    d.rectangle([20, 20, w - 21, h - 21], outline=(30, 40, 70, 255), width=6)
+    d.ellipse([560, 380, 760, 580], fill=(230, 150, 60, 255))
+
+
+def _ornament(d, dx=0, dy=0):
+    """A small, busy mark with plenty of features to register on."""
+    rng = np.random.default_rng(5)
+    for _ in range(60):
+        x, y = 640 + dx + int(rng.integers(0, 200)), 60 + dy + int(rng.integers(0, 200))
+        r = int(rng.integers(4, 10))
+        d.ellipse([x - r, y - r, x + r, y + r], fill=tuple(int(c) for c in rng.integers(40, 220, 3)) + (255,))
+
+
+@pytest.mark.parametrize("with_ornament", [False, True])
+def test_check_shows_type_moved_over_marks_painted_on_an_opaque_ground(tmp_path, with_ornament):
+    # The marks behind the type are painted on the ground layer itself, so its outline is only
+    # the page's edge; its painted edges must still show the move. With a busy ornament that
+    # moves with the type, the transform is fitted on the ornament and only the ground objects.
+    pytest.importorskip("cv2")
+    w, h = 900, 600
+    spec = [("ground", 0, lambda d: _painted_ground(d, w, h), lambda d: _painted_ground(d, w, h))]
+    if with_ornament:
+        spec.append(("ornament", 1, _ornament, lambda d: _ornament(d, 30, 25)))
+    spec.append(("type", len(spec), _type, lambda d: _type(d, dx=30, dy=25)))
+    meta = {"width": w, "height": h, "layers": []}
+    design, moved = Image.new("RGBA", (w, h)), Image.new("RGBA", (w, h))
+    for i, (name, depth, draw, draw_moved) in enumerate(spec):
+        _write_layer(tmp_path / f"layer-{i}.png", (w, h), draw)
+        _write_layer(tmp_path / f"moved-{i}.png", (w, h), draw_moved)
+        design.alpha_composite(Image.open(tmp_path / f"layer-{i}.png"))
+        moved.alpha_composite(Image.open(tmp_path / f"moved-{i}.png"))
+        meta["layers"].append({"name": name, "depth": depth, "file": f"layer-{i}.png"})
+    design.convert("RGB").save(tmp_path / "design.png")
+    moved.convert("RGB").save(tmp_path / "moved.png")
+    (tmp_path / "layers.json").write_text(json.dumps(meta))
+
+    kept = layers.check(tmp_path, tmp_path / "design.png", tmp_path / "out" / "kept")
+    assert kept["ok"] and kept["back_layers"]["ground"]["within_6px"] > 0.9, kept
+    assert kept["unverified_layers"] == []
+    res = layers.check(tmp_path, tmp_path / "moved.png", tmp_path / "out" / "moved")
+    assert res["ok"] and res["front_edges_within_2px"] > 0.9, res   # the type alone looks kept
+    assert res["back_layers"]["ground"]["within_6px"] < 0.5
+    assert "ground" in res["unverified_layers"]
+
+
+def test_check_refuses_repeated_layer_names(tmp_path):
+    pytest.importorskip("cv2")
+    _shapes_design(tmp_path)
+    meta = json.loads((tmp_path / "layers.json").read_text())
+    meta["layers"][1]["name"] = "cloth"
+    (tmp_path / "layers.json").write_text(json.dumps(meta))
+    res = layers.check(tmp_path, tmp_path / "design.png", tmp_path / "out" / "x")
+    assert not res["ok"] and "unique" in res["error"], res
+
+
 def test_check_shows_a_back_layer_the_result_dropped(tmp_path):
     pytest.importorskip("cv2")
     _shapes_design(tmp_path)
@@ -285,12 +343,15 @@ def test_render_fails_on_a_font_it_could_not_load(tmp_path):
 
 @pytest.mark.slow
 @render_test
-def test_render_refuses_layers_out_of_order_and_a_painted_page(tmp_path):
+def test_render_refuses_layers_out_of_order_repeated_names_and_a_painted_page(tmp_path):
     fonts = (layers.SHARED_FONTS / "grotesk.woff2").as_uri()
     page = _page(tmp_path / "a", font=fonts, **{'data-depth="1"': 'data-depth="0"',
                                                 'data-depth="0" style': 'data-depth="1" style'})
     res = layers.render(page, tmp_path / "out")
     assert not res["ok"] and any("back to front" in p for p in res["problems"]), res
+    page = _page(tmp_path / "c", font=fonts, **{'data-layer="mark"': 'data-layer="ground"'})
+    res = layers.render(page, tmp_path / "out")
+    assert not res["ok"] and any("unique" in p for p in res["problems"]), res
     for i, paint in enumerate(["body{margin:0;background:#fff}",
                                "body{margin:0} #page{background:linear-gradient(#fff,#eee)}"]):
         page = _page(tmp_path / f"b{i}", font=fonts, **{"body{margin:0}": paint})

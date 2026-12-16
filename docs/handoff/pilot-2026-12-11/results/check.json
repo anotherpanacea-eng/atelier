@@ -14,9 +14,15 @@
    "inliers": 181,
    "front_edges_within_2px": 0.999,
    "shifted_6px": 0.415,
-   "back_edges_within_2px": 0.611,
-   "back_edges_within_6px": 0.874,
+   "back_edges_within_2px": 0.327,
+   "back_edges_within_6px": 0.905,
+   "design_edges_within_6px": 0.936,
    "back_layers": {
+    "paper": {
+     "edge_px": 6507,
+     "within_2px": 0.034,
+     "within_6px": 0.992
+    },
     "moon": {
      "edge_px": 1254,
      "within_2px": 0.957,
@@ -28,9 +34,9 @@
      "within_6px": 0.951
     },
     "near-roofs": {
-     "edge_px": 3753,
-     "within_2px": 0.452,
-     "within_6px": 0.815
+     "edge_px": 4673,
+     "within_2px": 0.448,
+     "within_6px": 0.753
     }
    },
    "unverified_layers": [],
@@ -49,9 +55,15 @@
    "inliers": 199,
    "front_edges_within_2px": 1.0,
    "shifted_6px": 0.422,
-   "back_edges_within_2px": 0.661,
-   "back_edges_within_6px": 0.92,
+   "back_edges_within_2px": 0.416,
+   "back_edges_within_6px": 0.614,
+   "design_edges_within_6px": 0.608,
    "back_layers": {
+    "paper": {
+     "edge_px": 6507,
+     "within_2px": 0.104,
+     "within_6px": 0.266
+    },
     "moon": {
      "edge_px": 1254,
      "within_2px": 0.958,
@@ -63,12 +75,15 @@
      "within_6px": 0.872
     },
     "near-roofs": {
-     "edge_px": 3753,
-     "within_2px": 0.496,
-     "within_6px": 0.924
+     "edge_px": 4673,
+     "within_2px": 0.58,
+     "within_6px": 0.929
     }
    },
-   "unverified_layers": [],
+   "unverified_layers": [
+    "paper"
+   ],
+   "warning_layers": "these back layers show too few of their edges in the result to confirm the front layer did not move relative to them",
    "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
   },
   "field-guide-nb3-design": {
@@ -86,6 +101,7 @@
    "shifted_6px": 0.417,
    "back_edges_within_2px": 0.618,
    "back_edges_within_6px": 0.909,
+   "design_edges_within_6px": 1.0,
    "back_layers": {
     "deboss-pattern": {
      "edge_px": 25406,
@@ -116,6 +132,7 @@
    "shifted_6px": 0.395,
    "back_edges_within_2px": 0.648,
    "back_edges_within_6px": 0.864,
+   "design_edges_within_6px": 1.0,
    "back_layers": {
     "deboss-pattern": {
      "edge_px": 25406,
@@ -146,9 +163,15 @@
    "inliers": 175,
    "front_edges_within_2px": 0.999,
    "shifted_6px": 0.409,
-   "back_edges_within_2px": 0.605,
-   "back_edges_within_6px": 0.861,
+   "back_edges_within_2px": 0.335,
+   "back_edges_within_6px": 0.857,
+   "design_edges_within_6px": 0.891,
    "back_layers": {
+    "paper": {
+     "edge_px": 6507,
+     "within_2px": 0.057,
+     "within_6px": 0.906
+    },
     "moon": {
      "edge_px": 1254,
      "within_2px": 0.953,
@@ -160,9 +183,9 @@
      "within_6px": 0.94
     },
     "near-roofs": {
-     "edge_px": 3753,
-     "within_2px": 0.445,
-     "within_6px": 0.797
+     "edge_px": 4673,
+     "within_2px": 0.44,
+     "within_6px": 0.736
     }
    },
    "unverified_layers": [],
@@ -181,9 +204,15 @@
    "inliers": 184,
    "front_edges_within_2px": 1.0,
    "shifted_6px": 0.421,
-   "back_edges_within_2px": 0.66,
-   "back_edges_within_6px": 0.918,
+   "back_edges_within_2px": 0.392,
+   "back_edges_within_6px": 0.566,
+   "design_edges_within_6px": 0.561,
    "back_layers": {
+    "paper": {
+     "edge_px": 6507,
+     "within_2px": 0.054,
+     "within_6px": 0.167
+    },
     "moon": {
      "edge_px": 1254,
      "within_2px": 0.957,
@@ -195,12 +224,15 @@
      "within_6px": 0.881
     },
     "near-roofs": {
-     "edge_px": 3753,
-     "within_2px": 0.486,
-     "within_6px": 0.917
+     "edge_px": 4673,
+     "within_2px": 0.571,
+     "within_6px": 0.923
     }
    },
-   "unverified_layers": [],
+   "unverified_layers": [
+    "paper"
+   ],
+   "warning_layers": "these back layers show too few of their edges in the result to confirm the front layer did not move relative to them",
    "warning": "too little behind the front layer registered; registered on the whole design. Compare back_edges_within_2px: a front layer moved as a whole scores high on one side and low on the other"
   },
   "field-guide-nb3-design": {
@@ -218,6 +250,7 @@
    "shifted_6px": 0.349,
    "back_edges_within_2px": 0.586,
    "back_edges_within_6px": 0.867,
+   "design_edges_within_6px": 1.0,
    "back_layers": {
     "deboss-pattern": {
      "edge_px": 25406,
@@ -248,6 +281,7 @@
    "shifted_6px": 0.345,
    "back_edges_within_2px": 0.535,
    "back_edges_within_6px": 0.762,
+   "design_edges_within_6px": 1.0,
    "back_layers": {
     "deboss-pattern": {
      "edge_px": 25406,
