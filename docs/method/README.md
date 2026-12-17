@@ -13,6 +13,8 @@ handed the packet in one shot lands near the picture that took many rounds to re
 
 The evidence is in [evidence.md](evidence.md).
 
+Lessons to add to a packet: [lessons.md](lessons.md).
+
 For landscapes and interiors, and for adding a person to one, see [scenes.md](scenes.md).
 
 To revise a finished picture and learn what the revision changed (an etcher's states), see
