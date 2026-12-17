@@ -12,9 +12,7 @@ thick on the shadow side and leaving the lit rim as paper; and grass combed one 
     trunk(rng, (220, 930), 1250, 110, arch=0.05, arch_from=0.4, group="near", out=limbs, split=0.3)
     sheet.reserve_bodies(limbs, "near", hides=("far", "mid", "ground"))
     sheet.lay([(wobble(L.pts, 0.6, rng), 0.6) for L in limbs if L.wid.max() < 2.2], "near")
-    for L in limbs:
-        if L.wid.max() >= 2.2:
-            sheet.lay(bark(L, rng, 0.85, 1.0), "near")
+    sheet.lay([s for L in limbs if L.wid.max() >= 2.2 for s in bark(L, rng, 0.85, 1.0)], "near")
     img = sheet.finish()
 
 Coordinates are picture pixels, (x, y) with y down. Widths are picture pixels.
@@ -209,16 +207,6 @@ def _facing(n, light):
     return np.minimum(1.0, np.abs(n @ (lv / (np.hypot(*lv) + 1e-9))) / 0.35)
 
 
-def _place(limb, rng):
-    """A place along the limb, drawn by area: a wide foot takes more marks than a thin top."""
-    seg = np.hypot(*np.diff(limb.pts, axis=0).T)
-    area = np.r_[0, np.cumsum(0.5 * (limb.wid[:-1] + limb.wid[1:]) * seg)]
-    a = rng.uniform(0, area[-1])
-    j = int(np.clip(np.searchsorted(area, a) - 1, 0, len(area) - 2))
-    f = (a - area[j]) / max(1e-9, area[j + 1] - area[j])
-    return j, f
-
-
 def bark(limb, rng, density, nib, light=LIGHT, lit=1.0, twist=0.0):
     """Bark marks for one limb: short wavy pulls along the grain, thick on the side turned from the
     light and thinning to flecks toward it, the lit rim left as paper, and now and then a broken
@@ -232,19 +220,19 @@ def bark(limb, rng, density, nib, light=LIGHT, lit=1.0, twist=0.0):
     t, n = limb.frame(light)
     face = _facing(n, light)
     seg = np.hypot(*np.diff(limb.pts, axis=0).T)
-    area = float(np.sum(0.5 * (limb.wid[:-1] + limb.wid[1:]) * seg))
+    cum = np.r_[0, np.cumsum(0.5 * (limb.wid[:-1] + limb.wid[1:]) * seg)]
     strokes = []
-    for _ in range(int(area * density / max(nib * 5.0, 1.0))):
-        j, f = _place(limb, rng)
+    for _ in range(int(cum[-1] * density / max(nib * 5.0, 1.0))):
+        a = rng.uniform(0, cum[-1])                 # placed by area: a wide foot takes more marks
+        j = int(np.clip(np.searchsorted(cum, a) - 1, 0, len(cum) - 2))
+        f = (a - cum[j]) / max(1e-9, cum[j + 1] - cum[j])
         c0 = limb.pts[j] * (1 - f) + limb.pts[j + 1] * f
         wj = limb.wid[j] * (1 - f) + limb.wid[j + 1] * f
         u = rng.uniform(-1, 1)                      # -1 shadow side, +1 lit side
         ue = u * face[j]                            # sides alike where the limb runs along the light
         keep = 0.98 - (0.55 + 0.4 * lit) * ((ue + 1) / 2) ** (1.4 - 0.6 * lit)
         if ue > 0.75:
-            keep *= 0.1                             # the lit rim stays paper
-        if ue < 0.9:
-            keep = max(keep, 0.3 * (1 - lit))       # in shade the lit side is grey
+            keep *= 1 - 0.9 * lit                   # the lit rim stays paper; in shade it is grey
         if rng.random() > keep:
             continue
         c = c0 + n[j] * u * wj / 2
@@ -318,7 +306,8 @@ def heaved_roots(rng, base, width, downhill, count=4, group="near"):
     for i in range(count):
         side = (i / max(1, count - 1)) * 2 - 1
         a = downhill - side * rng.uniform(0.8, 1.15)   # outward: right of the foot turns right
-        start = np.asarray(base, float) + [side * width * 0.42, -width * 0.12 * (1 - abs(side))]
+        a = min(max(a, 0.05), math.pi - 0.05)          # never up out of the bank: they would cross
+        start = np.asarray(base, float) + [side * width * 0.42, 0.0]
         pts = [start]
         for _ in range(max(4, int(rng.uniform(0.6, 1.1) * width / 6))):
             a += (downhill - a) * 0.12 + rng.normal(0, 0.05)
@@ -328,12 +317,15 @@ def heaved_roots(rng, base, width, downhill, count=4, group="near"):
     return out
 
 
-def depth_fraction(k, near=1.0, far=6.0):
+def depth_fraction(k, ratio=6.0):
     """Perspective along a receding wall: a fraction ``k`` of the way in depth (0 near, 1 far) as a
-    fraction of the way across the sheet. Equal steps in depth crowd together into the distance;
-    spacing bricks evenly on the sheet flattens the wall into a pattern."""
-    z = near + (far - near) * k
-    return (1 / near - 1 / z) / (1 / near - 1 / far)
+    fraction of the way across the sheet, for a wall whose far end lies ``ratio`` times as deep as
+    its near end. Equal steps in depth crowd together into the distance; spacing bricks evenly on
+    the sheet flattens the wall into a pattern. A ratio below 1 crowds them toward the near end."""
+    if abs(ratio - 1) < 1e-6:
+        return k
+    z = 1 + (ratio - 1) * k
+    return (1 - 1 / z) / (1 - 1 / ratio)
 
 
 def wall_point(corners, k, v):
@@ -341,12 +333,12 @@ def wall_point(corners, k, v):
     ``ft``: far), ``k`` in depth and ``v`` up the wall (0 foot, 1 top). Put the near corners well
     off the sheet, so the wall runs on past the viewer instead of ending in a corner on the page.
     The depth spacing comes from the wall's own convergence (near height over far height), so the
-    bricks shrink as fast as the wall does."""
-    near_h = np.hypot(*(np.asarray(corners["nt"], float) - corners["nb"]))
-    far_h = np.hypot(*(np.asarray(corners["ft"], float) - corners["fb"]))
-    u = depth_fraction(k, 1.0, max(1.0 + 1e-6, near_h / max(far_h, 1e-6)))
-    b = corners["nb"] * (1 - u) + corners["fb"] * u
-    t = corners["nt"] * (1 - u) + corners["ft"] * u
+    bricks shrink as fast as the wall does; that assumes the wall is the same height at both ends."""
+    c = {key: np.asarray(p, float) for key, p in corners.items()}
+    r = np.hypot(*(c["nt"] - c["nb"])) / max(np.hypot(*(c["ft"] - c["fb"])), 1e-6)
+    u = depth_fraction(k, r)
+    b = c["nb"] * (1 - u) + c["fb"] * u
+    t = c["nt"] * (1 - u) + c["ft"] * u
     return b * (1 - v) + t * v
 
 
@@ -390,7 +382,7 @@ def bramble(rng, root, reach, scale=1.0):
     strokes = []
     a = -math.pi / 2 + reach * rng.uniform(0.3, 1.0)
     pts = [np.asarray(root, float)]
-    step = 5 * max(0.4, scale)                      # the shape is the same at every scale
+    step = 5 * scale                                # the shape is the same at every scale
     droop = rng.uniform(0.03, 0.05)
     least = int(rng.uniform(28, 72))
     for i in range(4 * least):

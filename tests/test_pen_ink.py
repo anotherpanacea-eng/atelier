@@ -54,6 +54,39 @@ class RootTest(unittest.TestCase):
             self.assertLess(abs(math.atan2(d[1], d[0]) - math.pi / 2), 0.9)
 
 
+class KeepAll:
+    """Keeps every joint and every piece of course line; otherwise a real generator."""
+    def __init__(self, seed):
+        self.g = np.random.default_rng(seed)
+
+    def random(self):
+        return 0.0
+
+    def __getattr__(self, name):
+        return getattr(self.g, name)
+
+
+class SlopeRootTest(unittest.TestCase):
+    def test_roots_on_a_sloped_bank_do_not_cross(self):
+        # reproduced bug: on a 45 degree bank neighbouring roots rose into each other near the foot
+        def cross(u, v):
+            return u[0] * v[1] - u[1] * v[0]
+
+        def crosses(p, q):
+            for a, b in zip(p[:-1], p[1:]):
+                for c, d in zip(q[:-1], q[1:]):
+                    d1, d2 = cross(b - a, c - a), cross(b - a, d - a)
+                    d3, d4 = cross(d - c, a - c), cross(d - c, b - c)
+                    if d1 * d2 < 0 and d3 * d4 < 0:
+                        return True
+            return False
+        bad = 0
+        for seed in range(60):
+            roots = pen_ink.heaved_roots(np.random.default_rng(seed), (300, 500), 100, math.pi / 4, count=6)
+            bad += any(crosses(roots[i].pts, roots[i + 1].pts) for i in range(5))
+        self.assertLess(bad, 6)
+
+
 class WallTest(unittest.TestCase):
     def test_equal_steps_in_depth_crowd_together_into_the_distance(self):
         u = [pen_ink.depth_fraction(k) for k in np.linspace(0, 1, 11)]
@@ -72,6 +105,13 @@ class WallTest(unittest.TestCase):
         self.assertGreater(len(joints), 40)
         self.assertGreater(max(heights), 4 * min(heights))   # near joints tall, far ones short
 
+    def test_a_wall_that_widens_away_crowds_toward_the_near_end_and_takes_tuples(self):
+        corners = dict(nb=(0, 600), nt=(0, 400), fb=(1000, 1000), ft=(1000, 0))   # 200 near, 1000 far
+        xs = np.array([pen_ink.wall_point(corners, k, 0.5)[0] for k in np.linspace(0, 1, 11)])
+        gaps = np.diff(xs)
+        self.assertTrue(np.all(gaps > 0))
+        self.assertGreater(gaps[-1], 3 * gaps[0])      # not even spacing: perspective kept
+
     def test_bricks_shrink_in_length_as_fast_as_the_wall_converges(self):
         # reproduced bug: spacing assumed a 6:1 wall whatever its corners said
         for far_h in (500.0, 200.0):
@@ -87,14 +127,7 @@ class WallTest(unittest.TestCase):
     def test_head_joints_stagger_by_half_a_brick_course_to_course(self):
         corners = dict(nb=np.array([0.0, 100.0]), nt=np.array([0.0, 0.0]),
                        fb=np.array([400.0, 100.0 - 1e-3]), ft=np.array([400.0, 1e-3]))
-        class Every:   # keeps every joint; otherwise a real generator
-            def __init__(self):
-                self.g = np.random.default_rng(3)
-            def random(self):
-                return 0.0
-            def __getattr__(self, name):
-                return getattr(self.g, name)
-        strokes = pen_ink.brick_courses(corners, Every(), courses=2, bricks=8, dark=lambda k, v: 0, nib=1.0)
+        strokes = pen_ink.brick_courses(corners, KeepAll(3), courses=2, bricks=8, dark=lambda k, v: 0, nib=1.0)
         joints = [p for p, w in strokes if w == 0.75 and len(p) == 2]
         first = sorted(p[0][0] for p in joints if p[0][1] > 99)
         second = sorted(p[0][0] for p in joints if 49 < p[0][1] < 51)
@@ -104,19 +137,9 @@ class WallTest(unittest.TestCase):
         self.assertAlmostEqual(second[0] - first[0], gap / 2, delta=0.1 * gap)
 
     def test_a_course_line_is_unbroken_where_no_mortar_is_dropped(self):
-        class KeepAll:   # never drops a piece of course line; otherwise a real generator
-            def __init__(self):
-                self.g = np.random.default_rng(8)
-
-            def random(self):
-                return 0.0
-
-            def __getattr__(self, name):
-                return getattr(self.g, name)
-
         corners = dict(nb=np.array([0.0, 1000.0]), nt=np.array([0.0, 0.0]),
                        fb=np.array([400.0, 600.0]), ft=np.array([400.0, 400.0]))
-        strokes = pen_ink.brick_courses(corners, KeepAll(), courses=3, bricks=8,
+        strokes = pen_ink.brick_courses(corners, KeepAll(8), courses=3, bricks=8,
                                         dark=lambda k, v: 0, nib=0.95)
         course = [p for p, w in strokes if w == 0.95]
         self.assertEqual(len(course), 3 * 14)
@@ -224,7 +247,8 @@ class ShadowTest(unittest.TestCase):
         ys = np.array([p.mean(axis=0)[1] for p, _ in strokes])
         third = n * 5.0 / 3
         def per_area(lo, hi):
-            area = np.trapezoid(np.interp(np.linspace(lo, hi, 50), [400, 1000], [40, 160]), np.linspace(lo, hi, 50))
+            w = lambda y: np.interp(y, [400, 1000], [40, 160])   # width is linear, so this is exact
+            area = (w(lo) + w(hi)) / 2 * (hi - lo)
             return ((ys >= lo) & (ys < hi)).sum() / area
         bottom, top = per_area(1000 - third, 1000), per_area(1000 - 3 * third, 1000 - 2 * third)
         self.assertLess(max(bottom, top) / min(bottom, top), 1.3)
@@ -266,8 +290,10 @@ class TreeTest(unittest.TestCase):
         pen_ink.trunk(np.random.default_rng(2), (500, 900), 900, 100, 0.0, 0.4, "near", out, kids=(1, 2),
                       maxlevel=2, split=0.3)
         main = next(L for L in out if L.level == 0)
-        widest = max(L.wid[0] for L in out if L.level == 1)
-        self.assertGreater(widest, 0.5 * main.wid[int(0.3 * (len(main.wid) - 1))])
+        j = int(0.3 * (len(main.pts) - 1))
+        fork = [L for L in out if L.level == 1 and np.allclose(L.pts[0], main.pts[j])]
+        self.assertTrue(fork)
+        self.assertGreater(max(L.wid[0] for L in fork), 0.9 * main.wid[j])
 
 
 class GrassTest(unittest.TestCase):
