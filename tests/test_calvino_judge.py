@@ -341,3 +341,35 @@ def test_score_ignores_an_answer_to_a_changed_picture(fake, tmp_path, monkeypatc
     pic.write_bytes(b"repainted")
     cj.score(argparse.Namespace(out=str(tmp_path / "out"), split="holdout"))
     assert "agreed on 0 of 0" in capsys.readouterr().out
+
+
+def test_a_picture_changed_during_the_ask_is_asked_again(monkeypatch, tmp_path):
+    painters = [_painter(tmp_path, "pa", ["zoe"]), _painter(tmp_path, "pb", ["zoe"])]
+    real = FakeClaude()
+    calls = []
+
+    def repaint_while_judging(cmd, *a, **k):
+        if cmd and cmd[0] == "claude" and not calls:
+            (tmp_path / "pa" / "zoe.jpg").write_bytes(b"repainted mid-run")
+        if cmd and cmd[0] == "claude":
+            calls.append(1)
+        return real(cmd, *a, **k)
+
+    monkeypatch.setattr(cj.subprocess, "run", repaint_while_judging)
+    cj.league(_league_args(tmp_path, painters))
+    cj.league(_league_args(tmp_path, painters))
+    assert len(calls) == 2  # the first vote was for the old picture, so it is not reused
+
+
+def test_league_refuses_a_repeated_painter_name(fake, tmp_path):
+    a = _painter(tmp_path, "pa", ["zoe"])
+    with pytest.raises(SystemExit, match="twice"):
+        cj.league(_league_args(tmp_path, [a, a.replace(str(tmp_path / "pa"), str(tmp_path / "pa"))]))
+
+
+def test_an_indented_calibration_heading_does_not_cut_the_judge_text(tmp_path):
+    r = tmp_path / "r.md"
+    r.write_text("# J\n\n## What wins\n\n1. x\n  ## Calibration not a heading\n\n## Ties\n\nt\n\n"
+                 "## Scores\n\ns\n\n## Calibration\n\nnotes\n")
+    text = cj.judging_text(r)
+    assert "## Ties" in text and "notes" not in text

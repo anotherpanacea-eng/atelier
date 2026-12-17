@@ -131,9 +131,19 @@ def stage(item: dict, folder: Path) -> list[str]:
     return names
 
 
+CALIBRATION = re.compile(r"(?m)^## Calibration")
+
+
+def split_calibration(text: str) -> tuple[str, str | None]:
+    """(what the judge sees, the Calibration section or None). Only a real heading at the start
+    of a line splits, so an indented or quoted "## Calibration" cannot cut the judge's text."""
+    m = CALIBRATION.search(text)
+    return (text, None) if m is None else (text[:m.start()], text[m.start():])
+
+
 def judging_text(path: Path) -> str:
     """The part of a rubric the judge sees: everything before its Calibration section."""
-    return path.read_text(encoding="utf-8").split("## Calibration")[0]
+    return split_calibration(path.read_text(encoding="utf-8"))[0]
 
 
 def prompt(item: dict, names: list[str], rubric_path: Path = JUDGE / "RUBRIC.md") -> str:
@@ -199,20 +209,20 @@ def ask(item: dict, rubric: Path, model: str) -> dict | None:
     return {k: answer[k] for k in ANSWER_FIELDS if k in answer}
 
 
-def judge_item(item: dict, dest: Path, rubric: Path, model: str) -> dict | None:
-    """A fresh answer to save, or None when there is nothing to save: a valid answer under this
-    stamp is already there, or the ask failed. A stale file whose replacement fails is removed, so
-    it can never stand in for the new judge."""
+def judge_item(item: dict, dest: Path, rubric: Path, model: str) -> tuple[dict | None, dict]:
+    """(answer, stamp): a fresh answer to save under the stamp taken before the ask, or None when
+    there is nothing to save (a valid answer under this stamp is already there, or the ask failed).
+    Saving under that same stamp means a picture changed mid-run never inherits the vote. A stale
+    file whose replacement fails is removed, so it can never stand in for the new judge."""
     want = stamp(item, rubric, model)
     letters = sorted(item["pictures"])
     have = read_answer(dest, want, letters)
     if have is not None:
-        return None
+        return None, want
     answer = ask(item, rubric, model)
     if answer is None:
         dest.unlink(missing_ok=True)
-        return None
-    return answer
+    return answer, want
 
 
 def run(args):
@@ -225,11 +235,11 @@ def run(args):
         if not usable(item):
             continue
         dest = out / f"{item['id']}.json"
-        answer = judge_item(item, dest, rubric, args.model)
+        answer, want = judge_item(item, dest, rubric, args.model)
         if answer is None:
             continue
         dest.write_text(json.dumps({**answer, "id": item["id"], "model": args.model,
-                                    "stamp": stamp(item, rubric, args.model)}, indent=1))
+                                    "stamp": want}, indent=1))
         print(item["id"], answer.get("pick"))
 
 
@@ -349,7 +359,7 @@ def public_notes() -> dict[str, str]:
 def write_rules(rubric_path: Path, misses: list[dict], agree: int, decided: int,
                 model: str, problem: str | None = None) -> str:
     """Ask the rule-writer for revised rules, shown only tune misses (pictures, his pick, notes)."""
-    head, rules, tail = split_rubric(rubric_path.read_text(encoding="utf-8").split("## Calibration")[0])
+    head, rules, tail = split_rubric(judging_text(rubric_path))
     notes = public_notes()
     with tempfile.TemporaryDirectory(prefix="calvino-rules-") as tmp:
         lines = []
@@ -390,9 +400,9 @@ def write_rules(rubric_path: Path, misses: list[dict], agree: int, decided: int,
 def splice_rules(rubric_path: Path, rules: str) -> str:
     """The rubric with its rules replaced; call only after rules_ok(rules) is None."""
     text = rubric_path.read_text(encoding="utf-8")
-    body, calib = (text.split("## Calibration", 1) + [None])[:2]
+    body, calib = split_calibration(text)
     head, _, tail = split_rubric(body)
-    return head + rules + "\n\n" + tail + ("## Calibration" + calib if calib is not None else "")
+    return head + rules + "\n\n" + tail + (calib or "")
 
 
 def fit(args):
@@ -496,6 +506,8 @@ def league(args):
         path = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
         if not name or not path.is_dir() or not any(path.glob("*.jpg")):
             sys.exit(f"--painter {spec}: no folder of <city>.jpg pictures there")
+        if name in painters:
+            sys.exit(f"--painter {name} is given twice")
         painters[name] = path
     out = Path(args.out)
     (out / "pairs").mkdir(parents=True, exist_ok=True)
@@ -507,13 +519,13 @@ def league(args):
     rubric = Path(args.rubric)
     for item in items:
         dest = out / "pairs" / f"{item['id']}.json"
-        answer = judge_item(item, dest, rubric, args.model)
+        answer, want = judge_item(item, dest, rubric, args.model)
         if answer is None:
             continue
         who = {L: p["painter"] for L, p in item["pictures"].items()}
         dest.write_text(json.dumps({**answer, "id": item["id"], "city": item["city"],
                                     "model": args.model, "painters": who,
-                                    "stamp": stamp(item, rubric, args.model)}, indent=1))
+                                    "stamp": want}, indent=1))
         print(item["id"], who.get(answer["pick"], "tie"))
     pairs, scores, ties, missing = [], {}, 0, 0
     for item in items:
