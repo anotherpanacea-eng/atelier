@@ -40,7 +40,7 @@ the session log.
 - CI: `.github/workflows/leak-check.yml` runs the leak check on every push to a PR, drafts
   included. `.github/workflows/tests.yml` runs the quick suite only on non-draft PRs (on
   ready-for-review and on later pushes) and skips diffs that touch only Markdown, except
-  Markdown the tests read (`atelier/` and `docs/method/PACKET-TEMPLATE.md`). The full suite
+  Markdown the tests read (`atelier/` and `docs/method/`). The full suite
   runs only when `tests.yml` is dispatched by hand (Actions tab, or
   `gh workflow run tests.yml --ref BRANCH`), because Actions minutes are billed here. Run the
   quick suite locally while a PR is a draft.
