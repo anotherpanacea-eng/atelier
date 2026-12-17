@@ -1,0 +1,2450 @@
+{
+ "about": "The owner's blind same-city judgments, for calibrating the automatic judge. split is fixed by city (sha1 parity) so a city is never in both halves. Letters are the order the owner saw. same_brief is fixed data: false when the two pictures were painted from different briefs (round-one pick from 4c6b72d; Neon from the briefs at b48bf33, or a v2 painted from a revised brief). Calibration uses only same_brief items, whatever commit is checked out. brief is each city's feeling line and medium as round one was painted and judged (4c6b72d8b80a7c19147b967a48ce5f2609c46fcc), so no git history is needed to judge.",
+ "items": [
+  {
+   "id": "r1-adelma",
+   "city": "adelma",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/adelma.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/adelma.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "landing at dusk in a port where every face resembles someone dead.",
+    "medium": "aquatint with etched line (Goya's method)"
+   }
+  },
+  {
+   "id": "r1-aglaura",
+   "city": "aglaura",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/aglaura.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/aglaura.jpg"
+    }
+   },
+   "owner": "tie",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a dull real city behind its famous reputation, with a glimpse of something rare that has no words.",
+    "medium": "oil, thin and nearly monochrome, after Hammershøi's greys"
+   }
+  },
+  {
+   "id": "r1-anastasia",
+   "city": "anastasia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/anastasia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/anastasia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "every desire awake at once, and the quiet suspicion that you are the city's slave.",
+    "medium": "pietra dura (Florentine stone inlay) of agate, onyx, chrysoprase and chalcedony"
+   }
+  },
+  {
+   "id": "r1-andria",
+   "city": "andria",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/andria.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/andria.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city whose every change changes the sky, so it changes prudently.",
+    "medium": "cyanotype (sun-exposed iron print), with drawn masks and painted chemistry"
+   }
+  },
+  {
+   "id": "r1-argia",
+   "city": "argia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/argia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/argia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city with earth where its air should be, felt only as a door slamming under your ear at night.",
+    "medium": "sgraffito: layered coloured plasters or clays, the city scratched out of them"
+   }
+  },
+  {
+   "id": "r1-armilla",
+   "city": "armilla",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/armilla.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/armilla.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city of bare pipes against the sky, taken over by bathers and morning song.",
+    "medium": "watercolour on white paper with masking fluid for the water's glints"
+   }
+  },
+  {
+   "id": "r1-baucis",
+   "city": "baucis",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/baucis.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/baucis.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city on stilts above the clouds, present on the forest floor only as legs and a pierced shadow.",
+    "medium": "oil against the light, with glazed shade and scumbled light through the city's shadow"
+   }
+  },
+  {
+   "id": "r1-beersheba",
+   "city": "beersheba",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/beersheba.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/beersheba.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the real heaven of a miserly city is a planet of its cast-off rubbish, and only there is it free.",
+    "medium": "egg tempera on a gold-leaf ground, painted like a sacred panel"
+   }
+  },
+  {
+   "id": "r1-berenice",
+   "city": "berenice",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/berenice.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/berenice.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "just and unjust cities folded inside each other, every future already present now.",
+    "medium": "invented: oil whose upper layers turn transparent with age, so every earlier state shows (pentimento made physical)"
+   }
+  },
+  {
+   "id": "r1-cecilia",
+   "city": "cecilia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/cecilia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/cecilia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a goatherd lost for a lifetime in a city that has swallowed every pasture.",
+    "medium": "graphite pencil, a range of grades, with erasure and smudge"
+   }
+  },
+  {
+   "id": "r1-chloe",
+   "city": "chloe",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/chloe.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/chloe.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "strangers whose glances do everything and whose bodies do nothing.",
+    "medium": "distemper (glue tempera) on cardboard, matte and patterned"
+   }
+  },
+  {
+   "id": "r1-clarice",
+   "city": "clarice",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/clarice.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/clarice.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the same fragments of splendour shuffled again and again, in hovels and then in museums.",
+    "medium": "oil, a capriccio in the manner of Hubert Robert and Panini"
+   }
+  },
+  {
+   "id": "r1-despina",
+   "city": "despina",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/despina.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/despina.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "one city on the border of two deserts, looking like escape from whichever side you come.",
+    "medium": "watercolour on cold-pressed paper"
+   }
+  },
+  {
+   "id": "r1-diomira",
+   "city": "diomira",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/diomira.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/diomira.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "envy of other people's certainty that they were happy once, on an evening exactly like this one.",
+    "medium": "colour monotype, delivered as the ghost print (the second, fainter pull from the same plate)"
+   }
+  },
+  {
+   "id": "r1-dorothea",
+   "city": "dorothea",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/dorothea.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/dorothea.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "one morning in youth that opened every road you have taken since.",
+    "medium": "colour woodblock (mokuhanga), key block exact, colour blocks loose"
+   }
+  },
+  {
+   "id": "r1-ersilia",
+   "city": "ersilia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/ersilia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/ersilia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the strings of relationships outlast the houses, and the people leave to weave them again.",
+    "medium": "stitched drawing: thread sewn through paper over a thin watercolour landscape"
+   }
+  },
+  {
+   "id": "r1-esmeralda",
+   "city": "esmeralda",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/esmeralda.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/esmeralda.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a water city with a new route every day, and swallows whose routes no map can hold.",
+    "medium": "coloured drawing inks with dip pen and brush, a bird's-eye view"
+   }
+  },
+  {
+   "id": "r1-eudoxia",
+   "city": "eudoxia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/eudoxia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/eudoxia.jpg"
+    }
+   },
+   "owner": "tie",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a chaotic city whose true order is kept in a carpet, or the other way round.",
+    "medium": "knotted pile carpet, simulated knot by knot, with abrash (dye-lot variation)"
+   }
+  },
+  {
+   "id": "r1-euphemia",
+   "city": "euphemia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/euphemia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/euphemia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a night market where memories are traded, so your own come home changed.",
+    "medium": "soft pastel on black paper"
+   }
+  },
+  {
+   "id": "r1-eusapia",
+   "city": "eusapia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/eusapia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/eusapia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a cheerful city copying the underground copy of itself made by its dead.",
+    "medium": "buon fresco on a crypt wall, painted day by day in giornate"
+   }
+  },
+  {
+   "id": "r1-eutropia",
+   "city": "eutropia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/eutropia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/eutropia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a people who move house into identical cities whenever they grow tired, and stay the same.",
+    "medium": "colour woodblock, one city block printed many times across the plateau"
+   }
+  },
+  {
+   "id": "r1-fedora",
+   "city": "fedora",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/fedora.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/fedora.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a grey city keeping its unmade futures in glass globes, each one blue.",
+    "medium": "oil grisaille on panel, with blue glazed only inside the globes"
+   }
+  },
+  {
+   "id": "r1-hypatia",
+   "city": "hypatia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/hypatia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/hypatia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a beautiful garden whose signs mean something other than what you learned.",
+    "medium": "oil on a wet white ground (the Pre-Raphaelite jewel-colour method)"
+   }
+  },
+  {
+   "id": "r1-irene",
+   "city": "irene",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "opus",
+     "path": "docs/calvinobench/round-1/entries/opus/irene.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/irene.jpg"
+    },
+    "C": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/irene.jpg"
+    }
+   },
+   "owner": "C",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city that exists only as seen from the plateau above it, at dusk, and changes if you go down.",
+    "medium": "oil pastel on rough toned paper"
+   }
+  },
+  {
+   "id": "r1-isaura",
+   "city": "isaura",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/isaura.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/isaura.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a whole city pulled upward by a black lake nobody sees.",
+    "medium": "invented: wicking ink (pigment drawn up the paper from a wet foot)"
+   }
+  },
+  {
+   "id": "r1-isidora",
+   "city": "isidora",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/isidora.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/isidora.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "arriving, in old age, at the city you dreamed of when young, and finding your place on the old men's wall.",
+    "medium": "silverpoint on a prepared ground, with an invented tarnish pass"
+   }
+  },
+  {
+   "id": "r1-laudomia",
+   "city": "laudomia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/laudomia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/laudomia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the living visit the house of the unborn and ask only about themselves.",
+    "medium": "marbled paper (floated colour combed on size), drawn over in ink"
+   }
+  },
+  {
+   "id": "r1-leandra",
+   "city": "leandra",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/leandra.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/leandra.jpg"
+    }
+   },
+   "owner": "tie",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a house at night murmuring with tiny household gods, too small to see.",
+    "medium": "conté crayon on textured laid paper, tone built in grain"
+   }
+  },
+  {
+   "id": "r1-leonia",
+   "city": "leonia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/leonia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/leonia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a spotless city at the bottom of a valley walled by mountains of its own discards.",
+    "medium": "oil, a sublime landscape in the manner of Thomas Cole and the Hudson River School"
+   }
+  },
+  {
+   "id": "r1-marozia",
+   "city": "marozia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/marozia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/marozia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a rat city where, by chance, a crack opens on a city transparent as a dragonfly.",
+    "medium": "scratchboard (black ink on white clay, scratched back to white)"
+   }
+  },
+  {
+   "id": "r1-maurilia",
+   "city": "maurilia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/maurilia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/maurilia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the metropolis already wearing the tender colours of a postcard it will one day be.",
+    "medium": "pochoir (gouache dabbed through hand-cut stencils) over a fine printed key line"
+   }
+  },
+  {
+   "id": "r1-melania",
+   "city": "melania",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/melania.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/melania.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a square where the same old comedy goes on while every actor in it dies and is replaced.",
+    "medium": "cut-paper silhouettes on a painted backdrop (paper theatre)"
+   }
+  },
+  {
+   "id": "r1-moriana",
+   "city": "moriana",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "opus",
+     "path": "docs/calvinobench/round-1/entries/opus/moriana.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/moriana.jpg"
+    },
+    "C": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/moriana.jpg"
+    }
+   },
+   "owner": "C",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a dazzling city with a rusted back, two faces of one sheet that can never see each other.",
+    "medium": "invented: a two-sided sheet, painted on the back first, then the front, seen with light behind"
+   }
+  },
+  {
+   "id": "r1-octavia",
+   "city": "octavia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/octavia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/octavia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city hung in a net over a chasm, calm because it knows the net won't last.",
+    "medium": "ink and wash on absorbent paper (Chinese and Japanese ink landscape practice)"
+   }
+  },
+  {
+   "id": "r1-olinda",
+   "city": "olinda",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/olinda.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/olinda.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city that grows from a pinpoint at its heart, pushing every older city outward in rings.",
+    "medium": "wood engraving on end grain, printed with the block's own growth rings faintly visible"
+   }
+  },
+  {
+   "id": "r1-olivia",
+   "city": "olivia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/olivia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/olivia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city of filigree and peacocks that every word for it covers in soot.",
+    "medium": "white gouache filigree on toned paper, then fumage (candle soot) laid over and wiped back"
+   }
+  },
+  {
+   "id": "r1-penthesilea",
+   "city": "penthesilea",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/penthesilea.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/penthesilea.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "outskirts with no city inside them, and the fear that there is no outside either.",
+    "medium": "opaque gouache with a flat brush, dusk, with a dry scumble of haze"
+   }
+  },
+  {
+   "id": "r1-perinthia",
+   "city": "perinthia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/perinthia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/perinthia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city laid out perfectly by the stars, and the dread of what it shows about the heavens.",
+    "medium": "shell gold and white on indigo-dyed paper, with black ink"
+   }
+  },
+  {
+   "id": "r1-phyllis",
+   "city": "phyllis",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/phyllis.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/phyllis.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city full of wonders that fades to a few points and routes once you live there.",
+    "medium": "watercolour, very sparse, mostly untouched paper"
+   }
+  },
+  {
+   "id": "r1-procopia",
+   "city": "procopia",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/procopia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/procopia.jpg"
+    }
+   },
+   "owner": "tie",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the same view from the same inn window, filling year by year with polite round faces.",
+    "medium": "opaque gouache with a flat brush"
+   }
+  },
+  {
+   "id": "r1-pyrrha",
+   "city": "pyrrha",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/pyrrha.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/pyrrha.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the real city erasing the one you had imagined from its name.",
+    "medium": "soft pastel on warm sanded paper, dusty and yellowish"
+   }
+  },
+  {
+   "id": "r1-raissa",
+   "city": "raissa",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/raissa.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/raissa.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "an unhappy city with a happy one running through it for a moment at a time.",
+    "medium": "grisaille illumination: grey wash on vellum, with a few touches of colour and gold"
+   }
+  },
+  {
+   "id": "r1-sophronia",
+   "city": "sophronia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/sophronia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/sophronia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the fairground is the permanent city, and it is left waiting while the banks and ministries go on tour.",
+    "medium": "colour lithograph (grease crayon and tusche on stone, several stones)"
+   }
+  },
+  {
+   "id": "r1-tamara",
+   "city": "tamara",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/tamara.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/tamara.jpg"
+    }
+   },
+   "owner": "tie",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the relief of leaving a city that tells you what to think, and catching yourself reading the clouds.",
+    "medium": "opaque gouache with a flat brush"
+   }
+  },
+  {
+   "id": "r1-thekla",
+   "city": "thekla",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/thekla.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/thekla.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city always under construction so that its destruction can't begin, building to a blueprint of stars.",
+    "medium": "etching in states, in the manner of Piranesi's reworked prison plates"
+   }
+  },
+  {
+   "id": "r1-theodora",
+   "city": "theodora",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/theodora.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/theodora.jpg"
+    }
+   },
+   "owner": "tie",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city that wiped out every animal, and the fabulous beasts of its books coming back.",
+    "medium": "black-line woodcut on plank (the incunabula bestiary manner), one block, black ink"
+   }
+  },
+  {
+   "id": "r1-trude",
+   "city": "trude",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/trude.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/trude.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "arriving in a new city that is exactly the one you left, everywhere, forever.",
+    "medium": "screenprint, a few flat colours, slight misregistration"
+   }
+  },
+  {
+   "id": "r1-valdrada",
+   "city": "valdrada",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "opus",
+     "path": "docs/calvinobench/round-1/entries/opus/valdrada.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/valdrada.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city and its reflection, eyes locked, with no love between them.",
+    "medium": "mezzotint (rocked copper, lights scraped and burnished out of black)"
+   }
+  },
+  {
+   "id": "r1-zaira",
+   "city": "zaira",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zaira.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zaira.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city whose past lives in its measurements, like the lines of a hand.",
+    "medium": "drypoint and etching on copper, printed with plate tone"
+   }
+  },
+  {
+   "id": "r1-zemrude",
+   "city": "zemrude",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zemrude.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zemrude.jpg"
+    }
+   },
+   "owner": "tie",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the city of the downcast gaze, with the bright upper city only remembered.",
+    "medium": "compressed and willow charcoal on heavy paper, lights erased out"
+   }
+  },
+  {
+   "id": "r1-zenobia",
+   "city": "zenobia",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zenobia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zenobia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a ramshackle stilt city that every one of its people would build again.",
+    "medium": "reed pen and sepia ink with watercolour washes"
+   }
+  },
+  {
+   "id": "r1-zirma",
+   "city": "zirma",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zirma.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zirma.jpg"
+    }
+   },
+   "owner": "tie",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city that repeats itself so something will stick, and a memory that multiplies what it saw.",
+    "medium": "hand block printing on cotton (repeat blocks, mordant and dye)"
+   }
+  },
+  {
+   "id": "r1-zobeide",
+   "city": "zobeide",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zobeide.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zobeide.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a white city built as a trap for a dream, which became an ordinary ugly town.",
+    "medium": "white gel pen on dark blue paper, the streets as one continuous line, with black ink shadows"
+   }
+  },
+  {
+   "id": "r1-zoe",
+   "city": "zoe",
+   "split": "tune",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zoe.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zoe.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city where every place is every function, and you can't find where it ends.",
+    "medium": "dark-field monotype (ink rolled over the plate, image wiped out of it)"
+   }
+  },
+  {
+   "id": "r1-zora",
+   "city": "zora",
+   "split": "holdout",
+   "round": "round-one",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zora.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/zora.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city so perfectly memorised that it stopped being alive and faded away.",
+    "medium": "line engraving on copper, delivered as a late impression from a worn plate"
+   }
+  },
+  {
+   "id": "neon-euphemia",
+   "city": "euphemia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/euphemia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/euphemia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a night market where memories are traded, so your own come home changed.",
+    "medium": "soft pastel on black paper"
+   }
+  },
+  {
+   "id": "neon-olivia",
+   "city": "olivia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/olivia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/olivia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "a city of filigree and peacocks that every word for it covers in soot.",
+    "medium": "white gouache filigree on toned paper, then fumage (candle soot) laid over and wiped back"
+   }
+  },
+  {
+   "id": "neon-raissa",
+   "city": "raissa",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/raissa.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/raissa-v2.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "Neon's v2 was painted from the revised brief body (b48bf33)",
+   "brief": {
+    "feeling": "an unhappy city with a happy one running through it for a moment at a time.",
+    "medium": "grisaille illumination: grey wash on vellum, with a few touches of colour and gold"
+   }
+  },
+  {
+   "id": "neon-theodora",
+   "city": "theodora",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/theodora.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/theodora.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city that wiped out every animal, and the fabulous beasts of its books coming back.",
+    "medium": "black-line woodcut on plank (the incunabula bestiary manner), one block, black ink"
+   }
+  },
+  {
+   "id": "neon-ersilia",
+   "city": "ersilia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/ersilia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/ersilia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "the strings of relationships outlast the houses, and the people leave to weave them again.",
+    "medium": "stitched drawing: thread sewn through paper over a thin watercolour landscape"
+   }
+  },
+  {
+   "id": "neon-phyllis",
+   "city": "phyllis",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/phyllis.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/phyllis.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "a city full of wonders that fades to a few points and routes once you live there.",
+    "medium": "watercolour, very sparse, mostly untouched paper"
+   }
+  },
+  {
+   "id": "neon-anastasia",
+   "city": "anastasia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/anastasia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/anastasia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "every desire awake at once, and the quiet suspicion that you are the city's slave.",
+    "medium": "pietra dura (Florentine stone inlay) of agate, onyx, chrysoprase and chalcedony"
+   }
+  },
+  {
+   "id": "neon-zemrude",
+   "city": "zemrude",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zemrude.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zemrude.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "the city of the downcast gaze, with the bright upper city only remembered.",
+    "medium": "compressed and willow charcoal on heavy paper, lights erased out"
+   }
+  },
+  {
+   "id": "neon-moriana",
+   "city": "moriana",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/moriana.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/moriana.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a dazzling city with a rusted back, two faces of one sheet that can never see each other.",
+    "medium": "invented: a two-sided sheet, painted on the back first, then the front, seen with light behind"
+   }
+  },
+  {
+   "id": "neon-zoe",
+   "city": "zoe",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zoe.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zoe.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city where every place is every function, and you can't find where it ends.",
+    "medium": "dark-field monotype (ink rolled over the plate, image wiped out of it)"
+   }
+  },
+  {
+   "id": "neon-berenice",
+   "city": "berenice",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/berenice.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/berenice.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "just and unjust cities folded inside each other, every future already present now.",
+    "medium": "invented: oil whose upper layers turn transparent with age, so every earlier state shows (pentimento made physical)"
+   }
+  },
+  {
+   "id": "neon-andria",
+   "city": "andria",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/andria.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/andria.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city whose every change changes the sky, so it changes prudently.",
+    "medium": "cyanotype (sun-exposed iron print), with drawn masks and painted chemistry"
+   }
+  },
+  {
+   "id": "neon-hypatia",
+   "city": "hypatia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/hypatia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/hypatia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a beautiful garden whose signs mean something other than what you learned.",
+    "medium": "oil on a wet white ground (the Pre-Raphaelite jewel-colour method)"
+   }
+  },
+  {
+   "id": "neon-perinthia",
+   "city": "perinthia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/perinthia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/perinthia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city laid out perfectly by the stars, and the dread of what it shows about the heavens.",
+    "medium": "shell gold and white on indigo-dyed paper, with black ink"
+   }
+  },
+  {
+   "id": "neon-clarice",
+   "city": "clarice",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/clarice.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/clarice.jpg"
+    }
+   },
+   "owner": "tie",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the same fragments of splendour shuffled again and again, in hovels and then in museums.",
+    "medium": "oil, a capriccio in the manner of Hubert Robert and Panini"
+   }
+  },
+  {
+   "id": "neon-isaura",
+   "city": "isaura",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/isaura.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/isaura.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a whole city pulled upward by a black lake nobody sees.",
+    "medium": "invented: wicking ink (pigment drawn up the paper from a wet foot)"
+   }
+  },
+  {
+   "id": "neon-baucis",
+   "city": "baucis",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/baucis.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/baucis.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city on stilts above the clouds, present on the forest floor only as legs and a pierced shadow.",
+    "medium": "oil against the light, with glazed shade and scumbled light through the city's shadow"
+   }
+  },
+  {
+   "id": "neon-olinda",
+   "city": "olinda",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/olinda.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/olinda.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city that grows from a pinpoint at its heart, pushing every older city outward in rings.",
+    "medium": "wood engraving on end grain, printed with the block's own growth rings faintly visible"
+   }
+  },
+  {
+   "id": "neon-thekla",
+   "city": "thekla",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/thekla.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/thekla.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "a city always under construction so that its destruction can't begin, building to a blueprint of stars.",
+    "medium": "etching in states, in the manner of Piranesi's reworked prison plates"
+   }
+  },
+  {
+   "id": "neon-diomira",
+   "city": "diomira",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/diomira.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/diomira.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "envy of other people's certainty that they were happy once, on an evening exactly like this one.",
+    "medium": "colour monotype, delivered as the ghost print (the second, fainter pull from the same plate)"
+   }
+  },
+  {
+   "id": "neon-tamara",
+   "city": "tamara",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/tamara.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/tamara.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the relief of leaving a city that tells you what to think, and catching yourself reading the clouds.",
+    "medium": "opaque gouache with a flat brush"
+   }
+  },
+  {
+   "id": "neon-maurilia",
+   "city": "maurilia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/maurilia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/maurilia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the metropolis already wearing the tender colours of a postcard it will one day be.",
+    "medium": "pochoir (gouache dabbed through hand-cut stencils) over a fine printed key line"
+   }
+  },
+  {
+   "id": "neon-adelma",
+   "city": "adelma",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/adelma.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/adelma.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "landing at dusk in a port where every face resembles someone dead.",
+    "medium": "aquatint with etched line (Goya's method)"
+   }
+  },
+  {
+   "id": "neon-melania",
+   "city": "melania",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/melania.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/melania.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a square where the same old comedy goes on while every actor in it dies and is replaced.",
+    "medium": "cut-paper silhouettes on a painted backdrop (paper theatre)"
+   }
+  },
+  {
+   "id": "neon-eutropia",
+   "city": "eutropia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/eutropia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/eutropia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a people who move house into identical cities whenever they grow tired, and stay the same.",
+    "medium": "colour woodblock, one city block printed many times across the plateau"
+   }
+  },
+  {
+   "id": "neon-aglaura",
+   "city": "aglaura",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/aglaura.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/aglaura.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "a dull real city behind its famous reputation, with a glimpse of something rare that has no words.",
+    "medium": "oil, thin and nearly monochrome, after Hammershøi's greys"
+   }
+  },
+  {
+   "id": "neon-zaira",
+   "city": "zaira",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zaira.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zaira.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "a city whose past lives in its measurements, like the lines of a hand.",
+    "medium": "drypoint and etching on copper, printed with plate tone"
+   }
+  },
+  {
+   "id": "neon-valdrada",
+   "city": "valdrada",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/valdrada.jpg"
+    },
+    "B": {
+     "painter": "opus",
+     "path": "docs/calvinobench/round-1/entries/opus/valdrada.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city and its reflection, eyes locked, with no love between them.",
+    "medium": "mezzotint (rocked copper, lights scraped and burnished out of black)"
+   }
+  },
+  {
+   "id": "neon-irene",
+   "city": "irene",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/irene.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/irene.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city that exists only as seen from the plateau above it, at dusk, and changes if you go down.",
+    "medium": "oil pastel on rough toned paper"
+   }
+  },
+  {
+   "id": "neon-beersheba",
+   "city": "beersheba",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/beersheba.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/beersheba.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the real heaven of a miserly city is a planet of its cast-off rubbish, and only there is it free.",
+    "medium": "egg tempera on a gold-leaf ground, painted like a sacred panel"
+   }
+  },
+  {
+   "id": "neon-octavia",
+   "city": "octavia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/octavia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/octavia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city hung in a net over a chasm, calm because it knows the net won't last.",
+    "medium": "ink and wash on absorbent paper (Chinese and Japanese ink landscape practice)"
+   }
+  },
+  {
+   "id": "neon-esmeralda",
+   "city": "esmeralda",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/esmeralda.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/esmeralda.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a water city with a new route every day, and swallows whose routes no map can hold.",
+    "medium": "coloured drawing inks with dip pen and brush, a bird's-eye view"
+   }
+  },
+  {
+   "id": "neon-dorothea",
+   "city": "dorothea",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/dorothea.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/dorothea.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "one morning in youth that opened every road you have taken since.",
+    "medium": "colour woodblock (mokuhanga), key block exact, colour blocks loose"
+   }
+  },
+  {
+   "id": "neon-zobeide",
+   "city": "zobeide",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zobeide.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zobeide.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a white city built as a trap for a dream, which became an ordinary ugly town.",
+    "medium": "white gel pen on dark blue paper, the streets as one continuous line, with black ink shadows"
+   }
+  },
+  {
+   "id": "neon-pyrrha",
+   "city": "pyrrha",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/pyrrha.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/pyrrha.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the real city erasing the one you had imagined from its name.",
+    "medium": "soft pastel on warm sanded paper, dusty and yellowish"
+   }
+  },
+  {
+   "id": "neon-zirma",
+   "city": "zirma",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zirma.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zirma.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city that repeats itself so something will stick, and a memory that multiplies what it saw.",
+    "medium": "hand block printing on cotton (repeat blocks, mordant and dye)"
+   }
+  },
+  {
+   "id": "neon-eudoxia",
+   "city": "eudoxia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/eudoxia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/eudoxia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a chaotic city whose true order is kept in a carpet, or the other way round.",
+    "medium": "knotted pile carpet, simulated knot by knot, with abrash (dye-lot variation)"
+   }
+  },
+  {
+   "id": "neon-armilla",
+   "city": "armilla",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/armilla.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/armilla.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city of bare pipes against the sky, taken over by bathers and morning song.",
+    "medium": "watercolour on white paper with masking fluid for the water's glints"
+   }
+  },
+  {
+   "id": "neon-chloe",
+   "city": "chloe",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/chloe.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/chloe.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "strangers whose glances do everything and whose bodies do nothing.",
+    "medium": "distemper (glue tempera) on cardboard, matte and patterned"
+   }
+  },
+  {
+   "id": "neon-argia",
+   "city": "argia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/argia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/argia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "a city with earth where its air should be, felt only as a door slamming under your ear at night.",
+    "medium": "sgraffito: layered coloured plasters or clays, the city scratched out of them"
+   }
+  },
+  {
+   "id": "neon-zora",
+   "city": "zora",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zora.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zora.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a city so perfectly memorised that it stopped being alive and faded away.",
+    "medium": "line engraving on copper, delivered as a late impression from a worn plate"
+   }
+  },
+  {
+   "id": "neon-leandra",
+   "city": "leandra",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/leandra.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/leandra.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "a house at night murmuring with tiny household gods, too small to see.",
+    "medium": "conté crayon on textured laid paper, tone built in grain"
+   }
+  },
+  {
+   "id": "neon-cecilia",
+   "city": "cecilia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/cecilia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/cecilia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "a goatherd lost for a lifetime in a city that has swallowed every pasture.",
+    "medium": "graphite pencil, a range of grades, with erasure and smudge"
+   }
+  },
+  {
+   "id": "neon-leonia",
+   "city": "leonia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/leonia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/leonia-v2.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "Neon's v2 was painted from the revised brief body (b48bf33)",
+   "brief": {
+    "feeling": "a spotless city at the bottom of a valley walled by mountains of its own discards.",
+    "medium": "oil, a sublime landscape in the manner of Thomas Cole and the Hudson River School"
+   }
+  },
+  {
+   "id": "neon-despina",
+   "city": "despina",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/despina.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/despina-v2.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": false,
+   "brief_note": "Neon's v2 was painted from the revised brief body (b48bf33)",
+   "brief": {
+    "feeling": "one city on the border of two deserts, looking like escape from whichever side you come.",
+    "medium": "watercolour on cold-pressed paper"
+   }
+  },
+  {
+   "id": "neon-sophronia",
+   "city": "sophronia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/sophronia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/sophronia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the fairground is the permanent city, and it is left waiting while the banks and ministries go on tour.",
+    "medium": "colour lithograph (grease crayon and tusche on stone, several stones)"
+   }
+  },
+  {
+   "id": "neon-laudomia",
+   "city": "laudomia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/laudomia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/laudomia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "the living visit the house of the unborn and ask only about themselves.",
+    "medium": "marbled paper (floated colour combed on size), drawn over in ink"
+   }
+  },
+  {
+   "id": "neon-fedora",
+   "city": "fedora",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/fedora.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/fedora.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a grey city keeping its unmade futures in glass globes, each one blue.",
+    "medium": "oil grisaille on panel, with blue glazed only inside the globes"
+   }
+  },
+  {
+   "id": "neon-trude",
+   "city": "trude",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/trude.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/trude.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "arriving in a new city that is exactly the one you left, everywhere, forever.",
+    "medium": "screenprint, a few flat colours, slight misregistration"
+   }
+  },
+  {
+   "id": "neon-isidora",
+   "city": "isidora",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/isidora.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/isidora.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "arriving, in old age, at the city you dreamed of when young, and finding your place on the old men's wall.",
+    "medium": "silverpoint on a prepared ground, with an invented tarnish pass"
+   }
+  },
+  {
+   "id": "neon-eusapia",
+   "city": "eusapia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/eusapia.jpg"
+    },
+    "B": {
+     "painter": "sol",
+     "path": "docs/calvinobench/round-1/entries/sol/eusapia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "brief": {
+    "feeling": "a cheerful city copying the underground copy of itself made by its dead.",
+    "medium": "buon fresco on a crypt wall, painted day by day in giornate"
+   }
+  },
+  {
+   "id": "neon-zenobia",
+   "city": "zenobia",
+   "split": "holdout",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/zenobia.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/zenobia.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a ramshackle stilt city that every one of its people would build again.",
+    "medium": "reed pen and sepia ink with watercolour washes"
+   }
+  },
+  {
+   "id": "neon-marozia",
+   "city": "marozia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/marozia.jpg"
+    },
+    "B": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/marozia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": true,
+   "brief": {
+    "feeling": "a rat city where, by chance, a crack opens on a city transparent as a dragonfly.",
+    "medium": "scratchboard (black ink on white clay, scratched back to white)"
+   }
+  },
+  {
+   "id": "neon-procopia",
+   "city": "procopia",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/procopia-v2.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/procopia.jpg"
+    }
+   },
+   "owner": "A",
+   "same_brief": false,
+   "brief_note": "Neon's v2 was painted from the revised brief body (b48bf33)",
+   "brief": {
+    "feeling": "the same view from the same inn window, filling year by year with polite round faces.",
+    "medium": "opaque gouache with a flat brush"
+   }
+  },
+  {
+   "id": "neon-penthesilea",
+   "city": "penthesilea",
+   "split": "tune",
+   "round": "neon-vs-pick",
+   "pictures": {
+    "A": {
+     "painter": "neon",
+     "path": "docs/calvinobench/round-1/entries/neon-high/penthesilea.jpg"
+    },
+    "B": {
+     "painter": "fable",
+     "path": "docs/calvinobench/round-1/entries/fable/penthesilea.jpg"
+    }
+   },
+   "owner": "B",
+   "same_brief": true,
+   "brief": {
+    "feeling": "outskirts with no city inside them, and the fear that there is no outside either.",
+    "medium": "opaque gouache with a flat brush, dusk, with a dry scumble of haze"
+   }
+  }
+ ]
+}

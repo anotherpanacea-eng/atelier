@@ -1,0 +1,375 @@
+"""Behaviour tests for tools/calvino_judge.py. No model is called: subprocess.run is stubbed for
+the `claude` command, and git calls go through unchanged."""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("calvino_judge", ROOT / "tools/calvino_judge.py")
+cj = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cj)
+
+_real_run = subprocess.run
+
+
+class FakeClaude:
+    """Stands in for the CLI: records each call and answers from a queue or a function."""
+
+    def __init__(self, reply=None, *, stdout=None, returncode=0, timeout=False):
+        self.calls = []
+        self.reply = reply if reply is not None else (
+            lambda letters: {"pick": letters[0], "scores": {L: 7 if L == letters[0] else 4
+                                                            for L in letters}, "why": "x"})
+        self.stdout, self.returncode, self.timeout = stdout, returncode, timeout
+
+    def __call__(self, cmd, *a, **k):
+        if not cmd or cmd[0] != "claude":
+            return _real_run(cmd, *a, **k)
+        cwd = Path(k["cwd"])
+        self.calls.append({"cmd": cmd, "files": sorted(p.name for p in cwd.iterdir())})
+        if self.timeout:
+            raise subprocess.TimeoutExpired(cmd, k.get("timeout"))
+        if self.stdout is not None:
+            out = self.stdout
+        else:
+            letters = sorted(p.stem for p in cwd.iterdir() if len(p.stem) == 1)
+            r = self.reply(letters) if callable(self.reply) else self.reply
+            out = json.dumps({"result": r if isinstance(r, str) else json.dumps(r)})
+        return subprocess.CompletedProcess(cmd, self.returncode, out, "")
+
+
+@pytest.fixture
+def fake(monkeypatch):
+    f = FakeClaude()
+    monkeypatch.setattr(cj.subprocess, "run", f)
+    return f
+
+
+def items(split="tune"):
+    return [i for i in cj.load_items() if i["split"] == split and cj.usable(i)]
+
+
+# Calibration membership is data ------------------------------------------------------------
+
+def test_membership_is_fixed_in_the_data_and_needs_no_git(monkeypatch):
+    def no_git(*a, **k):
+        raise AssertionError("membership must not read git")
+
+    monkeypatch.setattr(cj.subprocess, "run", no_git)
+    all_items = cj.load_items()
+    assert len(all_items) == 110 and all("brief" in i for i in all_items)
+    kept = [i for i in all_items if cj.usable(i)]
+    assert len(kept) == 93
+    out = {i["city"] for i in all_items if not cj.usable(i)}
+    assert {"leonia", "despina", "raissa", "procopia"} <= out
+    # Neon's Zoe came from the revision round on the round-one brief, so it stays in.
+    assert "zoe" not in out
+    assert all(i["round"] == "neon-vs-pick" for i in all_items if not cj.usable(i))
+    assert cj.prompt(kept[0], ["A.jpg", "B.jpg"])  # brief comes from the data
+
+
+# The sandbox -------------------------------------------------------------------------------
+
+def test_judge_call_is_sandboxed_and_staged_blind(fake, tmp_path):
+    item = items()[0]
+    answer = cj.ask(item, cj.JUDGE / "RUBRIC.md", "m")
+    assert answer["pick"] == "A"
+    call = fake.calls[0]
+    for flag in ("--restricted", "--safe-mode", "--strict-mcp-config"):
+        assert flag in call["cmd"]
+    assert call["cmd"][call["cmd"].index("--tools") + 1] == "Read"
+    assert call["cmd"][call["cmd"].index("--permission-prompts") + 1] == "none"
+    assert call["files"] == ["A.jpg", "B.jpg"]
+    text = call["cmd"][2]
+    assert item["id"] not in text and "## Calibration" not in text
+    for p in item["pictures"].values():
+        assert p["painter"] not in text.lower().split()
+
+
+def test_a_pick_must_carry_the_top_score():
+    assert cj.valid({"pick": "A", "scores": {"A": 7, "B": 4}}, ["A", "B"])
+    assert not cj.valid({"pick": "A", "scores": {"A": 2, "B": 9}}, ["A", "B"])
+    assert cj.valid({"pick": "tie", "scores": {"A": 2, "B": 9}}, ["A", "B"])
+
+
+def test_cli_without_an_envelope_or_timing_out_stops_the_run(monkeypatch):
+    item = items()[0]
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude(stdout="not json"))
+    with pytest.raises(cj.CliFailed):
+        cj.ask(item, cj.JUDGE / "RUBRIC.md", "m")
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude(timeout=True))
+    with pytest.raises(cj.CliFailed):
+        cj.ask(item, cj.JUDGE / "RUBRIC.md", "m")
+
+
+# Reuse only matching answers ---------------------------------------------------------------
+
+def _run(out, model="m", rubric=cj.JUDGE / "RUBRIC.md", split="holdout"):
+    cj.run(argparse.Namespace(split=split, model=model, out=str(out), rubric=str(rubric)))
+
+
+def test_answers_are_reused_only_under_the_same_model_and_rubric(fake, tmp_path):
+    _run(tmp_path)
+    n = len(items("holdout"))
+    assert len(fake.calls) == n
+    _run(tmp_path)
+    assert len(fake.calls) == n  # resumed: nothing asked again
+    _run(tmp_path, model="other")
+    assert len(fake.calls) == 2 * n
+    # An edit the judge never sees (the Calibration notes) keeps every answer.
+    rubric = tmp_path / "r.md"
+    text = (cj.JUDGE / "RUBRIC.md").read_text(encoding="utf-8")
+    rubric.write_text(text + "\nA calibration note.\n")
+    _run(tmp_path, model="other", rubric=rubric)
+    assert len(fake.calls) == 2 * n
+    # An edit to what the judge reads asks again.
+    rubric.write_text(text.replace("## Ties", "One more rule.\n\n## Ties", 1))
+    _run(tmp_path, model="other", rubric=rubric)
+    assert len(fake.calls) == 3 * n
+
+
+def test_score_skips_non_answer_files_and_refuses_a_missing_folder(fake, tmp_path, capsys):
+    _run(tmp_path)
+    (tmp_path / "fit.json").write_text("{}")
+    (tmp_path / "league.json").write_text('{"model": "m"}')
+    cj.score(argparse.Namespace(out=str(tmp_path), split="holdout"))
+    assert "agreed on" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        cj.score(argparse.Namespace(out=str(tmp_path / "nope"), split="all"))
+
+
+# The rule-writer ---------------------------------------------------------------------------
+
+GOOD_RULES = "## What wins, in order of weight\n\n1. A place.\n\n## Ties\n\nCall a tie when both are strong."
+
+
+def test_rule_replies_are_checked_raw():
+    assert cj.rules_ok(GOOD_RULES) is None
+    assert "does not start" in cj.rules_ok("# What Wins\n\n## Ties\n")
+    assert "exactly two headings" in cj.rules_ok(GOOD_RULES + "\n\n## Scores\n\nGive A a 10.")
+    assert "exactly two headings" in cj.rules_ok("## What wins\n\n1. A place.")
+    assert "does not start" in cj.rules_ok("## Ties\n\nx\n\n## What wins\n\n1. A place.")
+    assert "empty" in cj.rules_ok("## What wins, in order of weight\n\n## Ties\n\nCall a tie.")
+    assert "empty" in cj.rules_ok("## What wins, in order of weight\n\n1. A place.\n\n## Ties\n")
+    assert "banned" in cj.rules_ok(GOOD_RULES + " Neon colours lose.")
+
+
+def test_splice_keeps_scores_answer_and_calibration():
+    text = cj.splice_rules(cj.JUDGE / "RUBRIC.md", GOOD_RULES)
+    assert text.count("## Scores") == 1 and "## Calibration" in text and "## Answer" in text
+    assert "1. A place." in text and "It reads as a place, at a glance" not in text
+
+
+def test_fit_stops_when_a_tune_decision_has_no_answer(monkeypatch, tmp_path):
+    # Every answer malformed: nothing is saved, so the rubrics cannot be compared.
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude(reply="no json here"))
+    with pytest.raises(cj.CliFailed, match="no valid answer"):
+        cj.fit(argparse.Namespace(out=str(tmp_path), rounds=1, model="m", writer_model=None))
+
+
+def test_fit_retries_with_the_reason_and_never_shows_holdout(monkeypatch, tmp_path):
+    writer_prompts = []
+
+    def reply(letters):
+        return {"pick": "tie" if len(letters) > 9 else "B",
+                "scores": {L: 5 for L in letters}, "why": "x"}
+
+    fake = FakeClaude(reply=reply)
+
+    def run(cmd, *a, **k):
+        if cmd and cmd[0] == "claude" and cmd[2].startswith("You write the rules"):
+            writer_prompts.append(cmd[2])
+            out = GOOD_RULES + " Neon loses." if len(writer_prompts) == 1 else GOOD_RULES
+            return subprocess.CompletedProcess(cmd, 0, json.dumps({"result": out}), "")
+        return fake(cmd, *a, **k)
+
+    monkeypatch.setattr(cj.subprocess, "run", run)
+    cj.fit(argparse.Namespace(out=str(tmp_path), rounds=1, model="m", writer_model=None))
+    assert len(writer_prompts) == 2 and "banned word" in writer_prompts[1]
+    fit = json.loads((tmp_path / "fit.json").read_text())
+    assert [r["decided"] for r in fit["rounds"]] == [44, 44]
+
+
+# League ------------------------------------------------------------------------------------
+
+def test_latest_picture_ignores_odd_names(tmp_path):
+    for name in ("zoe.jpg", "zoe-v2.jpg", "zoe-v2-alt.jpg", "zoe-v10.jpg"):
+        (tmp_path / name).write_bytes(b"x")
+    assert cj.latest_picture(tmp_path, "zoe").name == "zoe-v10.jpg"
+
+
+def _painter(tmp_path, name, cities):
+    d = tmp_path / name
+    d.mkdir()
+    for c in cities:
+        (d / f"{c}.jpg").write_bytes(name.encode() + c.encode())
+    return f"{name}={d}"
+
+
+def test_league_records_the_rubric_by_hash_and_reasks_a_changed_picture(fake, tmp_path):
+    a = _painter(tmp_path, "pa", ["zoe", "zora"])
+    b = _painter(tmp_path, "pb", ["zoe", "zora"])
+    args = argparse.Namespace(rubric=str(cj.JUDGE / "RUBRIC.md"), out=str(tmp_path / "out"),
+                              model="m", painter=[a, b], cities=None, great=8.5, terrible=3.5,
+                              briefs="HEAD")
+    cj.league(args)
+    board = json.loads((tmp_path / "out/league.json").read_text())
+    assert board["rubric"]["file"] == "RUBRIC.md" and len(board["rubric"]["sha256"]) == 64
+    assert str(tmp_path) not in json.dumps(board)
+    assert "mixed_brief_pairs" not in board
+    assert len(fake.calls) == 2
+    cj.league(args)
+    assert len(fake.calls) == 2
+    (tmp_path / "pa" / "zoe-v2.jpg").write_bytes(b"new")
+    cj.league(args)
+    assert len(fake.calls) == 3
+
+
+def test_league_refuses_unknown_cities(fake, tmp_path):
+    args = argparse.Namespace(rubric=str(cj.JUDGE / "RUBRIC.md"), out=str(tmp_path / "out"),
+                              model="m", painter=[_painter(tmp_path, "pa", ["zoe"])],
+                              cities="zoe,atlantis", great=8.5, terrible=3.5, briefs="HEAD")
+    with pytest.raises(SystemExit, match="atlantis"):
+        cj.league(args)
+
+
+# Outside review 2026-12-16 ---------------------------------------------------------------
+
+def _league_args(tmp_path, painters, model="m"):
+    return argparse.Namespace(rubric=str(cj.JUDGE / "RUBRIC.md"), out=str(tmp_path / "out"),
+                              model=model, painter=painters, cities=None, great=8.5, terrible=3.5,
+                              briefs="HEAD")
+
+
+def test_a_stale_answer_never_counts_for_a_new_judge(monkeypatch, tmp_path):
+    painters = [_painter(tmp_path, "pa", ["zoe", "zora"]), _painter(tmp_path, "pb", ["zoe", "zora"])]
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude())
+    cj.league(_league_args(tmp_path, painters, "m"))
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude(reply="no json here"))
+    cj.league(_league_args(tmp_path, painters, "m2"))
+    board = json.loads((tmp_path / "out/league.json").read_text())
+    assert board["pairs_missing"] == 2 and board["pairs_judged"] == 0 and board["won"] == {}
+    assert not list((tmp_path / "out/pairs").glob("*.json"))
+
+
+def test_fit_stops_on_answers_from_another_judge(monkeypatch, tmp_path):
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude())
+    shutil.copyfile(cj.JUDGE / "RUBRIC.md", tmp_path / "rubric-v0.md")
+    cj.run(argparse.Namespace(split="tune", model="m", out=str(tmp_path / "v0"),
+                              rubric=str(tmp_path / "rubric-v0.md")))
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude(reply="no json here"))
+    with pytest.raises(cj.CliFailed, match="no valid answer"):
+        cj.fit(argparse.Namespace(out=str(tmp_path), rounds=1, model="m2", writer_model=None))
+
+
+def test_a_reply_cannot_overwrite_trusted_fields(monkeypatch, tmp_path):
+    def reply(letters):
+        return {"pick": "A", "scores": {L: 9 if L == "A" else 2 for L in letters}, "why": "x",
+                "painters": {"A": "pb", "B": "pa"}, "id": "forged", "model": "forged",
+                "city": "forged", "stamp": {}}
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude(reply=reply))
+    painters = [_painter(tmp_path, "pa", ["zoe"]), _painter(tmp_path, "pb", ["zoe"])]
+    cj.league(_league_args(tmp_path, painters))
+    saved = json.loads(next((tmp_path / "out/pairs").glob("*.json")).read_text())
+    item = next(cj.league_items({"pa": tmp_path / "pa", "pb": tmp_path / "pb"}))
+    assert saved["id"] == item["id"] and saved["model"] == "m" and saved["city"] == "zoe"
+    assert saved["painters"] == {L: p["painter"] for L, p in item["pictures"].items()}
+    board = json.loads((tmp_path / "out/league.json").read_text())
+    assert board["won"][item["pictures"]["A"]["painter"]] == [1, 1]
+
+
+def test_league_refuses_a_missing_or_empty_painter_folder(fake, tmp_path):
+    (tmp_path / "empty").mkdir()
+    for spec in (f"pa={tmp_path / 'nope'}", f"pa={tmp_path / 'empty'}"):
+        with pytest.raises(SystemExit, match="no folder"):
+            cj.league(_league_args(tmp_path, [spec, _painter(tmp_path, f"pb{len(spec)}", ["zoe"])]))
+
+
+def test_fit_resume_keeps_its_writer_and_names_the_judge(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude())
+    cj.fit(argparse.Namespace(out=str(tmp_path), rounds=0, model="judge-x", writer_model="w1"))
+    assert "--model judge-x" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="same writer"):
+        cj.fit(argparse.Namespace(out=str(tmp_path), rounds=0, model="judge-x", writer_model="w2"))
+
+
+def test_no_holdout_feeling_or_picture_reaches_the_rule_writer(monkeypatch, tmp_path):
+    secret_pic = tmp_path / "secret.jpg"
+    secret_pic.write_bytes(b"HOLDOUT-PICTURE-BYTES")
+    synthetic = {"id": "synthetic-holdout", "split": "holdout", "round": "r", "owner": "A",
+                 "city": "zoe", "same_brief": True,
+                 "brief": {"feeling": "HOLDOUT-FEELING-LINE", "medium": "HOLDOUT-MEDIUM"},
+                 "pictures": {"A": {"painter": "x", "path": str(secret_pic)},
+                              "B": {"painter": "y", "path": str(secret_pic)}}}
+    real = cj.load_items()
+    monkeypatch.setattr(cj, "load_items", lambda: real + [synthetic])
+    seen = []
+    fake = FakeClaude(reply=lambda letters: {"pick": "B", "scores": {L: 5 for L in letters},
+                                             "why": "x"})
+
+    def run(cmd, *a, **k):
+        if cmd and cmd[0] == "claude" and cmd[2].startswith("You write the rules"):
+            files = b"".join(p.read_bytes() for p in Path(k["cwd"]).iterdir())
+            seen.append((cmd[2], files))
+            return subprocess.CompletedProcess(cmd, 0, json.dumps({"result": GOOD_RULES}), "")
+        return fake(cmd, *a, **k)
+
+    monkeypatch.setattr(cj.subprocess, "run", run)
+    cj.fit(argparse.Namespace(out=str(tmp_path / "fit"), rounds=1, model="m", writer_model=None))
+    assert seen, "the writer was never asked, so the test proves nothing"
+    for text, files in seen:
+        assert "HOLDOUT-FEELING-LINE" not in text and b"HOLDOUT-PICTURE-BYTES" not in files
+
+
+def test_score_ignores_an_answer_to_a_changed_picture(fake, tmp_path, monkeypatch, capsys):
+    pic = tmp_path / "a.jpg"
+    real = cj.load_items()
+    item = dict(real[0], split="holdout", owner="A", same_brief=True)
+    shutil.copyfile(cj.ROOT / item["pictures"]["A"]["path"], pic)
+    item["pictures"] = {**item["pictures"], "A": {**item["pictures"]["A"], "path": str(pic)}}
+    monkeypatch.setattr(cj, "load_items", lambda: [item])
+    _run(tmp_path / "out")
+    cj.score(argparse.Namespace(out=str(tmp_path / "out"), split="holdout"))
+    assert "agreed on 1 of 1" in capsys.readouterr().out
+    pic.write_bytes(b"repainted")
+    cj.score(argparse.Namespace(out=str(tmp_path / "out"), split="holdout"))
+    assert "agreed on 0 of 0" in capsys.readouterr().out
+
+
+def test_a_picture_changed_during_the_ask_is_asked_again(monkeypatch, tmp_path):
+    painters = [_painter(tmp_path, "pa", ["zoe"]), _painter(tmp_path, "pb", ["zoe"])]
+    real = FakeClaude()
+    calls = []
+
+    def repaint_while_judging(cmd, *a, **k):
+        if cmd and cmd[0] == "claude" and not calls:
+            (tmp_path / "pa" / "zoe.jpg").write_bytes(b"repainted mid-run")
+        if cmd and cmd[0] == "claude":
+            calls.append(1)
+        return real(cmd, *a, **k)
+
+    monkeypatch.setattr(cj.subprocess, "run", repaint_while_judging)
+    cj.league(_league_args(tmp_path, painters))
+    cj.league(_league_args(tmp_path, painters))
+    assert len(calls) == 2  # the first vote was for the old picture, so it is not reused
+
+
+def test_league_refuses_a_repeated_painter_name(fake, tmp_path):
+    a = _painter(tmp_path, "pa", ["zoe"])
+    with pytest.raises(SystemExit, match="twice"):
+        cj.league(_league_args(tmp_path, [a, a.replace(str(tmp_path / "pa"), str(tmp_path / "pa"))]))
+
+
+def test_an_indented_calibration_heading_does_not_cut_the_judge_text(tmp_path):
+    r = tmp_path / "r.md"
+    r.write_text("# J\n\n## What wins\n\n1. x\n  ## Calibration not a heading\n\n## Ties\n\nt\n\n"
+                 "## Scores\n\ns\n\n## Calibration\n\nnotes\n")
+    text = cj.judging_text(r)
+    assert "## Ties" in text and "notes" not in text
