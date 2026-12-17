@@ -1438,8 +1438,7 @@
     }
    },
    "owner": "B",
-   "same_brief": false,
-   "brief_note": "feeling or medium changed between round one (4c6b72d) and the Neon round (b48bf33)",
+   "same_brief": true,
    "brief": {
     "feeling": "a city where every place is every function, and you can't find where it ends.",
     "medium": "dark-field monotype (ink rolled over the plate, image wiped out of it)"

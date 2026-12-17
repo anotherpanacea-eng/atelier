@@ -11,7 +11,7 @@ MCP servers), and with permission prompts denied, so Read cannot leave that fold
 cannot open the owner's votes or the painter mapping. Briefs are the round-one feeling and
 medium stored in owner-judgments.json. A decision whose two pictures were painted from different
 briefs is flagged same_brief: false there and left out; membership is data, not a comparison
-with the checked-out commit. Answers land in OUT/<id>.json, stamped with the model, rubric,
+with the checked-out commit. Answers land in OUT/<id>.json, stamped with the model, the rubric text the judge sees,
 brief and picture hashes; an answer is reused only when its stamp matches, so a cut-off run
 resumes and a changed rubric, model or picture is asked again. An answer that fails the checks
 is not written. `score` reports agreement with the owner on decisions he didn't call a tie, per
@@ -39,10 +39,8 @@ JUDGE = ROOT / "docs/calvinobench/judge"
 BRIEFS = ROOT / "docs/briefs/invisible-cities"
 
 
-# The briefs as round one was painted and judged from (stored per item in owner-judgments.json),
-# and as the Neon round was painted from.
+# The briefs as round one was painted and judged from (stored per item in owner-judgments.json).
 ROUND_ONE_BRIEFS = "4c6b72d8b80a7c19147b967a48ce5f2609c46fcc"
-NEON_ROUND_BRIEFS = "b48bf33a267755a531eb06de92812f174159150c"
 
 # The judge's sandbox: Read only, no settings, CLAUDE.md, memory, hooks, plugins or MCP servers,
 # and any permission prompt (such as Read outside the staging folder) denied.
@@ -100,7 +98,8 @@ def sha256_file(path: Path) -> str:
 def stamp(item: dict, rubric: Path, model: str) -> dict:
     """What produced an answer: reuse it only when all of this still matches."""
     feel, medium = item_brief(item)
-    return {"model": model, "rubric_sha256": sha256_file(rubric),
+    return {"model": model,
+            "rubric_sha256": hashlib.sha256(judging_text(rubric).encode()).hexdigest(),
             "brief_sha256": hashlib.sha256(f"{feel}\n{medium}".encode()).hexdigest(),
             "pictures_sha256": {L: sha256_file(ROOT / p["path"])
                                 for L, p in sorted(item["pictures"].items())}}
@@ -247,8 +246,12 @@ def score(args):
         except ValueError:
             continue
         if isinstance(a, dict) and a.get("id") in known:  # skips fit.json, league.json
-            letters = sorted(next(i for i in items if i["id"] == a["id"])["pictures"])
-            if isinstance(a.get("stamp"), dict) and valid(a, letters):
+            item = next(i for i in items if i["id"] == a["id"])
+            st = a.get("stamp")
+            now = stamp(item, JUDGE / "RUBRIC.md", "")
+            # Count it only when it answers today's brief and pictures (any model or rubric).
+            if isinstance(st, dict) and valid(a, sorted(item["pictures"])) \
+                    and all(st.get(k) == now[k] for k in ("brief_sha256", "pictures_sha256")):
                 answers[a["id"]] = a
 
     def judge_key(a: dict) -> str:
@@ -447,13 +450,6 @@ def fit(args):
           f"--rubric {out / 'frozen.md'} --out {out / 'holdout'}")
 
 
-# NAME=FOLDER@BRIEF_REV: the brief revision each painter painted from.
-DEFAULT_PAINTERS = [f"fable=docs/calvinobench/round-1/entries/fable@{ROUND_ONE_BRIEFS}",
-                    f"sol=docs/calvinobench/round-1/entries/sol@{ROUND_ONE_BRIEFS}",
-                    f"neon=docs/calvinobench/round-1/entries/neon-high@{NEON_ROUND_BRIEFS}",
-                    f"opus=docs/calvinobench/round-1/entries/opus@{ROUND_ONE_BRIEFS}"]
-
-
 def latest_picture(folder: Path, city: str) -> Path | None:
     """The painter's latest picture of the city: <city>-v2.jpg over <city>.jpg, and so on."""
     found = sorted((p for p in folder.glob(f"{city}-v*.jpg")
@@ -465,60 +461,49 @@ def latest_picture(folder: Path, city: str) -> Path | None:
     return plain if plain.exists() else None
 
 
-def league_items(painters: dict[str, tuple[Path, str]], only: set[str] | None = None):
+def league_items(painters: dict[str, Path], briefs: str = "HEAD", only: set[str] | None = None):
     """One blind pair per city per two painters who both painted it, letters fixed by a hash.
 
-    The pair is judged against the brief both painters painted from. When their brief revisions
-    differ anywhere in the city's brief (the rule calibration uses for same_brief), the pair is
-    marked mixed_brief and judged against the later painter's brief; mixed pairs are kept out of
-    the headline Elo."""
+    Every pair is judged against the briefs at one revision: since v1 repainted every city whose
+    brief changed, all pictures in a league share one brief."""
     for f in sorted(BRIEFS.glob("[0-9][0-9]-*.md")):
         city = f.stem.split("-", 1)[1]
         if only and city not in only:
             continue
-        have = {n: p for n, (d, _) in painters.items() if (p := latest_picture(d, city))}
+        have = {n: p for n, d in painters.items() if (p := latest_picture(d, city))}
         names = sorted(have)
         for i, a in enumerate(names):
             for b in names[i + 1:]:
                 pair = [a, b]
                 if int(hashlib.sha1(f"{city}:{a}:{b}".encode()).hexdigest(), 16) % 2:
                     pair.reverse()
-                ra, rb = painters[a][1], painters[b][1]
-                mixed = ra != rb and brief_file(city, ra) != brief_file(city, rb)
-                rev = rb if mixed and _later(rb, ra) else ra
-                yield {"id": f"{city}--{a}--{b}", "city": city, "brief_rev": rev,
-                       "mixed_brief": mixed,
+                yield {"id": f"{city}--{a}--{b}", "city": city, "brief_rev": briefs,
                        "pictures": {L: {"painter": n, "path": str(have[n])}
                                     for L, n in zip("AB", pair)}}
-
-
-def _later(a: str, b: str) -> bool:
-    """True when revision a descends from b (a is the later brief)."""
-    return subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", b, a]).returncode == 0
 
 
 def league(args):
     """Judge every same-city pair of painters with one frozen rubric; write the board.
 
     OUT/pairs/<city>--<a>--<b>.json holds each answer with the hidden letter-to-painter map.
-    OUT/league.json holds Bradley-Terry Elo over decided pairs, wins, each picture's mean score
-    (the shelves) and the cities whose brief changed after round one, so the board can be read
-    with or without them.
+    OUT/league.json holds Bradley-Terry Elo over decided pairs, wins and each picture's mean
+    score (the shelves).
     """
     from atelier.bench.calvino import elo
     painters = {}
-    for spec in args.painter or DEFAULT_PAINTERS:
-        name, rest = spec.split("=", 1)
-        folder, _, rev = rest.partition("@")
+    for spec in args.painter:
+        name, _, folder = spec.partition("=")
         path = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
-        painters[name] = (path, rev or "HEAD")
+        if not name or not path.is_dir() or not any(path.glob("*.jpg")):
+            sys.exit(f"--painter {spec}: no folder of <city>.jpg pictures there")
+        painters[name] = path
     out = Path(args.out)
     (out / "pairs").mkdir(parents=True, exist_ok=True)
     all_cities = {f.stem.split("-", 1)[1] for f in BRIEFS.glob("[0-9][0-9]-*.md")}
     only = set(args.cities.split(",")) if args.cities else None
     if only and only - all_cities:
         sys.exit(f"unknown --cities: {', '.join(sorted(only - all_cities))}")
-    items = list(league_items(painters, only))
+    items = list(league_items(painters, args.briefs, only))
     rubric = Path(args.rubric)
     for item in items:
         dest = out / "pairs" / f"{item['id']}.json"
@@ -528,11 +513,9 @@ def league(args):
         who = {L: p["painter"] for L, p in item["pictures"].items()}
         dest.write_text(json.dumps({**answer, "id": item["id"], "city": item["city"],
                                     "model": args.model, "painters": who,
-                                    "mixed_brief": item["mixed_brief"],
                                     "stamp": stamp(item, rubric, args.model)}, indent=1))
         print(item["id"], who.get(answer["pick"], "tie"))
-    mixed_ids = {i["id"] for i in items if i["mixed_brief"]}
-    pairs, mixed_pairs, scores, ties, missing = [], [], {}, 0, 0
+    pairs, scores, ties, missing = [], {}, 0, 0
     for item in items:
         f = out / "pairs" / f"{item['id']}.json"
         a = read_answer(f, stamp(item, rubric, args.model), sorted(item["pictures"]))
@@ -547,7 +530,7 @@ def league(args):
             continue
         winner = a["painters"][a["pick"]]
         won = [(winner, n) for n in a["painters"].values() if n != winner]
-        (mixed_pairs if item["id"] in mixed_ids else pairs).extend(won)
+        pairs.extend(won)
     wins = {}
     played = {}
     for w, l in pairs:
@@ -558,7 +541,7 @@ def league(args):
                        for (c, n), v in scores.items()), key=lambda r: -r["score"])
     board = {
         "model": args.model, "rubric": {"file": rubric.name, "sha256": sha256_file(rubric)},
-        "painters": {n: rev for n, (_, rev) in sorted(painters.items())},
+        "painters": sorted(painters), "briefs": args.briefs,
         "pairs_judged": len(items) - missing, "pairs_missing": missing, "ties": ties,
         "elo": elo(pairs),
         "won": {n: [wins.get(n, 0), played.get(n, 0)] for n in sorted(played)},
@@ -568,13 +551,9 @@ def league(args):
         "terrible": [p for p in pictures if p["score"] <= args.terrible],
         "pictures": pictures,
     }
-    if mixed_ids:  # only when some painters painted a city from different briefs
-        board["mixed_brief_pairs"] = sorted(mixed_ids)
-        board["elo_with_mixed_brief_pairs"] = elo(pairs + mixed_pairs)
     (out / "league.json").write_text(json.dumps(board, indent=1))
     print(json.dumps({k: board[k] for k in ("pairs_judged", "pairs_missing", "ties", "elo",
-                                            "elo_with_mixed_brief_pairs", "won",
-                                            "cities_painted") if k in board}, indent=1))
+                                            "won", "cities_painted")}, indent=1))
     print(f"great: {len(board['great'])}, terrible: {len(board['terrible'])}")
 
 
@@ -595,9 +574,10 @@ def main(argv=None):
     g.add_argument("--rubric", required=True, help="the frozen rubric")
     g.add_argument("--out", required=True)
     g.add_argument("--model", default="claude-sonnet-5-5")
-    g.add_argument("--painter", action="append",
-                   help="NAME=FOLDER[@BRIEF_REV] of <city>.jpg pictures, with the brief revision "
-                        "they were painted from (default HEAD); repeat. Default: the round-one four")
+    g.add_argument("--painter", action="append", required=True,
+                   help="NAME=FOLDER of <city>.jpg pictures; repeat")
+    g.add_argument("--briefs", default="HEAD",
+                   help="git revision of the briefs every pair is judged against (default HEAD)")
     g.add_argument("--cities", default=None, help="comma-separated subset")
     g.add_argument("--great", type=float, default=8.5)
     g.add_argument("--terrible", type=float, default=3.5)

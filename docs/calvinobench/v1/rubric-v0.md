@@ -60,6 +60,8 @@ An answer that breaks these rules is not saved, and the decision is asked again 
 
 ## Calibration
 
+> Kept as v1 ran it. Two notes below were later corrected in `docs/calvinobench/judge/RUBRIC.md` § Calibration: the rubric was not blind to `holdout`, and the baseline judge had the bench's built-in prompt, so it was not a plain no-rubric judge. The judge never sees this section.
+
 `owner-judgments.json` holds the owner's 110 blind same-city decisions (round one, and Neon
 against his round-one pick), split by city into `tune` and `holdout`. This rubric was written from
 his notes on `tune` cities only. Agreement is reported per split and per round, on decisions he

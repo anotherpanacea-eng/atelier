@@ -50,7 +50,7 @@ owner's own quality calls before they count.
 ## Answer
 
 The pick is one of the letters shown, or `"tie"`. Every picture shown gets a whole-number score
-from 1 to 10. For two pictures:
+from 1 to 10, and the picked picture gets the highest score. For two pictures:
 
 ```json
 {"pick": "A", "scores": {"A": 7, "B": 4}, "why": "one sentence"}
@@ -71,10 +71,11 @@ didn't call a tie, with any unanswered decisions counted.
 - **Briefs.** The judge reads each city's feeling and medium as they stood in round one
   (`4c6b72d`), stored with each decision in `owner-judgments.json`. A decision whose two
   pictures were painted from different briefs is marked `same_brief: false` there and left out:
-  the Neon-vs-pick decisions in the 15 cities whose feeling or medium changed before the Neon
-  round (`b48bf33`), and the three where Neon's v2 was painted from a revised brief body
-  (Leonia, Despina, Raissa). That leaves 92 of 110 decisions (`tune` 50, 43 not ties; `holdout`
-  42, 40 not ties). Membership is data, so later brief edits do not move it.
+  the Neon-vs-pick decisions in the 14 cities whose feeling or medium changed before Neon
+  painted them (`b48bf33`), and the three where Neon's v2 was painted from a revised brief body
+  (Leonia, Despina, Raissa). Zoe's medium also changed, but Neon's Zoe came from the earlier
+  revision round on the round-one brief, so it stays in. That leaves 93 of 110 decisions
+  (`tune` 51, 44 not ties; `holdout` 42, 40 not ties). Membership is data, so later brief edits do not move it.
 - **Baseline.** A Sonnet 5.5 judge with the bench's built-in prompt and no rubric matched the owner on 19 of 24 decided
   round-one `holdout` cities (16 of 23 on `tune`; 35 of 47 overall). Compare the rubric judge on
   the same round-one `holdout` cases. It is not a no-rubric control: that prompt
