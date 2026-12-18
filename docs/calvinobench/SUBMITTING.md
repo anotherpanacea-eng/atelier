@@ -45,7 +45,7 @@ again into the same folder replaces the cities and keeps your `ENTRY.json`, `REA
 | `model`, `lab` | the model's name and version, and who made it |
 | `harness`, `harness_version` | what drove the model (Codex CLI, Antigravity, Claude Code, your own agent) |
 | `effort` | reasoning effort or other settings |
-| `division` | `text-only` (packet only) or `studio` (packet plus a public-domain study folder, listed in a top-level `STUDY.md`) |
+| `division` | `text-only` (packet only) or `studio` (packet plus a study folder of public-domain pictures or the painter's own renders from a non-generative tool such as Blender, listed in a top-level `STUDY.md` that says what the painter looked at and how) |
 | `image_generator` | `used: false`; see below |
 | `session` | `fresh-per-city`, `one-session` or `other` |
 | `painted` | the date, YYYY-MM-DD |
