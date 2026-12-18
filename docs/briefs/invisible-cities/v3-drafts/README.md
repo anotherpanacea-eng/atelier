@@ -8,3 +8,16 @@ setup. Nothing here is read by the bench.
   George Eliot's Middlemarch; colour woodblock.
 - `dorothea-blueprint.md`: the countable city as a cyanotype blueprint, with the market morning at
   one gate printed over it as colour woodblock.
+
+Drafts for eight more cities, shaped by the owner's notes on the v2 paintings (keep Raissa's river
+walk, give Melania's house fronts colour, keep Zoe's deep blues, curving street and crescent moon
+and drop the house contents):
+
+- `ersilia.md`: embroidery on indigo linen, seen from above.
+- `melania.md`: colour shadow-puppet theatre, the same scene three times a generation apart.
+- `zoe.md`: indigo dabu print of a night street that curves away and never ends.
+- `raissa.md`: woodcut of the river walk with cutaway houses and one red thread of happy moments.
+- `pyrrha.md`: dusty gouache of the real town over a pen drawing of the imagined one.
+- `berenice.md`: tunnel book of nested just and unjust cities.
+- `eutropia.md`: bird's-eye colour woodblock of moving day.
+- `procopia.md`: the back of the crowded inn room, the window full of faces.
