@@ -1,0 +1,41 @@
+{
+  "picture_seed": 1,
+  "passes": [
+    {
+      "name": "plan",
+      "seed": 339992051
+    },
+    {
+      "name": "coat",
+      "seed": 357947319,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "1101319e54e51d44"
+    },
+    {
+      "name": "mask",
+      "seed": 120926322,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "dffb4559ebf16cec"
+    },
+    {
+      "name": "star_masks",
+      "seed": 3812864509,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "18960c23bda5c382"
+    },
+    {
+      "name": "expose",
+      "seed": 1176040307,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "fc3308521e23b796"
+    }
+  ]
+}

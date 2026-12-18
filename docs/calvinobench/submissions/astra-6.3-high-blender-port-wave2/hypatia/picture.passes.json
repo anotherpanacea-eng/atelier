@@ -1,0 +1,49 @@
+{
+  "picture_seed": 1,
+  "passes": [
+    {
+      "name": "plan",
+      "seed": 339992051
+    },
+    {
+      "name": "ground",
+      "seed": 966999640,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "58f592e315331820"
+    },
+    {
+      "name": "wet_white",
+      "seed": 3561953916,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "0d5ac2124e43b816"
+    },
+    {
+      "name": "dry",
+      "seed": 1051744978,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "47ff994675138e45"
+    },
+    {
+      "name": "glaze",
+      "seed": 2810492734,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "06d2cfdd7ef1fdc6"
+    },
+    {
+      "name": "accents",
+      "seed": 1712297399,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "cc4d7992008eacbe"
+    }
+  ]
+}
