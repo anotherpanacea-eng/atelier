@@ -2,7 +2,7 @@
 
 - **Feeling in one line:** the city of the downcast gaze, with the bright upper city only remembered.
 - **Size:** 1600x2560 (tall)
-- **Medium:** screenprint in two halves: a bright four-colour upper strip, a lower city in three greys and black
+- **Medium:** screenprint on dark blue stock: wet cobbles at night, the upper city only in a puddle
 - **Hands to shelve:** none
 - **Invented medium:** no
 - **Anchor:** "we can no longer detach it from the cobblestones"
@@ -19,9 +19,12 @@ but rarely. Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- Most of the sheet: cobbles, a gutter, a drain grille, fish scales, wastepaper.
-- A drainpipe climbing out of the gutter to the top strip.
-- The top strip, cut off by the edge: a sill, a curtain lifting, a fountain's spray in clean colour.
+Look down at your feet on a wet street at night.
+
+- Cobbles, a gutter, a drain grille and a few scraps of wastepaper in dark greys and black.
+- One puddle in the middle of the sheet holding the reflection of the upper city in clean bright
+  colour: a lit sill, a curtain lifting, a fountain's spray, upside down.
+- A drainpipe coming down into the frame from above and emptying into the gutter.
 
 ## Leave out
 
@@ -29,14 +32,14 @@ Figures and feet. The viewer is the one looking down.
 
 ## Medium and passes
 
-Screenprint pushes one flat colour through a mesh per screen. Use two sets: a narrow strip at the top
-in bright, clean colours (the upper city remembered), and the rest of the sheet in greys and black,
-crowded with gutter detail. A drainpipe runs between the two, and the colours do not cross it.
+Screenprint pushes one flat colour through a mesh per screen. Print on dark blue stock so the
+night is the paper. The street is a few greys and black, flat and slightly off register; the
+puddle is the only place the bright inks go, and they stop at its edge.
 
-1. `upper` (repeatable): sky, sill, curtain and a fountain's spray in four bright flat colours.
-2. `greys` (repeatable): cobbles, grille, wastepaper and fish scales in three greys. Shift the
-   grey screens slightly at printing so a few edges double.
-3. `black`: the gutter, the drainpipe, the cracks between cobbles.
+1. `greys` (repeatable): cobbles, grille and paper scraps in two or three greys.
+2. `black`: the gutter, the drainpipe, the cracks between cobbles.
+3. `puddle` (repeatable): the reflected upper city in three or four clean bright inks, upside
+   down, broken by one ripple.
 
 ## Study folder
 
@@ -45,4 +48,5 @@ manhole photographs.
 
 ## Traps
 
-Grunge texture. The lower city is flat shapes, not noise.
+Grunge texture, or a split sheet with a bright strip at the top. The lower city is flat shapes, and
+the upper one is only ever a reflection.

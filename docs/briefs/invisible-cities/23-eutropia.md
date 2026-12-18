@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a people who move house into identical cities whenever they grow tired, and stay the same.
 - **Size:** 2400x1350 (wide)
-- **Medium:** colour woodblock, one city block printed many times across the plateau
-- **Hands to shelve:** `woodblock.md`
+- **Medium:** ink and watercolour wash: one city drawn once in ink, the empty ones washed in faintly
+- **Hands to shelve:** `water.md`, `pen_ink.md`
 - **Invented medium:** no
 - **Anchor:** "shifting up and down on its empty chessboard"
 
@@ -19,29 +19,36 @@ god of the fickle, worked this ambiguous miracle. Don't illustrate this; let it 
 
 ## What the picture might hold (a menu to choose from)
 
-- A rolling plateau to the horizon with many small cities on it, evenly spread like squares.
-- One city with smoke and colour; the rest empty and pale.
-- Wind and light that vary from site to site.
+Stand at the edge of the one inhabited city in the morning, at its last gate, looking out over
+the plateau.
+
+- Near you, the lived-in city: roofs, washing, a chimney or two smoking, an open gate.
+- Out on the rolling plateau, three or four more cities of the same shape, empty and waiting,
+  each lit differently: one in sun, one under a cloud shadow, one in mist by a stream.
+- Roads between them, worn by earlier moves.
 
 ## Leave out
 
-People and moving carts. The rotation is in the one inhabited city.
+People and moving carts. No grid of cities seen from above; you stand on the ground.
 
 ## Medium and passes
 
-Carve the city once and print it many times, as `woodblock.md` describes pulling the same blocks
-with different inks. The empty cities get pale inks and light pressure; the inhabited one gets full
-colour. Each pull varies a little by the hand.
+Ink line carries the one city you are standing in; the waiting cities are the same drawing made
+only in wash, paler with distance, with the paper showing through. The repetition lives in the
+shapes, and the weather on the plateau keeps each copy different.
 
-1. `key_block`: one small city, carved once.
-2. `land`: the plateau, bokashi gradations.
-3. `city_pull` (repeatable): the same key block at each site, inks and pressure varied.
-4. `smoke`: a block for the one inhabited city's smoke.
+1. `wash`: wet-in-wet sky and plateau, cloud shadows dropped in while wet.
+2. `far_cities` (repeatable): each empty city in one pale wash, the same silhouette, a little
+   different in light and edge.
+3. `near_city`: the inhabited city in pen and ink, with darker washes, close and detailed.
+4. `smoke`: two thin wet strokes from the chimneys.
 
 ## Study folder
 
-Hiroshige's series prints, Hasui's landscapes, any woodblock where one block is reused.
+Turner's and Cotman's watercolour views across plains, Edward Lear's topographical pen and wash,
+hill-town sketchbooks.
 
 ## Traps
 
-Identical stamps in a grid. Spacing follows the land, and each impression differs.
+Identical stamps in a grid, or a map. Only one city is near; the others are far, few, and each
+under its own weather.

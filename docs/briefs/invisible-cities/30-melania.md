@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a square where the same old comedy goes on while every actor in it dies and is replaced.
 - **Size:** 2400x1350 (wide)
-- **Medium:** cut-paper silhouettes on a painted backdrop (paper theatre)
-- **Hands to shelve:** `flat_gouache.md` (PR #51) for the backdrop
+- **Medium:** cyanotype from paper-theatre cut-outs: card figures and house fronts laid on sun-printed paper
+- **Hands to shelve:** none
 - **Invented medium:** no
 - **Anchor:** "even if none of them keeps the same eyes and voice"
 
@@ -19,28 +19,37 @@ notice. Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- A stage-like square: house fronts with doors and a balcony, painted flat as a backdrop.
-- Figures as black cut-paper silhouettes in the poses of stock roles: a swagger, a hunch, a beckon.
-- A silhouette half in a doorway, entering or leaving.
+Sit in the front row of a toy theatre at night, looking up into Melania's square.
+
+- House fronts as flat cut-card flats in receding wings, with a doorway and a balcony.
+- Five or six figures cut from card in the poses of stock roles: a swagger, a hunch, a beckon, a
+  girl turning away, a servant with a letter.
+- One figure half in a doorway, entering or leaving, printed paler than the rest, as if it had been
+  lifted off the sheet early.
 
 ## Leave out
 
-Faces and costume detail. A silhouette is a role.
+Faces, costume detail and any audience. A cut-out is a role.
 
 ## Medium and passes
 
-Silhouettes cut with scissors have slightly irregular, faceted edges and lie on top of the paper,
-casting a hair of shadow. The backdrop is flat painted planes like a toy theatre sheet.
+A cyanotype prints white wherever something blocks the light. Cut card laid on the sheet prints as
+a white silhouette with scissor facets on its edge; card that curls or is lifted early prints
+softer and paler. So the actors come out white on deep blue, pale as the dead, and a part someone
+has just left shows as a fainter ghost of the same shape.
 
-1. `backdrop`: gouache flats, receding wings.
-2. `cut` (repeatable): each silhouette cut from black paper, its own shape.
-3. `lay`: placed on the stage, one or two slightly lifted.
+1. `coat`: sensitiser brushed on, the brush marks left at the edges like a proscenium.
+2. `flats`: house fronts and wings in cut card, receding, so the stage reads in white planes.
+3. `cast` (repeatable): each figure cut from card, its own pose, laid in the square.
+4. `lift`: one or two figures lifted part way through the exposure, so they print pale.
+5. `expose`: deep blue everywhere uncovered, darkest in the sky above the roofs.
 
 ## Study folder
 
-Paper theatre sheets, Lotte Reiniger's silhouettes, commedia dell'arte prints, Kara Walker's cut
-paper (for handling only).
+Paper theatre sheets, Lotte Reiniger's silhouette films, Anna Atkins's cyanotypes, commedia
+dell'arte prints.
 
 ## Traps
 
-Clip-art silhouettes. Scissor facets and paper thickness must show.
+Clip-art silhouettes, and figures lined up like a frieze. The figures overlap and talk to each other
+across the square; scissor facets and the soft edge of lifted card must show.

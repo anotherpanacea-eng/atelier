@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a city where every place is every function, and you can't find where it ends.
 - **Size:** 2400x1350 (wide)
-- **Medium:** hand block print in two inks, indigo and madder red, on off-white cotton paper
-- **Hands to shelve:** `woodblock.md` (relief edge, slight misregistration, paper as a value)
+- **Medium:** indigo resist block print (dabu): white street on deep indigo cloth, madder red only in the doorways
+- **Hands to shelve:** `woodblock.md` (relief edge, slight misregistration)
 - **Invented medium:** no
 - **Anchor:** "What line separates the inside from the outside"
 
@@ -33,20 +33,22 @@ what is inside it.
 
 ## Medium and passes
 
-A block printer stamps a handful of carved blocks again and again, each impression a little
-crooked and uneven in ink. One block makes every house front, so the street repeats itself; the
-rooms behind the doors are each cut fresh.
+In a dabu print the carved block stamps a mud resist onto the cloth, the cloth is dyed in indigo,
+and the mud washes off to leave pale shapes on deep blue. One block makes every house front, so the
+street repeats itself in pale indigo-on-white outline; the rooms behind the doors are each a small
+madder-red block printed after the dye, the only warm colour.
 
-1. `ground`: off-white cotton paper, no tone.
-2. `fronts` (repeatable): the one house-front block in indigo, stamped down both sides of the
-   street, smaller as it recedes.
-3. `rooms`: each open doorway filled with its own small madder-red block: forge, bath, ledgers,
-   bed, brazier, throne.
-4. `street`: the road and sky left as paper, with a few indigo stamps for the far houses.
+1. `resist` (repeatable): the one house-front block stamped down both sides of the street, smaller
+   as it recedes, each impression a little crooked, with cracks where the mud dried.
+2. `dye`: deep indigo over everything the resist didn't cover: sky, road, the dark of each doorway.
+3. `rooms`: each open doorway filled with its own small madder block: forge, bath, ledgers, bed,
+   brazier, throne.
+4. `wash_out`: the resist washed off, the pale fronts slightly blotched and haloed.
 
 ## Study folder
 
-Indian dabu and ajrakh block prints, Japanese katazome stencils, early printed town views.
+Rajasthani dabu and Japanese katazome indigo resist cloth, Indian block-printed textiles, early
+printed town views.
 
 ## Traps
 

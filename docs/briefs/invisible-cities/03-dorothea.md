@@ -20,13 +20,17 @@ can't be counted. Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-- The city from just outside a gate, towers and canals laid out like a diagram.
-- Banners and turning wheels, lots of them, in morning wind.
-- A strip of desert at the near edge, pale, with a track leading in.
+Stand at the edge of the desert just outside an open gate, early on the market morning, looking in.
+
+- The gate and its lowered drawbridge, close, with the road running in.
+- Beyond it, the city rising: a few tall towers and a straight green canal, seen in perspective,
+  not as a plan.
+- Banners and turning wheels on the walls and towers, a few large and near, the rest small.
+- A strip of pale desert at your feet, with the track you came in on.
 
 ## Leave out
 
-The marriages, the trade goods, any rider. No numbers or letters.
+The marriages, the trade goods, any rider. No numbers or letters, and no plan or bird's-eye view.
 
 ## Medium and passes
 
@@ -47,5 +51,5 @@ and registration slip.
 
 ## Traps
 
-Perfect registration makes it a vector illustration. Saturated banners everywhere make it a poster.
-Keep the inventory quiet and let a few banners carry the colour.
+A diagram of the inventory, or a vector illustration with perfect registration. You are on the
+ground at a gate in the morning; the counting is in the regular towers, not in a plan.

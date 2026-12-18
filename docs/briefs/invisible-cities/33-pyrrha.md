@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** the real city erasing the one you had imagined from its name.
 - **Size:** 2400x1350 (wide)
-- **Medium:** colour lithograph in dusty yellows, a few flat stones and a pale tint stone for the dust
-- **Hands to shelve:** `woodblock.md` (flat plates in register; the tint stone works like its bokashi)
+- **Medium:** watercolour, dusty yellow washes wet into wet
+- **Hands to shelve:** `water.md`
 - **Invented medium:** no
 - **Anchor:** "this air in which a yellowish dust flies"
 
@@ -30,20 +30,22 @@ The goblet city, the bay, towers. People are absent or tiny.
 
 ## Medium and passes
 
-A lithograph prints each colour from its own stone: flat, faintly grained by the crayon, in
-register. The dust is its own stone, a pale yellow tint printed over the far half so the town
-fades into it the way it fades into the air.
+Watercolour does dust and distance by itself: a wash laid wet into wet softens everything it
+touches. Build the long street in clean washes near you and let a pale yellow wash swallow the far
+half, so the town fades into the air the way it fades into its name.
 
-1. `key`: the drawing stone in warm dark grey: street edges, roof lines, lumber stacks, pump vanes.
-2. `ground`: one flat sandy yellow for road and lots, one grey for the low houses.
-3. `dust`: the tint stone, pale yellow, heaviest at the horizon, thinning toward you.
-4. `accent`: one dark stone for a doorway, the sawmill's shadow, a vane's blade.
+1. `sky`: a pale warm wash, yellower toward the horizon.
+2. `street`: the long straight road and lots in sandy washes, sharp-edged near you.
+3. `houses`: low clumps, lumber stacks and the sawmill in a few greys and ochres, dry-brushed near.
+4. `dust`: a pale yellow wash dropped wet over the far half.
+5. `accents`: pump vanes and a doorway in dark, last.
 
 ## Study folder
 
-Colour lithograph travel and railway posters in few flat inks, prairie-town prints, plain-town
-photographs for staging only.
+Edward Hopper's and Andrew Wyeth's watercolours of plain towns, Turner's dust and haze studies,
+plain-town photographs for staging only.
 
 ## Traps
 
-Picturesque golden hour. It is ordinary, dusty, slightly dull, and convincingly so.
+Picturesque golden hour, or a muddy brown sheet. It is ordinary and dusty, but the light on a
+plain afternoon is clear and the near houses are crisp.
