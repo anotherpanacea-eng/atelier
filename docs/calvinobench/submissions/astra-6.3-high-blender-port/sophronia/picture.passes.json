@@ -1,0 +1,65 @@
+{
+  "picture_seed": 1,
+  "passes": [
+    {
+      "name": "plan",
+      "seed": 339992051
+    },
+    {
+      "name": "grain",
+      "seed": 28584366,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "ebc92839476a3d7e"
+    },
+    {
+      "name": "crayon",
+      "seed": 2778319727,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "28194f1adf0d6af6"
+    },
+    {
+      "name": "tusche",
+      "seed": 919389098,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "efe1eff1b943e0e5"
+    },
+    {
+      "name": "etch",
+      "seed": 3244409300,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "286cbd313f19f80a"
+    },
+    {
+      "name": "pull_blue",
+      "seed": 3643580710,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "bceecbc6279a35fa"
+    },
+    {
+      "name": "pull_ochre",
+      "seed": 1711797611,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "68cd14bf4cf67144"
+    },
+    {
+      "name": "pull_red",
+      "seed": 459697984,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "a1cd0dfe0dff7dae"
+    }
+  ]
+}

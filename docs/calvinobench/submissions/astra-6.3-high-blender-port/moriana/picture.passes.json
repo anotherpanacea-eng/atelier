@@ -1,0 +1,49 @@
+{
+  "picture_seed": 1,
+  "passes": [
+    {
+      "name": "plan",
+      "seed": 339992051
+    },
+    {
+      "name": "ground",
+      "seed": 966999640,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "92efd975cd6a108e"
+    },
+    {
+      "name": "block_in",
+      "seed": 2591579909,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "bf4f816bbc8afb7e"
+    },
+    {
+      "name": "rust",
+      "seed": 2214044265,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "771705ec9603fd20"
+    },
+    {
+      "name": "front",
+      "seed": 2397284324,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "19c216c4a515355b"
+    },
+    {
+      "name": "lights",
+      "seed": 183267859,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "c1298d7fc7dc639d"
+    }
+  ]
+}

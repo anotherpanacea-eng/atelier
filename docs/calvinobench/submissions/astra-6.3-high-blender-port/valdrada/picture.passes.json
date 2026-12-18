@@ -1,0 +1,49 @@
+{
+  "picture_seed": 1,
+  "passes": [
+    {
+      "name": "plan",
+      "seed": 339992051
+    },
+    {
+      "name": "rock",
+      "seed": 1220606016,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "f71a5ab0da4714eb"
+    },
+    {
+      "name": "scrape",
+      "seed": 3355751763,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "06ce864ce124ae5a"
+    },
+    {
+      "name": "burnish",
+      "seed": 409705498,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "19ddbdee4d2e68e6"
+    },
+    {
+      "name": "scrape_water",
+      "seed": 60946921,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "aa9a2fc5ac189461"
+    },
+    {
+      "name": "pull",
+      "seed": 2357575308,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "ac785e15121e5690"
+    }
+  ]
+}

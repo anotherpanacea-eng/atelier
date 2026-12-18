@@ -1,0 +1,65 @@
+{
+  "picture_seed": 1,
+  "passes": [
+    {
+      "name": "plan",
+      "seed": 339992051
+    },
+    {
+      "name": "tone_ground",
+      "seed": 1674205355,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "d7a8750df7d2c779"
+    },
+    {
+      "name": "underpainting",
+      "seed": 768367247,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "6d9333b3aad29d4e"
+    },
+    {
+      "name": "block_in",
+      "seed": 2591579909,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "9180eb820ad98779"
+    },
+    {
+      "name": "dry",
+      "seed": 1051744978,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "ee09acd493d409d0"
+    },
+    {
+      "name": "glaze",
+      "seed": 2810492734,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "8f3a74d948e3bd02"
+    },
+    {
+      "name": "scumble",
+      "seed": 2681883854,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "d37126a07b89033c"
+    },
+    {
+      "name": "accents",
+      "seed": 1712297399,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "4329e2a8d25e57ff"
+    }
+  ]
+}

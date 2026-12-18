@@ -1,0 +1,57 @@
+{
+  "picture_seed": 1,
+  "passes": [
+    {
+      "name": "plan",
+      "seed": 339992051
+    },
+    {
+      "name": "mask",
+      "seed": 120926322,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "7502764b8dd897e0"
+    },
+    {
+      "name": "wash",
+      "seed": 2495024833,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "a9a78a2d6e182012"
+    },
+    {
+      "name": "dry",
+      "seed": 1051744978,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "4eb33874380dcfd5"
+    },
+    {
+      "name": "pipes",
+      "seed": 1751720134,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "f7092bab4bbe236e"
+    },
+    {
+      "name": "unmask",
+      "seed": 3612358105,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "5bbc5cbfea283fdf"
+    },
+    {
+      "name": "body_colour",
+      "seed": 2475036969,
+      "params": {
+        "charge": 1.0
+      },
+      "digest": "4adcb5d86a730fb4"
+    }
+  ]
+}
