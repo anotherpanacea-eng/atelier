@@ -5,7 +5,7 @@
   "harness": "Codex cloud task",
   "harness_version": "Not exposed",
   "effort": "high (Standard speed)",
-  "division": "pending maintainer review",
+  "division": "studio",
   "image_generator": {
     "used": false,
     "tools": [],
@@ -23,5 +23,5 @@
     "pictures_cc_by_4_0": true,
     "code_mit": true
   },
-  "notes": "Five city partial entry. Division intentionally pending; the workflow did not use an external study set, but it did use Blender authoring and image inspection. Standalone only in rerun. No earlier Dot render or existing entrant was used."
+  "notes": "Five city partial entry. Studio division by maintainer ruling (2026-12-18): the painter's own procedural Blender renders were its study folder, looked at and never imported; see STUDY.md. No external study set, no earlier Dot render or existing entrant was used. Standalone only in rerun."
 }
