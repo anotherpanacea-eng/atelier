@@ -22,8 +22,10 @@ but rarely. Don't illustrate this; let it set the mood.
 Look down at your feet on a wet street at night.
 
 - Cobbles, a gutter, a drain grille and a few scraps of wastepaper in dark greys and black.
-- One puddle in the middle of the sheet holding the reflection of the upper city in clean bright
-  colour: a lit sill, a curtain lifting, a fountain's spray, upside down.
+- One large puddle filling the middle of the sheet, at least a third of its height and most of
+  its width, holding the reflection of the upper city in clean bright colour, upside down: lit
+  window sills, a curtain lifting, a fountain's spray. The reflected city is the subject. Draw it
+  big and clear enough to read at thumbnail size, with whole facades and not just fragments.
 - A drainpipe coming down into the frame from above and emptying into the gutter.
 
 ## Leave out
@@ -39,7 +41,7 @@ puddle is the only place the bright inks go, and they stop at its edge.
 1. `greys` (repeatable): cobbles, grille and paper scraps in two or three greys.
 2. `black`: the gutter, the drainpipe, the cracks between cobbles.
 3. `puddle` (repeatable): the reflected upper city in three or four clean bright inks, upside
-   down, broken by one ripple.
+   down, large and legible, broken by one ripple that disturbs only a small part of it.
 
 ## Study folder
 
@@ -48,5 +50,6 @@ manhole photographs.
 
 ## Traps
 
-Grunge texture, or a split sheet with a bright strip at the top. The lower city is flat shapes, and
+Grunge texture, a split sheet with a bright strip at the top, or a small, murky puddle where
+the upper city is too dark or broken to read. The lower city is flat shapes, and
 the upper one is only ever a reflection.
