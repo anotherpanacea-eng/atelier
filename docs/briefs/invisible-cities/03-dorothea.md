@@ -38,7 +38,7 @@ Carve the countable city as one exact key block: straight canals, counted towers
 colour blocks of the morning (banner reds, canal green, sky) print slightly off register and with
 uneven baren pressure, so the morning spills over the inventory.
 
-1. `key_block`: the plan in fine dark line.
+1. `key_block`: fine dark lines for the near gate, with towers and canals receding in perspective.
 2. `sky`: bokashi gradation, pale at the horizon.
 3. `canals`: one green block.
 4. `banners` (repeatable): small blocks in several reds and yellows, loosely registered.

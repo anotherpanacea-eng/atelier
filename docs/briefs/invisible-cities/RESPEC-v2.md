@@ -41,3 +41,8 @@ changes only its medium. Dorothea keeps its woodblock, so its repaint tests the 
 
 Merging this makes these ten briefs v2. Repaint the ten with the strongest painter, then put each
 new picture against the old best in a blind pair for the owner.
+
+Label every v1-against-v2 pair as a deliberate brief change and keep it out of same-brief Elo.
+The v1 judge ([judge_more.py](../../calvinobench/v1/more-models/judge_more.py)) sees only the
+feeling and the medium, so a view-only change such as Dorothea's gate vantage is invisible to it:
+record the vantage separately for that city. Pictures painted to the frozen v1 briefs stay v1.
