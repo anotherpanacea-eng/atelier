@@ -11,7 +11,7 @@
     "tools": [],
     "how": "Procedural Blender authoring, then standalone Python port of original geometry and paint recipes. No raster input or image model."
   },
-  "session": "one-session",
+  "session": "other",
   "painted": "2026-12-18",
   "cost": {
     "amount": null,
@@ -23,5 +23,5 @@
     "pictures_cc_by_4_0": true,
     "code_mit": true
   },
-  "notes": "Six-city partial entry. Studio per the maintainer ruling documented on PR #87: the painter's own procedural Blender renders were its look-only study material. No image generator, imported pixels, prior entrant assets, or external study set. Clarice: development error corrected before its first proof. Octavia is excluded."
+  "notes": "Seven-city partial entry. Studio per the maintainer ruling documented on PR #87: the painter's own procedural Blender renders were its look-only study material. Fedora, Dorothea, Clarice, Zora, Hypatia and Thekla were authored together in the later run. Octavia is the original Astra 6.3 High standalone port, authored and completed separately in an earlier run/turn of the original Codex task; its four original city files are included unchanged, not repainted. No Dot or league version, image generator, imported pixels, other entrant assets, or external study set. Clarice: development error corrected before its first proof."
 }

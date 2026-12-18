@@ -1,0 +1,49 @@
+{
+  "picture_seed": 1,
+  "passes": [
+    {
+      "name": "plan",
+      "seed": 339992051
+    },
+    {
+      "name": "wash",
+      "seed": 2495024833,
+      "params": {
+        "strength": 1.0
+      },
+      "digest": "5ee8a6f1f764653c"
+    },
+    {
+      "name": "ink",
+      "seed": 171316021,
+      "params": {
+        "strength": 1.0
+      },
+      "digest": "03d3936355a2539c"
+    },
+    {
+      "name": "dry",
+      "seed": 1051744978,
+      "params": {
+        "strength": 1.0
+      },
+      "digest": "7a2290c958bdf5c4"
+    },
+    {
+      "name": "fine_line",
+      "seed": 2035409597,
+      "params": {
+        "strength": 1.0
+      },
+      "digest": "f9c2fa25df7ff179"
+    },
+    {
+      "name": "dot",
+      "seed": 3792692335,
+      "params": {
+        "strength": 1.0
+      },
+      "digest": "bbd6c7b57126e847"
+    }
+  ]
+}
