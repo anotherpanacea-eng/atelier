@@ -1,0 +1,27 @@
+{
+  "label": "astra-6.3-high-blender-port",
+  "model": "GPT-6.3 Astra",
+  "lab": "OpenAI",
+  "harness": "Codex cloud task + Blender 4.3.2",
+  "harness_version": "Not exposed",
+  "effort": "high (Standard speed)",
+  "division": "studio",
+  "image_generator": {
+    "used": false,
+    "tools": [],
+    "how": "Planned in Blender as flat shapes and marks, then a standalone Python program per city; shape coordinates and mark recipes were carried over by hand. No raster input or image model."
+  },
+  "session": "one-session",
+  "painted": "2026-12-18",
+  "cost": {
+    "amount": null,
+    "currency": "USD",
+    "basis": "No attributable token or usage telemetry."
+  },
+  "contact": "anotherpanacea-eng",
+  "licence": {
+    "pictures_cc_by_4_0": true,
+    "code_mit": true
+  },
+  "notes": "Five-city partial entry. Studio by maintainer ruling (2026-12-18): the painter's own Blender renders were its look-only study material; see STUDY.md. Deviation: the mark, noise, finish and command-line code was written once and copied into every city; only plan() and paint() are per city. Moriana's ground and Armilla's mask passes are covered by later passes (city NOTES.md)."
+}
