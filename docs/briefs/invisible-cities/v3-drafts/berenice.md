@@ -3,7 +3,7 @@
 - **Feeling in one line:** just and unjust cities folded inside each other, every future already present now.
 - **Size:** 2048x2048 (square)
 - **Medium:** tunnel book: nested cut-paper layers looked through from the front
-- **Hands to shelve:** `intaglio.md`
+- **Hands to shelve:** none
 - **Invented medium:** no
 - **Anchor:** "wrapped one within the other, confined, crammed, inextricable"
 

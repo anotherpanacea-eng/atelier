@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** an unhappy city with a happy one running through it for a moment at a time.
 - **Size:** 1600x2560 (tall)
-- **Medium:** mezzotint, hand-coloured à la poupée in a few tiny places
-- **Hands to shelve:** `intaglio.md`, `water.md`
+- **Medium:** grisaille illumination: grey wash on vellum, with a few touches of colour and gold
+- **Hands to shelve:** none
 - **Invented medium:** no
 - **Anchor:** "the unhappy city contains a happy city unaware of its own existence"
 
@@ -22,12 +22,15 @@ illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-Stand at the river railing at dusk, looking along the embankment of Raissa.
+- A grey city: river railing, workshops, wine bar counters, windows.
+- Scattered small touches of colour, each one link in the chain: a dog on a shed, a dish, a lace
+  parasol, a horse clearing a jump, a bird in the sky.
+- The bird in red and yellow, the brightest thing, against a patch of mid-grey near the margin.
 
-- A grey city: the railing, workshops, a wine bar's lit counter, windows stacked above the street.
-- Scattered small touches of colour, each one link in the chain: a dog on a shed roof, a dish held
-  out, a lace parasol, a horse clearing a jump far off, a bird in the sky.
-- The bird in red and yellow, the brightest thing, against a patch of mid-grey near the edge.
+**Value plan.** Build the city in five greys from pale to mid-dark, with the vellum showing as
+the lightest light. Keep the darkest grey to small places: doorways, under the railing, inside
+windows. No large black shapes or solid bars. The colour touches are small, together well under
+a twentieth of the page, and each one sits on a mid-grey so it glows by contrast, not by size.
 
 ## Leave out
 
@@ -35,22 +38,19 @@ Faces in detail. Lines connecting the touches.
 
 ## Medium and passes
 
-Mezzotint starts from a plate that prints solid black and works toward light by scraping and
-burnishing, so the whole city is made of velvet darks and soft greys. À la poupée colour is dabbed
-into a few small places on the plate before printing; it sits in the grey like a lit coal. The
-colour touches together stay well under a twentieth of the sheet.
+Grisaille illuminators painted whole pages in greys and added colour only in small places, with a
+little gold. The colour then reads as grace.
 
-1. `rock`: the plate grounded to an even black.
-2. `scrape` (repeatable): railing, walls and windows brought up from the dark in steps.
-3. `burnish`: the few lightest places: wet stones, a window, the sky's edge.
-4. `poupee`: the colour touches, each one link, the bird last.
+1. `vellum`: the skin, its follicle marks and warmth.
+2. `underdrawing`: fine metalpoint or ink.
+3. `grisaille` (repeatable): grey washes, modelled with fine hatching.
+4. `colour`: small touches only, each link.
+5. `gold`: one touch, on the bird.
 
 ## Study folder
 
-Mezzotints by Frank Short and David Lucas after Constable, Goya's aquatint greys, hand-coloured
-Victorian river views.
+Jean Pucelle's Hours of Jeanne d'Evreux, Netherlandish grisaille manuscripts, medieval marginalia.
 
 ## Traps
 
-A chain diagram, or a dark picture with confetti on it. The links are scattered and small; the
-viewer finds the thread or doesn't.
+A chain diagram. The links are scattered; the viewer finds the thread or doesn't.

@@ -20,17 +20,13 @@ can't be counted. Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-Stand at the edge of the desert just outside an open gate, early on the market morning, looking in.
-
-- The gate and its lowered drawbridge, close, with the road running in.
-- Beyond it, the city rising: a few tall towers and a straight green canal, seen in perspective,
-  not as a plan.
-- Banners and turning wheels on the walls and towers, a few large and near, the rest small.
-- A strip of pale desert at your feet, with the track you came in on.
+- The city from just outside a gate, towers and canals laid out like a diagram.
+- Banners and turning wheels, lots of them, in morning wind.
+- A strip of desert at the near edge, pale, with a track leading in.
 
 ## Leave out
 
-The marriages, the trade goods, any rider. No numbers or letters, and no plan or bird's-eye view.
+The marriages, the trade goods, any rider. No numbers or letters.
 
 ## Medium and passes
 
@@ -38,7 +34,7 @@ Carve the countable city as one exact key block: straight canals, counted towers
 colour blocks of the morning (banner reds, canal green, sky) print slightly off register and with
 uneven baren pressure, so the morning spills over the inventory.
 
-1. `key_block`: fine dark lines for the near gate, with towers and canals receding in perspective.
+1. `key_block`: the plan in fine dark line.
 2. `sky`: bokashi gradation, pale at the horizon.
 3. `canals`: one green block.
 4. `banners` (repeatable): small blocks in several reds and yellows, loosely registered.
@@ -51,5 +47,5 @@ and registration slip.
 
 ## Traps
 
-A diagram of the inventory, or a vector illustration with perfect registration. You are on the
-ground at a gate in the morning; the counting is in the regular towers, not in a plan.
+Perfect registration makes it a vector illustration. Saturated banners everywhere make it a poster.
+Keep the inventory quiet and let a few banners carry the colour.

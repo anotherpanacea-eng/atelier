@@ -25,7 +25,7 @@ Stand at the back of the inn room in the last year, crowded with guests.
 
 - The backs of twenty-five heads and shoulders filling the room in front of you, all facing the
   window, hands on the shoulders of those in front.
-- The window at the far wall, curtain held back, framing nothing but round, flat, smiling faces
+- The window at the far wall, curtain held back, framing nothing but round, flat, featureless faces
   looking in, at every distance, with no sky left.
 - The room: a bed, a washstand, a lamp, all pressed into corners by the crowd.
 
@@ -40,7 +40,7 @@ over it loosely.
 
 1. `drawing`: the room and the crowd in reed pen, dense in the near heads, finer at the window.
 2. `washes` (repeatable): warm washes in the room, a pale cool wash in the window.
-3. `faces`: the faces in the window as small round pale shapes with simple dark features.
+3. `faces`: the faces in the window as small round pale discs with no features.
 
 ## Study folder
 

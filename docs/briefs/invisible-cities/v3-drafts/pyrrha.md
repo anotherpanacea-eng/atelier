@@ -3,7 +3,7 @@
 - **Feeling in one line:** the real city erasing the one you had imagined from its name.
 - **Size:** 2400x1350 (wide)
 - **Medium:** opaque gouache in dusty yellows painted over a fine pen drawing that still shows through
-- **Hands to shelve:** `water.md`
+- **Hands to shelve:** `flat_gouache.md`, `pen_ink.md`
 - **Invented medium:** no
 - **Anchor:** "this air in which a yellowish dust flies"
 

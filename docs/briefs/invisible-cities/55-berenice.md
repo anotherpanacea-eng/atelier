@@ -2,9 +2,9 @@
 
 - **Feeling in one line:** just and unjust cities folded inside each other, every future already present now.
 - **Size:** 2048x2048 (square)
-- **Medium:** etching in states: earlier states of the plate burnished out but still showing (real intaglio pentimenti)
-- **Hands to shelve:** `intaglio.md`
-- **Invented medium:** no
+- **Medium:** invented: oil whose upper layers turn transparent with age, so every earlier state shows (pentimento made physical)
+- **Hands to shelve:** `brush` (oil), `backlit_oil.md` (PR #53) for glaze and film physics
+- **Invented medium:** yes (declare in MEDIUM.md)
 - **Anchor:** "wrapped one within the other, confined, crammed, inextricable"
 
 ## The feeling
@@ -21,12 +21,10 @@ another. Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-Stand under the stairs of the hidden just city, looking up through its machinery at the unjust one.
-
-- Near you, a makeshift web of wires, pulleys and counterweights growing like a vine.
-- Above it, a great classical entablature with triglyphs and metopes crowning giant cogwheels.
-- Faintly, behind both, earlier arrangements of the same architecture: other stairs, other arches,
-  half scraped away.
+- A great classical entablature crowning giant cogwheels.
+- Beneath the stairs, a makeshift web of wires, pulleys and counterweights, growing like a vine.
+- Every state of the painting faintly visible through the last: earlier versions of the same
+  architecture in other arrangements.
 
 ## Leave out
 
@@ -34,23 +32,21 @@ Figures, the bathing pools.
 
 ## Medium and passes
 
-An etcher who changes a plate scrapes and burnishes out the old lines, but the copper never comes
-quite clean, and each later printing shows ghosts of the earlier states. Make those ghosts on
-purpose: each state is a full version of the city, and the next is etched over the burnished
-remains of the last.
+Old oil paintings turn transparent with age, and earlier versions show through (pentimenti).
+Declare a medium where this happens by design: each finishing layer's opacity falls with age in
+proportion to its lead content, so the nested cities show one inside another.
 
-1. `ground`: the plate prepared and grounded.
-2. `state` (repeatable, three or four): a full version of the city etched and bitten, then
-   burnished back so only faint lines remain.
-3. `final`: the last state etched deep over the ghosts: the entablature and cogwheels, the stairs.
-4. `just_city`: the small mechanisms under the stairs, crisp drypoint, last.
+1. `tone_ground`.
+2. `state` (repeatable, three or four): a full version of the city, each different, dried between.
+3. `age`: invented. Upper films lose hiding power by their age and thickness.
+4. `glaze`: unifying warm glaze over all.
+5. `accents`: the just city's small mechanisms, crisp, last.
 
 ## Study folder
 
-Piranesi's Carceri (the first and second states), Rembrandt's etchings in states, engineering
-drawings of clockwork.
+Pentimenti in old masters (X-ray and raking light studies are references only), Piranesi's
+fantastic architecture, engineering drawings of clockwork.
 
 ## Traps
 
-A double exposure or a blend. Earlier states show as scraped-out ghost lines, unevenly, never as a
-transparent overlay.
+A double exposure. Earlier states show through by the film physics, unevenly, never by blending.

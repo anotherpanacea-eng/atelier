@@ -3,7 +3,7 @@
 - **Feeling in one line:** a people who move house into identical cities whenever they grow tired, and stay the same.
 - **Size:** 2400x1350 (wide)
 - **Medium:** colour woodblock (mokuhanga), flat colours with bokashi sky
-- **Hands to shelve:** `water.md`, `pen_ink.md`
+- **Hands to shelve:** `woodblock.md`
 - **Invented medium:** no
 - **Anchor:** "shifting up and down on its empty chessboard"
 

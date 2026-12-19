@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** the same view from the same inn window, filling year by year with polite, quiet people until the view is gone.
 - **Size:** 2048x2048 (square)
-- **Medium:** reed pen and sepia ink with watercolour washes, seen through an inn window
-- **Hands to shelve:** `water.md`, `pen_ink.md`
+- **Medium:** opaque gouache with a flat brush
+- **Hands to shelve:** `flat_gouache.md` (PR #51)
 - **Invented medium:** no
 - **Anchor:** "those round, motionless, entirely flat faces"
 
@@ -21,13 +21,14 @@ Don't illustrate this; let it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-Stand at the inn window in the middle year, with the curtain held back.
+Choose one year:
 
-- The view still there but crowding: ditch, bridge, wall, the medlar, the corn, the yellow hump of
-  the hill, a white cloud and its trapeze of blue sky.
-- People seen from behind: a row seated on the wall with hands on knees, more in the corn, round
-  crowns and hats dotting the hill like stones.
-- The window frame and curtain edge at the margins of the sheet.
+- An early year: the whole view (ditch, bridge, wall, medlar, corn, hill, cloud), and six people
+  seated in a row on the wall with their backs to the window.
+- A middle year: the view half buried in people, seen from behind or far off: round crowns of
+  heads, hats, shoulders, a few hands, the hill crowded with them like a field of stones.
+- The last year: the window filled edge to edge with backs, shoulders and hats pressed close,
+  one patch of cloud still showing at the top.
 
 ## Leave out
 
@@ -35,19 +36,18 @@ Faces. People are seen from behind, from far off, or as crowns of heads and hats
 
 ## Medium and passes
 
-A reed pen makes a line that splits, catches and runs dry; washes go on first and the pen over the
-top. The landscape is open wash; the people are quick pen loops for crowns and shoulders, more and
-more of them toward the hill, until the pen marks start to outnumber the wash.
+Paint hats, shoulders and the backs of heads in a few flat pulls of colour with square ends.
+Variation comes from the bristles. Keep the forms unshaded.
 
-1. `wash`: sky, hill and field in loose transparent washes.
-2. `landscape`: pen over the ditch, bridge, wall, medlar and corn.
-3. `people` (repeatable): crowns, hats and backs in pen, small and many, a few with a dab of wash.
-4. `window`: the frame and curtain in darker wash at the edges.
+1. `wash`.
+2. `block_in`: the landscape, far to near.
+3. `overpaint` (repeatable): hats, backs and shoulders overlapping in flat shapes.
+4. `details`: a few hatbands, coat seams and hands.
+5. `frame`: the window and curtain edge.
 
 ## Study folder
 
-Rembrandt's and Guercino's reed-pen sketches, Constable's pen-and-wash fields, inn-window views in
-travel sketchbooks.
+Gouache landscape sketches, naive painting (Rousseau, Bauchant), crowd paintings by Ensor.
 
 ## Traps
 

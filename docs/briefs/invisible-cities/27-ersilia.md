@@ -2,8 +2,8 @@
 
 - **Feeling in one line:** a plain crossed by the abandoned webs of cities whose people left to weave them again.
 - **Size:** 2400x1350 (wide)
-- **Medium:** cyanotype: real string, poles and bundles laid on sun-printed paper (a photogram)
-- **Hands to shelve:** none
+- **Medium:** linocut, black on cream, with strings gouged into the block to print as pale lines
+- **Hands to shelve:** `woodblock.md` for how a relief edge behaves
 - **Invented medium:** no
 - **Anchor:** "spiderwebs of intricate relationships seeking a form"
 
@@ -20,12 +20,9 @@ it set the mood.
 
 ## What the picture might hold (a menu to choose from)
 
-Stand on the hillside at dusk with the refugees, looking down and across the plain.
-
-- The nearest web, large and intricate, strung between leaning poles below you: knots, sagging
-  runs, a few strings snapped and trailing.
-- Two or three further webs out on the plain, smaller and more regular, the last almost a lattice.
-- At the near edge, the camp: bundles, a cart wheel, a cooking pot, all laid flat as dark shapes.
+- Seen from the hill at dusk: a dark plain crossed by several webs, the nearest large and intricate.
+- Further webs receding, each one more regular than the last.
+- At the near edge, the refugees' camp of bundles and goods, small, facing the plain.
 
 ## Leave out
 
@@ -33,24 +30,19 @@ Houses (they are gone) and faces.
 
 ## Medium and passes
 
-A cyanotype turns Prussian blue wherever light reaches and stays white where something lay on the
-paper. Real string laid on the sheet prints as a clean white thread, crisp where it touched and
-soft where it lifted; a pole prints as a hard white bar. So the webs are the brightest thing on the
-sheet without anyone drawing a line, and the plain at dusk is the blue itself.
+A linocut is cut away wherever the paper should show. Here the strings are the cuts: long thin
+white lines gouged straight across a dark plain from pole to pole, crossing and recrossing, so the
+abandoned webs are the brightest and most deliberate thing on the sheet.
 
-1. `coat`: sensitiser brushed on, streaky at the margins, a little thinner at the top.
-2. `poles`: white bars laid at a slant, shorter and thinner as they recede.
-3. `string` (repeatable): threads stretched pole to pole, each web its own lay. Near threads sharp
-   and slightly fuzzed where the string stood off the paper; far ones finer and straighter.
-4. `camp`: bundles and goods at the near edge, soft-edged because they are thick.
-5. `expose`: deep blue everywhere uncovered, deepest over the plain, paler toward the sky.
+1. `ground`: the block inked solid black: the plain at dusk.
+2. `sky`: wide cuts clearing a pale sky band above the hills.
+3. `strings` (repeatable): long straight gouge lines between poles, several webs receding.
+4. `camp`: small bundles at the near edge, cut in short marks.
 
 ## Study folder
 
-Anna Atkins's cyanotypes, photograms of string and lace, surveyors' string lines in photographs.
+Félix Vallotton's woodcuts, Käthe Kollwitz's linocuts, surveyors' string lines in photographs.
 
 ## Traps
 
-A network diagram, or a perfect geometric grid. The strings sag, cross at odd angles and break; the
-near web is a tangle, and only the far ones grow regular. No line drawn with a ruler: every white
-mark is something that lay on the paper.
+A network diagram. The lines are cut by hand, a little uneven, thicker where the gouge dug in.

@@ -3,7 +3,7 @@
 - **Feeling in one line:** an unhappy city with a happy one running through it for a moment at a time.
 - **Size:** 1600x2560 (tall)
 - **Medium:** woodcut in black on grey paper, with one red thread printed through it
-- **Hands to shelve:** `intaglio.md`, `water.md`
+- **Hands to shelve:** `woodblock.md`
 - **Invented medium:** no
 - **Anchor:** "the unhappy city contains a happy city unaware of its own existence"
 
