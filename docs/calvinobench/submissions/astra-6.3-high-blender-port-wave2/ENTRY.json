@@ -2,7 +2,7 @@
   "label": "astra-6.3-high-blender-port-wave2",
   "model": "GPT-6.3 Astra",
   "lab": "OpenAI",
-  "harness": "Codex cloud task",
+  "harness": "Codex cloud task + Blender 4.3.2",
   "harness_version": "Not exposed",
   "effort": "high (Standard speed)",
   "division": "studio",
@@ -23,5 +23,5 @@
     "pictures_cc_by_4_0": true,
     "code_mit": true
   },
-  "notes": "Seven-city partial entry. Studio per the maintainer ruling documented on PR #87: the painter's own procedural Blender renders were its look-only study material. Fedora, Dorothea, Clarice, Zora, Hypatia and Thekla were authored together in the later run. Octavia is the original Astra 6.3 High standalone port, authored and completed separately in an earlier run/turn of the original Codex task; its four original city files are included unchanged, not repainted. No Dot or league version, image generator, imported pixels, other entrant assets, or external study set. Clarice: development error corrected before its first proof."
+  "notes": "Seven-city partial entry, studio by maintainer ruling (2026-12-18); see STUDY.md. Fedora, Dorothea, Clarice, Zora, Hypatia and Thekla were authored together in a later run. Octavia is the original standalone port from an earlier run of the same Codex task, included byte for byte with no repaint. Deviation: the six later cities share helper, finish and command-line code copied between city folders, so each finish() carries branches for media the city does not use. Clarice: development error corrected before its first proof."
 }

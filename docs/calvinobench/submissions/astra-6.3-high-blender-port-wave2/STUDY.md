@@ -1,5 +1,7 @@
-# Studio study material
+# Study folder
 
-For each of the seven cities the painter used only its own procedural Blender 4.3.2 proofs, made from the frozen city brief. Fedora, Dorothea, Clarice, Zora, Hypatia, and Thekla belong to the later six-city run; Octavia was authored and completed separately in an earlier run/turn of the original Astra High Codex task, with its original city files retained unchanged here. These proofs were viewed for composition, value, and medium. No external photographs, artworks, other entrants' work, or generated imagery were used. No Blender render pixels, textures, depth maps or other raster data were imported into the standalone renderers.
-
-The submission contains standalone output and source only, not the Blender proofs or scenes.
+Studio division, by maintainer ruling on 2026-12-18: a painter may study its own renders from a
+non-generative tool, here Blender 4.3.2, the way other studio entries study public-domain
+pictures. For each city the painter looked only at its own Blender proofs, made from the frozen
+city brief; no outside pictures, other entrants' work or image-model output. Shape coordinates
+and mark recipes were carried over by hand; no render pixels, textures or depth maps were.
