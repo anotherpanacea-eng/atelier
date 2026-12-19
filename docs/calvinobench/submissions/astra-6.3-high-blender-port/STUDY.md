@@ -1,18 +1,23 @@
 # Study folder
 
-This entry is in the studio division. Its study folder held no outside pictures: no
-public-domain collection, no photographs, no earlier entrant's work, and no image-model output.
+Studio division, by maintainer ruling on 2026-12-18: a painter may study its own renders from a
+non-generative tool, here Blender 4.3.2, the way other studio entries study public-domain
+pictures. The renders are looked at only; nothing raster is imported.
 
-What the painter looked at instead was its own work. For each city, Astra 6.3 High used Blender
-4.3.2 mostly as a flat printmaking table. It laid the picture out as shapes, plates and marks from
-the city's brief, rendered that layout, looked at it and revised it. It did not build a
-photoreal 3D city and filter it. It then wrote the shapes and mark recipes into a standalone
-`draw.py` that builds the picture through the medium's own passes. Valdrada's mezzotint starts
-dark and brings up light in separate scrape and burnish passes, and the city in the water is
-drawn on its own, not flipped from the skyline. Armilla's sky is laid in translucent washes and
-the water threads are painted back in paper white. That gives the look of lifted masking fluid,
-but the program doesn't actually reserve untouched paper.
+**What the painter looked at.** For each city, Astra 6.3 High laid the brief out in Blender as
+flat shapes, plates and marks, rendered it, looked, and revised. No outside pictures, earlier
+entries or image-model output were in its study material. The number of render-look-revise
+rounds was not recorded, and neither was the full content of the Codex task's workspace.
 
-No render pixels, depth maps or other raster data were carried into the programs, and Blender
-is not needed to rerun them. The Blender files and renders stayed in the Codex cloud task and are
-not part of this entry. The pictures here come only from the standalone programs.
+**What crossed into the code.** The shape coordinates in each `plan()`, Baucis's light polygons
+between the projected joists included, were carried over by hand from the painter's own Blender
+layouts, together with the mark and material recipes. No render pixels, depth maps or textures
+were carried over, and Blender is not needed to rerun the programs. The pictures come only from
+the standalone programs.
+
+**Shared code.** Only `plan()` and `paint()` were written per city. The mark, noise, finish and
+command-line code (lines 1-74 and the closing lines of every `draw.py`) was written once and
+copied into each city, so each `finish()` carries branches for media the city does not use. The
+packet asks for each city to start from an empty folder; this entry did not.
+
+The docstrings' "prospective enhanced division" predates the ruling. The code is left as painted.
