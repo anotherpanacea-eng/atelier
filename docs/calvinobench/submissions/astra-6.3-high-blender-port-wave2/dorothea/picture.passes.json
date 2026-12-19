@@ -1,0 +1,49 @@
+{
+  "picture_seed": 1,
+  "passes": [
+    {
+      "name": "plan",
+      "seed": 339992051
+    },
+    {
+      "name": "key_block",
+      "seed": 4290690645,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "50c1c98553cb305b"
+    },
+    {
+      "name": "sky",
+      "seed": 3662834604,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "3ab7f807eeee77b1"
+    },
+    {
+      "name": "canals",
+      "seed": 3646700136,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "ec0eee9072025c5c"
+    },
+    {
+      "name": "banners",
+      "seed": 1243009464,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "692caa0ff240597a"
+    },
+    {
+      "name": "desert",
+      "seed": 2440001937,
+      "params": {
+        "pressure": 1.0
+      },
+      "digest": "8e661dc828051f34"
+    }
+  ]
+}
