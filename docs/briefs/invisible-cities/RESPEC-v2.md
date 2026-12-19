@@ -51,7 +51,8 @@ it; don't promote the v2 Berenice draft as written.
 
 ## Next
 
-Third-round drafts are in [`v3-drafts/`](v3-drafts/). When the owner picks a brief for a city,
-promote it to the live folder in its own change, add a line to the v1 changelog naming the city,
-and keep every pair across brief versions out of same-brief Elo. Pictures painted to the frozen v1
-briefs stay v1.
+These drafts are headed for a v2 release of the bench, not a city-by-city drift. Third-round
+drafts are in [`v3-drafts/`](v3-drafts/). When the owner has picked a brief for each city being
+rewritten, promote them all to the live folder in one change, freeze that as v2 (tag and changelog
+line), and paint v2 anchors so new entries have a v2 scale to be judged on. Keep every pair across
+brief versions out of same-brief Elo. Pictures painted to the frozen v1 briefs stay v1.
