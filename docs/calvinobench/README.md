@@ -48,7 +48,11 @@ hold, things to leave out, and the traps. Four cities ask for an invented medium
   and its harness.
 - **Studio.** The painter also gets a study folder of public-domain pictures to look at and
   Atelier's hand notes to read, never to import. This division measures what a harness's
-  references add.
+  references add. A study folder may also hold renders the painter made itself with a
+  non-generative tool, such as a layout of shapes and marks it built in Blender from the brief to
+  plan the picture. It looks at those renders and never imports them, and `draw.py` must still
+  paint every pixel on its own, with no renderer needed to rerun it. Image generators stay out of
+  both divisions.
 
 Results are reported per division. A painter can enter both.
 
@@ -61,7 +65,8 @@ Results are reported per division. A painter can enter both.
    last time and doesn't say how to fix it. Revision rounds are reported apart from first tries.
 2. **Paint.** Give the painter an empty folder holding only the packet, plus the study folder in
    the studio division. Studio entrants build their own study folders from public-domain sources
-   and list them in `ENTRY/STUDY.md`. The painter writes `draw.py`, runs it, looks, revises up to
+   or renders the painter made itself with a non-generative tool, and list them in
+   `ENTRY/STUDY.md`. The painter writes `draw.py`, runs it, looks, revises up to
    twice and keeps the plain `--seed 1` picture. Each city gets 15 minutes of rerun time
    (`--timeout`, default 900 seconds).
 3. **Check.** `python -m atelier.bench.calvino check ENTRY` reruns every city through
