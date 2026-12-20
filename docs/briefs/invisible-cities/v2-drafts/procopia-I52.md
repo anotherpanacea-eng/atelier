@@ -27,8 +27,9 @@ the yellow hump of the hill, a white cloud and its trapeze of blue sky. Among th
 and easy to miss, is one person: a round flat face gnawing an ear of corn. Nothing else in the
 picture is wrong.
 
-The face is the hard part. It must read as a person, quietly there, never as a cartoon or a smiley
-disc, and never as a blank disc either. Build it from a few cuts, as plainly as the leaves. Some ways
+The face is the hard part. It must read as a person, quietly there: never a cartoon or a smiley
+disc, never a half-real face that comes out botched and creepy (the uncanny valley), and never a
+blank disc either. Build it from a few cuts, as plainly as the leaves. Some ways
 in; pick one or find your own:
 
 - **Eyes over the cob.** A hand holds the ear crosswise and hides the mouth and jaw; only a broad
@@ -52,6 +53,7 @@ Any second person. Any hint of the crowd to come beyond that one face. Lettering
 
 ## Traps
 
-A cartoon face: round eyes, a smile line, a disc on a stalk. Making the face big, lit or framed so it
+A cartoon face: round eyes, a smile line, a disc on a stalk. A near-real face with too much
+detail that lands in the uncanny valley. Making the face big, lit or framed so it
 can't be missed; the picture works when the viewer finds it.
 A cluttered view in which the face is genuinely lost.
