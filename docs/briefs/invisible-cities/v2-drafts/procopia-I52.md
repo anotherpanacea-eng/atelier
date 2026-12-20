@@ -23,7 +23,8 @@ Don't illustrate this; let it set the mood.
 
 The second year. You sit on the inn bed and hold the curtain back; the window frame and the curtain's
 edge are the border of the sheet. The view is whole: ditch, bridge, low wall, medlar, corn, brambles,
-the yellow hump of the hill, a white cloud and its trapeze of blue sky. Among the corn leaves, small
+the yellow hump of the hill, a white cloud and its trapeze of blue sky. The corn is ripe: husked ears stand
+out at the leaf joints all through the field, so the ear in the person's hand plainly came from it. Among the corn leaves, small
 and easy to miss, is one person: a round flat face gnawing an ear of corn. Nothing else in the
 picture is wrong.
 
@@ -47,6 +48,7 @@ Any second person. Any hint of the crowd to come beyond that one face. Lettering
 ## Medium and passes
 
 1. `key_block`: the whole view, frame and curtain cut in black, with plenty of uncut white paper.
+   The corn carries its ears, husked cobs at the leaf joints, cut as plainly as the leaves.
 2. `hill_block`: the yellow hump of the hill, slightly out of register with the key, the only colour.
 3. `face`: the face in the few cuts you chose, no outline round the head unless it needs one.
 4. `proof`: paper grain and uneven ink at the block edges.
