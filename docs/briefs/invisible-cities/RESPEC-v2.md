@@ -24,6 +24,9 @@ names two texts; the paintings used the earlier one.
 
 ## Changes
 
+The table below describes the first drafts. The picks that replaced most of them are recorded in
+[`v2-drafts/README.md`](v2-drafts/README.md); that table is the record for the release.
+
 "Medium" changes the medium only, "view" changes the vantage and menu only, and "both" changes
 both. With one repaint per city these labels describe the edit; they can't attribute a result to
 one axis.
@@ -56,3 +59,7 @@ drafts are in [`v3-drafts/`](v3-drafts/). When the owner has picked a brief for 
 rewritten, promote them all to the live folder in one change, freeze that as v2 (tag and changelog
 line), and paint v2 anchors so new entries have a v2 scale to be judged on. Keep every pair across
 brief versions out of same-brief Elo. Pictures painted to the frozen v1 briefs stay v1.
+
+At promotion, collapse the two draft folders: copy each pick over its live file, delete the rest,
+and move the brainstorm test briefs off `main` to the run folders. Run the quick CalvinoBench
+tests locally, since CI skips Markdown under `docs/briefs`.

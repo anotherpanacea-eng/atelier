@@ -4,7 +4,7 @@
 - **Size:** 2400x1350 (wide)
 - **Medium:** your choice of a flat, printed or painted medium; screenprint (ochre ground, black shadows) is one way in
 - **Hands to shelve:** none required
-- **Invented medium:** allowed
+- **Invented medium:** yes
 - **Anchor:** "no walls, only webs"
 
 ## The feeling

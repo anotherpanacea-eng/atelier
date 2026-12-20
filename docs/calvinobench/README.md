@@ -51,8 +51,10 @@ hold, things to leave out, and the traps. Four cities ask for an invented medium
   references add. A study folder may also hold renders the painter made itself with a
   non-generative tool, such as a layout of shapes and marks it built in Blender from the brief to
   plan the picture. It looks at those renders and never imports them, and `draw.py` must still
-  paint every pixel on its own, with no renderer needed to rerun it. Image generators stay out of
-  both divisions.
+  paint every pixel on its own, with no renderer needed to rerun it. Numbers may cross from a
+  layout into `draw.py` only by hand (shape coordinates, colours, mark recipes), never by a
+  script that exports them, and never as pixels, depth maps or textures. `STUDY.md` says what
+  crossed. Image generators stay out of both divisions.
 
 Results are reported per division. A painter can enter both.
 

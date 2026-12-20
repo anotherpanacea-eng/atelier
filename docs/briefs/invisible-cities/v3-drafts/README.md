@@ -1,5 +1,9 @@
 # Third-round brief drafts (not live)
 
+Which draft each city picked is recorded in [`../v2-drafts/README.md`](../v2-drafts/README.md).
+Also here: `ersilia-room.md`, `procopia-linocut.md` and `zoe-c-moon.md` (Helium iterations), and
+`brainstorm/` (the multi-model brainstorm packets and their test briefs).
+
 Candidate briefs, not live. The second-round drafts they build on are in `../v2-drafts/`.
 Two candidate briefs for Dorothea, painted side by side before one replaces `../03-dorothea.md`.
 To paint one, copy it over `../03-dorothea.md` in a scratch checkout and run the packet or agentic

@@ -1,11 +1,27 @@
-# Second-round brief drafts (not live)
+# Brief drafts for the v2 release (not live)
 
-Rewrites of the ten lowest-ranked briefs, described in [`../RESPEC-v2.md`](../RESPEC-v2.md). The
-live briefs stay at v1. These were painted as tests by agentic Sonnet, Hydrogen and Helium. To
-paint one again, copy it over its live brief in a scratch checkout, build the packet, and restore
-the live brief. Nothing here is read by the bench.
+The live briefs stay at v1 until the release. Nothing in this folder or `../v3-drafts/` is read by
+the bench. To paint a draft, copy it over its live brief in a scratch checkout, build the packet,
+and restore the live brief. The plan is in [`../RESPEC-v2.md`](../RESPEC-v2.md).
 
-`procopia-I52.md`, `berenice-I92.md`, `eutropia-I113.md` and `ersilia-I10.md` are the winners of the owner's
-brief-vs-brief pairwise vote (2026-12-19) on the 26 brainstorm test briefs in
-`../v3-drafts/brainstorm/`, rewritten as full briefs. Ersilia (the owner broke a three-way tie for I10) leaves the medium and view open on purpose. They are candidates to replace this folder's
-`procopia.md`, `berenice.md`, `eutropia.md` and `ersilia.md` in the v2 release.
+## The owner's picks
+
+This table is the record. At release, each picked file is copied over its live brief, and the
+drafts that lost are deleted.
+
+| City | Live brief | Picked draft | Picked |
+|---|---|---|---|
+| Berenice | `55-berenice.md` | `v2-drafts/berenice-I92.md` | 12-19 |
+| Dorothea | `03-dorothea.md` | `v3-drafts/dorothea-blueprint.md` | 12-19 |
+| Ersilia | `27-ersilia.md` | `v2-drafts/ersilia-I10.md` | 12-19 |
+| Eutropia | `23-eutropia.md` | `v2-drafts/eutropia-I131.md` | 12-19 (round 2) |
+| Melania | `30-melania.md` | `v3-drafts/melania.md` | 12-19 |
+| Procopia | `48-procopia.md` | `v2-drafts/procopia-I52.md` | 12-19 |
+| Pyrrha | `33-pyrrha.md` | `v2-drafts/pyrrha-I209.md` | 12-19 (round 2) |
+| Raissa | `49-raissa.md` | `v2-drafts/raissa.md` | 12-19 |
+| Zemrude | `24-zemrude.md` | `v2-drafts/zemrude.md` | 12-19 |
+| Zoe | `13-zoe.md` | `v3-drafts/zoe-c-moon.md` | 12-19 |
+| Laudomia, Penthesilea, Argia, Isaura, Adelma, Esmeralda | | open (round-3 brainstorm) | |
+
+Every other file in the two draft folders is a candidate that lost or was superseded:
+`eutropia-I113.md` and the watercolour `pyrrha.md` among them.
