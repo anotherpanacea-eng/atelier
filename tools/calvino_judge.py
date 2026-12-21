@@ -200,10 +200,11 @@ def valid(answer: dict, letters: list[str]) -> bool:
 
 
 def call_cli(text: str, model: str, cwd: str, timeout: int) -> str:
-    """One sandboxed CLI call; returns the reply text. Stops the run on any CLI failure."""
-    cmd = ["claude", "-p", text, "--model", model, *SANDBOX, "--output-format", "json"]
+    """One sandboxed CLI call; returns the reply text. Stops the run on any CLI failure. The prompt
+    goes in on stdin: whole briefs can outgrow the Windows command-line limit."""
+    cmd = ["claude", "-p", "--model", model, *SANDBOX, "--output-format", "json"]
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+        res = subprocess.run(cmd, input=text, capture_output=True, text=True, encoding="utf-8",
                              timeout=timeout, cwd=cwd)
     except subprocess.TimeoutExpired:
         raise CliFailed(f"the CLI timed out after {timeout} s, stopping")
@@ -280,15 +281,23 @@ def judge_key(a: dict) -> str:
     return f"{a.get('model', '?')} rubric {a['stamp'].get('rubric_sha256', '?')[:12]}"
 
 
-def saved_vote(path: Path, item: dict) -> dict | None:
-    """A saved answer from any judge model or rubric, only when it is valid and answers today's
-    brief and pictures in this order."""
+def old_brief_sha256(item: dict) -> str:
+    """The brief hash of the judge used up to v1, which saw only the feeling line and medium."""
+    return hashlib.sha256(
+        f"{item['brief']['feeling']}\n{item['brief']['medium']}".encode()).hexdigest()
+
+
+def saved_vote(path: Path, item: dict, brief_sha256: str | None = None) -> dict | None:
+    """A saved answer from any judge model or rubric, only when it is valid and answers this
+    brief (today's whole brief by default) and these pictures in this order."""
     try:
         st = json.loads(path.read_text(encoding="utf-8"))["stamp"]
         model, rubric_sha = st["model"], st["rubric_sha256"]
     except (OSError, ValueError, KeyError, TypeError):
         return None
     want = {**stamp(item, JUDGE / "RUBRIC.md", model), "rubric_sha256": rubric_sha}
+    if brief_sha256:
+        want["brief_sha256"] = brief_sha256
     return read_answer(path, want, sorted(item["pictures"]))
 
 
@@ -304,6 +313,13 @@ def score(args):
         # Both orders must come from one judge; half a decision is a missing one.
         if None not in have and len({judge_key(a) for a in have}) == 1:
             answers[item["id"]] = (judge_key(have[0]), combine(shown, have))
+            continue
+        # The judge used up to v1 asked one order. Its answers can still be scored, under their own
+        # label, but its stamp never matches a new question, so `run` and `league` never reuse them.
+        old = saved_vote(folder / f"{item['id']}.json", item, old_brief_sha256(item))
+        if old is not None:
+            label = f"{judge_key(old)} (old judge: one order, feeling and medium only)"
+            answers[item["id"]] = (label, combine(shown[:1], [old]))
 
     keys = sorted({key for key, _ in answers.values()}) or ["?"]
     for key_name in keys:
@@ -551,6 +567,9 @@ def league(args):
         path = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
         if not name or not path.is_dir() or not any(path.glob("*.jpg")):
             sys.exit(f"--painter {spec}: no folder of <city>.jpg pictures there")
+        if name == "tie" or "--" in name:
+            sys.exit(f"--painter {name}: a name can't be 'tie' or contain '--' (both have a "
+                     "meaning in the saved answers)")
         if name in painters:
             sys.exit(f"--painter {name} is given twice")
         painters[name] = path

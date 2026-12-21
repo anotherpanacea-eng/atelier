@@ -38,7 +38,7 @@ class FakeClaude:
         if not cmd or cmd[0] != "claude":
             return _real_run(cmd, *a, **k)
         cwd = Path(k["cwd"])
-        self.calls.append({"cmd": cmd, "files": sorted(p.name for p in cwd.iterdir())})
+        self.calls.append({"cmd": cmd, "text": k["input"], "files": sorted(p.name for p in cwd.iterdir())})
         if self.timeout:
             raise subprocess.TimeoutExpired(cmd, k.get("timeout"))
         if self.stdout is not None:
@@ -95,7 +95,7 @@ def test_judge_call_is_sandboxed_and_staged_blind(fake, tmp_path):
     assert call["cmd"][call["cmd"].index("--tools") + 1] == "Read"
     assert call["cmd"][call["cmd"].index("--permission-prompts") + 1] == "none"
     assert call["files"] == ["A.jpg", "B.jpg"]
-    text = call["cmd"][2]
+    text = call["text"]
     assert item["id"] not in text and "## Calibration" not in text
     for p in item["pictures"].values():
         assert p["painter"] not in text.lower().split()
@@ -192,8 +192,8 @@ def test_fit_retries_with_the_reason_and_never_shows_holdout(monkeypatch, tmp_pa
     fake = FakeClaude(reply=reply)
 
     def run(cmd, *a, **k):
-        if cmd and cmd[0] == "claude" and cmd[2].startswith("You write the rules"):
-            writer_prompts.append(cmd[2])
+        if cmd and cmd[0] == "claude" and k["input"].startswith("You write the rules"):
+            writer_prompts.append(k["input"])
             out = GOOD_RULES + " Neon loses." if len(writer_prompts) == 1 else GOOD_RULES
             return subprocess.CompletedProcess(cmd, 0, json.dumps({"result": out}), "")
         return fake(cmd, *a, **k)
@@ -322,9 +322,9 @@ def test_no_holdout_feeling_or_picture_reaches_the_rule_writer(monkeypatch, tmp_
                                              "why": "x"})
 
     def run(cmd, *a, **k):
-        if cmd and cmd[0] == "claude" and cmd[2].startswith("You write the rules"):
+        if cmd and cmd[0] == "claude" and k["input"].startswith("You write the rules"):
             files = b"".join(p.read_bytes() for p in Path(k["cwd"]).iterdir())
-            seen.append((cmd[2], files))
+            seen.append((k["input"], files))
             return subprocess.CompletedProcess(cmd, 0, json.dumps({"result": GOOD_RULES}), "")
         return fake(cmd, *a, **k)
 
@@ -443,17 +443,20 @@ def test_half_a_decision_is_missing_not_a_vote(monkeypatch, tmp_path):
 
 
 def test_the_judge_reads_the_whole_brief_at_the_right_revision(fake, tmp_path):
-    item = items()[0]
+    # Zoe's brief changed after round one, so a slip back to the live brief shows here.
+    item = next(i for i in cj.load_items() if i["city"] == "zoe")
     text = cj.prompt(item, ["A.jpg", "B.jpg"])
     round_one = json.loads((cj.JUDGE / "round-one-briefs.json").read_text(encoding="utf-8"))
-    brief = round_one["briefs"][item["city"]]
-    assert "## Leave out" in brief and brief.strip() in text
+    brief = round_one["briefs"]["zoe"]
+    live_text = next(cj.BRIEFS.glob("[0-9][0-9]-zoe.md")).read_text(encoding="utf-8")
+    assert brief.strip() != live_text.strip()
+    assert "## Leave out" in brief and brief.strip() in text and live_text.strip() not in text
     cj.league(_league_args(tmp_path, [_painter(tmp_path, n, ["zoe"]) for n in ("pa", "pb")]))
     live = next(cj.BRIEFS.glob("[0-9][0-9]-zoe.md")).name
     committed = _real_run(["git", "-C", str(ROOT), "show",
                            f"HEAD:docs/briefs/invisible-cities/{live}"],
                           capture_output=True, text=True, encoding="utf-8", check=True).stdout
-    assert len(fake.calls) == 2 and all(committed.strip() in c["cmd"][2] for c in fake.calls)
+    assert len(fake.calls) == 2 and all(committed.strip() in c["text"] for c in fake.calls)
 
 
 def test_a_changed_leave_out_line_is_asked_again(fake, tmp_path, monkeypatch):
@@ -463,3 +466,49 @@ def test_a_changed_leave_out_line_is_asked_again(fake, tmp_path, monkeypatch):
     item["brief_text"] = item["brief_text"].replace("## Leave out\n\n", "## Leave out\n\nCats. ")
     _run(tmp_path, split="tune")
     assert len(fake.calls) == 4
+
+
+# Outside review 2026-12-21 ---------------------------------------------------------------
+
+def test_the_longest_rule_writer_prompt_stays_off_the_command_line(monkeypatch, tmp_path):
+    # Every tune case missed: the writer gets every brief, far past Windows' 32,767 characters.
+    fake = FakeClaude(reply=pick_letter("B"))
+    longest = {"cmd": 0, "text": 0}
+
+    def run(cmd, *a, **k):
+        if cmd and cmd[0] == "claude":
+            longest["cmd"] = max(longest["cmd"], len(subprocess.list2cmdline(cmd)))
+            longest["text"] = max(longest["text"], len(k["input"]))
+            if k["input"].startswith("You write the rules"):
+                return subprocess.CompletedProcess(cmd, 0, json.dumps({"result": GOOD_RULES}), "")
+        return fake(cmd, *a, **k)
+
+    monkeypatch.setattr(cj.subprocess, "run", run)
+    cj.fit(argparse.Namespace(out=str(tmp_path), rounds=1, model="m", writer_model=None))
+    assert longest["text"] > 32767 and longest["cmd"] < 1000
+
+
+def test_old_one_order_answers_are_scored_apart_and_never_reused(fake, tmp_path, capsys):
+    decided = [i for i in items("holdout") if i["owner"] != "tie"]
+    for item in decided:
+        st = {**cj.stamp(item, cj.JUDGE / "RUBRIC.md", "m"), "rubric_sha256": "0" * 64,
+              "brief_sha256": cj.old_brief_sha256(item)}
+        (tmp_path / f"{item['id']}.json").write_text(json.dumps(
+            {**pick_letter(item["owner"])(sorted(item["pictures"])), "id": item["id"],
+             "model": "m", "stamp": st}))
+    cj.score(argparse.Namespace(out=str(tmp_path), split="holdout"))
+    rows = [x for x in capsys.readouterr().out.splitlines() if "agreed on" in x]
+    assert sum(int(x.split("agreed on ")[1].split()[0]) for x in rows) == len(decided)
+    assert all("old judge: one order" in x for x in rows)
+    _run(tmp_path)
+    assert len(fake.calls) == 2 * len(items("holdout"))
+    capsys.readouterr()
+    cj.score(argparse.Namespace(out=str(tmp_path), split="holdout"))
+    assert "old judge" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("name", ["tie", "b--reversed"])
+def test_league_refuses_a_painter_name_the_saved_answers_already_use(fake, tmp_path, name):
+    with pytest.raises(SystemExit, match="can't be 'tie'"):
+        cj.league(_league_args(tmp_path, [_painter(tmp_path, "pa", ["zoe"]),
+                                          _painter(tmp_path, name, ["zoe"])]))
