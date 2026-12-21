@@ -277,8 +277,9 @@ def run(args):
             print(shown["id"], answer.get("pick"))
 
 
-def judge_key(a: dict) -> str:
-    return f"{a.get('model', '?')} rubric {a['stamp'].get('rubric_sha256', '?')[:12]}"
+def judge_key(a: dict) -> tuple[str, str]:
+    """Which judge gave a saved answer: the stamped model and the whole rubric hash."""
+    return a["stamp"]["model"], a["stamp"]["rubric_sha256"]
 
 
 def old_brief_sha256(item: dict) -> str:
@@ -291,9 +292,12 @@ def saved_vote(path: Path, item: dict, brief_sha256: str | None = None) -> dict 
     """A saved answer from any judge model or rubric, only when it is valid and answers this
     brief (today's whole brief by default) and these pictures in this order."""
     try:
-        st = json.loads(path.read_text(encoding="utf-8"))["stamp"]
-        model, rubric_sha = st["model"], st["rubric_sha256"]
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        model, rubric_sha = saved["stamp"]["model"], saved["stamp"]["rubric_sha256"]
+        named = saved["model"]
     except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not isinstance(model, str) or not isinstance(rubric_sha, str) or named != model:
         return None
     want = {**stamp(item, JUDGE / "RUBRIC.md", model), "rubric_sha256": rubric_sha}
     if brief_sha256:
@@ -312,17 +316,19 @@ def score(args):
         have = [saved_vote(folder / f"{v['id']}.json", v) for v in shown]
         # Both orders must come from one judge; half a decision is a missing one.
         if None not in have and len({judge_key(a) for a in have}) == 1:
-            answers[item["id"]] = (judge_key(have[0]), combine(shown, have))
+            answers[item["id"]] = ((*judge_key(have[0]), ""), combine(shown, have))
             continue
         # The judge used up to v1 asked one order. Its answers can still be scored, under their own
         # label, but its stamp never matches a new question, so `run` and `league` never reuse them.
         old = saved_vote(folder / f"{item['id']}.json", item, old_brief_sha256(item))
         if old is not None:
-            label = f"{judge_key(old)} (old judge: one order, feeling and medium only)"
-            answers[item["id"]] = (label, combine(shown[:1], [old]))
+            answers[item["id"]] = (
+                (*judge_key(old), " (old judge: one order, feeling and medium only)"),
+                combine(shown[:1], [old]))
 
-    keys = sorted({key for key, _ in answers.values()}) or ["?"]
-    for key_name in keys:
+    keys = sorted({key for key, _ in answers.values()}) or [("?", "?", "")]
+    for judge in keys:
+        key_name = f"{judge[0]} rubric {judge[1][:12]}{judge[2]}"
         rows = {}
         for item in items:
             key = (item["split"], item["round"])
@@ -332,7 +338,7 @@ def score(args):
             if item["owner"] == "tie":
                 r["ties"] += 1
                 continue
-            if key_have != key_name:
+            if key_have != judge:
                 r["missing"] += 1
                 continue
             r["decided"] += 1
@@ -580,6 +586,14 @@ def league(args):
     if only and only - all_cities:
         sys.exit(f"unknown --cities: {', '.join(sorted(only - all_cities))}")
     items = list(league_items(painters, args.briefs, only))
+    files = {}
+    for shown in (v for item in items for v in orders(item)):
+        who = " and ".join(sorted(p["painter"] for p in shown["pictures"].values()))
+        # Ignoring case, because Windows and macOS do.
+        if shown["id"].casefold() in files:
+            sys.exit(f"painter names clash: {files[shown['id'].casefold()]}, {who} would share the "
+                     f"answer file {shown['id']}.json")
+        files[shown["id"].casefold()] = who
     rubric = Path(args.rubric)
     for item in items:
         for shown in orders(item):

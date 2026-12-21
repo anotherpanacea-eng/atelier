@@ -512,3 +512,36 @@ def test_league_refuses_a_painter_name_the_saved_answers_already_use(fake, tmp_p
     with pytest.raises(SystemExit, match="can't be 'tie'"):
         cj.league(_league_args(tmp_path, [_painter(tmp_path, "pa", ["zoe"]),
                                           _painter(tmp_path, name, ["zoe"])]))
+
+
+@pytest.mark.parametrize("names", [("-a", "-b", "-a-", "b"), ("Blue", "blue", "c")])
+def test_league_refuses_names_whose_pairs_would_share_an_answer_file(fake, tmp_path, names):
+    painters = []
+    for i, n in enumerate(names):  # own parent folders, so this runs on any filesystem
+        (tmp_path / str(i)).mkdir()
+        painters.append(_painter(tmp_path / str(i), n, ["zoe"]))
+    with pytest.raises(SystemExit, match="painter names clash"):
+        cj.league(_league_args(tmp_path, painters))
+    assert not fake.calls
+
+
+@pytest.mark.parametrize("change", [
+    lambda a: a["stamp"].update(model="m2"),  # the stamp says another judge than the answer does
+    lambda a: a.update(model="m2") or a["stamp"].update(model="m2"),
+    lambda a: a["stamp"].update(rubric_sha256="0" * 64),
+    lambda a: a["stamp"].update(rubric_sha256=None),
+    lambda a: a["stamp"].update(model=None),
+])
+def test_score_never_joins_two_orders_from_different_judges(fake, tmp_path, monkeypatch, capsys,
+                                                            change):
+    item = next(i for i in items("holdout") if i["owner"] != "tie")
+    monkeypatch.setattr(cj, "load_items", lambda: [item])
+    _run(tmp_path)
+    f = tmp_path / f"{item['id']}--reversed.json"
+    answer = json.loads(f.read_text())
+    change(answer)
+    f.write_text(json.dumps(answer))
+    capsys.readouterr()
+    cj.score(argparse.Namespace(out=str(tmp_path), split="holdout"))
+    out = capsys.readouterr().out
+    assert "of 0 decided" in out and "1 decided cases not answered" in out
