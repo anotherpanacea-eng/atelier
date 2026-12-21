@@ -4,8 +4,13 @@ The automatic judge is meant to pick the way the owner picks. This rubric codifi
 same-city judgments and the notes he left on them. It is checked against his votes on cities it
 was not written from (see "Calibration" below) before its scores count for anything.
 
-The judge sees one city's brief (its feeling line and medium) and two or more pictures of that
-city, unsigned, at full size. It answers in JSON.
+The judge sees one city's whole brief, the same one the painters had, and two or more pictures of
+that city, unsigned, at full size. It answers in JSON.
+
+How to read the brief: "What the picture might hold" is a menu, so a picture may choose from it or
+bring its own idea. "Leave out" is firm, and a picture that shows what it rules out has missed the
+brief (rule 2). The size, the hands to shelve, the passes and the study folder are working notes
+for the painter; don't mark a picture on them.
 
 ## What wins, in order of weight
 
@@ -68,8 +73,15 @@ note about colour, which is on a `holdout` city, and six of the seven public not
 decisions are on `holdout` cities. Read holdout agreement on colour with that in mind. Agreement is reported per split and per round, on decisions he
 didn't call a tie, with any unanswered decisions counted.
 
-- **Briefs.** The judge reads each city's feeling and medium as they stood in round one
-  (`4c6b72d`), stored with each decision in `owner-judgments.json`. A decision whose two
+- **This judge is not calibrated yet.** On 2026-12-21 the judge changed in two ways. It now
+  reads the whole brief, where it used to see only the feeling line and medium, and it is asked
+  every decision twice, with the pictures' letters reversed the second time. The old judge leaned
+  on order: across the v1 league and the extra-painter pairs the picture shown second won 1,166 of
+  1,974 times (59%). Agreement figures published with v1 (`docs/calvinobench/v1/`) belong to the
+  old judge. Run `holdout` again, and report how many decisions split on order, before this judge's
+  scores count.
+- **Briefs.** The judge reads each city's whole brief as it stood in round one
+  (`4c6b72d`), stored in `round-one-briefs.json`. A decision whose two
   pictures were painted from different briefs is marked `same_brief: false` there and left out:
   the Neon-vs-pick decisions in the 14 cities whose feeling or medium changed before Neon
   painted them (`b48bf33`), and the three where Neon's v2 was painted from a revised brief body

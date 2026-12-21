@@ -19,14 +19,19 @@ _spec.loader.exec_module(cj)
 _real_run = subprocess.run
 
 
+def pick_letter(letter):
+    """A judge that always picks this letter, whatever the pictures are."""
+    return lambda letters: {"pick": letter, "scores": {L: 7 if L == letter else 4 for L in letters},
+                            "why": "x"}
+
+
 class FakeClaude:
-    """Stands in for the CLI: records each call and answers from a queue or a function."""
+    """Stands in for the CLI: records each call and answers from a queue or a function. By default
+    it picks the picture whose bytes sort first, so it is a judge that ignores order."""
 
     def __init__(self, reply=None, *, stdout=None, returncode=0, timeout=False):
         self.calls = []
-        self.reply = reply if reply is not None else (
-            lambda letters: {"pick": letters[0], "scores": {L: 7 if L == letters[0] else 4
-                                                            for L in letters}, "why": "x"})
+        self.reply = reply
         self.stdout, self.returncode, self.timeout = stdout, returncode, timeout
 
     def __call__(self, cmd, *a, **k):
@@ -40,7 +45,11 @@ class FakeClaude:
             out = self.stdout
         else:
             letters = sorted(p.stem for p in cwd.iterdir() if len(p.stem) == 1)
-            r = self.reply(letters) if callable(self.reply) else self.reply
+            if self.reply is None:
+                best = min(letters, key=lambda L: (cwd / f"{L}.jpg").read_bytes())
+                r = pick_letter(best)(letters)
+            else:
+                r = self.reply(letters) if callable(self.reply) else self.reply
             out = json.dumps({"result": r if isinstance(r, str) else json.dumps(r)})
         return subprocess.CompletedProcess(cmd, self.returncode, out, "")
 
@@ -79,8 +88,7 @@ def test_membership_is_fixed_in_the_data_and_needs_no_git(monkeypatch):
 
 def test_judge_call_is_sandboxed_and_staged_blind(fake, tmp_path):
     item = items()[0]
-    answer = cj.ask(item, cj.JUDGE / "RUBRIC.md", "m")
-    assert answer["pick"] == "A"
+    assert cj.ask(item, cj.JUDGE / "RUBRIC.md", "m")
     call = fake.calls[0]
     for flag in ("--restricted", "--safe-mode", "--strict-mcp-config"):
         assert flag in call["cmd"]
@@ -117,7 +125,7 @@ def _run(out, model="m", rubric=cj.JUDGE / "RUBRIC.md", split="holdout"):
 
 def test_answers_are_reused_only_under_the_same_model_and_rubric(fake, tmp_path):
     _run(tmp_path)
-    n = len(items("holdout"))
+    n = 2 * len(items("holdout"))  # every decision is asked in both orders
     assert len(fake.calls) == n
     _run(tmp_path)
     assert len(fake.calls) == n  # resumed: nothing asked again
@@ -224,12 +232,12 @@ def test_league_records_the_rubric_by_hash_and_reasks_a_changed_picture(fake, tm
     assert board["rubric"]["file"] == "RUBRIC.md" and len(board["rubric"]["sha256"]) == 64
     assert str(tmp_path) not in json.dumps(board)
     assert "mixed_brief_pairs" not in board
-    assert len(fake.calls) == 2
+    assert len(fake.calls) == 4  # two pairs, both orders
     cj.league(args)
-    assert len(fake.calls) == 2
+    assert len(fake.calls) == 4
     (tmp_path / "pa" / "zoe-v2.jpg").write_bytes(b"new")
     cj.league(args)
-    assert len(fake.calls) == 3
+    assert len(fake.calls) == 6
 
 
 def test_league_refuses_unknown_cities(fake, tmp_path):
@@ -277,12 +285,11 @@ def test_a_reply_cannot_overwrite_trusted_fields(monkeypatch, tmp_path):
     monkeypatch.setattr(cj.subprocess, "run", FakeClaude(reply=reply))
     painters = [_painter(tmp_path, "pa", ["zoe"]), _painter(tmp_path, "pb", ["zoe"])]
     cj.league(_league_args(tmp_path, painters))
-    saved = json.loads(next((tmp_path / "out/pairs").glob("*.json")).read_text())
     item = next(cj.league_items({"pa": tmp_path / "pa", "pb": tmp_path / "pb"}))
-    assert saved["id"] == item["id"] and saved["model"] == "m" and saved["city"] == "zoe"
-    assert saved["painters"] == {L: p["painter"] for L, p in item["pictures"].items()}
-    board = json.loads((tmp_path / "out/league.json").read_text())
-    assert board["won"][item["pictures"]["A"]["painter"]] == [1, 1]
+    for shown in cj.orders(item):
+        saved = json.loads((tmp_path / f"out/pairs/{shown['id']}.json").read_text())
+        assert saved["id"] == shown["id"] and saved["model"] == "m" and saved["city"] == "zoe"
+        assert saved["painters"] == {L: p["painter"] for L, p in shown["pictures"].items()}
 
 
 def test_league_refuses_a_missing_or_empty_painter_folder(fake, tmp_path):
@@ -305,7 +312,7 @@ def test_no_holdout_feeling_or_picture_reaches_the_rule_writer(monkeypatch, tmp_
     secret_pic.write_bytes(b"HOLDOUT-PICTURE-BYTES")
     synthetic = {"id": "synthetic-holdout", "split": "holdout", "round": "r", "owner": "A",
                  "city": "zoe", "same_brief": True,
-                 "brief": {"feeling": "HOLDOUT-FEELING-LINE", "medium": "HOLDOUT-MEDIUM"},
+                 "brief_text": "HOLDOUT-FEELING-LINE",
                  "pictures": {"A": {"painter": "x", "path": str(secret_pic)},
                               "B": {"painter": "y", "path": str(secret_pic)}}}
     real = cj.load_items()
@@ -329,10 +336,11 @@ def test_no_holdout_feeling_or_picture_reaches_the_rule_writer(monkeypatch, tmp_
 
 
 def test_score_ignores_an_answer_to_a_changed_picture(fake, tmp_path, monkeypatch, capsys):
+    owner_picture_sorts_first = b"\x00"
     pic = tmp_path / "a.jpg"
     real = cj.load_items()
     item = dict(real[0], split="holdout", owner="A", same_brief=True)
-    shutil.copyfile(cj.ROOT / item["pictures"]["A"]["path"], pic)
+    pic.write_bytes(owner_picture_sorts_first)
     item["pictures"] = {**item["pictures"], "A": {**item["pictures"]["A"], "path": str(pic)}}
     monkeypatch.setattr(cj, "load_items", lambda: [item])
     _run(tmp_path / "out")
@@ -358,7 +366,8 @@ def test_a_picture_changed_during_the_ask_is_asked_again(monkeypatch, tmp_path):
     monkeypatch.setattr(cj.subprocess, "run", repaint_while_judging)
     cj.league(_league_args(tmp_path, painters))
     cj.league(_league_args(tmp_path, painters))
-    assert len(calls) == 2  # the first vote was for the old picture, so it is not reused
+    # The first vote was for the old picture, so it is asked again; the reversed one is reused.
+    assert len(calls) == 3
 
 
 def test_league_refuses_a_repeated_painter_name(fake, tmp_path):
@@ -373,3 +382,84 @@ def test_an_indented_calibration_heading_does_not_cut_the_judge_text(tmp_path):
                  "## Scores\n\ns\n\n## Calibration\n\nnotes\n")
     text = cj.judging_text(r)
     assert "## Ties" in text and "notes" not in text
+
+
+# Both orders, whole brief ----------------------------------------------------------------
+
+def test_a_judge_that_only_follows_the_order_decides_nothing(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(cj.subprocess, "run", FakeClaude(reply=pick_letter("B")))
+    cities = ["zoe", "zora", "diomira"]
+    cj.league(_league_args(tmp_path, [_painter(tmp_path, n, cities) for n in ("pa", "pb")]))
+    board = json.loads((tmp_path / "out/league.json").read_text())
+    assert board["won"] == {} and board["ties"] == 3
+    assert board["elo"]["pa"] == board["elo"]["pb"]
+    assert board["order"] == {"votes": 6, "second_shown_won": 6, "pairs_split": 3}
+    _run(tmp_path / "cal", split="tune")
+    cj.score(argparse.Namespace(out=str(tmp_path / "cal"), split="tune"))
+    out = capsys.readouterr().out
+    rows = [line for line in out.splitlines() if "agreed on" in line]
+    assert len(rows) == 2 and all("agreed on 0 of 2" in line for line in rows)
+
+
+def test_a_judge_that_ignores_order_gives_the_same_painter_both_votes(fake, tmp_path):
+    painters = [_painter(tmp_path, n, ["zoe", "zora", "diomira"]) for n in ("pa", "pb")]
+    cj.league(_league_args(tmp_path, painters))
+    board = json.loads((tmp_path / "out/league.json").read_text())
+    assert board["won"] == {"pa": [3, 3], "pb": [0, 3]}
+    assert board["order"] == {"votes": 6, "second_shown_won": 3, "pairs_split": 0}
+    assert {p["painter"]: p["score"] for p in board["pictures"]} == {"pa": 7, "pb": 4}
+    rows = json.loads((tmp_path / "out/pairs.json").read_text())
+    assert [(r["winner"], r["score_a"], r["score_b"]) for r in rows] == [("pa", 7, 4)] * 3
+
+
+def test_one_win_and_one_tie_is_a_win():
+    item = {"id": "x", "pictures": {"A": {"path": "a"}, "B": {"path": "b"}}}
+    even = {"A": 5, "B": 5}
+    v = cj.combine(cj.orders(item), [{"pick": "tie", "scores": even},
+                                     {"pick": "B", "scores": {"A": 4, "B": 9}}])
+    # B in the reversed order is the item's own A.
+    assert v["pick"] == "A" and not v["split"] and v["scores"] == {"A": 7, "B": 4.5}
+
+
+def test_half_a_decision_is_missing_not_a_vote(monkeypatch, tmp_path):
+    painters = [_painter(tmp_path, n, ["zoe"]) for n in ("pa", "pb")]
+    good = FakeClaude()
+    n = []
+
+    def second_call_malformed(cmd, *a, **k):
+        if cmd and cmd[0] == "claude":
+            n.append(1)
+            if len(n) == 2:
+                return subprocess.CompletedProcess(cmd, 0, json.dumps({"result": "no json"}), "")
+        return good(cmd, *a, **k)
+
+    monkeypatch.setattr(cj.subprocess, "run", second_call_malformed)
+    cj.league(_league_args(tmp_path, painters))
+    board = json.loads((tmp_path / "out/league.json").read_text())
+    assert board["pairs_missing"] == 1 and board["won"] == {} and board["pictures"] == []
+    cj.league(_league_args(tmp_path, painters))
+    board = json.loads((tmp_path / "out/league.json").read_text())
+    assert len(n) == 3 and board["pairs_judged"] == 1
+
+
+def test_the_judge_reads_the_whole_brief_at_the_right_revision(fake, tmp_path):
+    item = items()[0]
+    text = cj.prompt(item, ["A.jpg", "B.jpg"])
+    round_one = json.loads((cj.JUDGE / "round-one-briefs.json").read_text(encoding="utf-8"))
+    brief = round_one["briefs"][item["city"]]
+    assert "## Leave out" in brief and brief.strip() in text
+    cj.league(_league_args(tmp_path, [_painter(tmp_path, n, ["zoe"]) for n in ("pa", "pb")]))
+    live = next(cj.BRIEFS.glob("[0-9][0-9]-zoe.md")).name
+    committed = _real_run(["git", "-C", str(ROOT), "show",
+                           f"HEAD:docs/briefs/invisible-cities/{live}"],
+                          capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    assert len(fake.calls) == 2 and all(committed.strip() in c["cmd"][2] for c in fake.calls)
+
+
+def test_a_changed_leave_out_line_is_asked_again(fake, tmp_path, monkeypatch):
+    item = {**items()[0], "id": "one"}
+    monkeypatch.setattr(cj, "load_items", lambda: [item])
+    _run(tmp_path, split="tune")
+    item["brief_text"] = item["brief_text"].replace("## Leave out\n\n", "## Leave out\n\nCats. ")
+    _run(tmp_path, split="tune")
+    assert len(fake.calls) == 4
