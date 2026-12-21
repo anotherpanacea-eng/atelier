@@ -11,15 +11,15 @@ drafts that lost are deleted.
 
 | City | Live brief | Picked draft | Picked |
 |---|---|---|---|
-| Berenice | `55-berenice.md` | `v2-drafts/berenice-I92.md` | 12-19 |
+| Berenice | `55-berenice.md` | `v2-drafts/berenice-I92.md` | 12-19; locked 12-21 |
 | Dorothea | `03-dorothea.md` | `v3-drafts/dorothea-blueprint.md` | 12-19 |
 | Ersilia | `27-ersilia.md` | `v2-drafts/ersilia-I10.md` | 12-19 |
-| Eutropia | `23-eutropia.md` | `v2-drafts/eutropia-I131.md` | 12-19 (round 2) |
-| Melania | `30-melania.md` | `v3-drafts/melania.md` | 12-19 |
-| Procopia | `48-procopia.md` | `v2-drafts/procopia-I52.md` | 12-19 |
-| Pyrrha | `33-pyrrha.md` | `v2-drafts/pyrrha-I209.md` | 12-19 (round 2) |
-| Raissa | `49-raissa.md` | `v2-drafts/raissa.md` | 12-19 |
-| Zemrude | `24-zemrude.md` | `v2-drafts/zemrude.md` | 12-19 |
+| Eutropia | `23-eutropia.md` | `v2-drafts/eutropia-I131.md` | 12-19 (round 2); locked 12-21 |
+| Melania | `30-melania.md` | `v3-drafts/melania.md` | 12-19; locked 12-21 |
+| Procopia | `48-procopia.md` | `v2-drafts/procopia-I52.md` | 12-19; locked 12-21 |
+| Pyrrha | `33-pyrrha.md` | `v2-drafts/pyrrha-I209.md` | 12-19 (round 2); locked 12-21 |
+| Raissa | `49-raissa.md` | `v2-drafts/raissa.md` | 12-19; locked 12-21 |
+| Zemrude | `24-zemrude.md` | `v2-drafts/zemrude.md` | 12-19; locked 12-21 |
 | Zoe | `13-zoe.md` | `v3-drafts/zoe-c-moon.md` | 12-19 |
 | Laudomia, Penthesilea, Argia, Isaura, Adelma, Esmeralda | | open (round-3 brainstorm) | |
 
