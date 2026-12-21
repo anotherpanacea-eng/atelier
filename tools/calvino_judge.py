@@ -37,6 +37,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -134,14 +135,16 @@ ANSWER_FIELDS = ("pick", "scores", "why")
 
 
 def read_answer(dest: Path, want: dict, letters: list[str]) -> dict | None:
-    """The saved answer, only when it parses, carries exactly the expected stamp and is valid.
+    """The saved answer, only when it parses, carries exactly the expected stamp, names the
+    stamped model and is valid.
     Every reader (reuse, fit, score of a league) goes through here, so a stale or broken file
     counts as missing rather than as a vote."""
     try:
         have = json.loads(dest.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    if not isinstance(have, dict) or have.get("stamp") != want or not valid(have, letters):
+    if not isinstance(have, dict) or have.get("stamp") != want \
+            or have.get("model") != want["model"] or not valid(have, letters):
         return None
     return have
 
@@ -294,10 +297,9 @@ def saved_vote(path: Path, item: dict, brief_sha256: str | None = None) -> dict 
     try:
         saved = json.loads(path.read_text(encoding="utf-8"))
         model, rubric_sha = saved["stamp"]["model"], saved["stamp"]["rubric_sha256"]
-        named = saved["model"]
     except (OSError, ValueError, KeyError, TypeError):
         return None
-    if not isinstance(model, str) or not isinstance(rubric_sha, str) or named != model:
+    if not isinstance(model, str) or not isinstance(rubric_sha, str):
         return None
     want = {**stamp(item, JUDGE / "RUBRIC.md", model), "rubric_sha256": rubric_sha}
     if brief_sha256:
@@ -328,7 +330,8 @@ def score(args):
 
     keys = sorted({key for key, _ in answers.values()}) or [("?", "?", "")]
     for judge in keys:
-        key_name = f"{judge[0]} rubric {judge[1][:12]}{judge[2]}"
+        alike = {sha for _, sha, _ in keys if sha[:12] == judge[1][:12]}
+        key_name = f"{judge[0]} rubric {judge[1][:12] if len(alike) == 1 else judge[1]}{judge[2]}"
         rows = {}
         for item in items:
             key = (item["split"], item["round"])
@@ -555,6 +558,12 @@ def league_items(painters: dict[str, Path], briefs: str = "HEAD", only: set[str]
                                     for L, n in zip("AB", pair)}}
 
 
+def same_file_key(name: str) -> str:
+    """Equal for names a file system may treat as one: Windows and macOS ignore case, and macOS
+    also ignores how an accent is encoded."""
+    return unicodedata.normalize("NFC", unicodedata.normalize("NFD", name).casefold())
+
+
 def league(args):
     """Judge every same-city pair of painters with one frozen rubric; write the board.
 
@@ -589,11 +598,11 @@ def league(args):
     files = {}
     for shown in (v for item in items for v in orders(item)):
         who = " and ".join(sorted(p["painter"] for p in shown["pictures"].values()))
-        # Ignoring case, because Windows and macOS do.
-        if shown["id"].casefold() in files:
-            sys.exit(f"painter names clash: {files[shown['id'].casefold()]}, {who} would share the "
-                     f"answer file {shown['id']}.json")
-        files[shown["id"].casefold()] = who
+        name = same_file_key(shown["id"])
+        if name in files:
+            sys.exit(f"painter names clash: {files[name]}, {who} would share the answer file "
+                     f"{shown['id']}.json")
+        files[name] = who
     rubric = Path(args.rubric)
     for item in items:
         for shown in orders(item):

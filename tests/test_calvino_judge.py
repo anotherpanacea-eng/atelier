@@ -514,7 +514,8 @@ def test_league_refuses_a_painter_name_the_saved_answers_already_use(fake, tmp_p
                                           _painter(tmp_path, name, ["zoe"])]))
 
 
-@pytest.mark.parametrize("names", [("-a", "-b", "-a-", "b"), ("Blue", "blue", "c")])
+@pytest.mark.parametrize("names", [("-a", "-b", "-a-", "b"), ("Blue", "blue", "c"),
+                                   ("Caf\u00e9", "Cafe\u0301", "c")])
 def test_league_refuses_names_whose_pairs_would_share_an_answer_file(fake, tmp_path, names):
     painters = []
     for i, n in enumerate(names):  # own parent folders, so this runs on any filesystem
@@ -545,3 +546,33 @@ def test_score_never_joins_two_orders_from_different_judges(fake, tmp_path, monk
     cj.score(argparse.Namespace(out=str(tmp_path), split="holdout"))
     out = capsys.readouterr().out
     assert "of 0 decided" in out and "1 decided cases not answered" in out
+
+
+def test_an_answer_score_rejects_is_asked_again(fake, tmp_path, monkeypatch, capsys):
+    item = next(i for i in items("holdout") if i["owner"] != "tie")
+    monkeypatch.setattr(cj, "load_items", lambda: [item])
+    _run(tmp_path)
+    f = tmp_path / f"{item['id']}.json"
+    f.write_text(json.dumps({**json.loads(f.read_text()), "model": "someone-else"}))
+    _run(tmp_path)
+    assert len(fake.calls) == 3
+    capsys.readouterr()
+    cj.score(argparse.Namespace(out=str(tmp_path), split="holdout"))
+    assert "of 1 decided" in capsys.readouterr().out
+
+
+def test_score_tells_apart_rubrics_whose_hashes_start_alike(fake, tmp_path, monkeypatch, capsys):
+    pair = [i for i in items("holdout") if i["owner"] != "tie"][:2]
+    monkeypatch.setattr(cj, "load_items", lambda: pair)
+    _run(tmp_path)
+    shas = ["a" * 12 + c * 52 for c in "bc"]
+    for item, sha in zip(pair, shas):
+        for shown in cj.orders(item):
+            f = tmp_path / f"{shown['id']}.json"
+            a = json.loads(f.read_text())
+            a["stamp"]["rubric_sha256"] = sha
+            f.write_text(json.dumps(a))
+    capsys.readouterr()
+    cj.score(argparse.Namespace(out=str(tmp_path), split="holdout"))
+    out = capsys.readouterr().out
+    assert all(f"rubric {sha} " in out for sha in shas)
