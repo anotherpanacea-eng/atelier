@@ -1,5 +1,5 @@
 {
- "about": "The owner's blind same-city judgments, for calibrating the automatic judge. split is fixed by city (sha1 parity) so a city is never in both halves. Letters are the order the owner saw. same_brief is fixed data: false when the two pictures were painted from different briefs (round-one pick from 4c6b72d; Neon from the briefs at b48bf33, or a v2 painted from a revised brief). Calibration uses only same_brief items, whatever commit is checked out. brief is each city's feeling line and medium as round one was painted and judged (4c6b72d8b80a7c19147b967a48ce5f2609c46fcc), so no git history is needed to judge.",
+ "about": "The owner's blind same-city judgments, for calibrating the automatic judge. split is fixed by city (sha1 parity) so a city is never in both halves. Letters are the order the owner saw. same_brief is fixed data: false when the two pictures were painted from different briefs (round-one pick from 4c6b72d; Neon from the briefs at b48bf33, or a v2 painted from a revised brief). Calibration uses only same_brief items, whatever commit is checked out. brief is each city's feeling line and medium as round one was painted and judged (4c6b72d8b80a7c19147b967a48ce5f2609c46fcc); the judge reads the whole brief from round-one-briefs.json, so no git history is needed to judge.",
  "items": [
   {
    "id": "r1-adelma",

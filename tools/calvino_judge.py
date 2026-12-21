@@ -3,19 +3,26 @@
     python tools/calvino_judge.py run --split holdout --out runs/judge-sonnet
     python tools/calvino_judge.py score runs/judge-sonnet
 
-`run` calls the Claude CLI once per decision, one at a time, with the rubric, the city's
-feeling line and medium, and the pictures (the judge opens them with its Read tool). Each call
-runs in a fresh temporary folder holding only A.jpg, B.jpg (and C.jpg), with only the Read tool,
-in restricted and safe mode (no user or project settings, CLAUDE.md, memory, hooks, plugins or
-MCP servers), and with permission prompts denied, so Read cannot leave that folder and the judge
-cannot open the owner's votes or the painter mapping. Briefs are the round-one feeling and
-medium stored in owner-judgments.json. A decision whose two pictures were painted from different
-briefs is flagged same_brief: false there and left out; membership is data, not a comparison
-with the checked-out commit. Answers land in OUT/<id>.json, stamped with the model, the rubric text the judge sees,
-brief and picture hashes; an answer is reused only when its stamp matches, so a cut-off run
-resumes and a changed rubric, model or picture is asked again. An answer that fails the checks
-is not written. `score` reports agreement with the owner on decisions he didn't call a tie, per
-split, round, judge model and rubric, with how many are missing.
+`run` calls the Claude CLI twice per decision, one call at a time, with the rubric, the city's
+whole brief (what to leave out included) and the pictures (the judge opens them with its Read
+tool). The second call shows the same pictures with their letters reversed, because this judge
+leans towards the picture it sees second. A picture wins a decision when it takes both orders, or
+one order while the other is a tie; a judge that changes its mind with the order has called a tie.
+Each call runs in a fresh temporary folder holding only A.jpg, B.jpg (and C.jpg), with only the
+Read tool, in restricted and safe mode (no user or project settings, CLAUDE.md, memory, hooks,
+plugins or MCP servers), and with permission prompts denied, so Read cannot leave that folder and
+the judge cannot open the owner's votes or the painter mapping. Briefs are the round-one briefs
+stored in round-one-briefs.json. A decision whose two pictures were painted from different
+briefs is flagged same_brief: false in owner-judgments.json and left out;
+membership is data, not a comparison with the checked-out commit.
+
+Answers land in OUT/<id>.json and OUT/<id>--reversed.json, in the letters the judge saw, stamped
+with the model, the rubric text the judge sees, brief and picture hashes; an answer is reused only
+when its stamp matches, so a cut-off run resumes and a changed rubric, model or picture is asked
+again. An answer that fails the checks is not written, and a decision counts only when both orders
+are answered. `score` reports agreement with the owner on decisions he didn't call a tie, per
+split, round, judge model and rubric, with how many are missing and how many the judge split on
+order.
 
 Set CLAUDE_CONFIG_DIR to choose the seat, and --model to choose the judge.
 """
@@ -30,6 +37,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,9 +46,6 @@ if str(ROOT) not in sys.path:  # `league` imports atelier.bench without `pip ins
 JUDGE = ROOT / "docs/calvinobench/judge"
 BRIEFS = ROOT / "docs/briefs/invisible-cities"
 
-
-# The briefs as round one was painted and judged from (stored per item in owner-judgments.json).
-ROUND_ONE_BRIEFS = "4c6b72d8b80a7c19147b967a48ce5f2609c46fcc"
 
 # The judge's sandbox: Read only, no settings, CLAUDE.md, memory, hooks, plugins or MCP servers,
 # and any permission prompt (such as Read outside the staging folder) denied.
@@ -53,7 +58,7 @@ class CliFailed(SystemExit):
 
 
 @functools.lru_cache(maxsize=None)
-def brief_file(city: str, rev: str = ROUND_ONE_BRIEFS) -> str:
+def brief_file(city: str, rev: str) -> str:
     """A city's whole brief at a git revision (needs that commit in the clone); read once."""
     try:
         listing = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", rev,
@@ -68,18 +73,11 @@ def brief_file(city: str, rev: str = ROUND_ONE_BRIEFS) -> str:
     return text
 
 
-def brief(city: str, rev: str = ROUND_ONE_BRIEFS) -> tuple[str, str]:
-    """A city's feeling line and medium at a git revision."""
-    text = brief_file(city, rev)
-    feel = re.search(r"\*\*Feeling in one line:\*\* (.*)", text).group(1)
-    medium = re.search(r"\*\*Medium:\*\* (.*)", text).group(1)
-    return feel, medium
-
-
-def item_brief(item: dict) -> tuple[str, str]:
-    if "brief" in item:
-        return item["brief"]["feeling"], item["brief"]["medium"]
-    return brief(item["city"], item.get("brief_rev", ROUND_ONE_BRIEFS))
+def item_brief(item: dict) -> str:
+    """The whole brief the item's pictures are judged against."""
+    if "brief_text" in item:
+        return item["brief_text"]
+    return brief_file(item["city"], item["brief_rev"])
 
 
 def usable(item: dict) -> bool:
@@ -88,7 +86,36 @@ def usable(item: dict) -> bool:
 
 
 def load_items() -> list[dict]:
-    return json.loads((JUDGE / "owner-judgments.json").read_text(encoding="utf-8"))["items"]
+    """The owner's decisions, each with its city's whole round-one brief."""
+    items = json.loads((JUDGE / "owner-judgments.json").read_text(encoding="utf-8"))["items"]
+    briefs = json.loads((JUDGE / "round-one-briefs.json").read_text(encoding="utf-8"))["briefs"]
+    return [{**i, "brief_text": briefs[i["city"]]} for i in items]
+
+
+def orders(item: dict) -> list[dict]:
+    """The item as shown in each order: its own letters, then the same pictures reversed.
+    `letters` maps each letter the judge sees back to the item's own letter. With three pictures
+    (two of the owner's decisions) the middle one stays in the middle."""
+    own = sorted(item["pictures"])
+    back = dict(zip(own, reversed(own)))
+    return [{**item, "letters": {L: L for L in own}},
+            {**item, "id": f"{item['id']}--reversed", "letters": back,
+             "pictures": {L: item["pictures"][o] for L, o in back.items()}}]
+
+
+def combine(shown: list[dict], answers: list[dict]) -> dict:
+    """One verdict, in the item's own letters, from the answers to each order. The pick is the
+    letter that won an order and lost none; anything else is a tie. `picks` keeps each order's
+    pick, `split` says two orders picked different pictures, and scores are means."""
+    picks = [v["letters"].get(a["pick"], "tie") for v, a in zip(shown, answers)]
+    won = {p for p in picks if p != "tie"}
+    scores = {}
+    for v, a in zip(shown, answers):
+        for L, n in a["scores"].items():
+            scores.setdefault(v["letters"][L], []).append(n)
+    return {"pick": won.pop() if len(won) == 1 else "tie", "split": len(won) > 1, "picks": picks,
+            "scores": {L: sum(n) / len(n) for L, n in sorted(scores.items())},
+            "whys": [a.get("why", "") for a in answers]}
 
 
 def sha256_file(path: Path) -> str:
@@ -97,10 +124,9 @@ def sha256_file(path: Path) -> str:
 
 def stamp(item: dict, rubric: Path, model: str) -> dict:
     """What produced an answer: reuse it only when all of this still matches."""
-    feel, medium = item_brief(item)
     return {"model": model,
             "rubric_sha256": hashlib.sha256(judging_text(rubric).encode()).hexdigest(),
-            "brief_sha256": hashlib.sha256(f"{feel}\n{medium}".encode()).hexdigest(),
+            "brief_sha256": hashlib.sha256(item_brief(item).encode()).hexdigest(),
             "pictures_sha256": {L: sha256_file(ROOT / p["path"])
                                 for L, p in sorted(item["pictures"].items())}}
 
@@ -109,16 +135,26 @@ ANSWER_FIELDS = ("pick", "scores", "why")
 
 
 def read_answer(dest: Path, want: dict, letters: list[str]) -> dict | None:
-    """The saved answer, only when it parses, carries exactly the expected stamp and is valid.
+    """The saved answer, only when it parses, carries exactly the expected stamp, names the
+    stamped model and is valid.
     Every reader (reuse, fit, score of a league) goes through here, so a stale or broken file
     counts as missing rather than as a vote."""
     try:
         have = json.loads(dest.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    if not isinstance(have, dict) or have.get("stamp") != want or not valid(have, letters):
+    if not isinstance(have, dict) or have.get("stamp") != want \
+            or have.get("model") != want["model"] or not valid(have, letters):
         return None
     return have
+
+
+def verdict(item: dict, folder: Path, rubric: Path, model: str) -> dict | None:
+    """The combined verdict from the item's saved answers, or None unless every order has one."""
+    shown = orders(item)
+    answers = [read_answer(folder / f"{v['id']}.json", stamp(v, rubric, model),
+                           sorted(v["pictures"])) for v in shown]
+    return None if None in answers else combine(shown, answers)
 
 
 def stage(item: dict, folder: Path) -> list[str]:
@@ -147,10 +183,9 @@ def judging_text(path: Path) -> str:
 
 
 def prompt(item: dict, names: list[str], rubric_path: Path = JUDGE / "RUBRIC.md") -> str:
-    feel, medium = item_brief(item)
     rubric = judging_text(rubric_path)
     pics = "\n".join(f"Picture {n.split('.')[0]}: {n}" for n in names)
-    return (f"{rubric}\n\n## This city\n\nFeeling: {feel}\nMedium: {medium}\n\n"
+    return (f"{rubric}\n\n## This city\n\n<brief>\n{item_brief(item).strip()}\n</brief>\n\n"
             f"Open each picture in this folder with your Read tool and look at it at full size:\n"
             f"{pics}\n\nAnswer with the JSON object only.")
 
@@ -168,10 +203,11 @@ def valid(answer: dict, letters: list[str]) -> bool:
 
 
 def call_cli(text: str, model: str, cwd: str, timeout: int) -> str:
-    """One sandboxed CLI call; returns the reply text. Stops the run on any CLI failure."""
-    cmd = ["claude", "-p", text, "--model", model, *SANDBOX, "--output-format", "json"]
+    """One sandboxed CLI call; returns the reply text. Stops the run on any CLI failure. The prompt
+    goes in on stdin: whole briefs can outgrow the Windows command-line limit."""
+    cmd = ["claude", "-p", "--model", model, *SANDBOX, "--output-format", "json"]
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+        res = subprocess.run(cmd, input=text, capture_output=True, text=True, encoding="utf-8",
                              timeout=timeout, cwd=cwd)
     except subprocess.TimeoutExpired:
         raise CliFailed(f"the CLI timed out after {timeout} s, stopping")
@@ -234,13 +270,41 @@ def run(args):
             continue
         if not usable(item):
             continue
-        dest = out / f"{item['id']}.json"
-        answer, want = judge_item(item, dest, rubric, args.model)
-        if answer is None:
-            continue
-        dest.write_text(json.dumps({**answer, "id": item["id"], "model": args.model,
-                                    "stamp": want}, indent=1))
-        print(item["id"], answer.get("pick"))
+        for shown in orders(item):
+            dest = out / f"{shown['id']}.json"
+            answer, want = judge_item(shown, dest, rubric, args.model)
+            if answer is None:
+                continue
+            dest.write_text(json.dumps({**answer, "id": shown["id"], "model": args.model,
+                                        "stamp": want}, indent=1))
+            print(shown["id"], answer.get("pick"))
+
+
+def judge_key(a: dict) -> tuple[str, str]:
+    """Which judge gave a saved answer: the stamped model and the whole rubric hash."""
+    return a["stamp"]["model"], a["stamp"]["rubric_sha256"]
+
+
+def old_brief_sha256(item: dict) -> str:
+    """The brief hash of the judge used up to v1, which saw only the feeling line and medium."""
+    return hashlib.sha256(
+        f"{item['brief']['feeling']}\n{item['brief']['medium']}".encode()).hexdigest()
+
+
+def saved_vote(path: Path, item: dict, brief_sha256: str | None = None) -> dict | None:
+    """A saved answer from any judge model or rubric, only when it is valid and answers this
+    brief (today's whole brief by default) and these pictures in this order."""
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        model, rubric_sha = saved["stamp"]["model"], saved["stamp"]["rubric_sha256"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not isinstance(model, str) or not isinstance(rubric_sha, str):
+        return None
+    want = {**stamp(item, JUDGE / "RUBRIC.md", model), "rubric_sha256": rubric_sha}
+    if brief_sha256:
+        want["brief_sha256"] = brief_sha256
+    return read_answer(path, want, sorted(item["pictures"]))
 
 
 def score(args):
@@ -248,46 +312,47 @@ def score(args):
     if not folder.is_dir():
         sys.exit(f"{folder} is not a folder of answers")
     items = [i for i in load_items() if usable(i)]
-    known = {i["id"] for i in items}
     answers = {}
-    for f in folder.glob("*.json"):
-        try:
-            a = json.loads(f.read_text(encoding="utf-8"))
-        except ValueError:
+    for item in items:
+        shown = orders(item)
+        have = [saved_vote(folder / f"{v['id']}.json", v) for v in shown]
+        # Both orders must come from one judge; half a decision is a missing one.
+        if None not in have and len({judge_key(a) for a in have}) == 1:
+            answers[item["id"]] = ((*judge_key(have[0]), ""), combine(shown, have))
             continue
-        if isinstance(a, dict) and a.get("id") in known:  # skips fit.json, league.json
-            item = next(i for i in items if i["id"] == a["id"])
-            st = a.get("stamp")
-            now = stamp(item, JUDGE / "RUBRIC.md", "")
-            # Count it only when it answers today's brief and pictures (any model or rubric).
-            if isinstance(st, dict) and valid(a, sorted(item["pictures"])) \
-                    and all(st.get(k) == now[k] for k in ("brief_sha256", "pictures_sha256")):
-                answers[a["id"]] = a
+        # The judge used up to v1 asked one order. Its answers can still be scored, under their own
+        # label, but its stamp never matches a new question, so `run` and `league` never reuse them.
+        old = saved_vote(folder / f"{item['id']}.json", item, old_brief_sha256(item))
+        if old is not None:
+            answers[item["id"]] = (
+                (*judge_key(old), " (old judge: one order, feeling and medium only)"),
+                combine(shown[:1], [old]))
 
-    def judge_key(a: dict) -> str:
-        rub = (a.get("stamp") or {}).get("rubric_sha256", "?")
-        return f"{a.get('model', '?')} rubric {rub[:12]}"
-
-    keys = sorted({judge_key(a) for a in answers.values()}) or ["?"]
-    for key_name in keys:
+    keys = sorted({key for key, _ in answers.values()}) or [("?", "?", "")]
+    for judge in keys:
+        alike = {sha for _, sha, _ in keys if sha[:12] == judge[1][:12]}
+        key_name = f"{judge[0]} rubric {judge[1][:12] if len(alike) == 1 else judge[1]}{judge[2]}"
         rows = {}
         for item in items:
             key = (item["split"], item["round"])
-            r = rows.setdefault(key, {"agree": 0, "decided": 0, "ties": 0, "missing": 0})
-            a = answers.get(item["id"])
+            r = rows.setdefault(key, dict.fromkeys(
+                ("agree", "decided", "ties", "missing", "split"), 0))
+            key_have, a = answers.get(item["id"], (None, None))
             if item["owner"] == "tie":
                 r["ties"] += 1
                 continue
-            if a is None or judge_key(a) != key_name:
+            if key_have != judge:
                 r["missing"] += 1
                 continue
             r["decided"] += 1
-            r["agree"] += a.get("pick") == item["owner"]
+            r["agree"] += a["pick"] == item["owner"]
+            r["split"] += a["split"]
         for (split, rnd), r in sorted(rows.items()):
             if args.split != "all" and split != args.split:
                 continue
             print(f"{key_name} {split} {rnd}: agreed on {r['agree']} of {r['decided']} decided "
-                  f"({r['missing']} decided cases not answered by this judge; "
+                  f"({r['split']} changed with the order and count as ties; "
+                  f"{r['missing']} decided cases not answered by this judge; "
                   f"{r['ties']} owner ties skipped)")
 
 
@@ -334,10 +399,9 @@ def tune_result(version_dir: Path, items: list[dict], rubric: Path,
     agree = decided = 0
     misses = []
     for item in items:
-        f = version_dir / f"{item['id']}.json"
         if item["owner"] == "tie":
             continue
-        a = read_answer(f, stamp(item, rubric, model), sorted(item["pictures"]))
+        a = verdict(item, version_dir, rubric, model)
         if a is None:
             raise CliFailed(f"{version_dir.name}: {item['id']} has no valid answer yet; rerun fit "
                             "to ask the missing decisions before comparing rubrics")
@@ -364,16 +428,18 @@ def write_rules(rubric_path: Path, misses: list[dict], agree: int, decided: int,
     with tempfile.TemporaryDirectory(prefix="calvino-rules-") as tmp:
         lines = []
         for n, m in enumerate(misses, 1):
-            feel, medium = item_brief(m)
             pics = []
             for L, p in sorted(m["pictures"].items()):
                 src = ROOT / p["path"]
                 name = f"case{n:02d}-{L}{src.suffix}"
                 shutil.copyfile(src, Path(tmp) / name)
                 pics.append(name)
-            lines.append(f"### Case {n}\nFeeling: {feel}\nMedium: {medium}\n"
+            lines.append(f"### Case {n}\n<brief>\n{item_brief(m).strip()}\n</brief>\n"
                          f"Pictures: {', '.join(pics)}\nThe owner picked: {m['owner']}\n"
-                         f"The judge picked: {m['judge']['pick']} ({m['judge'].get('why', '')})"
+                         f"The judge picked: {m['judge']['picks'][0]} ({m['judge']['whys'][0]})\n"
+                         f"Shown the same pictures with the letters reversed, it picked the one "
+                         f"called {m['judge']['picks'][1]} here ({m['judge']['whys'][1]} "
+                         f"In that sentence the letters are the reversed ones.)"
                          + (f"\nThe owner's note: {notes[m['id']]}" if m["id"] in notes else ""))
         text = (
             "You write the rules a picture judge follows. The goal: rules under which the judge's "
@@ -492,12 +558,22 @@ def league_items(painters: dict[str, Path], briefs: str = "HEAD", only: set[str]
                                     for L, n in zip("AB", pair)}}
 
 
+def same_file_key(name: str) -> str:
+    """Equal for names a file system may treat as one: Windows and macOS ignore case, and macOS
+    also ignores how an accent is encoded."""
+    return unicodedata.normalize("NFC", unicodedata.normalize("NFD", name).casefold())
+
+
 def league(args):
     """Judge every same-city pair of painters with one frozen rubric; write the board.
 
-    OUT/pairs/<city>--<a>--<b>.json holds each answer with the hidden letter-to-painter map.
-    OUT/league.json holds Bradley-Terry Elo over decided pairs, wins and each picture's mean
-    score (the shelves).
+    Every pair is asked in both orders. OUT/pairs/<city>--<a>--<b>.json and ...--reversed.json
+    hold each answer with the hidden letter-to-painter map. OUT/pairs.json holds one combined row
+    per pair; read that, since the files under pairs/ count each pair twice. OUT/league.json holds
+    Bradley-Terry Elo, wins per pair and each picture's mean score (the shelves). Elo is fitted to
+    the votes, so a pair that splits on order is one win each and pulls the two painters together.
+    `order` says how far the judge leans on order: a judge that ignores it gives the second-shown
+    picture about half the votes and splits few pairs.
     """
     from atelier.bench.calvino import elo
     painters = {}
@@ -506,6 +582,9 @@ def league(args):
         path = (ROOT / folder) if not Path(folder).is_absolute() else Path(folder)
         if not name or not path.is_dir() or not any(path.glob("*.jpg")):
             sys.exit(f"--painter {spec}: no folder of <city>.jpg pictures there")
+        if name == "tie" or "--" in name:
+            sys.exit(f"--painter {name}: a name can't be 'tie' or contain '--' (both have a "
+                     "meaning in the saved answers)")
         if name in painters:
             sys.exit(f"--painter {name} is given twice")
         painters[name] = path
@@ -516,36 +595,51 @@ def league(args):
     if only and only - all_cities:
         sys.exit(f"unknown --cities: {', '.join(sorted(only - all_cities))}")
     items = list(league_items(painters, args.briefs, only))
+    files = {}
+    for shown in (v for item in items for v in orders(item)):
+        who = " and ".join(sorted(p["painter"] for p in shown["pictures"].values()))
+        name = same_file_key(shown["id"])
+        if name in files:
+            sys.exit(f"painter names clash: {files[name]}, {who} would share the answer file "
+                     f"{shown['id']}.json")
+        files[name] = who
     rubric = Path(args.rubric)
     for item in items:
-        dest = out / "pairs" / f"{item['id']}.json"
-        answer, want = judge_item(item, dest, rubric, args.model)
-        if answer is None:
-            continue
-        who = {L: p["painter"] for L, p in item["pictures"].items()}
-        dest.write_text(json.dumps({**answer, "id": item["id"], "city": item["city"],
-                                    "model": args.model, "painters": who,
-                                    "stamp": want}, indent=1))
-        print(item["id"], who.get(answer["pick"], "tie"))
-    pairs, scores, ties, missing = [], {}, 0, 0
+        for shown in orders(item):
+            dest = out / "pairs" / f"{shown['id']}.json"
+            answer, want = judge_item(shown, dest, rubric, args.model)
+            if answer is None:
+                continue
+            who = {L: p["painter"] for L, p in shown["pictures"].items()}
+            dest.write_text(json.dumps({**answer, "id": shown["id"], "city": item["city"],
+                                        "model": args.model, "painters": who,
+                                        "stamp": want}, indent=1))
+            print(shown["id"], who.get(answer["pick"], "tie"))
+    votes, decided, rows, scores, missing = [], [], [], {}, 0
+    second = splits = 0
     for item in items:
-        f = out / "pairs" / f"{item['id']}.json"
-        a = read_answer(f, stamp(item, rubric, args.model), sorted(item["pictures"]))
-        if a is None:
+        v = verdict(item, out / "pairs", rubric, args.model)
+        if v is None:
             missing += 1
             continue
-        a["painters"] = {L: p["painter"] for L, p in item["pictures"].items()}
-        for L, n in a["painters"].items():
-            scores.setdefault((item["city"], n), []).append(a["scores"][L])
-        if a["pick"] == "tie":
-            ties += 1
-            continue
-        winner = a["painters"][a["pick"]]
-        won = [(winner, n) for n in a["painters"].values() if n != winner]
-        pairs.extend(won)
+        who = {L: p["painter"] for L, p in item["pictures"].items()}
+        for L, n in who.items():
+            scores.setdefault((item["city"], n), []).append(v["scores"][L])
+        other = {who["A"]: who["B"], who["B"]: who["A"]}
+        votes += [(who[p], other[who[p]]) for p in v["picks"] if p != "tie"]
+        # B is shown second in the first order, A in the reversed one.
+        second += sum(p == last for p, last in zip(v["picks"], "BA"))
+        splits += v["split"]
+        winner = who.get(v["pick"], "tie")
+        if winner != "tie":
+            decided.append((winner, other[winner]))
+        a, b = sorted(who.values())
+        by_name = {n: v["scores"][L] for L, n in who.items()}
+        rows.append({"city": item["city"], "painter_a": a, "painter_b": b, "winner": winner,
+                     "split": v["split"], "score_a": by_name[a], "score_b": by_name[b]})
     wins = {}
     played = {}
-    for w, l in pairs:
+    for w, l in decided:
         wins[w] = wins.get(w, 0) + 1
         for n in (w, l):
             played[n] = played.get(n, 0) + 1
@@ -554,8 +648,10 @@ def league(args):
     board = {
         "model": args.model, "rubric": {"file": rubric.name, "sha256": sha256_file(rubric)},
         "painters": sorted(painters), "briefs": args.briefs,
-        "pairs_judged": len(items) - missing, "pairs_missing": missing, "ties": ties,
-        "elo": elo(pairs),
+        "pairs_judged": len(items) - missing, "pairs_missing": missing,
+        "ties": len(rows) - len(decided),
+        "order": {"votes": len(votes), "second_shown_won": second, "pairs_split": splits},
+        "elo": elo(votes),
         "won": {n: [wins.get(n, 0), played.get(n, 0)] for n in sorted(played)},
         "cities_painted": {n: sum(1 for c in {c for c, _ in scores} if (c, n) in scores)
                            for n in sorted(painters)},
@@ -563,8 +659,9 @@ def league(args):
         "terrible": [p for p in pictures if p["score"] <= args.terrible],
         "pictures": pictures,
     }
+    (out / "pairs.json").write_text(json.dumps(rows, indent=1))
     (out / "league.json").write_text(json.dumps(board, indent=1))
-    print(json.dumps({k: board[k] for k in ("pairs_judged", "pairs_missing", "ties", "elo",
+    print(json.dumps({k: board[k] for k in ("pairs_judged", "pairs_missing", "ties", "order", "elo",
                                             "won", "cities_painted")}, indent=1))
     print(f"great: {len(board['great'])}, terrible: {len(board['terrible'])}")
 
