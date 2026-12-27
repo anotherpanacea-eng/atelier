@@ -50,6 +50,10 @@ Italic rows are the v1 painters as anchors. Their numbers move slightly from the
 - **Rerun checks.**
   - Sonnet passed 55/55 and Haiku 55/55. Sonnet's Zemrude and four Haiku cities were repainted once after failing the check: a dynamic import, and repeated pass names that broke ledger replay.
   - Opus passed 52/52. Its other three pictures (Irene, Moriana, Valdrada) are the v1 ones.
+  - Opus 5.6 passed 55/55 and Sonnet 5.6 passed 50/55, checked on 2026-12-26 on the PC where they were painted (atelier commit 35050250, Python 3.12). The five that failed are Sonnet's Octavia, Perinthia, Phyllis, Sophronia and Zenobia. The cause is a version difference: the painters worked under Python 3.13. Run directly under the painters' setup, all five programs give the same picture byte for byte. That match comes from running each `draw.py` by itself, because the checker could not start under Python 3.13 on that PC: it launches programs with `-E -s`, which hides the folder where that Python keeps its packages.
+    - Painters' setup: Python 3.13.14, Pillow 13.0.0, numpy 2.4.4, scipy 1.17.1.
+    - Checker's setup: Python 3.12.10, Pillow 12.2.0, numpy 2.4.4, scipy 1.17.1.
+    - Both on Windows 11 Enterprise, build 10.0.26300.10253. These versions were read on 2026-12-26, after the painting was done.
   - Hydrogen and Carbon reran byte-identical on the Mac where they were painted. A cloud rerun matches to rounding noise.
   - The OpenAI rows reran byte-identical on the PC where they were painted. They wrote no ledgers.
   - Agentic Neon and agentic Hydrogen each passed 55/55 under `tools/calvino_agentic.py collect` on the Mac. An audit of the 110 worker transcripts found no image-generator and no web-search calls.
