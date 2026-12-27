@@ -14,18 +14,21 @@ drafts that lost are deleted.
 | Adelma | `34-adelma.md` | `v2-drafts/adelma-I431.md` | locked 12-26 |
 | Argia | `42-argia.md` | `v2-drafts/argia-I339.md` | locked 12-26 |
 | Berenice | `55-berenice.md` | `v2-drafts/berenice-I92.md` | 12-19; locked 12-21 |
-| Dorothea | `03-dorothea.md` | `v3-drafts/dorothea-blueprint.md` | 12-19; open again (window vs blueprint) |
-| Ersilia | `27-ersilia.md` | `v2-drafts/ersilia-I10.md` | 12-19; open again (I10 vs v2) |
+| Dorothea | `03-dorothea.md` | `v3-drafts/dorothea-blueprint.md` | 12-19; locked 12-27 |
+| Ersilia | `27-ersilia.md` | `v2-drafts/ersilia.md` | locked 12-27 (replaces I10) |
 | Esmeralda | `31-esmeralda.md` | `v2-drafts/esmeralda-I489.md` | locked 12-26 |
 | Eutropia | `23-eutropia.md` | `v2-drafts/eutropia-I131.md` | 12-19 (round 2); locked 12-21 |
+| Isaura | `10-isaura.md` | keeps the live v1 brief | locked 12-27 (v1 beat I381) |
+| Laudomia | `46-laudomia.md` | `v2-drafts/laudomia-I627.md` | locked 12-27 |
 | Melania | `30-melania.md` | `v3-drafts/melania.md` | 12-19; locked 12-21 |
+| Penthesilea | `53-penthesilea.md` | `v2-drafts/penthesilea-I315.md` | locked 12-27 |
 | Procopia | `48-procopia.md` | `v2-drafts/procopia-I52.md` | 12-19; locked 12-21 |
 | Pyrrha | `33-pyrrha.md` | `v2-drafts/pyrrha-I209.md` | 12-19 (round 2); locked 12-21 |
 | Raissa | `49-raissa.md` | `v2-drafts/raissa.md` | 12-19; locked 12-21 |
 | Trude | `44-trude.md` | `v2-drafts/trude.md` | drafted 12-26 (one plane, one tower) |
 | Zemrude | `24-zemrude.md` | `v2-drafts/zemrude.md` | 12-19; locked 12-21 |
-| Zoe | `13-zoe.md` | `v3-drafts/zoe-c-moon.md` | 12-19; open again (v2 led one round) |
-| Laudomia, Penthesilea, Isaura | | open (being repainted for a final ranking) | |
+| Zoe | `13-zoe.md` | keeps the live v1 brief | locked 12-27 (v1 beat v2) |
+
 
 Every other file in the two draft folders is a candidate that lost or was superseded:
 `eutropia-I113.md` and the watercolour `pyrrha.md` among them.
