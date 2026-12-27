@@ -25,7 +25,7 @@ drafts that lost are deleted.
 | Procopia | `48-procopia.md` | `v2-drafts/procopia-I52.md` | 12-19; locked 12-21 |
 | Pyrrha | `33-pyrrha.md` | `v2-drafts/pyrrha-I209.md` | 12-19 (round 2); locked 12-21 |
 | Raissa | `49-raissa.md` | `v2-drafts/raissa.md` | 12-19; locked 12-21 |
-| Trude | `44-trude.md` | `v2-drafts/trude.md` | drafted 12-26 (one plane, one tower) |
+| Trude | `44-trude.md` | `v2-drafts/trude.md` | locked 12-27 (one plane, one tower) |
 | Zemrude | `24-zemrude.md` | `v2-drafts/zemrude.md` | 12-19; locked 12-21 |
 | Zoe | `13-zoe.md` | keeps the live v1 brief | locked 12-27 (v1 beat v2) |
 
