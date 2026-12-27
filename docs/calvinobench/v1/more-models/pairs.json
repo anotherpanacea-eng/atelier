@@ -13086,5 +13086,2629 @@
   "winner": "neon",
   "score_a": 5,
   "score_b": 7
+ },
+ {
+  "city": "adelma",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "adelma",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "adelma",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "adelma",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "adelma",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "adelma",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "aglaura",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "aglaura",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "aglaura",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "aglaura",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "aglaura",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "aglaura",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "anastasia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "anastasia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "anastasia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "anastasia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "anastasia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "anastasia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "andria",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "andria",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "andria",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "andria",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "andria",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "andria",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "argia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "argia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "argia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "argia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "argia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "argia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "armilla",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "armilla",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "armilla",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 9
+ },
+ {
+  "city": "armilla",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "armilla",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "armilla",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 7
+ },
+ {
+  "city": "baucis",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "baucis",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "baucis",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "baucis",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "baucis",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "baucis",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 3,
+  "score_b": 8
+ },
+ {
+  "city": "beersheba",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "beersheba",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "beersheba",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "beersheba",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "beersheba",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "beersheba",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "berenice",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "berenice",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "berenice",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "berenice",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "berenice",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "berenice",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "cecilia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 7,
+  "score_b": 8
+ },
+ {
+  "city": "cecilia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 7
+ },
+ {
+  "city": "cecilia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 7,
+  "score_b": 8
+ },
+ {
+  "city": "cecilia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 7
+ },
+ {
+  "city": "cecilia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 9
+ },
+ {
+  "city": "cecilia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "chloe",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "chloe",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "chloe",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "chloe",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "chloe",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "chloe",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "clarice",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "clarice",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "clarice",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "clarice",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "clarice",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "clarice",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 7
+ },
+ {
+  "city": "despina",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "despina",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "despina",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "despina",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "despina",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "despina",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "diomira",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "diomira",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "diomira",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 4
+ },
+ {
+  "city": "diomira",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "diomira",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "diomira",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "dorothea",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "dorothea",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "dorothea",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "dorothea",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "dorothea",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "neon",
+  "score_a": 6,
+  "score_b": 5
+ },
+ {
+  "city": "dorothea",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 7
+ },
+ {
+  "city": "ersilia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "ersilia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "ersilia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "ersilia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "ersilia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "ersilia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "esmeralda",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "esmeralda",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "esmeralda",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "esmeralda",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "esmeralda",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "esmeralda",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "eudoxia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "eudoxia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "eudoxia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "eudoxia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "eudoxia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "eudoxia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "euphemia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "euphemia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "euphemia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "euphemia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "euphemia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "euphemia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "eusapia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "eusapia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "eusapia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "eusapia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "eusapia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "eusapia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "eutropia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "eutropia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "eutropia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "eutropia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "eutropia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 7
+ },
+ {
+  "city": "eutropia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "fedora",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "fedora",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "fedora",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "fedora",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "fedora",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 2,
+  "score_b": 8
+ },
+ {
+  "city": "fedora",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 2,
+  "score_b": 8
+ },
+ {
+  "city": "hypatia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "hypatia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "hypatia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "hypatia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "hypatia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 7
+ },
+ {
+  "city": "hypatia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 6
+ },
+ {
+  "city": "irene",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "irene",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "irene",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "irene",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "irene",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "irene",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "isaura",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "isaura",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "isaura",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "isaura",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "isaura",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "isaura",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "isidora",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 7,
+  "score_b": 8
+ },
+ {
+  "city": "isidora",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "isidora",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "isidora",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "isidora",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "isidora",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "laudomia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "laudomia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "laudomia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "laudomia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "laudomia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 9
+ },
+ {
+  "city": "laudomia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "leandra",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "leandra",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "leandra",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "leandra",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "leandra",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "leandra",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "leonia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "leonia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "leonia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "leonia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "leonia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "leonia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "marozia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 7,
+  "score_b": 8
+ },
+ {
+  "city": "marozia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "marozia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "marozia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "marozia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "marozia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "maurilia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "maurilia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "maurilia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "maurilia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "maurilia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 4
+ },
+ {
+  "city": "maurilia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "melania",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "melania",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "melania",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "melania",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "melania",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "melania",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "moriana",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "moriana",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "moriana",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "moriana",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "moriana",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "moriana",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "octavia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "octavia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "octavia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "octavia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "octavia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "octavia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "olinda",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "olinda",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "olinda",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "olinda",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "olinda",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "olinda",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "olivia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "olivia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "olivia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "olivia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "olivia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "olivia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "penthesilea",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "penthesilea",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "penthesilea",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "penthesilea",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "penthesilea",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "penthesilea",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "perinthia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "perinthia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "perinthia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 9
+ },
+ {
+  "city": "perinthia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 9
+ },
+ {
+  "city": "perinthia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 9
+ },
+ {
+  "city": "perinthia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "phyllis",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "phyllis",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "phyllis",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "phyllis",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "phyllis",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "phyllis",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "procopia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "procopia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "procopia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "fable",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "procopia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "procopia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "procopia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "pyrrha",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "pyrrha",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "pyrrha",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "pyrrha",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "pyrrha",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "pyrrha",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "raissa",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "raissa",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "raissa",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "raissa",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "raissa",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "raissa",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "sophronia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "sophronia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "sophronia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "sophronia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "sophronia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "sophronia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "tamara",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 7,
+  "score_b": 8
+ },
+ {
+  "city": "tamara",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "tamara",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "tamara",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "tamara",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 3,
+  "score_b": 9
+ },
+ {
+  "city": "tamara",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 3,
+  "score_b": 8
+ },
+ {
+  "city": "thekla",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "thekla",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "thekla",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "thekla",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "fable",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "thekla",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "thekla",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "theodora",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 9
+ },
+ {
+  "city": "theodora",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "theodora",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "theodora",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "theodora",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "theodora",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "trude",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 7,
+  "score_b": 8
+ },
+ {
+  "city": "trude",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 7,
+  "score_b": 8
+ },
+ {
+  "city": "trude",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 9
+ },
+ {
+  "city": "trude",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 7,
+  "score_b": 8
+ },
+ {
+  "city": "trude",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 9
+ },
+ {
+  "city": "trude",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "valdrada",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "valdrada",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "valdrada",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "valdrada",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "zaira",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zaira",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zaira",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 9
+ },
+ {
+  "city": "zaira",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zaira",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 9
+ },
+ {
+  "city": "zaira",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "zemrude",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "zemrude",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "zemrude",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "zemrude",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zemrude",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zemrude",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zenobia",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zenobia",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "zenobia",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "zenobia",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "zenobia",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "zenobia",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "zirma",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 6
+ },
+ {
+  "city": "zirma",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "zirma",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "zirma",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "zirma",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "zirma",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "zobeide",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "zobeide",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "zobeide",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 3,
+  "score_b": 8
+ },
+ {
+  "city": "zobeide",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 3,
+  "score_b": 8
+ },
+ {
+  "city": "zobeide",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "zobeide",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 4,
+  "score_b": 8
+ },
+ {
+  "city": "zoe",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zoe",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 7
+ },
+ {
+  "city": "zoe",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zoe",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 6,
+  "score_b": 8
+ },
+ {
+  "city": "zoe",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "zoe",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "zora",
+  "painter_a": "astra",
+  "painter_b": "opus56",
+  "winner": "astra",
+  "score_a": 7,
+  "score_b": 6
+ },
+ {
+  "city": "zora",
+  "painter_a": "astra",
+  "painter_b": "sonnet56",
+  "winner": "astra",
+  "score_a": 8,
+  "score_b": 5
+ },
+ {
+  "city": "zora",
+  "painter_a": "fable",
+  "painter_b": "opus56",
+  "winner": "opus56",
+  "score_a": 5,
+  "score_b": 7
+ },
+ {
+  "city": "zora",
+  "painter_a": "fable",
+  "painter_b": "sonnet56",
+  "winner": "sonnet56",
+  "score_a": 5,
+  "score_b": 8
+ },
+ {
+  "city": "zora",
+  "painter_a": "neon",
+  "painter_b": "opus56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 5
+ },
+ {
+  "city": "zora",
+  "painter_a": "neon",
+  "painter_b": "sonnet56",
+  "winner": "neon",
+  "score_a": 7,
+  "score_b": 6
  }
 ]
