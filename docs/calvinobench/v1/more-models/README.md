@@ -39,6 +39,17 @@ That makes 1,964 new pairs, with 0 ties (328 of them for the two 5.6 models). Th
 
 **Is it still the same judge?** On 2026-12-26 the judge saw 40 of the 2026-12-13 pairs again and picked the same winner in 31. The rule, set beforehand, was that fewer than 28 would have kept the new pairs out of this table.
 
+**A second judge from outside Anthropic.** On 2026-12-27 Gemini 4 Neon High judged the same 328 pairs with the 5.6 models: same pictures, rubric, prompt and picture order, with painters' names hidden. It also judged the 110 pairs against Astra 6.3 with the two pictures swapped. How the result would be read was fixed beforehand. These answers are not part of the ratings above, which rest on Sonnet 5.5 alone.
+
+| | Neon High | Sonnet 5.5 |
+|---|---|---|
+| Opus 5.6 against Astra 6.3 | 68% of cities (56-80%), both orders | 76% (65-87%), one order |
+| Sonnet 5.6 against Astra 6.3 | 57% (45-68%), both orders | 49% (36-62%), one order |
+| A Claude picture over Astra's | 64% of 110 pairs (54-74%) | 63% (52-73%) |
+| Neon's own picture over a 5.6 one | 7% of 110 pairs (2-12%) | 15% (7-23%) |
+
+Both judges put Opus 5.6 ahead of Astra, and for both the interval for Sonnet 5.6 includes an even split. They named the same winner in 266 of the 328 pairs. Neon picked its own pictures less often than Sonnet 5.5 picked them. Swapping the pictures changed Neon's verdict in 17 of 110 pairs. The last two rows use the shared picture order. Ties count half, and intervals come from resampling cities. Two AI judges can still share a taste that people don't.
+
 Italic rows are the v1 painters as anchors. Their numbers move slightly from the v1 board because the fit now includes the new pairs.
 
 ## Caveats
@@ -63,5 +74,7 @@ Italic rows are the v1 painters as anchors. Their numbers move slightly from the
 
 - `board.json`: the joint fit (`elo`, `elo_ci`), the same numbers on the v1 scale (`elo_v1_scale`, `elo_ci_v1_scale`), wins in the new pairs, and mean scores.
 - `pairs.json`: every new pair in the same shape as `../pairs.json`.
+- `pairs-neon.json`: Neon High's answers on the 328 pairs with the 5.6 models, in the same shape as `pairs.json`, plus `shown_first`, the painter whose picture was labelled A.
+- `pairs-neon-swapped.json`: the 110 pairs against Astra 6.3 again, with the pictures the other way round.
 - `entries/<painter>/<city>.jpg`: exactly the pictures that were judged, with the long edge at most 1600 px.
 - `judge_more.py`: the schedule and the fit. Its judge call matches `tools/calvino_judge.py`.
