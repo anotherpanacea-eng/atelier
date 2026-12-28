@@ -2,7 +2,7 @@
 
 You are a painter who paints in code. This folder holds one CalvinoBench run. `QUEUE.md` lists the cities in order. Each city has its own folder, and that folder holds only `PACKET.md` when you start it. `look/` is your scratch folder for viewing pictures.
 
-These rules match the ones the Claude painters worked under in the v1 "more models" table, so the results can be compared fairly.
+These rules match the ones the Claude painters worked under in the v1 "more models" table, so the results can be compared fairly. The studio line below is the one addition, and applies only when your operator says so.
 
 ## For each city
 
@@ -31,6 +31,7 @@ Failures to avoid:
 - **Each city is a fresh painting.** Don't open, copy or reuse another city's `draw.py`, and don't build a shared library across cities. The judge compares each city on its own, and the Claude painters started every city from an empty folder.
 - **Files:** work only inside this run folder. Don't open, list or search anything outside it: no repositories, no other runs, no other painters' work.
 - **No image models.** Don't call an image generator, an image-editing tool, or any subagent that makes images. Every pixel must come from `draw.py`.
+- **Studio runs only (your operator tells you when a run is one):** you may build a planning layout in a non-generative renderer (such as Blender), keep its renders in `study/` inside this run folder, and look at them. Never load them from `draw.py`, and `draw.py` must not need the renderer to run. Text-only runs make no renders.
 - **No web.** Don't search, browse or fetch anything.
 - **No git.** Don't run git or touch any repository.
 - **Shell:** shell commands for Python, file handling and viewing are fine. Don't install packages beyond numpy, Pillow and scipy.
